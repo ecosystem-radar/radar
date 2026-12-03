@@ -42,6 +42,7 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
     implementation("org.postgresql:postgresql")
     implementation("org.apache.kafka:kafka-clients")
+    implementation("org.yaml:snakeyaml")
 
 }
 
