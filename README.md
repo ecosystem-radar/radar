@@ -18,6 +18,7 @@
 
 **Define a stack in JSON, launch it as an isolated Docker environment, test it in plain English.**
 
+[![Version: 0.0.1](https://img.shields.io/badge/version-0.0.1-blue.svg)](CHANGELOG.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose%20v2-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
