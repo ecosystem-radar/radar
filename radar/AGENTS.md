@@ -54,7 +54,7 @@ paths outside that root, and marks images, audio, other binaries and files above
 
 ## Feature parsing
 
-English Gherkin only:
+English keywords only — radar scenario language, close to human language:
 
 ```text
 Feature / Scenario / Given / When / Then / And / But
@@ -74,7 +74,7 @@ projects/radar-project/tests/features/<area>/*.feature
 ```
 Place an `Aliases:` block after the `Feature:` line and description:
 
-```gherkin
+```text
 Aliases:
   db: 'services/radar-database/db/radar-database-db-connection.yaml'
   insert-row: 'services/radar-selftesting/db/insert_and_read/self_testing.json'
@@ -162,7 +162,7 @@ StepDefinition getStepDefinition();
 void execute(ScanContext context);
 ```
 
-`ScanStepRegistry` compiles templates into regexes and matches Gherkin text.
+`ScanStepRegistry` compiles templates into regexes and matches scenario text.
 Steps have no ordering constraints; any defined step can follow any other step.
 Step definitions are English-only.
 

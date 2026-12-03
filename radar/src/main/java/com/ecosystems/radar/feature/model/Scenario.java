@@ -20,7 +20,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Parsed Gherkin scenario. */
+/** Parsed radar scenario. */
 @Data
 @AllArgsConstructor
 public class Scenario {

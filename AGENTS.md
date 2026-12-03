@@ -75,7 +75,7 @@ docker-compose-console.
 | Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
 | Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Start/stop a ground, status table, container logs, test-runner network link | `docker-compose-console/AGENTS.md` |
-| Feature files, Gherkin parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
+| Feature files, scenario language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend/AGENTS.md` |
 | CLI commands, project scaffolding, `start-cli.sh` | `cli/README.md` |
@@ -128,7 +128,7 @@ Frontend nginx routes:
 
 ```text
 radar_tests reads projects/radar-project/tests/features/**
-  -> parses Gherkin (English syntax)
+  -> parses radar scenarios (English syntax)
   -> matches steps from radar/src/main/resources/scansteps/<step>/definition.yaml
   -> executes database/GraphQL/Kafka steps
   -> returns per-scenario/per-step PASSED/FAILED/SKIPPED

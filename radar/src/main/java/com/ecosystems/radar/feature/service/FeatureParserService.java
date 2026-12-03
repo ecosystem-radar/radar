@@ -34,7 +34,7 @@ import com.ecosystems.radar.feature.model.Scenario;
 import com.ecosystems.radar.feature.model.Step;
 import org.springframework.stereotype.Component;
 
-/** Minimal Gherkin parser for Feature/Scenario/Given/When/Then/And/But. */
+/** Minimal parser for radar scenario files: Feature/Scenario/Given/When/Then/And/But. */
 @Component
 public class FeatureParserService {
 

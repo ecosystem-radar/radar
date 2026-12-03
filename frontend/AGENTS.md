@@ -40,7 +40,7 @@ The scenario caret uses `/icons/caret-right.svg`; feature cards use
 ```text
 ground.html             ground lifecycle/components/logs (also / and /scenarios.html alias)
 features.html           feature catalog and editor entry points
-feature-edit.html       Gherkin source editor with save
+feature-edit.html       Scenario source editor with save
 ecosystem-edit.html     ecosystem JSON editor with save
 scan-plans.html         plan selector, live plan progress and per-feature results
 ecosystems.html         ecosystem inventory
@@ -48,7 +48,7 @@ scan-steps.html         Steps library
 step-view.html          read-only definition.yaml preview
 plan-edit.html          scan plan YAML editor with save
 chat-console.html       AI console
-faq.html                docs tree: concept, step-by-step guide, feature language, CLI, projects, MCP, endpoints, AI, tokens, config
+faq.html                docs tree: concept, step-by-step guide, scenario language, CLI, projects, MCP, endpoints, AI, tokens, config
 projects.html           project inventory
 project-create.html     attach instructions (CLI mount, symlink, backend)
 settings.html           General, Account and Tokens tabs
@@ -93,7 +93,7 @@ The step library page uses `/tests-api/api/scansteps/steps`.
   full step flow.
 - `feature-edit.html` loads source through `GET /tests-api/api/feature/source`
   and saves through `PUT /tests-api/api/feature/source`. CodeMirror provides
-  Gherkin highlighting, automatic step completion with `{placeholders}`, and
+  Scenario highlighting, automatic step completion with `{placeholders}`, and
   quoted resource-path completion from `GET /tests-api/api/feature/resources`,
   and alias completion after `$`.
 - `ecosystem-edit.html` loads/saves raw ecosystem JSON through
@@ -119,7 +119,7 @@ The F.A.Q. nav item opens `faq.html`: a documentation shell with a collapsible
 tree on the left and one page per topic: concept first (ecosystem, isolated
 ground, features/plans, first project), a five-part step-by-step guide
 (ecosystem anatomy, REST server, feature, plan, units/resources), the Radar
-feature language, CLI, local projects, MCP, API endpoints, AI console,
+scenario language, CLI, local projects, MCP, API endpoints, AI console,
 settings/tokens and configuration. Pages are switched
 client-side by hash (`/faq.html#mcp`) by `faq.js`; `/help.html` redirects there in nginx.
 The Concept entry also has section links (`Ecosystem`, `Ground`, `Feature & plan`,

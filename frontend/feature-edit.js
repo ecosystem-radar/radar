@@ -177,7 +177,7 @@
     return aliasHint(cm) || resourceHint(cm) || stepHint(cm) || keywordHint(cm) || { list: [] };
   }
 
-  function gherkinHint(cm) {
+  function scenarioHint(cm) {
     return completionHint(cm);
   }
 
@@ -212,7 +212,7 @@
       cancelPendingTab();
       const hint = completionHint(cm);
       if (hint && hint.list && hint.list.length) {
-        cm.showHint({ hint: gherkinHint, completeSingle: false });
+        cm.showHint({ hint: scenarioHint, completeSingle: false });
         return;
       }
       cm.execCommand('indentMore');
@@ -222,7 +222,7 @@
     if (inStepContext(cm)) {
       const hint = completionHint(cm);
       if (hint && hint.list && hint.list.length) {
-        cm.showHint({ hint: gherkinHint, completeSingle: false });
+        cm.showHint({ hint: scenarioHint, completeSingle: false });
         return;
       }
     }
@@ -242,7 +242,7 @@
       setStatus('plain editor');
       return;
     }
-    CodeMirror.defineSimpleMode('gherkin', {
+    CodeMirror.defineSimpleMode('radar-scenario', {
       start: [
         { regex: /#.*$/, token: 'comment' },
         { regex: /^\s*(Feature|Scenario Outline|Scenario|Background|Before every feature|Aliases)\s*:/i, token: 'keyword' },
@@ -253,9 +253,9 @@
         { regex: /\b\d+(\.\d+)?\b/, token: 'number' },
       ],
     });
-    CodeMirror.registerHelper('hint', 'gherkin', gherkinHint);
+    CodeMirror.registerHelper('hint', 'radar-scenario', scenarioHint);
     editor = CodeMirror.fromTextArea(textarea, {
-      mode: 'gherkin',
+      mode: 'radar-scenario',
       theme: 'material-darker',
       lineNumbers: true,
       lineWrapping: true,
@@ -284,7 +284,7 @@
         if (cm.state.completionActive) return;
         const hint = completionHint(cm);
         if (hint && hint.list && hint.list.length) {
-          cm.showHint({ hint: gherkinHint, completeSingle: false });
+          cm.showHint({ hint: scenarioHint, completeSingle: false });
         }
       }, 90);
     });

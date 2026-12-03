@@ -24,7 +24,7 @@ import com.ecosystems.radar.feature.model.Step;
 import org.springframework.stereotype.Component;
 
 /**
- * Dispatches Gherkin steps using the patterns declared in each step definition.yaml.
+ * Dispatches scenario steps using the patterns declared in each step definition.yaml.
  * No step text patterns live in Java.
  */
 @Component

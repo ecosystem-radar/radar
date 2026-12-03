@@ -36,8 +36,8 @@ radar turns that definition into a reproducible Docker Compose stack running on 
   gets the same stack.
 - **Isolated grounds.** Each ecosystem runs on its own Docker network, so databases and queues never clash
   with your other projects — and it is safe to break them.
-- **Tests in plain English.** Gherkin features drive HTTP, GraphQL, SQL and Kafka steps, with JSON and XML
-  assertions, against the ground you just launched.
+- **Tests in plain English.** Features written in radar scenario language — close to human language —
+  drive HTTP, GraphQL, SQL and Kafka steps, with JSON and XML assertions, against the ground you just launched.
 - **One command, whole stack.** Postgres, the Java services, the frontend, the AI agent server and the MCP
   server all start with a single `docker compose up`.
 - **Nothing to install.** Java, Python and Node are not required to run radar — everything runs in Docker.
@@ -51,7 +51,7 @@ radar turns that definition into a reproducible Docker Compose stack running on 
 | **Ecosystem** | A JSON file listing the services (units) you want, plus their resources (requests, schemas, fixtures). |
 | **Unit**      | A reusable service blueprint — PostgreSQL, Kafka, GraphQL server, REST server, Chromium, router.       |
 | **Ground**    | A running ecosystem: an isolated Docker network with generated containers, ports and volumes.          |
-| **Feature**   | A Gherkin `.feature` file with plain-English steps that call and assert against a ground.               |
+| **Feature**   | A `.feature` file in radar scenario language — close to human language — with steps that call and assert against a ground. |
 | **Plan**      | An ordered list of features and the ecosystems they need, executed one after another.                  |
 | **Project**   | A folder with ecosystems, features, plans and test resources. `radar-project` is built in.             |
 
@@ -160,7 +160,7 @@ An ecosystem is just JSON. This one renders a single REST service:
 
 A feature describes what to check:
 
-```gherkin
+```text
 Feature: Example REST service
 
   Aliases:
@@ -256,7 +256,7 @@ Architecture notes and conventions live in the `AGENTS.md` file of every project
 | `core-facade/`            | Main REST API; owns the Postgres schema and Flyway migrations       |
 | `ecosystem/`              | Renders ecosystems and unit templates into `docker/ground/<eco>`    |
 | `docker-compose-console/` | Ground lifecycle, status and container logs                         |
-| `radar/`                  | Feature and plan runner (Gherkin, steps, assertions)                |
+| `radar/`                  | Feature and plan runner (scenario language, steps, assertions)                |
 | `frontend/`               | Static control-room UI served by nginx                              |
 | `cli/`                    | Dependency-free Python CLI                                          |
 | `ai/`                     | Agent server, ecosystem factory and MCP server                      |

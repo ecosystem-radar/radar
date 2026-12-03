@@ -20,7 +20,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Parsed Gherkin feature. */
+/** Parsed radar feature. */
 @Data
 @AllArgsConstructor
 public class Feature {

@@ -19,7 +19,7 @@ package com.ecosystems.radar.feature.model;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Parsed Gherkin step. */
+/** Parsed radar scenario step. */
 @Data
 @AllArgsConstructor
 public class Step {
