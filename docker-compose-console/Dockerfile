@@ -17,7 +17,6 @@ USER root
 WORKDIR /home/gradle/src
 COPY settings.gradle.kts ./
 COPY core-facade/build.gradle.kts core-facade/
-COPY adapter-worker/build.gradle.kts adapter-worker/
 COPY ecosystem/build.gradle.kts ecosystem/
 COPY radar/build.gradle.kts radar/
 COPY docker-compose-console/build.gradle.kts docker-compose-console/

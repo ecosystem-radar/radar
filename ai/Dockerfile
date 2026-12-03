@@ -13,7 +13,7 @@
 # limitations under the License.
 
 # Plain Python base image - LangChain is installed here, nothing prebuilt.
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,4 +27,4 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Code is not copied in; docker-compose mounts it at runtime.
 
-CMD ["celery", "-A", "worker", "worker", "--loglevel=INFO"]
+CMD ["python", "agent_server.py"]
