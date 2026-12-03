@@ -1,0 +1,240 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.ecosystems.radar.feature.service;
+
+import com.ecosystems.radar.ProjectPathService;
+import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
+import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.scansteps.model.ScanContext;
+import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
+import com.ecosystems.radar.feature.model.Feature;
+import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureSource;
+import com.ecosystems.radar.feature.model.FeatureSummary;
+import com.ecosystems.radar.feature.model.Scenario;
+import com.ecosystems.radar.feature.model.ScenarioResult;
+import com.ecosystems.radar.feature.model.ScenarioSummary;
+import com.ecosystems.radar.feature.model.Step;
+import com.ecosystems.radar.feature.model.StepResult;
+import com.ecosystems.radar.feature.model.StepSummary;
+import com.ecosystems.radar.feature.model.TestStatus;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+import org.springframework.stereotype.Component;
+
+@Component
+public class TestFeatureService {
+
+    private final FeatureParserService parser;
+    private final StepExecutorService stepExecutor;
+    private final ProjectPathService paths;
+    private final TestStepResourcesRepository resources;
+
+    public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectPathService paths,
+                              TestStepResourcesRepository resources) {
+        this.parser = parser;
+        this.stepExecutor = stepExecutor;
+        this.paths = paths;
+        this.resources = resources;
+    }
+
+    public FeatureResult run(String featurePath) {
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
+        Path file = root.resolve(resolved.getRelativePath()).normalize();
+        if (!file.startsWith(root) || file.equals(root)
+                || !file.getFileName().toString().endsWith(".feature")) {
+            throw new FeatureNotFoundException("invalid feature path: " + featurePath);
+        }
+        if (!Files.isRegularFile(file)) {
+            throw new FeatureNotFoundException("feature not found: " + featurePath);
+        }
+
+        resources.setTestsRoot(paths.testsRoot(resolved.getProjectId()));
+        try {
+            return execute(resolved.getProjectId(), resolved.getRelativePath(), file);
+        } finally {
+            resources.clearTestsRoot();
+        }
+    }
+
+    private FeatureResult execute(String projectId, String featurePath, Path file) {
+        long featureStart = System.nanoTime();
+        Feature feature = parser.parse(file);
+        List<ScenarioResult> scenarioResults = new ArrayList<>();
+        boolean anyFailed = false;
+
+        for (Scenario scenario : feature.getScenarios()) {
+            long scenarioStart = System.nanoTime();
+            ScanContext context = new ScanContext();
+            List<StepResult> stepResults = new ArrayList<>();
+            boolean failed = false;
+
+            for (Step step : scenario.getSteps()) {
+                long stepStart = System.nanoTime();
+                String status;
+                String error = null;
+                if (failed) {
+                    status = TestStatus.SKIPPED;
+                    error = "previous step failed";
+                } else {
+                    try {
+                        stepExecutor.execute(step, context);
+                        status = TestStatus.PASSED;
+                    } catch (RuntimeException e) {
+                        status = TestStatus.FAILED;
+                        error = e.getMessage();
+                        failed = true;
+                        anyFailed = true;
+                    }
+                }
+                stepResults.add(new StepResult(
+                        step.getKeyword(), step.getText(), status,
+                        elapsedMillis(stepStart), error));
+            }
+
+            scenarioResults.add(new ScenarioResult(
+                    scenario.getName(),
+                    failed ? TestStatus.FAILED : TestStatus.PASSED,
+                    elapsedMillis(scenarioStart),
+                    List.copyOf(stepResults)));
+        }
+
+        String status = anyFailed ? TestStatus.FAILED
+                : scenarioResults.isEmpty() ? TestStatus.SKIPPED : TestStatus.PASSED;
+        return new FeatureResult(
+                projectId,
+                projectId + "/" + featurePath,
+                status,
+                elapsedMillis(featureStart),
+                List.copyOf(scenarioResults));
+    }
+
+    public List<FeatureSummary> catalog() {
+        List<FeatureSummary> catalog = new ArrayList<>();
+        for (ProjectPathService.ResolvedPath resolved : paths.all("features", ".feature")) {
+            String featurePath = resolved.path();
+            Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
+            Feature feature = parser.parse(root.resolve(resolved.getRelativePath()).normalize());
+            List<ScenarioSummary> scenarios = feature.getScenarios().stream()
+                    .map(scenario -> new ScenarioSummary(
+                            scenario.getName(),
+                            scenario.getSteps().size(),
+                            scenario.getSteps().stream()
+                                    .map(step -> new StepSummary(step.getKeyword(), step.getText()))
+                                    .toList()))
+                    .toList();
+            catalog.add(new FeatureSummary(resolved.getProjectId(), resolved.path(),
+                    feature.getName(), feature.getDescription(), scenarios));
+        }
+        return List.copyOf(catalog);
+    }
+
+    public List<String> listResources() {
+        Path root = paths.testsRoot("radar-project").resolve("resources").toAbsolutePath().normalize();
+        if (!Files.isDirectory(root)) {
+            return List.of();
+        }
+        try (Stream<Path> paths = Files.walk(root)) {
+            return paths.filter(Files::isRegularFile)
+                    .map(path -> root.relativize(path).toString().replace('\\', '/'))
+                    .sorted()
+                    .toList();
+        } catch (IOException e) {
+            throw new TestFailureException("cannot list resources: " + e.getMessage());
+        }
+    }
+
+    public FeatureSource source(String featurePath) {
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        Path file = resolveFeature(resolved);
+        try {
+            return new FeatureSource(resolved.getProjectId(), resolved.path(),
+                    Files.readString(file, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new TestFailureException("cannot read feature: " + e.getMessage());
+        }
+    }
+
+    public FeatureSource save(String featurePath, String content) {
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        Path file = resolveFeature(resolved);
+        try {
+            Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
+            return new FeatureSource(resolved.getProjectId(), resolved.path(),
+                    Files.readString(file, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new TestFailureException("cannot save feature: " + e.getMessage());
+        }
+    }
+
+    public void delete(String featurePath) {
+        Path file = resolveFeature(paths.resolve(featurePath, "radar-project"));
+        try {
+            Files.delete(file);
+        } catch (IOException e) {
+            throw new TestFailureException("cannot delete feature: " + e.getMessage());
+        }
+    }
+
+    public FeatureSource create(String featurePath, String content) {
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        Path file = resolveFeature(resolved, true);
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
+            return new FeatureSource(resolved.getProjectId(), resolved.path(),
+                    Files.readString(file, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new TestFailureException("cannot create feature: " + e.getMessage());
+        }
+    }
+
+    private Path resolveFeature(ProjectPathService.ResolvedPath resolved) {
+        return resolveFeature(resolved, false);
+    }
+
+    private Path resolveFeature(ProjectPathService.ResolvedPath resolved, boolean allowCreate) {
+        Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
+        Path file = root.resolve(resolved.getRelativePath()).normalize();
+        if (!file.startsWith(root) || file.equals(root)
+                || !file.getFileName().toString().endsWith(".feature")) {
+            throw new FeatureNotFoundException("invalid feature path: " + resolved.path());
+        }
+        if (!allowCreate && !Files.isRegularFile(file)) {
+            throw new FeatureNotFoundException("feature not found: " + resolved.path());
+        }
+        if (allowCreate && Files.exists(file)) {
+            throw new TestFailureException("feature already exists: " + resolved.path());
+        }
+        return file;
+    }
+
+    public List<String> listFeatures() {
+        return paths.all("features", ".feature").stream().map(ProjectPathService.ResolvedPath::path).toList();
+    }
+
+
+    private static long elapsedMillis(long start) {
+        return (System.nanoTime() - start) / 1_000_000L;
+    }
+}

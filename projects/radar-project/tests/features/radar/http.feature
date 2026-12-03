@@ -1,0 +1,42 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+Feature: HTTP REST server
+  Verify HTTP methods against the self-testing REST server.
+
+  Aliases:
+    http: 'http://radar-http-server'
+
+  Scenario: GET with query parameters and headers
+    Given Set HTTP request header "X-Test" to "abc"
+    And Send HTTP GET request to '$http/users'
+        with parameters 'radar/http/get-user/parameters.json'
+    Then HTTP response status equals '200'
+    Then Response body has field 'name' equal to 'Ada'
+    Then HTTP response header "X-Answer" equals "ok"
+
+  Scenario: POST with a JSON body
+    Given Send HTTP POST request to '$http/users' with body 'radar/http/create-user/body.json'
+    Then HTTP response status equals '201'
+    Then Response body has field 'name' equal to 'Ada'
+
+  Scenario: PUT with a JSON body
+    Given Send HTTP PUT request to '$http/users/1' with body 'radar/http/update-user/body.json'
+    Then HTTP response status equals '200'
+    Then Response body has field 'name' equal to 'Ada Lovelace'
+
+  Scenario: DELETE with query parameters
+    Given Send HTTP DELETE request to '$http/users/1'
+          with parameters 'radar/http/delete-user/parameters.json'
+    Then HTTP response status equals '204'

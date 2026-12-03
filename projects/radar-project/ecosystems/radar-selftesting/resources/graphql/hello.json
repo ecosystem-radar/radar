@@ -1,0 +1,9 @@
+{
+  "query": "query Hello { hello }",
+  "variables": {},
+  "response": {
+    "data": {
+      "hello": "hello from graphql-server"
+    }
+  }
+}

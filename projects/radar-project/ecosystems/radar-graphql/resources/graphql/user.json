@@ -1,0 +1,15 @@
+{
+  "query": "query GetUser($id: ID!) { user(id: $id) { id name age } }",
+  "variables": {
+    "id": "1"
+  },
+  "response": {
+    "data": {
+      "user": {
+        "id": "1",
+        "name": "Ada",
+        "age": 37
+      }
+    }
+  }
+}

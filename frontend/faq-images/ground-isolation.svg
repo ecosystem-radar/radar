@@ -1,0 +1,58 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" aria-label="A ground is an isolated Docker network where tests can run without touching the host">
+  <defs>
+    <marker id="iso-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4c9eff"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <rect x="20" y="28" width="920" height="324" rx="16" fill="#0b1320" stroke="#1d2c42"/>
+    <text x="44" y="60" fill="#73839d" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">YOUR MACHINE</text>
+
+    <rect x="44" y="88" width="190" height="230" rx="12" fill="#101b2b" stroke="#1d2c42"/>
+    <text x="64" y="118" fill="#b7c4d8" font-size="12" font-weight="600">Project files</text>
+    <text x="64" y="138" fill="#73839d" font-size="11">and other grounds</text>
+    <g font-family="JetBrains Mono, monospace" font-size="10" fill="#53637b">
+      <rect x="64" y="158" width="150" height="18" rx="4" fill="#16253a"/>
+      <rect x="64" y="182" width="150" height="18" rx="4" fill="#16253a"/>
+      <rect x="64" y="206" width="150" height="18" rx="4" fill="#16253a"/>
+    </g>
+    <text x="64" y="284" fill="#53637b" font-size="11">untouched</text>
+
+    <rect x="278" y="88" width="444" height="230" rx="12" fill="#101b2b" stroke="#35d39b" stroke-dasharray="7 6"/>
+    <text x="300" y="118" fill="#35d39b" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">GROUND · ISOLATED DOCKER NETWORK</text>
+    <g font-family="JetBrains Mono, monospace" font-size="12" fill="#e9eff9">
+      <rect x="300" y="138" width="120" height="44" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="318" y="165">api</text><circle cx="402" cy="160" r="4" fill="#35d39b"/>
+      <rect x="432" y="138" width="120" height="44" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="450" y="165">db</text><circle cx="534" cy="160" r="4" fill="#35d39b"/>
+      <rect x="564" y="138" width="136" height="44" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="582" y="165">queue</text><circle cx="682" cy="160" r="4" fill="#35d39b"/>
+      <rect x="300" y="196" width="392" height="44" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="318" y="223">feature checks</text><circle cx="654" cy="218" r="4" fill="#f6ba4a"/>
+    </g>
+    <text x="300" y="276" fill="#73839d" font-size="11">containers talk over an internal network; tests can break them</text>
+
+    <g transform="translate(756 112)">
+      <rect width="160" height="150" rx="12" fill="#101b2b" stroke="#1d2c42"/>
+      <path d="M24 24l12 10 12-10" stroke="#4c9eff" stroke-width="2" fill="none"/>
+      <text x="16" y="62" fill="#e9eff9" font-size="13" font-weight="600">Feature / plan</text>
+      <text x="16" y="82" fill="#b7c4d8" font-size="11">runs the checks</text>
+      <text x="16" y="100" fill="#73839d" font-size="11">against this ground</text>
+      <text x="16" y="126" fill="#35d39b" font-size="11">safe to break</text>
+    </g>
+    <path d="M752 188 H726" stroke="#4c9eff" stroke-width="2" marker-end="url(#iso-arrow)"/>
+    <text x="742" y="176" fill="#73839d" font-family="JetBrains Mono, monospace" font-size="9">test</text>
+  </g>
+</svg>

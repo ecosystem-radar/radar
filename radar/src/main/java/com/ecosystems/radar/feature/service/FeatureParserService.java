@@ -1,0 +1,188 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.ecosystems.radar.feature.service;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.Feature;
+import com.ecosystems.radar.feature.model.Scenario;
+import com.ecosystems.radar.feature.model.Step;
+import org.springframework.stereotype.Component;
+
+/** Minimal Gherkin parser for Feature/Scenario/Given/When/Then/And/But. */
+@Component
+public class FeatureParserService {
+
+    private static final Pattern STEP = Pattern.compile(
+            "^(Given|When|Then|And|But)\\s+(.+)$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    public Feature parse(Path file) {
+        List<String> rawLines;
+        try {
+            rawLines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new TestFailureException("cannot read feature " + file + ": " + e.getMessage());
+        }
+
+        Map<String, String> aliases = new LinkedHashMap<>();
+        List<String> lines = new ArrayList<>();
+        int aliasIndent = -1;
+        for (String raw : rawLines) {
+            int indent = raw.length() - raw.stripLeading().length();
+            String line = raw.trim();
+            if (aliasIndent < 0 && line.equalsIgnoreCase("Aliases:")) {
+                aliasIndent = indent;
+                continue;
+            }
+            if (aliasIndent >= 0) {
+                if (line.isEmpty()) {
+                    aliasIndent = -1;
+                    continue;
+                }
+                boolean section = line.equalsIgnoreCase("Before every feature:")
+                        || line.equalsIgnoreCase("Background:")
+                        || line.startsWith("Scenario:")
+                        || line.startsWith("Feature:")
+                        || STEP.matcher(line).matches();
+                if (section) {
+                    aliasIndent = -1;
+                } else {
+                    if (indent >= aliasIndent) {
+                        int colon = line.indexOf(':');
+                        if (colon <= 0) {
+                            throw new TestFailureException("invalid alias in " + file + ": " + line);
+                        }
+                        String key = line.substring(0, colon).trim();
+                        String value = unquote(line.substring(colon + 1).trim());
+                        if (key.isEmpty() || value.isEmpty()) {
+                            throw new TestFailureException("invalid alias in " + file + ": " + line);
+                        }
+                        aliases.put(key, value);
+                        continue;
+                    }
+                    aliasIndent = -1;
+                }
+            }
+            lines.add(raw);
+        }
+        List<String> aliasNames = new ArrayList<>(aliases.keySet());
+        aliasNames.sort(Comparator.comparingInt(String::length).reversed());
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            for (String alias : aliasNames) {
+                line = line.replace("$" + alias, aliases.get(alias));
+            }
+            lines.set(i, line);
+        }
+
+        String featureName = file.getFileName().toString();
+        List<String> featureDescription = new ArrayList<>();
+        boolean inFeatureDescription = false;
+        List<Scenario> scenarios = new ArrayList<>();
+        String currentScenario = null;
+        List<Step> backgroundSteps = new ArrayList<>();
+        List<Step> currentSteps = new ArrayList<>();
+        int currentStepIndent = -1;
+        boolean inBackground = false;
+
+        for (String raw : lines) {
+            int indent = raw.length() - raw.stripLeading().length();
+            String line = raw.trim();
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("@")) {
+                continue;
+            }
+            if (line.startsWith("Feature:")) {
+                featureName = line.substring(line.indexOf(':') + 1).trim();
+                inFeatureDescription = true;
+                continue;
+            }
+            if (inFeatureDescription) {
+                if (line.startsWith("Before every feature:")
+                        || line.startsWith("Background:")
+                        || line.startsWith("Scenario:")
+                        || STEP.matcher(line).matches()) {
+                    inFeatureDescription = false;
+                } else {
+                    featureDescription.add(line);
+                    continue;
+                }
+            }
+            if (line.startsWith("Before every feature:")
+                    || line.startsWith("Background:")) {
+                if (currentScenario != null) {
+                    throw new TestFailureException(
+                            "background must be declared before scenarios in " + file);
+                }
+                inBackground = true;
+                currentSteps = backgroundSteps;
+                currentStepIndent = -1;
+                continue;
+            }
+            if (line.startsWith("Scenario:")) {
+                if (currentScenario != null) {
+                    scenarios.add(new Scenario(currentScenario, List.copyOf(currentSteps)));
+                }
+                currentScenario = line.substring(line.indexOf(':') + 1).trim();
+                currentSteps = new ArrayList<>(backgroundSteps);
+                currentStepIndent = -1;
+                inBackground = false;
+                continue;
+            }
+            if (!currentSteps.isEmpty() && currentStepIndent >= 0 && indent > currentStepIndent) {
+                Step previous = currentSteps.get(currentSteps.size() - 1);
+                previous.setText(previous.getText() + " " + line);
+                continue;
+            }
+            Matcher matcher = STEP.matcher(line);
+            if (matcher.matches()) {
+                if (currentScenario == null && !inBackground) {
+                    throw new TestFailureException("step outside a scenario in " + file + ": " + line);
+                }
+                currentSteps.add(new Step(matcher.group(1), matcher.group(2).trim()));
+                currentStepIndent = indent;
+            }
+        }
+        if (currentScenario != null) {
+            scenarios.add(new Scenario(currentScenario, List.copyOf(currentSteps)));
+        }
+        if (scenarios.isEmpty()) {
+            throw new TestFailureException("feature has no scenarios: " + file);
+        }
+        return new Feature(featureName, String.join(" ", featureDescription).trim(), List.copyOf(scenarios));
+    }
+    private static String unquote(String value) {
+        if (value.length() >= 2
+                && ((value.startsWith("'") && value.endsWith("'"))
+                || (value.startsWith("\"") && value.endsWith("\"")))) {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
+    }
+
+}

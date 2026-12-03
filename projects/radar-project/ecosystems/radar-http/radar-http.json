@@ -1,0 +1,15 @@
+{
+  "name": "radar-http",
+  "http-rest-servers": [
+    {
+      "name": "radar-http-server",
+      "type": "http-rest-server",
+      "calls": [
+        "http/get-user.json",
+        "http/create-user.json",
+        "http/update-user.json",
+        "http/delete-user.json"
+      ]
+    }
+  ]
+}

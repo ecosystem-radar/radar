@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/users",
+    "query": {
+      "id": "1"
+    },
+    "headers": {
+      "X-Test": "abc"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": "1",
+      "name": "Ada"
+    },
+    "headers": {
+      "X-Answer": "ok"
+    }
+  }
+}

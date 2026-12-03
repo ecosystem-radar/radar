@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/html; charset=utf-8"
+    },
+    "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <title>Radar Chromium</title>\n  </head>\n  <body>\n    <main id=\"app\">\n      <h1>Radar Chromium</h1>\n      <p>This page is rendered by the dedicated radar Chromium ecosystem.</p>\n    </main>\n  </body>\n</html>\n"
+  }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar · Add project</title>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/scenarios.css?v=20261130-createpath">
+</head>
+<body data-page="project-create">
+<svg class="icon-sprite" aria-hidden="true">
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z"/></symbol>
+  <symbol id="i-ecosystem-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3.2 9.2c2.8 1.1 5.8 1.7 8.8 1.7s6-.6 8.8-1.7"/><path d="M3.2 14.8c2.8-1.1 5.8-1.7 8.8-1.7s6 .6 8.8 1.7"/></symbol>
+  <symbol id="i-ground-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.3L5.3 18.2A2 2 0 0 0 7.1 21h9.8a2 2 0 0 0 1.8-2.8L14 9.3V3M7.6 15.8h8.8"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/ground.html" aria-label="Radar project"><span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></a>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <a class="nav-item" href="/scan-plans.html"><svg class="icon"><use href="#i-play"/></svg><span>Scan plans</span></a>
+      <a class="nav-item" href="/ecosystems.html"><svg class="icon"><use href="#i-ecosystem-globe"/></svg><span>Ecosystems</span></a>
+      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-ground-flask"/></svg><span>Ground</span></a>
+      <a class="nav-item" href="/features.html"><svg class="icon"><use href="#i-terminal"/></svg><span>Features</span></a>
+      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Eco units library</span></a>
+      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-layers"/></svg><span>Steps library</span></a>
+      <a class="nav-item" href="/projects.html"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span></a>
+      <a class="nav-item" href="/chat-console.html"><svg class="icon"><use href="#i-chat"/></svg><span>AI console</span></a>
+      <a class="nav-item" href="/faq.html"><svg class="icon"><use href="#i-terminal"/></svg><span>F.A.Q.</span></a>
+      <a class="nav-item" href="/settings.html"><svg class="icon"><use href="#i-terminal"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/projects.html">Projects</a><span class="crumb-sep">/</span><strong>Add</strong></div></header>
+    <div class="content">
+      <section class="hero project-hero">
+        <div class="hero-copy">
+          <div class="eyebrow accent">PROJECTS <span class="eyebrow-divider">/</span> ADD</div>
+          <h1>Attach a local project</h1>
+          <p>Projects are attached from the terminal with the Python CLI. It mounts the folder, creates the symlink in Radar's projects folder, and the backend verifies it before saving the project.</p>
+        </div>
+      </section>
+
+      <section class="panel cli-instructions-panel">
+        <div class="eyebrow">ATTACH COMMAND</div>
+        <pre class="cli-code">./start-cli.sh project attach ~/projects/my-project</pre>
+        <p class="settings-copy">The CLI asks for your Radar account email. Project name defaults to the folder name.</p>
+
+        <div class="eyebrow cli-instructions-gap">WHAT IT DOES</div>
+        <ol class="cli-instructions-list">
+          <li>Logs in with your Radar account email.</li>
+          <li>Adds the bind mount to <code>docker-compose.override.yml</code> and recreates core-facade, ecosystem, tests and docker-console.</li>
+          <li>Creates a fresh symlink under <code>&lt;repo&gt;/projects</code> pointing at <code>/attached-projects/&lt;name&gt;</code>.</li>
+          <li>The backend verifies the symlink and saves the project with its integration.</li>
+        </ol>
+
+        <div class="eyebrow cli-instructions-gap">DETACH COMMAND</div>
+        <pre class="cli-code">./start-cli.sh project detach my-project</pre>
+        <p class="settings-copy">Removes the local project from Radar and deletes its symlink.</p>
+
+        <div class="actions-row"><a class="btn btn-ghost" href="/projects.html">Back to projects</a></div>
+      </section>
+    </div>
+
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>local project setup</span><span class="footer-spacer"></span><span class="mono">projects</span></footer>
+  </main>
+</div>
+<script src="/auth.js?v=20261130-defaultproject2" defer></script>
+</body>
+</html>

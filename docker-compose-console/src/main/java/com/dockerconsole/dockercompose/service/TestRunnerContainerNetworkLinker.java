@@ -1,0 +1,91 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.dockerconsole.dockercompose.service;
+
+import com.dockerconsole.config.DockerConsoleProperties;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+/**
+ * Best-effort link between the radar test runner and a freshly started ground
+ * network. The frontend runs database/Kafka scenarios without shell access, so
+ * the runner must be able to resolve ground service names.
+ */
+@Component
+public class TestRunnerContainerNetworkLinker {
+
+    private static final Logger log = LoggerFactory.getLogger(TestRunnerContainerNetworkLinker.class);
+    private static final long TIMEOUT_SECONDS = 20;
+
+    private final DockerConsoleProperties properties;
+
+    public TestRunnerContainerNetworkLinker(DockerConsoleProperties properties) {
+        this.properties = properties;
+    }
+
+    public void attach(String ecosystem) {
+        String container = properties.getTestRunnerContainer();
+        if (container == null || container.isBlank()) {
+            return;
+        }
+        String network = ecosystem + "-ground_default";
+        Path outputFile = null;
+        try {
+            outputFile = Files.createTempFile("test-runner-link-", ".log");
+            Process process = new ProcessBuilder(
+                    List.of("docker", "network", "connect", network, container))
+                    .redirectErrorStream(true)
+                    .redirectOutput(outputFile.toFile())
+                    .start();
+            boolean finished = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            if (!finished) {
+                process.destroyForcibly();
+                process.waitFor();
+                log.warn("timed out linking {} to {}", container, network);
+                return;
+            }
+            String output = Files.readString(outputFile, StandardCharsets.UTF_8).trim();
+            if (process.exitValue() == 0) {
+                log.info("Linked test runner {} to ground network {}", container, network);
+            } else if (output.toLowerCase().contains("already exists")) {
+                log.info("Test runner {} is already linked to {}", container, network);
+            } else {
+                log.warn("Could not link test runner {} to {}: {}", container, network, output);
+            }
+        } catch (IOException e) {
+            log.warn("Could not link test runner {} to {}: {}", container, network, e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("Interrupted while linking test runner {}", container);
+        } finally {
+            if (outputFile != null) {
+                try {
+                    Files.deleteIfExists(outputFile);
+                } catch (IOException ignored) {
+                    // best effort
+                }
+            }
+        }
+    }
+}

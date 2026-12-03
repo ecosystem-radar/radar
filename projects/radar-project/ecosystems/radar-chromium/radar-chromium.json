@@ -1,0 +1,19 @@
+{
+  "name": "radar-chromium",
+  "http-rest-servers": [
+    {
+      "name": "radar-page-server",
+      "type": "http-rest-server",
+      "calls": [
+        "http/page.json"
+      ]
+    }
+  ],
+  "chromium-browsers": [
+    {
+      "name": "browser",
+      "type": "chromium-browser",
+      "port": 9222
+    }
+  ]
+}

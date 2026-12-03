@@ -1,0 +1,94 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+[hidden] { display: none !important; }
+.plan-tabs { display: flex; align-items: center; gap: 4px; margin: 0 0 14px; border-bottom: 1px solid var(--line-soft); }
+.plan-tab { height: 34px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+.plan-tab:hover { color: var(--text-2); }
+.plan-tab.active { color: #ffb454; border-bottom-color: #ffb454; }
+.plans-list-panel { padding-bottom: 8px; background: transparent; border: 0; box-shadow: none; }
+.plans-search { display: flex; align-items: center; gap: 8px; max-width: 1000px; margin: 15px 20px 12px; padding: 0 11px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: rgba(4, 9, 16, .35); }
+.plans-search .icon { width: 13px; height: 13px; color: var(--muted-2); }
+.plans-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 11px; }
+.plans-search input::placeholder { color: var(--muted-2); }
+.plans-table-wrap { max-width: 1000px; margin: 0 20px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: auto; }
+.plans-table { width: 100%; border-collapse: collapse; }
+.plans-table th { padding: 12px 13px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: .08em; text-align: left; text-transform: uppercase; border-bottom: 1px solid var(--line-soft); }
+.plans-table td { padding: 13px; border-bottom: 1px solid var(--line-soft); color: var(--muted); font-family: var(--mono); font-size: 10px; vertical-align: middle; }
+.plans-table tbody tr { cursor: pointer; transition: background .15s ease; }
+.plans-table tbody tr:hover { background: rgba(76, 158, 255, .055); }
+.plans-table tbody tr:last-child td { border-bottom: 0; }
+.plan-row-title { display: flex; align-items: center; gap: 7px; }
+.plan-row-icon { display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; color: var(--blue); background: rgba(76, 158, 255, .08); border: 1px solid rgba(76, 158, 255, .14); }
+.plan-row-icon .icon { width: 14px; height: 14px; }
+.plan-row-name { color: var(--text-2); font-family: var(--sans); font-size: 11.5px; font-weight: 600; }
+.plan-ecosystems { display: flex; flex-wrap: wrap; gap: 5px; }
+.plan-ecosystem { display: inline-flex; align-items: center; padding: 4px 7px; border: 1px solid var(--line-soft); border-radius: 5px; color: var(--text-2); background: rgba(4, 9, 16, .28); font-family: var(--mono); font-size: 8px; }
+.plan-row-arrow { width: 38px; color: var(--muted-2); text-align: right; }
+.plan-row-arrow .icon { width: 12px; height: 12px; }
+.plan-row-arrow:hover { color: var(--blue); }
+
+.plan-detail-panel { padding-bottom: 18px; }
+.plan-detail-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; }
+.plan-back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 9px; cursor: pointer; padding: 0; }
+.plan-back:hover { color: var(--text-2); }
+.plan-back .icon { width: 12px; height: 12px; transform: rotate(180deg); }
+.plan-detail-head { padding: 10px 20px 0; }
+.plan-detail-head h2 { margin: 5px 0 6px; color: #f1f6ff; font-size: 22px; letter-spacing: -.035em; }
+.plan-detail-head p { margin: 0; max-width: 760px; color: #ffffff; font-size: 10.5px; line-height: 1.6; }
+.plan-meta-line { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 16px 20px 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); color: var(--muted); font-family: var(--mono); font-size: 8.5px; }
+.plan-meta-line b { color: var(--text-2); font-weight: 500; }
+.plan-meta-status { margin-left: auto; }
+.plan-meta-status.PASSED { color: var(--green); }
+.plan-meta-status.FAILED { color: var(--red); }
+.plan-meta-status.RUNNING { color: var(--blue); }
+.plan-meta-status.idle, .plan-meta-status.ready { color: var(--muted-2); }
+.plan-detail-panel .progress-track { margin: 0 20px 18px; }
+.plan-current { margin: 8px 20px 14px; min-height: 18px; color: var(--muted); font-size: 9.5px; }
+.plan-list { padding: 0 20px 12px; display: flex; flex-direction: column; gap: 8px; }
+.plan-feature { border: 1px solid var(--line-soft); border-radius: 9px; background: rgba(4, 9, 16, .2); overflow: hidden; }
+.plan-feature-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.plan-feature-index { width: 22px; color: #51637d; font-family: var(--mono); font-size: 9px; }
+.plan-feature-copy { min-width: 0; flex: 1; }
+.plan-feature-copy strong { display: block; color: var(--text-2); font-family: var(--mono); font-size: 10px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-feature-copy small { display: block; margin-top: 3px; color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; }
+.plan-feature-status { font-family: var(--mono); font-size: 8px; font-weight: 700; letter-spacing: .06em; }
+.plan-feature-status.PASSED { color: var(--green); }
+.plan-feature-status.FAILED { color: var(--red); }
+.plan-feature-status.RUNNING { color: var(--blue); }
+.plan-feature-status.READY { color: var(--muted-2); }
+.plan-scenarios { border-top: 1px solid var(--line-soft); padding: 8px 12px 10px 44px; display: flex; flex-direction: column; gap: 4px; }
+.plan-scenario { display: flex; gap: 8px; color: var(--muted); font-size: 9.5px; }
+.plan-scenario span:first-child { width: 55px; flex: 0 0 auto; font-family: var(--mono); font-size: 8px; font-weight: 700; }
+.plan-scenario.PASSED span:first-child { color: var(--green); }
+.plan-scenario.FAILED span:first-child { color: var(--red); }
+.plan-error { margin: 8px 12px 10px 44px; color: var(--red); font-family: var(--mono); font-size: 9px; line-height: 1.5; }
+.plan-actions { display: flex; justify-content: flex-end; margin-top: 40px; padding: 0 20px 18px; }
+.plan-actions #editPlanBtn { margin-right: 10px; }
+@media (max-width: 760px) {
+  .plan-meta-line { gap: 10px; }
+  .plan-meta-status { margin-left: 0; }
+}
+
+.plans-list-panel .panel-head h2 { margin: 0; color: #f1f6ff; font-size: 26px; font-weight: 700; letter-spacing: -.04em; }
+
+.plan-feature { cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.plan-feature:hover { border-color: rgba(76, 158, 255, .32); background: rgba(76, 158, 255, .055); }
+.plan-feature:hover .plan-feature-copy strong { color: #f2f7ff; }
+.plan-feature:focus-visible { outline: 1px solid rgba(76, 158, 255, .6); outline-offset: 2px; }
+.plan-feature-copy small { display: block; margin-top: 3px; color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; line-height: 1.45; }
+
+#detailDescription { margin-bottom: 20px; }

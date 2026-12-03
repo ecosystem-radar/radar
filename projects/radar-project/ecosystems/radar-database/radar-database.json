@@ -1,0 +1,12 @@
+{
+  "name": "radar-database",
+  "databases": [
+    {
+      "name": "radar-database-db",
+      "type": "postgresql-database",
+      "database": "radar_database",
+      "username": "radar",
+      "password": "radar"
+    }
+  ]
+}

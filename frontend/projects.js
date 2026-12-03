@@ -1,0 +1,91 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  let projects = [];
+  let pending = null;
+
+  async function load() {
+    $('projectsError').hidden = true;
+    try {
+      const response = await fetch('/api/projects');
+      if (response.status === 401) {
+        $('projectsList').innerHTML = '<div class="empty-inline">Login to see projects.</div>';
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      projects = await response.json();
+      render();
+    } catch (error) {
+      $('projectsError').hidden = false;
+      $('projectsError').textContent = error.message;
+    }
+  }
+
+  function render() {
+    $('projectCount').textContent = `${projects.length} project${projects.length === 1 ? '' : 's'}`;
+    if (!projects.length) {
+      $('projectsList').innerHTML = '<div class="empty-inline">No projects yet. Add your first project.</div>';
+      return;
+    }
+    $('projectsList').innerHTML = projects.map((project) => `
+      <article class="project-row">
+        <div class="project-main"><div class="project-icon"><svg class="icon"><use href="#i-grid"/></svg></div><div><strong>${escapeHtml(project.projectId || project.name)}</strong><small>${escapeHtml(project.integrationType || 'not configured')}</small></div></div>
+        <div class="project-stats"><span><b>${project.ecosystems ?? 0}</b> ecosystems</span><span><b>${project.plans ?? 0}</b> plans</span><span><b>${project.features ?? 0}</b> features</span></div>
+        ${project.builtIn ? '<span class="project-builtin">built-in</span>' : `<button class="project-delete" type="button" data-project="${project.id}" data-name="${escapeHtml(project.name)}" title="Remove project"><svg class="icon"><use href="#i-minus"/></svg></button>`}
+      </article>`).join('');
+    document.querySelectorAll('.project-delete').forEach((button) => {
+      button.addEventListener('click', () => {
+        pending = { id: button.dataset.project, name: button.dataset.name };
+        $('removeProjectName').textContent = pending.name;
+        $('removeProjectError').hidden = true;
+        $('removeProjectDialog').showModal();
+      });
+    });
+  }
+
+  async function remove() {
+    if (!pending) return;
+    const confirm = $('removeProjectConfirm');
+    confirm.disabled = true;
+    $('removeProjectError').hidden = true;
+    try {
+      const response = await fetch(`/api/projects/${encodeURIComponent(pending.id)}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      $('removeProjectDialog').close();
+      pending = null;
+      await load();
+    } catch (error) {
+      $('removeProjectError').hidden = false;
+      $('removeProjectError').textContent = error.message;
+    } finally {
+      confirm.disabled = false;
+    }
+  }
+
+  $('removeProjectCancel')?.addEventListener('click', () => $('removeProjectDialog').close());
+  $('removeProjectConfirm')?.addEventListener('click', remove);
+  $('removeProjectDialog')?.addEventListener('click', (event) => {
+    if (event.target === $('removeProjectDialog')) $('removeProjectDialog').close();
+  });
+  load();
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  }
+})();

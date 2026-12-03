@@ -1,0 +1,196 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The compose project, every service, container and image is radar-prefixed so
+# this stack can run next to other local stacks without clashing.
+name: radar
+
+services:
+  radar_db:
+    # Standard PostgreSQL; no vector extension is used by this project.
+    image: postgres:17
+    container_name: radar_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: radar
+      POSTGRES_DB: radar
+    ports:
+      # Exposed so host-side tools (psql, DBeaver) can reach it. Host port 5434
+      # avoids clashing with a local Postgres on 5432.
+      - "5434:5432"
+    volumes:
+      - ./dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  radar_agent_server:
+    # Live multi-agent server for ecosystem creation and editing (SSE).
+    build: ../ai
+    image: radar_ai:local
+    container_name: radar_agent_server
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ../ai/agent_server.py:/app/agent_server.py:ro
+      - ../ai/integrations:/app/integrations:ro
+      - ../ai/factory:/app/factory:ro
+      - ../ai/mcpserver:/app/mcpserver:ro
+    environment:
+      AGENT_SERVER_PORT: "8096"
+      # LangGraph checkpoints (per chat session) live in the shared Postgres.
+      POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
+      ECOSYSTEM_API_URL: http://radar-ecosystem:8080
+      DOCKER_CONSOLE_API_URL: http://radar-docker-console:8080
+      RADAR_PROJECT_ID: radar-project
+    depends_on:
+      radar_db:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - radar-agent-server
+    command: python agent_server.py
+
+  radar_mcp_server:
+    # MCP server exposing the factory over streamable HTTP (/mcp).
+    build: ../ai
+    image: radar_ai:local
+    container_name: radar_mcp_server
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ../ai/integrations:/app/integrations:ro
+      - ../ai/factory:/app/factory:ro
+      - ../ai/mcpserver:/app/mcpserver:ro
+    environment:
+      POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
+      ECOSYSTEM_API_URL: http://radar-ecosystem:8080
+      DOCKER_CONSOLE_API_URL: http://radar-docker-console:8080
+      RADAR_PROJECT_ID: radar-project
+    ports:
+      - "8097:8097"
+    depends_on:
+      radar_db:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - radar-mcp-server
+    command: python -m mcpserver.server
+
+  radar_core_facade:
+    # Spring Boot service built from the sibling Gradle project.
+    build: ../core-facade
+    image: radar_core_facade:local
+    container_name: radar_core_facade
+    restart: unless-stopped
+    environment:
+      # Inside the compose network Postgres is reachable as "radar_db".
+      SPRING_DATASOURCE_URL: jdbc:postgresql://radar_db:5432/radar
+      SPRING_DATASOURCE_USERNAME: radar
+      SPRING_DATASOURCE_PASSWORD: radar
+      PROJECTS_DIRECTORY: /projects
+    volumes:
+      - ../projects:/projects
+    ports:
+      # GraphQL: http://localhost:8090/graphql, GraphiQL: /graphiql
+      - "8090:8080"
+    depends_on:
+      radar_db:
+        condition: service_healthy
+
+  radar_frontend:
+    # Static chat UI. /api is proxied to core-facade so the browser stays same-origin.
+    image: nginx:1.27-alpine
+    container_name: radar_frontend
+    restart: unless-stopped
+    ports:
+      - "8092:80"
+    volumes:
+      - ../frontend:/usr/share/nginx/html:ro
+      - ./frontend-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - radar_core_facade
+
+  radar_ecosystem:
+    # Generates grounds from ecosystem JSON; no Docker access.
+    build: ../ecosystem
+    image: radar_ecosystem:local
+    container_name: radar_ecosystem
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - radar-ecosystem
+    environment:
+      ECOSYSTEM_ECOSYSTEMS_DIRECTORY: /projects
+      ECOSYSTEM_GROUND_DIRECTORY: /ground
+      ECOSYSTEM_UNITS_DIRECTORY: /units
+    volumes:
+      - ../projects:/projects
+      - ./ground:/ground
+      - ../ecosystem/src/main/resources/ecosystems/units:/units:ro
+    ports:
+      - "8093:8080"
+
+  radar_docker_console:
+    networks:
+      default:
+        aliases:
+          - radar-docker-console
+    # Standalone Docker control plane: start/stop/status/logs for generated grounds.
+    build:
+      context: ..
+      dockerfile: docker-compose-console/Dockerfile
+    image: radar_docker_console:local
+    container_name: radar_docker_console
+    restart: unless-stopped
+    environment:
+      GROUND_DIRECTORY: /ground
+      TEST_RUNNER_CONTAINER: radar_tests
+      ECOSYSTEM_ECOSYSTEMS_DIRECTORY: /projects
+    volumes:
+      - ./ground:/ground
+      - ../projects:/projects
+      # Privileged: the console runs docker compose against the host daemon.
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "8095:8080"
+
+  radar_tests:
+    # Cucumber-style GraphQL feature runner. WebFlux API on 8094.
+    build: ../radar
+    image: radar_tests:local
+    container_name: radar_tests
+    restart: unless-stopped
+    environment:
+      TESTS_DIRECTORY: /tests
+      PROJECTS_DIRECTORY: /projects
+      GROUND_DIRECTORY: /ground
+      GRAPHQL_URL: http://host.docker.internal:24000/
+      RADAR_GRAPHQL_TIMEOUT_SECONDS: 30
+      ECOSYSTEM_URL: http://radar-ecosystem:8080
+      DOCKER_CONSOLE_URL: http://radar-docker-console:8080
+      PLAN_START_TIMEOUT_SECONDS: 600
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../projects:/projects
+      - ./ground:/ground:ro
+    ports:
+      - "8094:8080"

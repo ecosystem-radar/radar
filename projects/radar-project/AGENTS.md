@@ -1,0 +1,120 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+# radar-project — AGENTS.md
+
+Source data for ecosystems and radar feature tests.
+
+## Layout
+
+```text
+projects/radar-project/
+├── ecosystems/
+│   ├── radar-database/
+│   ├── radar-graphql/
+│   │   └── resources/graphql/
+│   ├── radar-http/
+│   │   └── resources/http/
+│   └── radar-selftesting/       # combined ground                  (optional per-ecosystem files)
+└── tests/
+    ├── features/
+    │   └── radar/
+    │       ├── database.feature
+    │       ├── graphq.feature
+    │       └── http.feature
+    ├── plans/
+    │   └── radar/radar-full-testing.yaml
+    └── resources/
+        └── radar/
+            ├── db/
+            │   ├── radar-db-connection.yaml
+            │   ├── insert_and_read/
+            │   ├── find_like/
+            │   ├── query_count/
+            │   ├── query_any_order/
+            │   └── query_ordered/
+            ├── graphql/
+            │   ├── get-user/{query.graphql,variables.json}
+            │   ├── create-user/{query.graphql,variables.json}
+            │   └── hello/{query.graphql,variables.json}
+            └── http/
+                ├── get-user/parameters.json
+                ├── create-user/body.json
+                ├── update-user/body.json
+                └── delete-user/parameters.json
+```
+
+## Ecosystem JSON
+
+An ecosystem is a dynamic JSON document. Array section names become unit tags.
+Every unit needs a `type`; supported types include:
+
+```text
+docker-service
+postgresql-database
+kafka
+router
+```
+
+`radar-database` contains only the database; `radar-graphql` contains the mock
+GraphQL server and router; `radar-http` contains only the mock HTTP server.
+`radar-chromium` contains a raw-HTML HTTP page server and a headless Chromium
+browser unit for browser-rendering checks.
+`radar-selftesting` is the combined all-in-one ground.
+```
+
+## Feature tests
+
+- English Gherkin only; keep physical step lines ≤120 characters and split long
+  steps across deeper-indented continuation lines.
+- Add an `Aliases:` block after the `Feature:` description for repeated long
+  resource paths and use `$alias` in steps; aliases are expanded before parsing.
+- Features under `tests/features/**`.
+- `Before every feature:` (or `Background:`) steps run before each scenario.
+- Scenario-specific resources live in their own folder under
+  `tests/resources/radar/db/`.
+- Database connection YAML paths are relative to `tests/resources`.
+- Step definitions live in `radar/src/main/resources/scansteps`.
+- The self-testing feature inserts a row and reads it back:
+
+```text
+tests/features/radar/database.feature
+```
+
+## Ground generation
+
+Ecosystem definitions are read by `radar_ecosystem`; generated files go to
+`docker/ground/<ecosystem>` and are disposable. Do not edit generated ground
+files here.
+
+## Gotchas
+
+- The Postgres facility creates `self_testing` on first database initialization.
+- Feature plans switch between `radar-database`, `radar-graphql`, `radar-http`,
+  `radar-kafka` and `radar-chromium`.
+- GraphQL query fixtures contain `query`, `variables` and `response` in one JSON file.
+- HTTP call fixtures contain request matching and response in one JSON file.
+- Plan files live under `tests/plans/<area>/*.yaml`; each plan has a name,
+  description, and feature/ecosystem pairs.
+- Use the dedicated ecosystem for each feature when running a plan.
+
+## Kafka and JSON/XML assertions
+
+`tests/features/radar/kafka.feature` uses the `radar-kafka` ground and the
+`radar/kafka/message.json` resource. JSON and XML assertion steps live in the
+`json` and `xml` scan-step groups; `assertions.feature` exercises both with
+fixture resources, and the GraphQL feature uses the general JSON assertions over
+its response body.

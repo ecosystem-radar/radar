@@ -1,0 +1,46 @@
+{
+  "name": "radar-selftesting",
+  "databases": [
+    {
+      "name": "radar-database-db",
+      "type": "postgresql-database",
+      "database": "radar_database",
+      "username": "radar",
+      "password": "radar"
+    }
+  ],
+  "graphql-servers": [
+    {
+      "name": "radar-graphql-server",
+      "type": "graphql-server",
+      "schema": "graphql/schema.graphql",
+      "queries": [
+        "graphql/user.json",
+        "graphql/create-user.json",
+        "graphql/hello.json"
+      ]
+    }
+  ],
+  "routers": [
+    {
+      "name": "radar-graphql-router",
+      "type": "router",
+      "services": [
+        "radar-graphql-server"
+      ],
+      "port": 24000
+    }
+  ],
+  "http-rest-servers": [
+    {
+      "name": "radar-http-server",
+      "type": "http-rest-server",
+      "calls": [
+        "http/get-user.json",
+        "http/create-user.json",
+        "http/update-user.json",
+        "http/delete-user.json"
+      ]
+    }
+  ]
+}

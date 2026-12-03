@@ -1,0 +1,212 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+# ecosystem — AGENTS.md
+
+Renders ecosystem JSON and unit templates into Docker Compose ground directories.
+It does **not** start or stop Docker; that belongs to docker-compose-console.
+
+## Role
+
+- Spring Boot 3.5 Spring MVC service (`radar_ecosystem`, host 8093).
+- Reads ecosystem JSON from every `projects/<project>/ecosystems` directory and returns `projectId`.
+- Copies unit templates from `ecosystem/src/main/resources/ecosystems/units`.
+- Writes generated files to `docker/ground/<ecosystem>`.
+- No Docker socket, database or Redis.
+
+## Endpoints
+
+```text
+GET  /api/ecosystems
+GET  /api/ecosystems/{ecosystem}/definition
+GET  /api/ecosystems/{ecosystem}/resources     resource map (path, size, kind, editable)
+GET  /api/ecosystems/{ecosystem}/resource?path= one resource; content only when editable
+POST /api/ecosystems/{ecosystem}/resources     save a resource (editor and engineer)
+POST /api/ecosystems/{ecosystem}/createGround
+GET  /api/grounds
+```
+
+There is intentionally no start/stop/status/log endpoint here.
+
+## Unit model
+
+Each unit has a type, model, service, definition and Docker Compose renderer.
+Current unit types:
+
+```text
+docker-service
+postgresql-database
+kafka
+router
+http-rest-server
+chromium-browser
+```
+
+Per-unit code lives under:
+
+```text
+src/main/java/com/ecosystems/units/unit/<unit>/
+  model/
+  service/
+  ground/docker/
+```
+
+Per-unit descriptions/templates:
+
+```text
+src/main/resources/ecosystems/units/<type>/
+```
+
+`EcosystemUnitDefinition` exposes both `getDockerComposeRenderService()` and
+`getUnitDockerComposeDefinitionService()`.
+
+### GraphQL server unit
+
+`type: graphql-server` runs a fixture-backed GraphQL server. JSON fields:
+
+```json
+{
+  "name": "my-graphql",
+  "type": "graphql-server",
+  "schema": "graphql/schema.graphql",
+  "queries": ["graphql/get-user.json", "graphql/create-user.json"],
+  "port": 24000
+}
+```
+
+- `schema` and `queries` are relative to the ecosystem's `resources/`.
+- Schema and query fixtures are mounted read-only at `/config` by Compose; they
+  are deliberately not baked into the Docker image.
+- Each query fixture is one JSON file containing `query`, optional `variables`,
+  and `response`. The response is returned when the operation name and variables
+  match.
+- The server exposes `POST /graphql`, `GET /schema`, and `GET /health`.
+- `_service { sdl }` returns the schema for Apollo Router composition.
+- Router services may reference the unit by name.
+
+### Chromium browser unit
+
+`type: chromium-browser` starts a headless Chromium container with the Chrome
+DevTools Protocol exposed through nginx on port 9222. The unit has its own
+Dockerfile at `ecosystem/src/main/resources/ecosystems/units/chromium-browser/`
+and accepts `name` and optional `port` (default 9222).
+
+The browser is controlled by radar's own CDP client, not Selenium or WebDriver.
+See `radar/AGENTS.md` for the Chromium steps.
+
+### Ecosystem resource files
+
+`POST /api/ecosystems/{ecosystem}/resources` writes a resource under
+`projects/<project>/ecosystems/<ecosystem>/resources`. Body:
+
+```json
+{"path": "http/greeting.json", "content": "{...}"}
+```
+
+Use it for HTTP REST call fixtures and other ecosystem resource files that
+cannot be represented inside the ecosystem JSON.
+
+### HTTP REST server unit
+
+`type: http-rest-server` runs a fixture-backed HTTP server. A fixture response
+body may be a JSON object or a raw string; use a `Content-Type` header for HTML
+or other non-JSON pages. JSON fields:
+
+```json
+{
+  "name": "my-http",
+  "type": "http-rest-server",
+  "calls": ["http/get-user.json", "http/create-user.json"]
+}
+```
+
+- `calls` paths are relative to the ecosystem's `resources/`.
+- Each call file contains a `request` matcher (`method`, `path`, optional
+  `query`, optional `headers`, optional JSON `body`) and a `response` with
+  `status`, optional `headers`, and optional JSON `body`.
+- Call files are mounted read-only at `/config/calls`; only `server.py` is baked
+  into the image.
+- The server listens on container port `80`; no port is needed in its URL.
+- The server exposes any method matching a fixture, plus `GET /health`.
+
+## Ground rendering
+
+`GroundService`:
+
+1. Loads the ecosystem via `EcosystemService`.
+2. Iterates units and asks each renderer for a compose part and files.
+3. Writes `docker-compose.yml` with project name `<eco>-ground`.
+4. Adds labels `radar.unit.type`, `radar.unit.name`,
+   `radar.unit.healthchecked`.
+
+Generated ground is disposable output; never edit it as source.
+
+## Test ecosystem
+
+`projects/radar-project/ecosystems/radar-selftesting` defines a PostgreSQL unit. Its
+facility Dockerfile initializes the `self_testing` table.
+
+## Build
+
+```bash
+./gradlew :ecosystem:compileJava
+docker build -t radar_ecosystem:local ecosystem
+```
+
+Root project dependency: docker-compose-console depends on this project.
+
+## Gotchas
+
+- Unit files are mounted at `/units`; changing them does not require an image
+  rebuild for the running service.
+- Ecosystem JSON is mounted from `projects/radar-project/ecosystems`; changing it does not
+  require an ecosystem rebuild.
+- Start/stop/status/logs are handled by docker-compose-console.
+- No test suite.
+
+## Source editor API
+
+`GET /api/ecosystems/{ecosystem}/source` reads the raw ecosystem JSON.
+`PUT /api/ecosystems/{ecosystem}/source` validates JSON and writes it back.
+`POST /api/ecosystems/source` creates a new ecosystem; `DELETE /api/ecosystems/source?ecosystem=...`
+removes its directory. Query source/save endpoints support nested ecosystem identifiers. The
+ecosystems mount must remain writable for editor saves.
+
+## Java conventions (mandatory)
+
+- Do not use Java `record` types. Use Lombok `@Data` classes instead.
+- CRUD request classes live in the slice `model` package, for example
+  `CreateRequest` and `UpdateRequest`. Do not use DTOs as request bodies.
+- Map models to DTOs and DTOs/request models to models with MapStruct
+  (`org.mapstruct`, `componentModel = "spring"`). Do not hand-write mapping
+  code or use Jackson `ObjectMapper` for this.
+- Services accept CRUD request models (`CreateRequest`, `UpdateRequest`) and map
+  them to models with MapStruct. Services return models and must not depend on
+  DTO classes.
+- Persistence entities are `*Entity` classes in an `entity` package. Domain models
+  in `model` are plain `@Data` classes and must not contain JPA annotations.
+- Use named MapStruct methods: `fromModelToDto`, `fromCreateRequestToModel`,
+  `fromUpdateRequestToModel`, `fromModelToEntity`, `fromEntityToModel`, and
+  `updateEntityFromModel`.
+- Create flow: request → model → entity → save → entity → model → controller DTO.
+- Update flow: load entity; request → model; update the loaded entity from the
+  model; save; entity → model. Do not copy fields manually.
+- Controllers convert models to DTOs only. Do not map request models to entities
+  in controllers.
+- Call MapStruct methods directly in controllers, for example
+  `mapper.fromModelToDto(model)`. Do not add private `toDto` wrapper methods.
+- Do not use Project Reactor. No `Mono`, `Flux`, `Mono.fromCallable`,
+  `subscribeOn`, `Schedulers`, or Spring MVC endpoints. Use blocking Spring MVC.

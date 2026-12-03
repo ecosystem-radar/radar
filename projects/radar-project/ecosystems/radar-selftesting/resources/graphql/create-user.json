@@ -1,0 +1,15 @@
+{
+  "query": "mutation CreateUser($name: String!) { createUser(name: $name) { id name age } }",
+  "variables": {
+    "name": "Ada"
+  },
+  "response": {
+    "data": {
+      "createUser": {
+        "id": "2",
+        "name": "Ada",
+        "age": 42
+      }
+    }
+  }
+}

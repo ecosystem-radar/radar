@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/users",
+    "body": {
+      "name": "Ada"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "id": "2",
+      "name": "Ada"
+    }
+  }
+}

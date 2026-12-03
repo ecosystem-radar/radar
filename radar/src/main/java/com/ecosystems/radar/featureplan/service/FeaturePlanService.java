@@ -1,0 +1,95 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.ecosystems.radar.featureplan.service;
+
+import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.TestStatus;
+import com.ecosystems.radar.feature.service.TestFeatureService;
+import com.ecosystems.radar.featureplan.model.FeaturePlan;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanResult;
+import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class FeaturePlanService {
+
+    private final FeaturePlanRepository repository;
+    private final TestFeatureService features;
+    private final GroundLifecycleClient grounds;
+
+    public FeaturePlanResult run(String planPath) {
+        return run(planPath, new FeaturePlanListener() {
+        });
+    }
+
+    public FeaturePlanResult run(String planPath, FeaturePlanListener listener) {
+        FeaturePlan plan = repository.load(planPath);
+        listener.planStarted(plan);
+        long planStart = System.nanoTime();
+        List<FeaturePlanItemResult> results = new ArrayList<>();
+        boolean anyFailed = false;
+
+        int index = 0;
+        for (FeaturePlanItem item : plan.getFeatures()) {
+            listener.featureStarted(index, item);
+            long itemStart = System.nanoTime();
+            String status;
+            String error = null;
+            FeatureResult featureResult = null;
+            try {
+                grounds.prepare(item.getEcosystem());
+                featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
+                status = featureResult.getStatus();
+                if (TestStatus.FAILED.equals(status)) {
+                    anyFailed = true;
+                }
+            } catch (RuntimeException e) {
+                status = TestStatus.FAILED;
+                error = e.getMessage();
+                anyFailed = true;
+                grounds.reset();
+            }
+            FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
+                    item.getFeature(),
+                    item.getEcosystem(),
+                    status,
+                    elapsedMillis(itemStart),
+                    featureResult,
+                    error);
+            listener.featureFinished(index, itemResult);
+            results.add(itemResult);
+            index++;
+        }
+
+        return new FeaturePlanResult(
+                plan.getName(),
+                anyFailed ? TestStatus.FAILED : TestStatus.PASSED,
+                elapsedMillis(planStart),
+                List.copyOf(results));
+    }
+
+    private static long elapsedMillis(long start) {
+        return (System.nanoTime() - start) / 1_000_000L;
+    }
+}

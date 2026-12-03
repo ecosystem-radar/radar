@@ -1,0 +1,23 @@
+{
+  "name": "radar-graphql",
+  "graphql-servers": [
+    {
+      "name": "radar-graphql-server",
+      "type": "graphql-server",
+      "schema": "graphql/schema.graphql",
+      "queries": [
+        "graphql/user.json",
+        "graphql/create-user.json",
+        "graphql/hello.json"
+      ]
+    }
+  ],
+  "routers": [
+    {
+      "name": "radar-graphql-router",
+      "type": "router",
+      "services": ["radar-graphql-server"],
+      "port": 24000
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" aria-label="One ecosystem definition launches several services in one ground">
+  <defs>
+    <marker id="svc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4c9eff"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <rect x="20" y="40" width="340" height="260" rx="14" fill="#101b2b" stroke="#1d2c42"/>
+    <text x="44" y="74" fill="#73839d" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">ECOSYSTEM</text>
+    <text x="44" y="104" fill="#e9eff9" font-size="18" font-weight="600">my-stack.json</text>
+    <g font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="44" y="124" width="292" height="42" rx="6" fill="#0b1320" stroke="#1d2c42"/>
+      <text x="56" y="141" fill="#4c9eff">"http-rest-servers"</text><text x="220" y="141" fill="#b7c4d8">["api"]</text>
+      <text x="56" y="158" fill="#73839d">define the REST service</text>
+
+      <rect x="44" y="174" width="292" height="42" rx="6" fill="#0b1320" stroke="#1d2c42"/>
+      <text x="56" y="191" fill="#35d39b">"databases"</text><text x="220" y="191" fill="#b7c4d8">["db"]</text>
+      <text x="56" y="208" fill="#73839d">define the database</text>
+
+      <rect x="44" y="224" width="292" height="42" rx="6" fill="#0b1320" stroke="#1d2c42"/>
+      <text x="56" y="241" fill="#f6ba4a">"kafka"</text><text x="220" y="241" fill="#b7c4d8">["events"]</text>
+      <text x="56" y="258" fill="#73839d">define the message bus</text>
+    </g>
+
+    <path d="M368 170 H506" stroke="#4c9eff" stroke-width="2" marker-end="url(#svc-arrow)"/>
+    <text x="372" y="158" fill="#73839d" font-family="JetBrains Mono, monospace" font-size="9">launch</text>
+
+    <rect x="516" y="40" width="424" height="260" rx="14" fill="#101b2b" stroke="#1d2c42"/>
+    <text x="540" y="74" fill="#73839d" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">GROUND</text>
+    <text x="540" y="100" fill="#b7c4d8" font-size="12">one isolated Docker network</text>
+
+    <g font-family="JetBrains Mono, monospace" font-size="12" fill="#e9eff9">
+      <rect x="540" y="122" width="150" height="46" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="556" y="150">api</text><circle cx="668" cy="145" r="4" fill="#35d39b"/>
+      <rect x="706" y="122" width="150" height="46" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="722" y="150">db</text><circle cx="834" cy="145" r="4" fill="#35d39b"/>
+      <rect x="540" y="184" width="150" height="46" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="556" y="212">events</text><circle cx="668" cy="207" r="4" fill="#35d39b"/>
+      <rect x="706" y="184" width="150" height="46" rx="8" fill="#16253a" stroke="#2a3d58"/><text x="722" y="212">browser</text><circle cx="834" cy="207" r="4" fill="#35d39b"/>
+    </g>
+    <path d="M615 168 V184 M781 168 V184" stroke="#2a3d58" stroke-width="2"/>
+    <text x="540" y="262" fill="#73839d" font-size="11">api reaches db and events by name — no host ports required</text>
+  </g>
+</svg>

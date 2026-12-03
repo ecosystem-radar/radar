@@ -1,0 +1,10 @@
+{
+  "name": "radar-kafka",
+  "kafka": [
+    {
+      "name": "kafka",
+      "type": "kafka",
+      "port": 9092
+    }
+  ]
+}
