@@ -70,7 +70,7 @@ docker compose down
 
 ## Define → launch → test
 
-An ecosystem is just JSON. This one renders a single REST service:
+An ecosystem is just JSON. It can mix mocked services with your own containers:
 
 ```json
 {
@@ -81,9 +81,45 @@ An ecosystem is just JSON. This one renders a single REST service:
       "type": "http-rest-server",
       "calls": ["http/hello.json"]
     }
+  ],
+  "docker-services": [
+    {
+      "name": "my-service",
+      "type": "docker-service",
+      "image": "ghcr.io/acme/my-service:1.2.3",
+      "port": 8080,
+      "mounts": [
+        { "resource": "config/app.yaml", "target": "/app/config/app.yaml" }
+      ]
+    }
   ]
 }
 ```
+
+### Mocked services and resources
+
+`http-rest-servers` starts a fixture-backed REST server. Each entry in `calls` is a resource path inside
+the ecosystem's `resources/` folder: it matches a request — method and path, plus optional query and
+headers — and returns a canned response, so no code is required:
+
+```json
+{
+  "request": { "method": "GET", "path": "/hello" },
+  "response": { "status": 200, "body": { "message": "hello world" } }
+}
+```
+
+Edit `ecosystems/example/resources/http/hello.json` in the web UI and recreate the ground to apply the
+change.
+
+### Your own microservice image
+
+`docker-services` runs real containers. Set `image` to any image Docker can pull, and use `mounts` to
+inject files from the ecosystem's `resources/` folder into the container — above, `config/app.yaml`
+becomes `/app/config/app.yaml`. `port` is optional and defaults to `8080`.
+
+The container joins the ground's own Docker network, so other units and features reach it by name:
+`http://my-service:8080`.
 
 A feature describes what to check:
 
