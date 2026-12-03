@@ -101,12 +101,54 @@ Feature: Example REST service
 
 ## CLI
 
-The same APIs are available from a dependency-free Python CLI:
+The same APIs are available from a dependency-free Python CLI — and it is how you add your own project
+to radar.
 
 ```bash
 ./start-cli.sh ecosystem ls
 ./start-cli.sh ecosystem start radar-http
 ./start-cli.sh feature run radar/http.feature
+```
+
+### Create a project
+
+```bash
+./start-cli.sh project init ~/code/my-stack
+```
+
+writes a ready-to-edit project (existing files are left untouched):
+
+```text
+ecosystems/example/example.json
+ecosystems/example/resources/http/hello.json
+tests/features/example/hello.feature
+tests/plans/example/example.yaml
+tests/resources/example/http/hello-parameters.json
+README.md
+```
+
+A project is just a folder, so it can live anywhere: its own Git repository, or a folder inside the
+application it tests. radar edits the files in place, so `git diff` and `git commit` pick up every
+change you make in the UI.
+
+### Attach it to radar
+
+With the radar stack running, attach the folder:
+
+```bash
+./start-cli.sh project attach ~/code/my-stack
+```
+
+radar mounts the folder into the services, recreates them and registers the project. It then appears on
+the **Projects** page of the web UI, and its ecosystems, features, plans and resources can be opened and
+edited right there. Every edit is written straight into the folder on your machine.
+
+The CLI identifies you by email; pass `--email` or set `RADAR_USER_EMAIL` to skip the prompt. Pass
+`--name` to choose the project name (defaults to the folder name). List projects with
+`./start-cli.sh project ls` and detach with:
+
+```bash
+./start-cli.sh project detach my-stack
 ```
 
 Run `./start-cli.sh --help` for the full command list.
