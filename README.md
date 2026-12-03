@@ -27,7 +27,7 @@ database, a REST API, a GraphQL endpoint, a Kafka broker, even a Chromium browse
 radar turns that definition into a reproducible Docker Compose stack on its own isolated network (a
 *ground*) and gives you a web UI to launch, inspect and test it.
 
-![Define a stack, launch it, test it](frontend/faq-images/define-launch-test.svg)
+![Demo: define a REST stack, launch the ground, run the plan](docs/demo.gif)
 
 ## Why radar
 

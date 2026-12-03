@@ -48,6 +48,8 @@ Planned first public release; the date is still open.
   Rikard Berg.
 - A README with the macOS quick start, the ecosystem/resource model, custom
   microservice images and the project workflow.
+- An animated demo GIF in the README: one JSON ecosystem (mocked REST server and
+  PostgreSQL), a ground, and a passing plan.
 
 ### Changed
 
