@@ -27,42 +27,32 @@ Planned first public release; the date is still open.
 ### Added
 
 - The radar platform: a Spring Boot control plane (core-facade, ecosystem,
-  docker-compose-console, radar) behind nginx, with PostgreSQL and Flyway.
-- Declarative ecosystems: JSON definitions rendered into Docker Compose grounds
-  with isolated networks, generated ports and disposable containers.
-- A unit library: PostgreSQL, Kafka, GraphQL, HTTP REST, Chromium and
-  docker-service for real microservice images.
-- Mocked services backed by resource files, so request matching and responses
-  are defined in JSON instead of code.
-- The radar scenario language: close-to-human-language `.feature` files with a
-  reusable step library, JSON/XML/SQL/Kafka assertions, aliases and plans.
-- A web control room: grounds, projects, ecosystems, units, features, scan plans,
+  docker-compose-console, radar) behind nginx, backed by PostgreSQL and Flyway.
+- Declarative ecosystems rendered into isolated Docker grounds, with a unit
+  library for PostgreSQL, Kafka, GraphQL, REST, Chromium and docker-service
+  images.
+- Mocked services driven by resource files, so request matching and responses
+  are defined in JSON.
+- The radar scenario language: readable scenarios with a reusable step library,
+  JSON/XML/SQL/Kafka assertions, aliases and plans.
+- The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings.
-- A dependency-free Python CLI for ecosystems, features, plans, projects and
-  attachments.
-- The AI ecosystem factory and an MCP server for external agents, using a
-  user-provided OpenAI-compatible provider.
-- Local project workflow: `project init` scaffolding and `project attach` to
-  edit a project from the web UI while it stays a regular folder in Git.
-- Apache-2.0 license headers on all source files, with the license held by
-  Rikard Berg.
-- A README with the macOS quick start, the ecosystem/resource model, custom
-  microservice images and the project workflow.
-- An animated demo GIF in the README: one JSON ecosystem (mocked REST server and
-  PostgreSQL), a ground, and a passing plan.
+- A dependency-free Python CLI for ecosystems, features, plans and projects.
+- The AI ecosystem factory and an MCP server, using a user-provided
+  OpenAI-compatible provider.
+- Local project workflow: scaffold a project, attach it and edit it from the UI
+  while it stays a regular Git folder.
+- Open-source packaging: Apache-2.0 license headers, a short macOS quick start
+  and a control-room screenshot in the README.
 
 ### Changed
 
-- The feature language is now named **radar scenario language** across the
-  README, module docs, FAQ, editor and code comments.
-- The README was rewritten around the Docker quick start, and the internal
-  project references were removed.
+- Renamed the feature language to radar scenario language and rewrote the README
+  around the product story — E2E scenarios, isolated grounds, quick start, project
+  workflow — with a control-room screenshot and a ground diagram.
 
 ### Fixed
 
-- `radar_docker_console` image build: removed a stale `adapter-worker` COPY left
-  over from the original monorepo.
-- AI image: built on Python 3.12 and defaults to the agent server instead of
-  Celery.
-- `radar` module build: renamed a case-mismatched source file that stopped
-  Lombok annotation processing, and declared the missing SnakeYAML dependency.
+- Repaired the Docker and radar module builds: removed a stale adapter-worker
+  COPY, moved the AI image to Python 3.12, fixed a case-mismatched source file
+  and added the missing SnakeYAML dependency.

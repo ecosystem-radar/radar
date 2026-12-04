@@ -16,43 +16,41 @@
 
 # radar
 
-**Define a stack in JSON, launch it as an isolated Docker environment, test it in plain English.**
+**End-to-end tests for flows that cross services — in isolated Docker environments.**
 
-[![Version: 0.0.1](https://img.shields.io/badge/version-0.0.1-blue.svg)](CHANGELOG.md)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Docker Compose](https://img.shields.io/badge/Docker-Compose%20v2-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
+finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
+result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
+it as an isolated **ground** with its own Docker network, and verifies it with human-readable scenarios.
 
-radar is a **local control room for service ecosystems**. Describe the services you need — a PostgreSQL
-database, a REST API, a GraphQL endpoint, a Kafka broker, even a Chromium browser — in a small JSON file.
-radar turns that definition into a reproducible Docker Compose stack on its own isolated network (a
-*ground*) and gives you a web UI to launch, inspect and test it.
+![The radar control room](docs/control-room.png)
 
-![Demo: define a REST stack, launch the ground, run the plan](docs/demo.gif)
+*The control room: each row is an ecosystem definition — launch one and it becomes its own isolated
+environment, with its own services, data and checks.*
 
 ## Why radar
 
-- **Reproducible by design.** The ecosystem JSON is the single source of truth; everyone gets the same
-  stack.
-- **Isolated grounds.** Every ecosystem runs on its own Docker network, so stacks never collide — and it is
-  safe to break them.
-- **Tests in plain English.** Features are written in radar scenario language — close to human language —
-  and drive HTTP, GraphQL, SQL and Kafka checks against the ground you just launched.
-- **One command.** Postgres, the services, the web UI and the optional AI assistant all start with
-  `docker compose up`.
+- **E2E, not unit tests.** Scenarios walk the whole flow — Kafka → service A → database → service B →
+  frontend — and assert at every hop, so a failure points at the service that broke the chain.
+- **Isolated by default.** Every test run gets its own ground with a private Docker network and fresh
+  data. No shared dev server, no leftover state, no “works on my machine”.
+- **Deterministic.** Seeded data and a repeatable setup make the same run produce the same result,
+  locally and in CI.
+- **CI-ready direction.** Running grounds inside a CI/CD pipeline is the next milestone (part of the
+  implementation plan); the ecosystems and scenarios are designed to run there unchanged.
+- **Simple to define.** One JSON ecosystem plus resource files. The UI offers autocompletion, and the
+  built-in AI assistant can draft ecosystems and scenarios with you.
+- **Readable checks.** radar scenario language — close to human language — with a reusable step library
+  and assertions for HTTP, GraphQL, SQL, Kafka, JSON and XML.
 
-## Concepts
+![A ground: services in their own isolated network, with a scenario asserting every hop](docs/ground-flow.png)
 
-| Concept       | What it means                                                                         |
-| ------------- | ------------------------------------------------------------------------------------- |
-| **Ecosystem** | A JSON file listing the services (units) you want, plus their resources.              |
-| **Unit**      | A reusable service blueprint: PostgreSQL, Kafka, GraphQL, REST, Chromium, router.     |
-| **Ground**    | A running ecosystem: an isolated Docker network with generated containers and ports.  |
-| **Feature**   | A `.feature` file in radar scenario language, with steps that call and assert against a ground. |
-| **Plan**      | An ordered list of features and the ecosystems they need, run one after another.      |
+*A ground follows the real flow — message in, enriched answer out — and the scenario checks each step,
+not just the final response.*
 
 ## Quick start
 
-**Docker is mandatory.** Install Docker before you start — radar runs entirely in Docker Compose.
+**Docker is mandatory.** radar runs entirely in Docker Compose.
 
 ```bash
 git clone https://github.com/rikard-berg/ecosystem-radar.git
@@ -60,18 +58,76 @@ cd ecosystem-radar/docker
 docker compose up -d --build
 ```
 
-The first run downloads images and builds the Java and Python services, so give it a few minutes. When it
-finishes, open **<http://localhost:8092>**, select `radar-selftesting` and press **Start ecosystem**.
+The first build takes a few minutes. When it finishes, open **http://localhost:8092** — the control
+room. On a fresh install it asks you to create your account (organization, name, email) the first
+time you open it.
 
-To stop everything:
+radar ships with **`radar-project`, its own self-testing project**. It uses the same building blocks as
+any user project, so you can browse its ecosystems, features and plans, start a ground, run the
+scenarios and copy it as an example.
+
+## Create your own project
 
 ```bash
-docker compose down
+./start-cli.sh project init ~/code/my-project
+./start-cli.sh project attach ~/code/my-project
 ```
 
-## Define → launch → test
+`project init` scaffolds the example below. `project attach` mounts the folder into the running stack,
+registers the project and shows it in the UI (the stack must be running; the CLI asks for your email
+once).
 
-An ecosystem is just JSON. It can mix mocked services with your own containers:
+The project stays a plain folder. Keep it in Git — every edit you make in the UI lands as a normal file
+change.
+
+## Project structure
+
+Every radar project uses the same skeleton. The `required` folders are part of it — create them even
+when they are empty. Inside them, you decide how everything is organised.
+
+```text
+my-project/
+├── ecosystems/                     # required — radar looks here for environments
+│   └── example/                    # required — folder name = ecosystem name
+│       ├── example.json            # required — file name = folder name
+│       └── resources/              # required — any folders; files used by the ecosystem (may be empty)
+│           └── http/hello.json
+├── tests/                          # required — scenarios and their data
+│   ├── features/                   # required — any folders; *.feature files (may be empty)
+│   │   └── example/hello.feature
+│   ├── plans/                      # required — any folders; *.yaml files (may be empty)
+│   │   └── example/example.yaml
+│   └── resources/                  # required — any folders; files used by steps (may be empty)
+│       └── example/http/hello-parameters.json
+└── README.md                       # optional
+```
+
+### What is fixed, and what you can organise
+
+| Fixed path | You organise inside |
+| --- | --- |
+| `ecosystems/<name>/<name>.json` | nothing — the folder and file names must match |
+| `ecosystems/<name>/resources/` | any folders and files, e.g. `http/hello.json`, `config/app.yaml` |
+| `tests/features/` | any folders; each feature is one `.feature` file with any name, e.g. `payments/checkout.feature` |
+| `tests/plans/` | any folders; each plan is one `.yaml` file with any name, e.g. `payments/checkout.yaml` |
+| `tests/resources/` | any folders and files referenced by steps, e.g. `payments/http/create.json` |
+
+You cannot rename the fixed folders (`ecosystems`, `tests`, `features`, `plans`, `resources`) or break
+the `<name>/<name>.json` pairing. Everything below them is yours: split by domain, service or team.
+
+Feature and plan names are free: `tests/features/payments/checkout.feature` and
+`tests/features/users/profile.feature` are both valid — only the fixed folder, the extension and the
+relative reference in a plan matter.
+
+References are relative to those roots: ecosystem `calls`/`mounts` to the ecosystem's `resources/`, a
+plan's `feature:` to `tests/features/`, and step resources to `tests/resources/`.
+
+The smallest useful project has one ecosystem and at least one feature; the plans and resources folders
+can start empty.
+
+## The example `init` creates
+
+A mocked REST server and its answer, defined entirely in JSON:
 
 ```json
 {
@@ -82,26 +138,11 @@ An ecosystem is just JSON. It can mix mocked services with your own containers:
       "type": "http-rest-server",
       "calls": ["http/hello.json"]
     }
-  ],
-  "docker-services": [
-    {
-      "name": "my-service",
-      "type": "docker-service",
-      "image": "ghcr.io/acme/my-service:1.2.3",
-      "port": 8080,
-      "mounts": [
-        { "resource": "config/app.yaml", "target": "/app/config/app.yaml" }
-      ]
-    }
   ]
 }
 ```
 
-### Mocked services and resources
-
-`http-rest-servers` starts a fixture-backed REST server. Each entry in `calls` is a resource path inside
-the ecosystem's `resources/` folder: it matches a request — method and path, plus optional query and
-headers — and returns a canned response, so no code is required:
+`resources/http/hello.json` defines what the server matches and returns:
 
 ```json
 {
@@ -110,85 +151,38 @@ headers — and returns a canned response, so no code is required:
 }
 ```
 
-Edit `ecosystems/example/resources/http/hello.json` in the web UI and recreate the ground to apply the
-change.
-
-### Your own microservice image
-
-`docker-services` runs real containers. Set `image` to any image Docker can pull, and use `mounts` to
-inject files from the ecosystem's `resources/` folder into the container — above, `config/app.yaml`
-becomes `/app/config/app.yaml`. `port` is optional and defaults to `8080`.
-
-The container joins the ground's own Docker network, so other units and features reach it by name:
-`http://my-service:8080`.
-
-A feature describes what to check:
+The scenario checks the response:
 
 ```text
 Feature: Example REST service
+  Verify that the example REST service answers hello world.
 
   Aliases:
     rest: 'http://example-rest'
 
   Scenario: REST service answers hello world
     Given Send HTTP GET request to '$rest/hello'
+        with parameters 'example/http/hello-parameters.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'
 ```
 
-## CLI
+A plan starts the ground and runs the scenario:
 
-The same APIs are available from a dependency-free Python CLI — and it is how you add your own project
-to radar.
+```yaml
+name: example-project
+displayName: Example REST project plan
+description: Starts the example REST ground and verifies the hello world endpoint.
+features:
+  - feature: example/hello.feature
+    ecosystem: example
+```
+
+Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):
 
 ```bash
-./start-cli.sh ecosystem ls
-./start-cli.sh ecosystem start radar-http
-./start-cli.sh feature run radar/http.feature
+./start-cli.sh plan run my-project/example/example.yaml
 ```
-
-### Create a project
-
-```bash
-./start-cli.sh project init ~/code/my-stack
-```
-
-writes a ready-to-edit project (existing files are left untouched):
-
-```text
-ecosystems/example/example.json
-ecosystems/example/resources/http/hello.json
-tests/features/example/hello.feature
-tests/plans/example/example.yaml
-tests/resources/example/http/hello-parameters.json
-README.md
-```
-
-A project is just a folder, so it can live anywhere: its own Git repository, or a folder inside the
-application it tests. radar edits the files in place, so `git diff` and `git commit` pick up every
-change you make in the UI.
-
-### Attach it to radar
-
-With the radar stack running, attach the folder:
-
-```bash
-./start-cli.sh project attach ~/code/my-stack
-```
-
-radar mounts the folder into the services, recreates them and registers the project. It then appears on
-the **Projects** page of the web UI, and its ecosystems, features, plans and resources can be opened and
-edited right there. Every edit is written straight into the folder on your machine.
-
-The CLI identifies you by email; pass `--email` or set `RADAR_USER_EMAIL` to skip the prompt. Pass
-`--name` to choose the project name (defaults to the folder name). List projects with
-`./start-cli.sh project ls` and detach with:
-
-```bash
-./start-cli.sh project detach my-stack
-```
-
-Run `./start-cli.sh --help` for the full command list.
 
 ## License
 
