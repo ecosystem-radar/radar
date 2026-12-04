@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: "response-body-items-equal-resource-any-order"
+name: "json-response-body-items-equal-resource-any-order"
 type: "assertion"
 group: "json"
 description: "Assert that the response body array equals a JSON resource ignoring order."

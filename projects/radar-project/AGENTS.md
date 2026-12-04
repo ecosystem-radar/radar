@@ -66,6 +66,7 @@ Every unit needs a `type`; supported types include:
 docker-service
 postgresql-database
 kafka
+redis
 router
 ```
 
@@ -73,6 +74,8 @@ router
 GraphQL server and router; `radar-http` contains only the mock HTTP server.
 `radar-chromium` contains a raw-HTML HTTP page server and a headless Chromium
 browser unit for browser-rendering checks.
+`radar-redis` contains two prefilled redis units (one from `.txt`, one from
+`.json`) and is the self-testing ground for the redis steps.
 `radar-selftesting` is the combined all-in-one ground.
 ```
 

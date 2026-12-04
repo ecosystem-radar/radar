@@ -140,7 +140,12 @@ src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/
   service/     # implements ScanStep: getStepDefinition() and execute()
 ```
 
-Families are `sqldatabase`, `graphql`, `kafka`, `http` and `chromium`.
+Families are `sqldatabase`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xml` and `body`.
+
+Shared step helpers that talk to infrastructure — connections, clients, resource
+readers — live under `src/main/java/com/ecosystems/radar/facility/<family>/`
+(for example `facility/redis/RedisStepSupport`). Step packages contain only
+`model`, `repository` and `service`; never put shared code inside a step.
 
 SQL steps share the `scansteps/scanstep/sqldatabase/` package and are split by
 step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
@@ -166,6 +171,10 @@ void execute(ScanContext context);
 Steps have no ordering constraints; any defined step can follow any other step.
 Step definitions are English-only.
 
+Step names are prefixed with their family: `http-get`, `json-path-equals`, `kafka-produce`,
+`sql-database-insert`, `chromium-open`, `xml-path-equals`, `body-load-from-resource`, `redis-set`.
+New steps must follow the same pattern.
+
 Chromium steps communicate directly with Chromium through CDP using Java
 `HttpClient` and `java.net.http.WebSocket`; Selenium/WebDriver is not used.
 
@@ -182,8 +191,34 @@ graphql.fieldequalsrequestfield,
 http.get, http.post, http.put, http.delete,
 http.status, http.fieldequals, http.requestheader, http.responseheader,
 kafka.produce,
-chromium.open, chromium.containstext, chromium.title
+chromium.open, chromium.containstext, chromium.title,
+redis.set, redis.setfromfile, redis.getequals, redis.getequalsfromfile,
+redis.delete, redis.exists, redis.missing, redis.waitforvalue,
+redis.waitforkey, redis.increment
 ```
+
+## Redis steps
+
+The redis unit runs Redis 7 and can be prefilled at start from an ecosystem resource:
+
+- `.txt` — redis-cli commands, one per line (`SET key value`).
+- `.json` — an object of key/value pairs.
+
+Connections and file reads live in `facility/redis/RedisStepSupport`; steps use a connection YAML
+under `tests/resources`:
+
+```yaml
+host: redis-txt
+port: 6379
+```
+
+Redis steps:
+
+- `redis-set` and `redis-set-from-file` — set a key from text or a file.
+- `redis-get-equals` and `redis-get-equals-from-file` — assert a key against text or a file.
+- `redis-delete`, `redis-exists`, `redis-missing`.
+- `redis-wait-for-value` and `redis-wait-for-key` — poll until a value/key appears.
+- `redis-increment` — increment an integer key.
 
 ## Database steps
 

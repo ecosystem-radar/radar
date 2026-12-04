@@ -1,0 +1,2 @@
+SET user:1 Ada
+SET greeting "hello world"

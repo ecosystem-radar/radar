@@ -1,0 +1,15 @@
+{
+  "name": "radar-redis",
+  "redis": [
+    {
+      "name": "redis-txt",
+      "type": "redis",
+      "prefill": "redis/seed.txt"
+    },
+    {
+      "name": "redis-json",
+      "type": "redis",
+      "prefill": "redis/seed.json"
+    }
+  ]
+}

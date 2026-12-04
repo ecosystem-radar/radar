@@ -49,6 +49,7 @@ Current unit types:
 ```text
 docker-service
 postgresql-database
+redis
 kafka
 router
 http-rest-server
@@ -72,6 +73,14 @@ src/main/resources/ecosystems/units/<type>/
 
 `EcosystemUnitDefinition` exposes both `getDockerComposeRenderService()` and
 `getUnitDockerComposeDefinitionService()`.
+
+### Redis unit
+
+`redis` runs Redis 7 and can prefill the database at startup from an ecosystem
+resource: a `.txt` file of redis-cli commands or a `.json` object of key/value
+pairs. The template lives at
+`ecosystem/src/main/resources/ecosystems/units/redis/`; the unit mounts the
+resource at `/config/<file>` and the entrypoint loads it before reporting healthy.
 
 ### GraphQL server unit
 

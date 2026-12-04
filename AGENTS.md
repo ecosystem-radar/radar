@@ -143,8 +143,8 @@ POST /api/feature/run?feature=...
 GET  /api/scansteps/steps
 ```
 
-Feature-specific ecosystems are `radar-database`, `radar-graphql`, `radar-http`
-and `radar-kafka`; `radar-selftesting` remains as a combined all-in-one ground.
+Feature-specific ecosystems are `radar-database`, `radar-graphql`, `radar-http`,
+`radar-kafka` and `radar-redis`; `radar-selftesting` remains as a combined all-in-one ground.
 The plan uses the dedicated ecosystems so each feature starts the minimum stack.
 
 ### Chat / indexing
@@ -218,7 +218,8 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 
 - Only `core-facade` runs Flyway. Never add Flyway/migrations to other Java services.
 - `core-facade` owns JPA schema; other JPA entities must match it.
-- No Celery, Redis, Elasticsearch or document indexing. The only AI runtime is
+- No Celery, Redis, Elasticsearch or document indexing in the radar stack itself; Redis exists
+  only as a test unit. The only AI runtime is
   the agent server (`radar_agent_server`).
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
@@ -241,6 +242,10 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   `POST /api/grounds/<ground>/attachTests` (or restart the ground). A Java process
   can retain a failed DNS/connection result from before the network attachment.
 - One running ground per ecosystem is enough; multiple grounds are permitted.
+- Step names are prefixed with their family: `body-`, `chromium-`, `graphql-`, `http-`, `json-`,
+  `kafka-`, `redis-`, `sql-database-`, `xml-`.
+- Shared step helpers (connections, clients, resource readers) live under
+  `facility/<family>/`; step packages hold only model, repository and service.
 
 ## Current state
 
@@ -251,13 +256,13 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Settings: `/settings.html`; General, Account and Tokens tabs. The Tokens tab
   stores the user's provider URL + OpenAPI token. The top-right profile name
   opens Account settings.
-- Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`, plus
-  the combined `radar-selftesting`.
+- Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
+  `radar-redis`, plus the combined `radar-selftesting`.
 - Self-testing features: `projects/radar-project/tests/features/radar/database.feature`,
-  `graphq.feature`, `http.feature`, `kafka.feature`, and `assertions.feature`.
+  `graphq.feature`, `http.feature`, `kafka.feature`, `redis.feature`, and `assertions.feature`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/radar-project/tests/plans/radar/radar-full-testing.yaml`; it switches
-  SQL, GraphQL, HTTP and Kafka ecosystems per feature, followed by general
+  SQL, GraphQL, HTTP, Kafka and Redis ecosystems per feature, followed by general
   JSON/XML assertions.
 - CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq.html#cli`).
 - AI: `/chat-console.html` streams the factory over SSE; the same factory is available to external agents over MCP at `http://localhost:8097/mcp`.

@@ -177,13 +177,18 @@ what a scenario usually needs to touch:
 
 - **Databases** — insert, read, query and clean rows.
 - **Kafka** — produce, poll, read, list topics, and assert keys and values.
+- **Redis** — set, read, delete and increment keys; text or file values; polling; prefilled
+  from `.txt` commands or a `.json` key/value map.
 - **HTTP** — GET/POST/PUT/DELETE, status codes, request and response headers.
 - **GraphQL** — queries, mutations and polling.
 - **Browser** — open a page and assert its title or text in a real Chromium.
 - **JSON / XML** — path assertions, field counts, whole-resource comparison.
 
-The Docker services a ground runs — PostgreSQL, Kafka, Chromium, your own images — are declared in the
+The Docker services a ground runs — PostgreSQL, Kafka, Redis, Chromium, your own images — are declared in the
 ecosystem; the steps talk to them by name. The full list is in the UI under **Steps library**.
+
+Step names are prefixed by family — `http-get`, `json-path-equals`, `kafka-produce`,
+`sql-database-insert` — so scenarios and the library stay predictable.
 
 ## Plan
 

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: "response-body-has-items"
+name: "json-response-body-has-items"
 type: "assertion"
 group: "json"
 description: "Assert the number of items in the response body array."

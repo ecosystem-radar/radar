@@ -37,6 +37,9 @@ Planned first public release; the date is still open.
   JSON/XML/SQL/Kafka assertions, aliases and plans.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings.
+- Redis support: a prefillable Redis unit (txt commands or json key/value map) and
+  a redis step family for CRUD, file values, polling and increment, covered by the
+  radar self-testing plan.
 - A dependency-free Python CLI for ecosystems, features, plans and projects.
 - The AI ecosystem factory and an MCP server, using a user-provided
   OpenAI-compatible provider.
@@ -47,6 +50,8 @@ Planned first public release; the date is still open.
 
 ### Changed
 
+- Step names now consistently start with their family prefix (`json-...`, `body-...`,
+  `redis-...`), and shared step helpers live under `facility/<family>/`.
 - Named the language radar feature language (specification in progress) and rewrote
   the README around the product story — E2E scenarios, isolated grounds, quick start,
   project workflow — with a control-room screenshot, a ground diagram and an
