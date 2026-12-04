@@ -54,7 +54,7 @@ paths outside that root, and marks images, audio, other binaries and files above
 
 ## Feature parsing
 
-English keywords only — radar scenario language, close to human language:
+English keywords only — radar feature language, close to human language:
 
 ```text
 Feature / Scenario / Given / When / Then / And / But

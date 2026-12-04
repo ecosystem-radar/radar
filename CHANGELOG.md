@@ -33,7 +33,7 @@ Planned first public release; the date is still open.
   images.
 - Mocked services driven by resource files, so request matching and responses
   are defined in JSON.
-- The radar scenario language: readable scenarios with a reusable step library,
+- The radar feature language: readable scenarios with a reusable step library,
   JSON/XML/SQL/Kafka assertions, aliases and plans.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings.
@@ -47,9 +47,10 @@ Planned first public release; the date is still open.
 
 ### Changed
 
-- Renamed the feature language to radar scenario language and rewrote the README
-  around the product story — E2E scenarios, isolated grounds, quick start, project
-  workflow — with a control-room screenshot and a ground diagram.
+- Named the language radar feature language (specification in progress) and rewrote
+  the README around the product story — E2E scenarios, isolated grounds, quick start,
+  project workflow — with a control-room screenshot, a ground diagram and an
+  illustrated feature example.
 
 ### Fixed
 

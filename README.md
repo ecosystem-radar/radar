@@ -40,7 +40,7 @@ environment, with its own services, data and checks.*
   implementation plan); the ecosystems and scenarios are designed to run there unchanged.
 - **Simple to define.** One JSON ecosystem plus resource files. The UI offers autocompletion, and the
   built-in AI assistant can draft ecosystems and scenarios with you.
-- **Readable checks.** radar scenario language — close to human language — with a reusable step library
+- **Readable checks.** radar feature language — close to human language — with a reusable step library
   and assertions for HTTP, GraphQL, SQL, Kafka, JSON and XML.
 
 ![A ground: services in their own isolated network, with a scenario asserting every hop](docs/ground-flow.png)
@@ -125,9 +125,13 @@ plan's `feature:` to `tests/features/`, and step resources to `tests/resources/`
 The smallest useful project has one ecosystem and at least one feature; the plans and resources folders
 can start empty.
 
-## The example `init` creates
+## The example project
 
-A mocked REST server and its answer, defined entirely in JSON:
+`init` creates one ecosystem with a mocked REST server, plus a feature and a plan that check it.
+
+### Ecosystem and resources
+
+An ecosystem is JSON; this one starts a mock REST server:
 
 ```json
 {
@@ -142,7 +146,7 @@ A mocked REST server and its answer, defined entirely in JSON:
 }
 ```
 
-`resources/http/hello.json` defines what the server matches and returns:
+`resources/http/hello.json` defines the request the server matches and the response it returns:
 
 ```json
 {
@@ -151,23 +155,40 @@ A mocked REST server and its answer, defined entirely in JSON:
 }
 ```
 
-The scenario checks the response:
+## Feature
 
-```text
-Feature: Example REST service
-  Verify that the example REST service answers hello world.
+A feature is a `.feature` file under `tests/features/` — any folder, any file name. For example
+`tests/features/example/hello.feature`.
 
-  Aliases:
-    rest: 'http://example-rest'
+A feature contains one or more **scenarios**; a scenario is a sequence of **steps** (`Given`, `When`,
+`Then`, `And`, `But`). Each step comes from the step library and receives its inputs as quoted
+resources.
 
-  Scenario: REST service answers hello world
-    Given Send HTTP GET request to '$rest/hello'
-        with parameters 'example/http/hello-parameters.json'
-    Then HTTP response status equals '200'
-    Then Response body has field 'message' equal to 'hello world'
-```
+The language is called **radar feature language**. It has its own structure (a feature holds
+scenarios, a scenario holds steps) and a specification that is being written — it is not published
+yet.
 
-A plan starts the ground and runs the scenario:
+![A feature file: keywords in orange, scenario and steps](docs/scenario-example.png)
+
+## Step library
+
+Scenarios are built from reusable steps — you pick steps instead of writing code. The library covers
+what a scenario usually needs to touch:
+
+- **Databases** — insert, read, query and clean rows.
+- **Kafka** — produce, poll, read, list topics, and assert keys and values.
+- **HTTP** — GET/POST/PUT/DELETE, status codes, request and response headers.
+- **GraphQL** — queries, mutations and polling.
+- **Browser** — open a page and assert its title or text in a real Chromium.
+- **JSON / XML** — path assertions, field counts, whole-resource comparison.
+
+The Docker services a ground runs — PostgreSQL, Kafka, Chromium, your own images — are declared in the
+ecosystem; the steps talk to them by name. The full list is in the UI under **Steps library**.
+
+## Plan
+
+A plan is a `.yaml` file under `tests/plans/` (any folder, any name). It runs features against the
+ecosystems they need, in order:
 
 ```yaml
 name: example-project

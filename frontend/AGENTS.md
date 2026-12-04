@@ -48,7 +48,7 @@ scan-steps.html         Steps library
 step-view.html          read-only definition.yaml preview
 plan-edit.html          scan plan YAML editor with save
 chat-console.html       AI console
-faq.html                docs tree: concept, step-by-step guide, scenario language, CLI, projects, MCP, endpoints, AI, tokens, config
+faq.html                docs tree: concept, step-by-step guide, feature language, CLI, projects, MCP, endpoints, AI, tokens, config
 projects.html           project inventory
 project-create.html     attach instructions (CLI mount, symlink, backend)
 settings.html           General, Account and Tokens tabs
@@ -119,7 +119,7 @@ The F.A.Q. nav item opens `faq.html`: a documentation shell with a collapsible
 tree on the left and one page per topic: concept first (ecosystem, isolated
 ground, features/plans, first project), a five-part step-by-step guide
 (ecosystem anatomy, REST server, feature, plan, units/resources), the Radar
-scenario language, CLI, local projects, MCP, API endpoints, AI console,
+feature language, CLI, local projects, MCP, API endpoints, AI console,
 settings/tokens and configuration. Pages are switched
 client-side by hash (`/faq.html#mcp`) by `faq.js`; `/help.html` redirects there in nginx.
 The Concept entry also has section links (`Ecosystem`, `Ground`, `Feature & plan`,

@@ -78,7 +78,7 @@ browser unit for browser-rendering checks.
 
 ## Feature tests
 
-- English only (radar scenario language); keep physical step lines ≤120 characters and split long
+- English only (radar feature language); keep physical step lines ≤120 characters and split long
   steps across deeper-indented continuation lines.
 - Add an `Aliases:` block after the `Feature:` description for repeated long
   resource paths and use `$alias` in steps; aliases are expanded before parsing.
