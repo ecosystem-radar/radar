@@ -252,8 +252,8 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Steps are versioned the same way (`scansteps/<family>/<step>/version_<x>/`);
   each feature imports every step package + version it uses, and one step
   package can only be imported at one version per feature.
-- Step packages are free-form identifiers resolved from `definition.yaml`; the
-  standard is `radar.core.<family>.<step>`, custom packages (e.g.
+- Step packages are free-form identifiers resolved from `definition.yaml`; radar's
+  shipped steps use `radar.core.<family>.<step>`, custom packages (e.g.
   `example.component`) are allowed.
 
 ## Current state

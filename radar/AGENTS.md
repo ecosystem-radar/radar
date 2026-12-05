@@ -129,6 +129,13 @@ continues with the next item. The result reuses `FeatureResultDto` for each
 feature and reports per-item status, duration, nested feature result and error,
 plus the overall plan status.
 
+## Language specification
+
+The published definitions are:
+
+- `documentation/standard/radar_language.md` — radar feature language;
+- `documentation/standard/radar_plan.md` — the plan format.
+
 ## Step architecture
 
 Each step version is a package under:
@@ -197,9 +204,9 @@ import radar.core.http.status@1.0.0
   feature fails before running with `step not imported: ...`.
 - Old features stay valid because their imports pin the old step version.
 - A package is an opaque identifier: the runner matches the `package` and
-  `version` declared in `definition.yaml`, with no hardcoded prefix. Standard
-  steps follow `radar.core.<family>.<step>`; a project may declare and import
-  its own packages such as `example.component@1.0.0`.
+  `version` declared in `definition.yaml`, with no hardcoded prefix. radar's
+  shipped steps use `radar.core.<family>.<step>`; a project may declare and
+  import its own packages such as `example.component@1.0.0`.
 
 Step names are prefixed with their family: `http-get`, `json-path-equals`, `kafka-produce`,
 `sql-database-insert`, `chromium-open`, `xml-path-equals`, `body-load-from-resource`, `redis-set`.

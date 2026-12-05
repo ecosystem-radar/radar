@@ -166,12 +166,12 @@ A feature contains one or more **scenarios**; a scenario is a sequence of **step
 `Then`, `And`, `But`). Each step comes from the step library and receives its inputs as quoted
 resources. Every step must be imported by package and version at the top of the file, after the
 license header — imports pin the step version, so existing features keep working when a new step
-version is added. Standard steps use `radar.core.<family>.<step>@1.0.0`; packages are free-form, so
-your own steps can use a package such as `example.component`.
+version is added. radar's shipped steps use `radar.core.<family>.<step>@1.0.0`; the language places
+no restriction on package names, so your own steps can use a package such as `example.component`.
 
-The language is called **radar feature language**. It has its own structure (a feature holds
-scenarios, a scenario holds steps) and a specification that is being written — it is not published
-yet.
+The language is called **radar feature language**. Its definition is published in
+[documentation/standard/radar_language.md](documentation/standard/radar_language.md) — covering
+imports, aliases, background, scenarios, steps and step matching.
 
 ![A feature file: keywords in orange, scenario and steps](docs/scenario-example.png)
 
@@ -198,7 +198,8 @@ Step names are prefixed by family — `http-get`, `json-path-equals`, `kafka-pro
 ## Plan
 
 A plan is a `.yaml` file under `tests/plans/` (any folder, any name). It runs features against the
-ecosystems they need, in order:
+ecosystems they need, in order. The complete plan format is defined in
+[documentation/standard/radar_plan.md](documentation/standard/radar_plan.md):
 
 ```yaml
 name: example-project

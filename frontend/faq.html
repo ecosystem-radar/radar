@@ -499,7 +499,7 @@ Feature: HTTP service smoke test
               <thead><tr><th>Keyword</th><th>What it means</th></tr></thead>
               <tbody>
                 <tr><td><code>Feature:</code></td><td>Starts the file. The indented lines below it are the description.</td></tr>
-                <tr><td><code>import</code></td><td>Imports a step package and version, for example <code>import radar.core.http.get@1.0.0</code>. Imports go after the license and before <code>Feature:</code>; every step used must be imported. The standard package is <code>radar.core.&lt;family&gt;.&lt;step&gt;</code>, and custom packages are allowed.</td></tr>
+                <tr><td><code>import</code></td><td>Imports a step package and version, for example <code>import radar.core.http.get@1.0.0</code>. Imports go after the license and before <code>Feature:</code>; every step used must be imported. radar's shipped steps use <code>radar.core.&lt;family&gt;.&lt;step&gt;</code>; custom packages are allowed.</td></tr>
                 <tr><td><code>Aliases:</code></td><td><code>name: 'value'</code> pairs. Use <code>$name</code> in steps; this is how scenarios avoid hard-coded URLs.</td></tr>
                 <tr><td><code>Before every feature:</code> / <code>Background:</code></td><td>Setup steps that run before each scenario in the file.</td></tr>
                 <tr><td><code>Scenario:</code></td><td>One test case. A feature can contain many scenarios.</td></tr>

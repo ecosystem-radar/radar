@@ -25,7 +25,8 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
-
+- Published the radar feature language and plan specifications in
+  `documentation/standard/`, linked from the README.
 - The radar platform: a Spring Boot control plane (core-facade, ecosystem,
   docker-compose-console, radar) behind nginx, backed by PostgreSQL and Flyway.
 - Declarative ecosystems rendered into isolated Docker grounds, with a unit
@@ -41,7 +42,7 @@ Planned first public release; the date is still open.
   import every step they use (`import radar.core.http.get@1.0.0`) after the
   license; missing, duplicate or unknown imports fail the feature before it runs.
   Packages are free-form identifiers, so projects can define their own (for
-  example `example.component@1.0.0`); standard steps use
+  example `example.component@1.0.0`); radar's shipped steps use
   `radar.core.<family>.<step>`.
 - Versioned ecosystem units: every version has its own classes and resources, and
   `version` is mandatory in ecosystem JSON (kafka 3.9.0, postgres 17, redis 7,

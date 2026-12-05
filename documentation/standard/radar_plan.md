@@ -1,0 +1,125 @@
+# radar plan
+
+Status: published standard, version 1.0.
+
+This document defines the **radar plan**: a YAML document that selects feature files and
+the ecosystem each one runs against. It defines the plan format and its meaning; it
+does not define steps or scenarios. Those belong to
+[radar feature language](radar_language.md).
+
+## 1. Scope
+
+A plan is an ordered list of feature entries. Each entry names:
+
+- a **feature**: a `.feature` file in the same project;
+- an **ecosystem**: the environment that feature runs against.
+
+A plan adds no steps, imports, aliases or resources of its own. It only composes
+existing features and ecosystems.
+
+## 2. Files and locations
+
+Plan files live under a project's test tree:
+
+```text
+<project>/tests/plans/**/*.yaml
+```
+
+- Any folder and any file name are allowed.
+- The extension must be `.yaml`.
+- Plan paths are relative to `tests/plans` and are used by the API and UI, for
+  example `radar/radar-full-testing.yaml`.
+- Files are UTF-8 YAML.
+
+A plan belongs to a project; feature paths inside the plan are relative to that
+project's `tests/features` directory.
+
+## 3. Document shape
+
+A plan is a YAML mapping:
+
+```yaml
+name: radar-http-testing
+displayName: Radar HTTP self-testing
+description: Verifies the HTTP steps against the self-testing REST server.
+
+features:
+  - feature: radar/http.feature
+    ecosystem: radar-http
+```
+
+Top-level fields:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `name` | yes | Stable plan name, used by the API and UI. |
+| `displayName` | no | Human-readable title. Defaults to `name`. |
+| `description` | no | Short explanation of what the plan verifies. Defaults to empty. |
+| `features` | yes | Ordered list of feature entries. |
+
+Feature entry fields:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `feature` | yes | Feature path relative to `tests/features`, for example `radar/http.feature`. |
+| `ecosystem` | yes | Ecosystem name the feature runs against, for example `radar-http`. |
+
+YAML comments are allowed.
+
+## 4. Ordering and results
+
+- Entries run **sequentially**, in the order written.
+- Each entry runs its feature against its declared ecosystem.
+- A failing feature does not stop the plan: the remaining entries still run.
+- Repeating a feature entry runs it again.
+- A plan is `PASSED` only when every feature entry passed.
+- A plan is `FAILED` if any feature entry failed or could not run.
+- If the plan itself is invalid (for example, a missing feature path), the plan fails;
+  see §5.
+
+Feature results (`PASSED`, `FAILED`, `SKIPPED`) are defined by
+[radar feature language](radar_language.md).
+
+## 5. Validation
+
+A plan is invalid when:
+
+- the file is not a YAML mapping;
+- `features` is missing or is not a list;
+- a feature entry is not a mapping;
+- a `feature` or `ecosystem` value is missing or blank;
+- the plan path is not under `tests/plans`, does not end in `.yaml`, or does not
+  exist.
+
+A plan does not re-declare feature imports. Each feature file is parsed and validated
+on its own, including its step imports.
+
+## 6. Relationship to features
+
+```text
+plan
+  └── feature: radar/http.feature   → feature language: imports, scenarios, steps
+      ecosystem: radar-http         → environment used for that run
+```
+
+- A plan references feature files; it does not embed them.
+- A plan references ecosystems by name; it does not define them.
+- The same feature may appear in several plans or several times in one plan.
+- Changing a feature file changes every plan that references it.
+- The plan format is not part of radar feature language and has no imports or
+  versions of its own.
+
+## 7. Complete example
+
+```yaml
+name: example-project
+displayName: Example REST project plan
+description: Starts the example REST environment and verifies the hello world endpoint.
+
+features:
+  - feature: example/hello.feature
+    ecosystem: example
+```
+
+A feature referenced by this plan lives at `tests/features/example/hello.feature` and
+is written in radar feature language, including its step imports.
