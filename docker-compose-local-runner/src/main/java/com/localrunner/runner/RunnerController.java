@@ -31,15 +31,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RunnerController {
 
-    private final LocalDockerRunner runner;
+    private final LocalDockerRunnerService runnerService;
 
     @PostMapping("/commands")
     public RunnerCommandResult execute(@RequestBody RunnerCommand command) {
-        return runner.execute(command);
+        return runnerService.execute(runnerService.runner(), command);
     }
 
     @GetMapping("/health")
     public RunnerHealth health() {
-        return runner.health();
+        return runnerService.health(runnerService.runner());
     }
 }

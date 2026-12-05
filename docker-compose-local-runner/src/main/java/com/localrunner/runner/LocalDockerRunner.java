@@ -17,57 +17,24 @@
 package com.localrunner.runner;
 
 import com.ecosystems.orchestrator.runners.model.Runner;
-import com.ecosystems.orchestrator.runners.model.RunnerCommand;
-import com.ecosystems.orchestrator.runners.model.RunnerCommandResult;
 import com.ecosystems.orchestrator.runners.model.RunnerDefinition;
-import com.ecosystems.orchestrator.runners.service.RunnerService;
-import com.ecosystems.orchestrator.runners.model.RunnerHealth;
-import com.localrunner.containerlogs.service.RunnerUnitLogsService;
-import com.localrunner.dockercompose.model.ComposeResult;
-import com.localrunner.dockercompose.service.DockerComposeService;
-import com.localrunner.dockercompose.service.TestRunnerContainerNetworkLinker;
-import com.localrunner.groundstatus.service.RunnerStatusService;
-import com.localrunner.runner.model.LocalDockerRunnerDefinition;
 import java.time.Instant;
-import java.util.List;
-import org.springframework.stereotype.Service;
 
-@Service
+/** Metadata model for the local Docker Compose runner. Execution lives in its definition. */
 public class LocalDockerRunner implements Runner {
 
     public static final String ID = "local-docker";
     public static final String TYPE = "local-docker";
 
-    private final DockerComposeService compose;
-    private final TestRunnerContainerNetworkLinker linker;
-    private final RunnerStatusService statuses;
-    private final RunnerUnitLogsService logsService;
+    private final String endpoint;
     private final RunnerDefinition definition;
     private final Instant registeredAt = Instant.now();
     private String status = "UP";
     private Instant lastSeenAt = Instant.now();
 
-    public LocalDockerRunner(DockerComposeService compose,
-                             TestRunnerContainerNetworkLinker linker,
-                             RunnerStatusService statuses,
-                             RunnerUnitLogsService logsService) {
-        this.compose = compose;
-        this.linker = linker;
-        this.statuses = statuses;
-        this.logsService = logsService;
-        this.definition = new LocalDockerRunnerDefinition(
-                TYPE, List.of("docker"), "Local Docker Compose runner",
-                new RunnerService() {
-                    @Override
-                    public RunnerCommandResult execute(Runner runner, RunnerCommand command) {
-                        return LocalDockerRunner.this.execute(command);
-                    }
-
-                    @Override
-                    public RunnerHealth health(Runner runner) {
-                        return LocalDockerRunner.this.health();
-                    }
-                });
+    public LocalDockerRunner(String endpoint, RunnerDefinition definition) {
+        this.endpoint = endpoint;
+        this.definition = definition;
     }
 
     @Override
@@ -77,7 +44,7 @@ public class LocalDockerRunner implements Runner {
 
     @Override
     public String getEndpoint() {
-        return "";
+        return endpoint;
     }
 
     @Override
@@ -108,58 +75,5 @@ public class LocalDockerRunner implements Runner {
     @Override
     public void setLastSeenAt(Instant lastSeenAt) {
         this.lastSeenAt = lastSeenAt;
-    }
-
-    public RunnerCommandResult execute(RunnerCommand command) {
-        return switch (command.getAction()) {
-            case START -> start(command.getEcosystem());
-            case STOP -> stop(command.getEcosystem());
-            case STATUS -> status(command.getEcosystem());
-            case LOGS -> logs(command);
-            case ATTACH_TESTS -> attachTests(command.getEcosystem());
-        };
-    }
-
-    public RunnerHealth health() {
-        return new RunnerHealth(ID, TYPE, "UP", "");
-    }
-
-    private RunnerCommandResult start(String ecosystem) {
-        ComposeResult result = compose.start(ecosystem);
-        if (result.getExitCode() == 0) {
-            linker.attach(ecosystem);
-        }
-        return new RunnerCommandResult(
-                result.getExitCode() == 0,
-                result.getExitCode(),
-                result.getExitCode() == 0 ? "" : "docker compose start failed",
-                result.getOutput(),
-                null,
-                null);
-    }
-
-    private RunnerCommandResult stop(String ecosystem) {
-        ComposeResult result = compose.stop(ecosystem);
-        return new RunnerCommandResult(
-                result.getExitCode() == 0,
-                result.getExitCode(),
-                result.getExitCode() == 0 ? "" : "docker compose stop failed",
-                result.getOutput(),
-                null,
-                null);
-    }
-
-    private RunnerCommandResult status(String ecosystem) {
-        return new RunnerCommandResult(true, 0, "", List.of(), statuses.status(ecosystem), null);
-    }
-
-    private RunnerCommandResult logs(RunnerCommand command) {
-        return new RunnerCommandResult(true, 0, "", List.of(), null,
-                logsService.logs(command.getEcosystem(), command.getEcosystemUnit(), command.getTail()));
-    }
-
-    private RunnerCommandResult attachTests(String ecosystem) {
-        linker.attach(ecosystem);
-        return RunnerCommandResult.ok(List.of());
     }
 }

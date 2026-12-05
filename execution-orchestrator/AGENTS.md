@@ -38,8 +38,9 @@ state and component status, and delegates execution to registered runners.
   runner at the same time.
 - `RunnerCommand` uses radar terminology: `ecosystem` and `ecosystemUnit`;
   container names are resolved inside the runner implementation.
-- `LocalDockerRunner` in `docker-compose-local-runner` implements the contract;
-  future Kubernetes runners implement the same interface.
+- `LocalDockerRunnerService` in `docker-compose-local-runner` implements the
+  `RunnerService` contract; future Kubernetes runners implement the same
+  interfaces.
 
 **Direction:** runners depend on this contract; the orchestrator never depends on
 a concrete runner. Remote runners are called through `HttpRunner`.

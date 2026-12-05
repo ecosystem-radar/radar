@@ -27,7 +27,8 @@ lifecycle, this service only executes commands and reports runtime facts.
 - Gradle dependencies: `implementation(project(":execution-orchestrator"))` for
   `Runner`, commands and models, and `implementation(project(":ecosystem"))` for
   ecosystem/unit definitions.
-- Implements `Runner` in `LocalDockerRunner`.
+- Implements the `Runner` model in `LocalDockerRunner`; execution is in
+  `LocalDockerRunnerService` (`RunnerService`).
 - Adding a new ecosystem unit type requires rebuilding `radar_local_runner`,
   because the unit registry is baked into this image.
 - Uses the mounted Docker socket to inspect containers and run Compose.
@@ -50,7 +51,7 @@ unit to the actual Docker container.
 
 ```text
 com.localrunner
-├── runner                 # LocalDockerRunner, RunnerController
+├── runner                 # LocalDockerRunner, LocalDockerRunnerService, RunnerController
 ├── dockercompose          # DockerComposeService, HostMountResolver, network linker
 ├── containerinspector     # docker inspect wrapper
 ├── groundstatus           # raw RunnerGroundStatus from ecosystem + docker inspect
@@ -61,8 +62,8 @@ com.localrunner
 
 Key classes:
 
-- `LocalDockerRunner` — implements `Runner`, switches on `RunnerCommand`;
-  `LocalDockerRunnerDefinition` links it to its `RunnerService`.
+- `LocalDockerRunner` — metadata model; `LocalDockerRunnerService` creates it
+  once with `LocalDockerRunnerDefinition` and executes `RunnerCommand`s.
 - `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
   or `down`.
 - `RunnerStatusService` — returns raw `RunnerComponent` data (state, health,

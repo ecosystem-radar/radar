@@ -67,6 +67,8 @@ Planned first public release; the date is still open.
   `RunnerDefinition`/`RunnerService`, executes through the cached runner and
   serializes commands per runner. HTTP runners live in
   `runners.runner.http`; the old registry service is now `RunnersRegistry`.
+  The local runner follows the same split: `LocalDockerRunner` is metadata,
+  `LocalDockerRunnerService` owns execution.
   Runner commands use `ecosystemUnit` instead of a Docker container name.
   Legacy console routes, environment names and frontend helpers were removed;
   unit logs are exposed only at `/api/grounds/{ground}/units/{unit}/logs`.
