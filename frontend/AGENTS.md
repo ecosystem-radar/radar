@@ -67,7 +67,7 @@ other binaries and files over 1 MB are listed as locked and show
 ## API routing
 
 ```text
-/api/           -> radar_core_facade:8080
+/api/           -> radar_central:8080
 /launcher-api/  -> radar_ecosystem:8080
 /orchestrator-api/ -> radar-execution-orchestrator:8080
 /tests-api/     -> radar_tests:8080
@@ -109,7 +109,7 @@ The step library page uses `/tests-api/api/scansteps/steps`.
 
 ## Gotchas
 
-- `radar_frontend` has a Compose `depends_on: radar_core_facade`; the AI console needs it.
+- `radar_frontend` has a Compose `depends_on: radar_central`; the AI console needs it.
 - The frontend is mounted read-only; edit host files, not container files.
 - No frontend build/test suite.
 
@@ -157,7 +157,7 @@ page. First registration creates the organization and user together; the
 HttpOnly `radar_user` cookie keeps the user signed in.
 
 `projects.html` lists local projects with integration type and ecosystem/plan/feature
-counts. `project-create.html` selects a desktop folder through the core-facade
+counts. `project-create.html` selects a desktop folder through the radar-central
 folder browser and creates a `local_simlink` project.
 
 Settings live at `/settings.html` with General, Account and Tokens tabs. The authenticated
@@ -181,7 +181,7 @@ AI console settings live in the right panel: a project selector (default
 project, falling back to `radar-project`) and New chat. Every message opens a
 live SSE session against `/agent-api/` and displays comments from the Creator,
 Verifier and Engineer as they work; the console is ecosystem-only. Sessions are
-stored per user in core-facade (`chat_sessions` + `chat_messages`): the console
+stored per user in radar-central (`chat_sessions` + `chat_messages`): the console
 registers the agent session and appends its events through
 `POST /api/chat/message`. The console restores the latest transcript on load and
 shows the session name in the page footer. New chat deletes the stored session.

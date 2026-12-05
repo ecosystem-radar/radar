@@ -27,14 +27,14 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_db` | postgres:17 | 5434 |
 | `radar_agent_server` | `../ai` | internal 8096 |
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
-| `radar_core_facade` | `../core-facade` | 8090 |
+| `radar_central` | `../radar-central` | 8090 |
 | `radar_frontend` | nginx + mounted files | 8092 |
 | `radar_ecosystem` | `../ecosystem` | 8093 |
 | `radar_tests` | `../radar` | 8094 |
 | `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
 | `radar_local_runner` | root context + `docker-compose-local-runner/Dockerfile` | internal |
 
-`radar_frontend` depends on `radar_core_facade`, which depends on `radar_db`.
+`radar_frontend` depends on `radar_central`, which depends on `radar_db`.
 Starting the frontend therefore starts those dependencies.
 
 ## Volumes and mounts
@@ -96,7 +96,7 @@ directory; deleting it is destructive.
 
 ## Local project mounts
 
-`radar_core_facade` mounts:
+`radar_central` mounts:
 
 ```text
 ../projects -> /projects
@@ -108,6 +108,6 @@ The radar CLI adds per-project mounts to `docker-compose.override.yml`:
 - /host/project/folder:/attached-projects/<name>:rw
 ```
 
-The same mount is added to core-facade, ecosystem, tests and the local runner. To use a real
+The same mount is added to radar-central, ecosystem, tests and the local runner. To use a real
 The CLI recreates the four services after changing the override. `PROJECTS_DIRECTORY`
 defaults to `/projects` inside the container.

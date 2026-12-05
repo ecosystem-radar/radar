@@ -90,7 +90,7 @@
       });
       render();
     } catch (error) {
-      // Filter is optional when core-facade is unavailable.
+      // Filter is optional when radar-central is unavailable.
     }
   }
 

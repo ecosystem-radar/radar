@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# core-facade — AGENTS.md
+# radar-central — AGENTS.md
 
 Main REST API and database owner of the radar stack.
 
@@ -40,7 +40,7 @@ DELETE /api/openapi-token           remove the stored credential
 ```
 
 The AI console is ecosystem-only: `radar_agent_server` runs the workflow and
-streams it over SSE. core-facade only stores the session and transcript. The
+streams it over SSE. radar-central only stores the session and transcript. The
 console registers a session through `POST /api/chat/session`, appends each
 agent comment through `POST /api/chat/message`, restores both on load and
 deletes them on New chat. The `ecosystem` column keeps the ecosystem the
@@ -117,16 +117,16 @@ GraphQL is currently a placeholder (`hello`); REST is the real interface.
 SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
 ```
 
-Compose service: `radar_core_facade`, host `8090`.
+Compose service: `radar_central`, host `8090`.
 
 ## Build
 
 ```bash
 # from repository root
-./gradlew :core-facade:bootJar
+./gradlew :radar-central:bootJar
 
 # or module context
-docker build -t radar_core_facade:local core-facade
+docker build -t radar_central:local radar-central
 ```
 
 ## Key files

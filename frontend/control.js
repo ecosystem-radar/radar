@@ -516,7 +516,7 @@
       });
       renderCatalog();
     } catch (error) {
-      // Project filtering is optional when core-facade is unavailable.
+      // Project filtering is optional when radar-central is unavailable.
     }
   }
 

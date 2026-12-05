@@ -14,4 +14,16 @@
  * limitations under the License.
  */
 
-rootProject.name = "core-facade"
+package com.ecosystem.radar;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RadarCentralApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(RadarCentralApplication.class, args);
+    }
+
+}

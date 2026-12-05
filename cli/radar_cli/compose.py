@@ -89,7 +89,7 @@ def wait_for_core(attempts=60):
                     return
         except Exception:
             time.sleep(1)
-    raise RadarError("core-facade did not become ready after the service restart")
+    raise RadarError("radar-central did not become ready after the service restart")
 
 
 def cleanup_grounds():

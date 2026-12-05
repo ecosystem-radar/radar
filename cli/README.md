@@ -22,7 +22,7 @@ Small, dependency-free Python client for the radar APIs (stdlib only, no build).
 radar_tests          http://localhost:8094
 radar_ecosystem      http://localhost:8093
 radar_execution_orchestrator http://localhost:8095
-radar_core_facade    http://localhost:8090
+radar_central    http://localhost:8090
 ```
 
 ## Start
@@ -101,7 +101,7 @@ radar project attach ~/projects/my-project
 
 The command logs in with the account email (prompt, `--email` or
 `RADAR_USER_EMAIL`), writes the bind mount into `docker-compose.override.yml`,
-recreates core-facade, ecosystem, tests and the local runner, creates the
+recreates radar-central, ecosystem, tests and the local runner, creates the
 `projects/<name>` symlink and calls `POST /api/projects/attach`. Project name
 defaults to the folder name; override it with `--name`.
 

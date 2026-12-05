@@ -27,7 +27,7 @@ Planned first public release; the date is still open.
 ### Added
 - Published the radar feature language and plan specifications in
   `documentation/standard/`, linked from the README.
-- The radar platform: a Spring Boot control plane (core-facade, ecosystem,
+- The radar platform: a Spring Boot control plane (radar-central, ecosystem,
   execution-orchestrator, docker-compose-local-runner, radar) behind nginx,
   backed by PostgreSQL and Flyway.
 - Declarative ecosystems rendered into isolated Docker grounds, with a unit
@@ -60,6 +60,9 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Renamed the control-plane module and Compose service from `core-facade`
+  to `radar-central` / `radar_central`; the REST API, schema ownership and
+  host port stay the same.
 - Split the Docker console into a clean `execution-orchestrator` (ground state,
   lifecycle, runner registry) and `docker-compose-local-runner` (the
   `LocalDockerRunner` execution implementation).

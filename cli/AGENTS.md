@@ -53,7 +53,7 @@ radar config
 ## Local project attach
 
 `project attach <path>` logs in (prompt, `--email` or `RADAR_USER_EMAIL`), adds
-`<host>:<ATTACHED_DIR>/<name>:rw` to the Compose override for core-facade,
+`<host>:<ATTACHED_DIR>/<name>:rw` to the Compose override for radar-central,
 ecosystem, tests and the local runner, recreates those services, creates the
 `projects/<name>` symlink and calls `POST /api/projects/attach`. On failure it
 rolls back the symlink and the mount.

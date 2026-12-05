@@ -25,7 +25,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 
 | Directory | What it is | Runtime |
 | --- | --- | --- |
-| `core-facade/` | Main REST API; owns the Postgres schema and Flyway | Spring Boot 3.5, Java 21, JPA, Flyway, `radar_core_facade:local` |
+| `radar-central/` | Main REST API; owns the Postgres schema and Flyway | Spring Boot 3.5, Java 21, JPA, Flyway, `radar_central:local` |
 | `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
 | `ecosystem/` | Renders ecosystem JSON + unit templates into `docker/ground/<eco>` | Spring Boot 3.5 MVC, `radar_ecosystem:local` |
 | `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
@@ -40,7 +40,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 Root Gradle project (`settings.gradle.kts`) includes:
 
 ```text
-core-facade, ecosystem, radar, execution-orchestrator, docker-compose-local-runner
+radar-central, ecosystem, radar, execution-orchestrator, docker-compose-local-runner
 ```
 
 `ai`, `frontend`, `projects/radar-project`, `docker` and `test` are outside Gradle.
@@ -48,7 +48,7 @@ core-facade, ecosystem, radar, execution-orchestrator, docker-compose-local-runn
 ## Dependency direction
 
 ```text
-core-facade ──> radar_db
+radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, execution orchestrator, the user's LLM provider
 
 ecosystem ──> projects/radar-project/ecosystems + ecosystem unit resources
@@ -63,7 +63,7 @@ docker-compose-local-runner ──> :execution-orchestrator (runner contract)
                                  radar_tests (network attachment)
 
 radar ──> projects/radar-project/tests + docker/ground + self-testing DB
-frontend ──> nginx proxy to ecosystem, execution-orchestrator, radar, core-facade
+frontend ──> nginx proxy to ecosystem, execution-orchestrator, radar, radar-central
 ```
 
 Important: **ecosystem renders; docker-compose-local-runner executes; the
@@ -75,7 +75,7 @@ runner.
 
 | Task | Go to |
 | --- | --- |
-| Chat sessions/transcripts, provider settings | `core-facade/AGENTS.md` |
+| Chat sessions/transcripts, provider settings | `radar-central/AGENTS.md` |
 | Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
 | Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Start/stop a ground, ground state/lifecycle, runner registry | `execution-orchestrator/AGENTS.md` |
@@ -94,7 +94,7 @@ Compose project is `radar`; network is `radar_default`.
 | Service | Host port | URL |
 | --- | --- | --- |
 | `radar_frontend` | 8092 | `http://localhost:8092/` |
-| `radar_core_facade` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
+| `radar_central` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
 | `radar_ecosystem` | 8093 | `http://localhost:8093/` |
 | `radar_tests` | 8094 | `http://localhost:8094/` |
 | `radar_execution_orchestrator` | 8095 | `http://localhost:8095/` |
@@ -106,7 +106,7 @@ Frontend nginx routes:
 
 ```text
 /               -> static frontend
-/api/           -> core-facade
+/api/           -> radar-central
 /launcher-api/  -> ecosystem
 /orchestrator-api/ -> execution-orchestrator
 /tests-api/     -> radar_tests
@@ -159,7 +159,7 @@ The plan uses the dedicated ecosystems so each feature starts the minimum stack.
 
 ```text
 browser -> frontend /agent-api -> radar_agent_server (SSE)
-core-facade stores the session, transcript and the user's provider settings
+radar-central stores the session, transcript and the user's provider settings
 radar_agent_server -> ecosystem REST + execution orchestrator + the user's LLM provider
 ```
 
@@ -175,7 +175,7 @@ cd docker
 # full stack
 docker compose up -d --build
 
-# ground/test UI stack (also starts core-facade because frontend depends on it)
+# ground/test UI stack (also starts radar-central because frontend depends on it)
 docker compose up -d --build --force-recreate \
   radar_ecosystem radar_local_runner radar_execution_orchestrator radar_tests radar_frontend
 
@@ -225,8 +225,8 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 
 ## Invariants
 
-- Only `core-facade` runs Flyway. Never add Flyway/migrations to other Java services.
-- `core-facade` owns JPA schema; other JPA entities must match it.
+- Only `radar-central` runs Flyway. Never add Flyway/migrations to other Java services.
+- `radar-central` owns JPA schema; other JPA entities must match it.
 - No Celery, Redis, Elasticsearch or document indexing in the radar stack itself; Redis exists
   only as a test unit. The only AI runtime is
   the agent server (`radar_agent_server`).

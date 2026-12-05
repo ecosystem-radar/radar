@@ -16,7 +16,7 @@
 
 
 def load_provider(provider: dict | None = None) -> dict:
-    """Validate the provider (type, URL, token, model, temperature) sent by core-facade."""
+    """Validate the provider (type, URL, token, model, temperature) sent by radar-central."""
     if not provider:
         raise ValueError("provider settings are required; set them in Settings -> Tokens")
     provider_type = (provider.get("type") or "openai").strip()

@@ -142,7 +142,7 @@
         openDialog('register');
       }
     } catch {
-      // The control room still works when core-facade is unavailable.
+      // The control room still works when radar-central is unavailable.
     }
   }
 

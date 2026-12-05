@@ -38,7 +38,7 @@ GET  /sessions/{id}/events  server-sent events (comments, done, error)
 
 A session runs the LangGraph workflow in the background and streams custom node
 events. Sessions live in memory (`SESSIONS`); the transcript and provider
-settings live in core-facade.
+settings live in radar-central.
 
 `POST /sessions` also accepts `threadId` (the chat session id). The workflow is
 compiled with a `PostgresSaver` checkpointer and that id is the LangGraph
@@ -65,7 +65,7 @@ context -> creator -> verifier --approved--> engineer -> END
 
 ## Provider
 
-core-facade stores the per-user provider in `openapi_tokens` and sends it as:
+radar-central stores the per-user provider in `openapi_tokens` and sends it as:
 
 ```json
 {"type": "openai", "base_url": "...", "api_key": "...", "model": "...", "temperature": 0}

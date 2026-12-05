@@ -14,7 +14,7 @@
 
 spring:
   application:
-    name: core-facade
+    name: radar-central
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5434/radar}

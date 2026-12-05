@@ -16,7 +16,7 @@ FROM gradle:8.14-jdk21 AS build
 USER root
 WORKDIR /home/gradle/src
 COPY settings.gradle.kts ./
-COPY core-facade/build.gradle.kts core-facade/
+COPY radar-central/build.gradle.kts radar-central/
 COPY ecosystem/build.gradle.kts ecosystem/
 COPY radar/build.gradle.kts radar/
 COPY execution-orchestrator/build.gradle.kts execution-orchestrator/
