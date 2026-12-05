@@ -21,7 +21,7 @@ def show(_args):
     print(f"workspace:        {config.WORKSPACE}")
     print(f"tests-url:        {config.TESTS_URL}")
     print(f"ecosystem-url:    {config.ECOSYSTEM_URL}")
-    print(f"docker-console:   {config.DOCKER_URL}")
+    print(f"orchestrator:     {config.DOCKER_URL}")
     print(f"core-url:         {config.CORE_URL}")
     print(f"projects-dir:     {config.PROJECTS_DIR}")
     print(f"attached-dir:     {config.ATTACHED_DIR}")

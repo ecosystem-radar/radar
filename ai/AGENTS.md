@@ -84,7 +84,7 @@ integrations/
   postgres/checkpoint.py PostgresSaver for the workflow thread
 factory/ecosystem/
   graph.py               LangGraph workflow + context loading
-  tools.py               ecosystem REST + docker console tools
+  tools.py               ecosystem REST + execution orchestrator tools
   creator/               agent.py + prompt.md
   verifier/              agent.py + prompt.md
   engineer/              agent.py + prompt.md
@@ -140,7 +140,7 @@ docker build -t radar_ai:local ai
 - No Python test suite; use the SSE stream and logs.
 - `mcp` is pinned to 1.x: mcp 2.x pulls `starlette` 1.x, which conflicts with
   the FastAPI version used by the agent server.
-- The ecosystem REST API and docker console URLs come from `ECOSYSTEM_API_URL`
+- The ecosystem REST API and execution orchestrator URLs come from `ECOSYSTEM_API_URL`
   and `DOCKER_CONSOLE_API_URL`.
 - The checkpointer is created lazily on the first run and cached per process;
   if `radar_db` is down the run fails.

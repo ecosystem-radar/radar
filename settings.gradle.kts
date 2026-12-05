@@ -15,4 +15,4 @@
  */
 
 rootProject.name = "radar"
-include("core-facade", "ecosystem", "radar", "docker-compose-console")
+include("core-facade", "ecosystem", "radar", "execution-orchestrator", "docker-compose-local-runner")

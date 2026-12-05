@@ -69,7 +69,7 @@ other binaries and files over 1 MB are listed as locked and show
 ```text
 /api/           -> radar_core_facade:8080
 /launcher-api/  -> radar_ecosystem:8080
-/docker-api/    -> radar_docker_console:8080
+/docker-api/    -> radar-execution-orchestrator:8080
 /tests-api/     -> radar_tests:8080
 ```
 
@@ -86,7 +86,7 @@ The step library page uses `/tests-api/api/scansteps/steps`.
 ## Current defaults
 
 - Default ecosystem: `radar-selftesting`.
-- Ground Start/Stop and status/logs use docker-console.
+- Ground Start/Stop and status/logs use the execution orchestrator.
 - The Features page lists the feature catalog, paths and scenarios. Feature
   cards link to the source editor; the UI no longer exposes a run button.
 - Feature scenario rows are expandable: clicking a scenario name toggles its

@@ -31,7 +31,8 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_frontend` | nginx + mounted files | 8092 |
 | `radar_ecosystem` | `../ecosystem` | 8093 |
 | `radar_tests` | `../radar` | 8094 |
-| `radar_docker_console` | root context + Dockerfile | 8095 |
+| `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
+| `radar_local_runner` | root context + `docker-compose-local-runner/Dockerfile` | internal |
 
 `radar_frontend` depends on `radar_core_facade`, which depends on `radar_db`.
 Starting the frontend therefore starts those dependencies.
@@ -45,7 +46,7 @@ Per-project host folders are bind-mounted through docker/docker-compose.override
 at /attached-projects/<name>. The radar CLI manages these mounts.
 ./ground                 -> generated grounds, compose and logs
 ./frontend-nginx.conf    -> nginx routes
-/var/run/docker.sock     -> docker-console lifecycle
+/var/run/docker.sock     -> local runner Docker Compose lifecycle
 ```
 
 `radar_ecosystem` also mounts `../ecosystem/src/main/resources/ecosystems/units`
@@ -59,7 +60,7 @@ a radar rebuild.
 cd docker
 docker compose up -d --build
 docker compose ps
-docker compose logs -f radar_ecosystem radar_docker_console radar_tests
+docker compose logs -f radar_ecosystem radar_local_runner radar_execution_orchestrator radar_tests
 
 docker compose up -d --build --force-recreate radar_tests
 
@@ -84,11 +85,12 @@ directory; deleting it is destructive.
 ## Gotchas
 
 - YAML indentation is load-bearing; validate with `docker compose config -q`.
-- docker-console runs against the host daemon through the mounted socket.
+- the local runner runs against the host daemon through the mounted socket;
+  the execution orchestrator has no Docker access.
 - Nginx resolves upstream service names dynamically through Docker DNS, so
   normal container recreation does not require a frontend restart.
 - `radar_tests` reaches the launcher through the hyphenated aliases
-  `radar-ecosystem` and `radar-docker-console` because Java `HttpClient` does
+  `radar-ecosystem` and `radar-execution-orchestrator` because Java `HttpClient` does
   not accept underscore hosts.
 - Do not commit generated ground or data directories.
 
@@ -106,6 +108,6 @@ The radar CLI adds per-project mounts to `docker-compose.override.yml`:
 - /host/project/folder:/attached-projects/<name>:rw
 ```
 
-The same mount is added to core-facade, ecosystem, tests and docker console. To use a real
+The same mount is added to core-facade, ecosystem, tests and the local runner. To use a real
 The CLI recreates the four services after changing the override. `PROJECTS_DIRECTORY`
 defaults to `/projects` inside the container.

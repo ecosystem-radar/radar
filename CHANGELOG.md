@@ -28,7 +28,8 @@ Planned first public release; the date is still open.
 - Published the radar feature language and plan specifications in
   `documentation/standard/`, linked from the README.
 - The radar platform: a Spring Boot control plane (core-facade, ecosystem,
-  docker-compose-console, radar) behind nginx, backed by PostgreSQL and Flyway.
+  execution-orchestrator, docker-compose-local-runner, radar) behind nginx,
+  backed by PostgreSQL and Flyway.
 - Declarative ecosystems rendered into isolated Docker grounds, with a unit
   library for PostgreSQL, Kafka, GraphQL, REST, Chromium and docker-service
   images.
@@ -59,6 +60,13 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Split the Docker console into a clean `execution-orchestrator` (ground state,
+  lifecycle, runner registry) and `docker-compose-local-runner` (the
+  `LocalDockerRunner` execution implementation).
+- The execution-orchestrator keeps concrete runners in a repository with a
+  shared `RunnerDefinition`, executes through the cached runner and serializes
+  commands per runner. Runner commands now use `ecosystemUnit` instead of a
+  Docker container name.
 
 - Step names now consistently start with their family prefix (`json-...`, `body-...`,
   `redis-...`), and shared step helpers live under `facility/<family>/`.

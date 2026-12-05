@@ -130,7 +130,7 @@ async def read_ecosystem(ecosystem: str) -> str:
 
 @mcp.tool()
 async def ground_status(ecosystem: str) -> dict:
-    """Return the docker-console status of the ecosystem ground."""
+    """Return the execution-orchestrator status of the ecosystem ground."""
     tools = _tools()
     try:
         return await asyncio.to_thread(tools.ground_status, ecosystem)

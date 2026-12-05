@@ -22,7 +22,8 @@ ROOT = CLI_DIR.parent
 
 TESTS_URL = os.getenv("RADAR_TESTS_URL", "http://localhost:8094")
 ECOSYSTEM_URL = os.getenv("RADAR_ECOSYSTEM_URL", "http://localhost:8093")
-DOCKER_URL = os.getenv("RADAR_DOCKER_CONSOLE_URL", "http://localhost:8095")
+DOCKER_URL = os.getenv("RADAR_ORCHESTRATOR_URL",
+                             os.getenv("RADAR_DOCKER_CONSOLE_URL", "http://localhost:8095"))
 CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090")
 
 PROJECTS_DIR = Path(os.getenv("RADAR_PROJECTS_DIRECTORY", ROOT / "projects"))
@@ -33,4 +34,4 @@ WORKSPACE = Path(os.getenv("RADAR_WORKSPACE", Path.cwd()))
 EMAIL = os.getenv("RADAR_USER_EMAIL", "")
 
 TEMPLATES = CLI_DIR / "templates" / "project-init"
-MOUNT_SERVICES = ["radar_core_facade", "radar_ecosystem", "radar_tests", "radar_docker_console"]
+MOUNT_SERVICES = ["radar_core_facade", "radar_ecosystem", "radar_tests", "radar_local_runner"]

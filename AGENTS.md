@@ -28,7 +28,8 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `core-facade/` | Main REST API; owns the Postgres schema and Flyway | Spring Boot 3.5, Java 21, JPA, Flyway, `radar_core_facade:local` |
 | `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
 | `ecosystem/` | Renders ecosystem JSON + unit templates into `docker/ground/<eco>` | Spring Boot 3.5 MVC, `radar_ecosystem:local` |
-| `docker-compose-console/` | Owns Docker Compose lifecycle, status and container logs for generated grounds | Spring Boot 3.5 MVC, `radar_docker_console:local` |
+| `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
+| `docker-compose-local-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar_local_runner:local` |
 | `radar/` | Feature/step runner and self-testing API | Spring Boot 3.5 MVC, `radar_tests:local` |
 | `frontend/` | Static control-room UI served by nginx | Plain HTML/CSS/JS, `radar_frontend` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
@@ -39,7 +40,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 Root Gradle project (`settings.gradle.kts`) includes:
 
 ```text
-core-facade, ecosystem, radar, docker-compose-console
+core-facade, ecosystem, radar, execution-orchestrator, docker-compose-local-runner
 ```
 
 `ai`, `frontend`, `projects/radar-project`, `docker` and `test` are outside Gradle.
@@ -48,24 +49,27 @@ core-facade, ecosystem, radar, docker-compose-console
 
 ```text
 core-facade ──> radar_db
-ai ──> radar_db (LangGraph checkpoints), ecosystem REST, docker console, the user's LLM provider
+ai ──> radar_db (LangGraph checkpoints), ecosystem REST, execution orchestrator, the user's LLM provider
 
 ecosystem ──> projects/radar-project/ecosystems + ecosystem unit resources
              writes docker/ground/<eco>
 
-docker-compose-console ──> :ecosystem (Gradle dependency)
-                            projects/radar-project/ecosystems (definitions)
-                            docker/ground (compose files)
-                            host Docker socket
-                            radar_tests (network attachment)
+execution-orchestrator ──> runner contract only (no Docker, no ecosystem rendering)
+docker-compose-local-runner ──> :execution-orchestrator (runner contract)
+                                 :ecosystem (unit registry)
+                                 projects/radar-project/ecosystems (definitions)
+                                 docker/ground (compose files)
+                                 host Docker socket
+                                 radar_tests (network attachment)
 
 radar ──> projects/radar-project/tests + docker/ground + self-testing DB
-frontend ──> nginx proxy to ecosystem, docker-console, radar, core-facade
+frontend ──> nginx proxy to ecosystem, execution-orchestrator, radar, core-facade
 ```
 
-Important: **ecosystem renders; docker-compose-console executes.** Do not put
-Docker start/stop logic back into ecosystem. Do not make ecosystem depend on
-docker-compose-console.
+Important: **ecosystem renders; docker-compose-local-runner executes; the
+execution-orchestrator owns state and lifecycle.** Do not put Docker start/stop
+logic into ecosystem or the orchestrator. Do not make ecosystem depend on the
+runner.
 
 ## Quick task routing
 
@@ -74,7 +78,8 @@ docker-compose-console.
 | Chat sessions/transcripts, provider settings | `core-facade/AGENTS.md` |
 | Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
 | Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/radar-project/AGENTS.md` |
-| Start/stop a ground, status table, container logs, test-runner network link | `docker-compose-console/AGENTS.md` |
+| Start/stop a ground, ground state/lifecycle, runner registry | `execution-orchestrator/AGENTS.md` |
+| Docker Compose execution, container inspection/logs, test-runner network link | `docker-compose-local-runner/AGENTS.md` |
 | Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend/AGENTS.md` |
@@ -92,7 +97,8 @@ Compose project is `radar`; network is `radar_default`.
 | `radar_core_facade` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
 | `radar_ecosystem` | 8093 | `http://localhost:8093/` |
 | `radar_tests` | 8094 | `http://localhost:8094/` |
-| `radar_docker_console` | 8095 | `http://localhost:8095/` |
+| `radar_execution_orchestrator` | 8095 | `http://localhost:8095/` |
+| `radar_local_runner` | internal | `http://radar-local-runner:8080/` |
 | `radar_mcp_server` | 8097 | `http://localhost:8097/mcp` |
 | `radar_db` | 5434 | Postgres `radar`/`radar`/`radar` |
 
@@ -102,7 +108,7 @@ Frontend nginx routes:
 /               -> static frontend
 /api/           -> core-facade
 /launcher-api/  -> ecosystem
-/docker-api/    -> docker-compose-console
+/docker-api/    -> execution-orchestrator
 /tests-api/     -> radar_tests
 ```
 
@@ -114,10 +120,12 @@ Frontend nginx routes:
    — ecosystem reads `projects/radar-project/ecosystems/{eco}/{eco}.json`, copies unit
    templates, and writes `docker/ground/{eco}`.
 2. `POST http://localhost:8095/api/grounds/{eco}/start`
-   — docker-compose-console runs `docker compose build` + `up -d --wait`, then
-   attaches `radar_tests` to `<eco>-ground_default`.
+   — the execution-orchestrator records `STARTING`, asks its registered runner to
+   run `docker compose build` + `up -d --wait`, then the local runner attaches
+   `radar_tests` to `<eco>-ground_default`.
 3. `GET http://localhost:8095/api/grounds/{eco}/status`
-   — status is built from ecosystem unit definitions + Docker inspection.
+   — the orchestrator asks the runner for raw component data and builds the
+   public status/table from its own state.
 4. `GET http://localhost:8095/api/grounds/{eco}/containers/{container}/logs`
    — container logs.
 5. `POST http://localhost:8095/api/grounds/{eco}/stop`.
@@ -152,7 +160,7 @@ The plan uses the dedicated ecosystems so each feature starts the minimum stack.
 ```text
 browser -> frontend /agent-api -> radar_agent_server (SSE)
 core-facade stores the session, transcript and the user's provider settings
-radar_agent_server -> ecosystem REST + docker console + the user's LLM provider
+radar_agent_server -> ecosystem REST + execution orchestrator + the user's LLM provider
 ```
 
 There is no Celery, Redis, Elasticsearch or RAG pipeline in the stack.
@@ -169,7 +177,7 @@ docker compose up -d --build
 
 # ground/test UI stack (also starts core-facade because frontend depends on it)
 docker compose up -d --build --force-recreate \
-  radar_ecosystem radar_docker_console radar_tests radar_frontend
+  radar_ecosystem radar_local_runner radar_execution_orchestrator radar_tests radar_frontend
 
 # rebuild one service
 docker compose up -d --build --force-recreate radar_tests
@@ -182,7 +190,8 @@ Build/compile from repository root:
 
 ```bash
 ./gradlew :ecosystem:compileJava
-./gradlew :docker-compose-console:compileJava
+./gradlew :execution-orchestrator:compileJava
+./gradlew :docker-compose-local-runner:compileJava
 ./gradlew :radar:compileJava
 
 # radar CLI (run one command, no build)
@@ -224,7 +233,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
-- Docker socket mount on `radar_docker_console` is privileged; dev only.
+- Docker socket mount on `radar_local_runner` is privileged; dev only. The execution-orchestrator has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.
 - Feature files and step definitions are English-only.
 - Feature scenarios may use `Before every feature:`/`Background:` for setup; it runs before each scenario.

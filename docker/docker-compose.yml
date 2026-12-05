@@ -55,7 +55,7 @@ services:
       # LangGraph checkpoints (per chat session) live in the shared Postgres.
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-ecosystem:8080
-      DOCKER_CONSOLE_API_URL: http://radar-docker-console:8080
+      DOCKER_CONSOLE_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: radar-project
     depends_on:
       radar_db:
@@ -80,7 +80,7 @@ services:
     environment:
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-ecosystem:8080
-      DOCKER_CONSOLE_API_URL: http://radar-docker-console:8080
+      DOCKER_CONSOLE_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: radar-project
     ports:
       - "8097:8097"
@@ -148,17 +148,17 @@ services:
     ports:
       - "8093:8080"
 
-  radar_docker_console:
+  radar_local_runner:
     networks:
       default:
         aliases:
-          - radar-docker-console
-    # Standalone Docker control plane: start/stop/status/logs for generated grounds.
+          - radar-local-runner
+    # Execution plane: owns Docker Compose and joins radar_tests to ground networks.
     build:
       context: ..
-      dockerfile: docker-compose-console/Dockerfile
-    image: radar_docker_console:local
-    container_name: radar_docker_console
+      dockerfile: docker-compose-local-runner/Dockerfile
+    image: radar_local_runner:local
+    container_name: radar_local_runner
     restart: unless-stopped
     environment:
       GROUND_DIRECTORY: /ground
@@ -167,10 +167,29 @@ services:
     volumes:
       - ./ground:/ground
       - ../projects:/projects
-      # Privileged: the console runs docker compose against the host daemon.
+      # Privileged: the runner runs docker compose against the host daemon.
       - /var/run/docker.sock:/var/run/docker.sock
+
+  radar_execution_orchestrator:
+    networks:
+      default:
+        aliases:
+          - radar-execution-orchestrator
+    # Control plane: ground state/lifecycle, delegates execution to runners.
+    build:
+      context: ..
+      dockerfile: execution-orchestrator/Dockerfile
+    image: radar_execution_orchestrator:local
+    container_name: radar_execution_orchestrator
+    restart: unless-stopped
+    environment:
+      RUNNER_URL: http://radar-local-runner:8080
+      RUNNER_ID: local-docker
+      RUNNER_TYPE: local-docker
     ports:
       - "8095:8080"
+    depends_on:
+      - radar_local_runner
 
   radar_tests:
     # Cucumber-style GraphQL feature runner. WebFlux API on 8094.
@@ -185,7 +204,7 @@ services:
       GRAPHQL_URL: http://host.docker.internal:24000/
       RADAR_GRAPHQL_TIMEOUT_SECONDS: 30
       ECOSYSTEM_URL: http://radar-ecosystem:8080
-      DOCKER_CONSOLE_URL: http://radar-docker-console:8080
+      ORCHESTRATOR_URL: http://radar-execution-orchestrator:8080
       PLAN_START_TIMEOUT_SECONDS: 600
       JAVA_TOOL_OPTIONS: "-Dsun.net.inetaddr.ttl=0 -Dsun.net.inetaddr.negative.ttl=0"
     extra_hosts:

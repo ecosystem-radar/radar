@@ -31,7 +31,7 @@ import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/** Prepares an ecosystem ground through ecosystem + docker-console APIs. */
+/** Prepares an ecosystem ground through the ecosystem and execution-orchestrator APIs. */
 @Service
 @RequiredArgsConstructor
 public class GroundLifecycleClient {
@@ -66,7 +66,7 @@ public class GroundLifecycleClient {
     }
 
     private void start(String ecosystem) {
-        String url = properties.getDockerConsoleUrl() + "/api/grounds/"
+        String url = properties.getOrchestratorUrl() + "/api/grounds/"
                 + encode(ecosystem) + "/start?async=true";
         send("POST", url);
     }
@@ -98,13 +98,13 @@ public class GroundLifecycleClient {
     }
 
     private void attachTests(String ecosystem) {
-        String url = properties.getDockerConsoleUrl() + "/api/grounds/"
+        String url = properties.getOrchestratorUrl() + "/api/grounds/"
                 + encode(ecosystem) + "/attachTests";
         send("POST", url);
     }
 
     private String status(String ecosystem) {
-        String url = properties.getDockerConsoleUrl() + "/api/grounds/"
+        String url = properties.getOrchestratorUrl() + "/api/grounds/"
                 + encode(ecosystem) + "/status";
         HttpResponse<String> response = send("GET", url);
         try {
@@ -116,7 +116,7 @@ public class GroundLifecycleClient {
     }
 
     private void stopQuietly(String ecosystem) {
-        String url = properties.getDockerConsoleUrl() + "/api/grounds/"
+        String url = properties.getOrchestratorUrl() + "/api/grounds/"
                 + encode(ecosystem) + "/stop";
         try {
             HttpResponse<String> response = execute("POST", url);

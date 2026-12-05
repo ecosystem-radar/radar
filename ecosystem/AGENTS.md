@@ -17,7 +17,8 @@
 # ecosystem — AGENTS.md
 
 Renders ecosystem JSON and unit templates into Docker Compose ground directories.
-It does **not** start or stop Docker; that belongs to docker-compose-console.
+It does **not** start or stop Docker; that belongs to docker-compose-local-runner,
+invoked by execution-orchestrator.
 
 ## Role
 
@@ -203,7 +204,7 @@ facility Dockerfile initializes the `self_testing` table.
 docker build -t radar_ecosystem:local ecosystem
 ```
 
-Root project dependency: docker-compose-console depends on this project.
+Root project dependency: docker-compose-local-runner depends on this project.
 
 ## Gotchas
 
@@ -211,7 +212,8 @@ Root project dependency: docker-compose-console depends on this project.
   rebuild for the running service.
 - Ecosystem JSON is mounted from `projects/radar-project/ecosystems`; changing it does not
   require an ecosystem rebuild.
-- Start/stop/status/logs are handled by docker-compose-console.
+- Start/stop/logs are handled by docker-compose-local-runner; ground state and
+  the public status API live in execution-orchestrator.
 - No test suite.
 
 ## Source editor API

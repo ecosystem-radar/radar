@@ -345,7 +345,7 @@
               <span class="comp-type-icon ${escapeHtml(kind)}">${icon(kindIcon(kind))}</span>
               <div class="comp-copy">
                 <span class="comp-name-text" title="${escapeHtml(component.name)}">${escapeHtml(component.name)}</span>
-                <span class="comp-container" title="${escapeHtml(component.container || '')}">${escapeHtml(component.container || '')}</span>
+                <span class="comp-container" title="${escapeHtml(component.runtimeId || '')}">${escapeHtml(component.runtimeId || '')}</span>
               </div>
               <span class="comp-log-hint">${icon('terminal')}</span>
             </div>
@@ -379,13 +379,13 @@
     const output = $('logOutput');
     if (output) output.textContent = state.logText || 'Loading logs…';
     try {
-      const data = await api(`${dockerBase()}/containers/${encodeURIComponent(state.logComponent)}/logs?tail=${state.logTail}`);
+      const data = await api(`${dockerBase()}/units/${encodeURIComponent(state.logComponent)}/logs?tail=${state.logTail}`);
       if (request !== state.logRequest || !state.logComponent) return;
       state.logText = data.logs || '';
-      setText('logTitle', data.container || state.logComponent);
+      setText('logTitle', data.ecosystemUnit || state.logComponent);
       setText('logKind', data.kind || '—');
       setText('logHealth', data.health || 'none');
-      setText('logContainer', data.containerName || '—');
+      setText('logContainer', data.runtimeId || '—');
       const status = $('logStatus');
       if (status) {
         status.className = `status-pill ${statusTone(data.status)}`;

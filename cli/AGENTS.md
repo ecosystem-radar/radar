@@ -54,7 +54,7 @@ radar config
 
 `project attach <path>` logs in (prompt, `--email` or `RADAR_USER_EMAIL`), adds
 `<host>:<ATTACHED_DIR>/<name>:rw` to the Compose override for core-facade,
-ecosystem, tests and docker console, recreates those services, creates the
+ecosystem, tests and the local runner, recreates those services, creates the
 `projects/<name>` symlink and calls `POST /api/projects/attach`. On failure it
 rolls back the symlink and the mount.
 
@@ -70,7 +70,7 @@ dependency; keep it that way.
 Environment variables (all optional):
 
 ```text
-RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_DOCKER_CONSOLE_URL, RADAR_CORE_URL
+RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_ORCHESTRATOR_URL (legacy RADAR_DOCKER_CONSOLE_URL), RADAR_CORE_URL
 RADAR_WORKSPACE, RADAR_USER_EMAIL
 RADAR_PROJECTS_DIRECTORY, RADAR_ATTACHED_PROJECTS_DIRECTORY
 RADAR_COMPOSE_DIRECTORY, RADAR_COMPOSE_OVERRIDE_FILE

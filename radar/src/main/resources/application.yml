@@ -27,5 +27,5 @@ radar:
   graphql-url: ${GRAPHQL_URL:http://host.docker.internal:24000/}
   timeout-seconds: ${RADAR_GRAPHQL_TIMEOUT_SECONDS:30}
   ecosystem-url: ${ECOSYSTEM_URL:http://radar_ecosystem:8080}
-  docker-console-url: ${DOCKER_CONSOLE_URL:http://radar_docker_console:8080}
+  orchestrator-url: ${ORCHESTRATOR_URL:http://radar_execution_orchestrator:8080}
   plan-start-timeout-seconds: ${PLAN_START_TIMEOUT_SECONDS:300}

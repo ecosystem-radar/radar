@@ -23,7 +23,7 @@ Feature/step runner and the radar self-testing API.
 - Spring Boot 3.5 Spring MVC (`radar_tests`, host 8094).
 - Reads features, plans and resources from every `projects/<project>/tests` directory.
 - Reads generated ground files from `/ground` (`docker/ground`).
-- Does not own Docker; the docker console starts/stops grounds and links the
+- Does not own Docker; the local runner (called by execution-orchestrator) starts/stops grounds and links the
   runner to the ground network.
 - No database/Redis of its own.
 
@@ -124,7 +124,7 @@ current feature and completed feature results for live UI progress. `/run` keeps
 the synchronous full-result behavior.
 
 For each plan item, radar prepares its ecosystem ground through
-`ECOSYSTEM_URL` + `DOCKER_CONSOLE_URL`, waits for `UP`, runs the feature, then
+`ECOSYSTEM_URL` + `ORCHESTRATOR_URL`, waits for `UP`, runs the feature, then
 continues with the next item. The result reuses `FeatureResultDto` for each
 feature and reports per-item status, duration, nested feature result and error,
 plus the overall plan status.

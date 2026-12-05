@@ -605,7 +605,7 @@ radar plan status &lt;run-id&gt;</pre>
               <tbody>
                 <tr><td><code>RADAR_TESTS_URL</code></td><td><code>http://localhost:8094</code></td></tr>
                 <tr><td><code>RADAR_ECOSYSTEM_URL</code></td><td><code>http://localhost:8093</code></td></tr>
-                <tr><td><code>RADAR_DOCKER_CONSOLE_URL</code></td><td><code>http://localhost:8095</code></td></tr>
+                <tr><td><code>RADAR_ORCHESTRATOR_URL</code></td><td><code>http://localhost:8095</code> (legacy alias: <code>RADAR_DOCKER_CONSOLE_URL</code>)</td></tr>
                 <tr><td><code>RADAR_CORE_URL</code></td><td><code>http://localhost:8090</code></td></tr>
                 <tr><td><code>RADAR_WORKSPACE</code></td><td>current folder</td></tr>
                 <tr><td><code>RADAR_USER_EMAIL</code></td><td>prompt</td></tr>
@@ -628,7 +628,7 @@ radar plan status &lt;run-id&gt;</pre>
                 <code>RADAR_USER_EMAIL</code>).</li>
               <li>It adds <code>&lt;folder&gt;:/attached-projects/&lt;name&gt;:rw</code> to
                 <code>docker/docker-compose.override.yml</code> for core-facade, ecosystem, tests
-                and docker-console.</li>
+                and the execution orchestrator.</li>
               <li>It recreates those four services and waits for core-facade.</li>
               <li>It creates <code>projects/&lt;name&gt;</code> pointing at
                 <code>/attached-projects/&lt;name&gt;</code>.</li>
@@ -715,7 +715,7 @@ radar plan status &lt;run-id&gt;</pre>
               <tbody>
                 <tr><td><code>http://localhost:8090/api</code></td><td>core-facade — users, projects, chat, tokens</td></tr>
                 <tr><td><code>http://localhost:8093/api</code></td><td>ecosystem — definitions, grounds, resources, units</td></tr>
-                <tr><td><code>http://localhost:8095/api</code></td><td>docker-console — ground lifecycle, status, logs</td></tr>
+                <tr><td><code>http://localhost:8095/api</code></td><td>execution-orchestrator — ground state/lifecycle, status, logs</td></tr>
                 <tr><td><code>http://localhost:8094/api</code></td><td>radar_tests — features, plans, scan steps</td></tr>
                 <tr><td><code>http://localhost:8092/agent-api</code></td><td>agent server (SSE) through nginx</td></tr>
               </tbody>
@@ -751,11 +751,11 @@ GET    /api/grounds
 POST   /api/grounds/cleanup
 GET    /api/units</pre>
 
-            <h3>docker-console</h3>
+            <h3>execution-orchestrator</h3>
             <pre class="faq-code">GET    /api/grounds/{name}/status
 POST   /api/grounds/{name}/start?async=true
 POST   /api/grounds/{name}/stop
-GET    /api/grounds/{name}/containers/{container}/logs</pre>
+GET    /api/grounds/{name}/units/{unit}/logs</pre>
 
             <h3>radar_tests</h3>
             <pre class="faq-code">GET    /api/feature/features
@@ -773,7 +773,7 @@ curl -X POST 'http://localhost:8095/api/grounds/radar-http/start?async=true'
 curl http://localhost:8095/api/grounds/radar-http/status
 curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
             <p>core-facade authenticates with the HttpOnly <code>radar_user</code> cookie. The
-              ecosystem, docker-console and tests services are unauthenticated on the local stack.</p>
+              ecosystem, execution-orchestrator and tests services are unauthenticated on the local stack.</p>
           </article>
 
           <article class="faq-page" id="ai-console" data-title="AI console">
@@ -784,7 +784,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
               comment into the conversation.</p>
             <pre class="faq-code">browser → /agent-api (SSE) → radar_agent_server → factory
                            ↳ core-facade stores session + transcript
-                           ↳ ecosystem REST / docker console / your LLM provider</pre>
+                           ↳ ecosystem REST / execution orchestrator / your LLM provider</pre>
 
             <h3>The workflow</h3>
             <table class="faq-table">
@@ -855,7 +855,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
                 <tr><td>frontend</td><td>8092</td></tr>
                 <tr><td>core-facade</td><td>8090</td></tr>
                 <tr><td>ecosystem</td><td>8093</td></tr>
-                <tr><td>docker-console</td><td>8095</td></tr>
+                <tr><td>radar_execution_orchestrator</td><td>8095</td></tr>
                 <tr><td>tests</td><td>8094</td></tr>
                 <tr><td>MCP server</td><td>8097</td></tr>
                 <tr><td>Postgres</td><td>5434</td></tr>
@@ -866,7 +866,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
             <h3>Environment</h3>
             <pre class="faq-code">RADAR_TESTS_URL=http://localhost:8094
 RADAR_ECOSYSTEM_URL=http://localhost:8093
-RADAR_DOCKER_CONSOLE_URL=http://localhost:8095
+RADAR_ORCHESTRATOR_URL=http://localhost:8095
 RADAR_CORE_URL=http://localhost:8090
 RADAR_WORKSPACE=/path/to/project
 RADAR_USER_EMAIL=you@example.com</pre>
