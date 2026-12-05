@@ -19,6 +19,7 @@ package com.ecosystem.radar.projectdraft.service;
 import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.repository.ProjectRepository;
+import com.ecosystem.radar.projectdraft.dto.ProjectDraftChangeDto;
 import com.ecosystem.radar.projectdraft.entity.ProjectDraftEntity;
 import com.ecosystem.radar.projectdraft.model.ProjectDraft;
 import com.ecosystem.radar.projectdraft.repository.ProjectDraftRepository;
@@ -31,9 +32,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -109,6 +113,38 @@ public class ProjectDraftService {
         entity.setName(name);
         entity.setUpdatedAt(Instant.now());
         return toModel(repository.save(entity));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProjectDraftChangeDto> changes(UUID projectId, UUID draftId) {
+        ProjectDraftEntity entity = findDraft(projectId, draftId);
+        ProjectEntity project = findProject(projectId);
+        Path source = projectSource(project);
+        Path draft = projectsRoot().resolve(entity.getFolder()).normalize();
+        Map<String, Path> before = files(source);
+        Map<String, Path> after = files(draft);
+        Set<String> paths = new java.util.TreeSet<>();
+        paths.addAll(before.keySet());
+        paths.addAll(after.keySet());
+        List<ProjectDraftChangeDto> changes = new ArrayList<>();
+        for (String path : paths) {
+            Path left = before.get(path);
+            Path right = after.get(path);
+            String status;
+            if (left == null) {
+                status = "ADDED";
+            } else if (right == null) {
+                status = "DELETED";
+            } else {
+                try {
+                    status = Files.mismatch(left, right) == -1L ? null : "MODIFIED";
+                } catch (IOException error) {
+                    status = "MODIFIED";
+                }
+            }
+            if (status != null) changes.add(new ProjectDraftChangeDto(path, status, kind(path)));
+        }
+        return changes;
     }
 
     public void delete(UUID projectId, UUID draftId) {
@@ -189,6 +225,30 @@ public class ProjectDraftService {
 
     private String safe(String value) {
         return value == null ? "project" : value.replaceAll("[^A-Za-z0-9._-]+", "-").toLowerCase();
+    }
+
+    private Map<String, Path> files(Path root) {
+        Map<String, Path> files = new TreeMap<>();
+        if (!Files.isDirectory(root)) return files;
+        try (Stream<Path> paths = Files.walk(root)) {
+            paths.filter(Files::isRegularFile)
+                    .filter(path -> !Files.isSymbolicLink(path))
+                    .forEach(path -> {
+                        Path relative = root.relativize(path);
+                        if (!skipped(relative)) files.put(relative.toString().replace('\\', '/'), path);
+                    });
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot compare draft", error);
+        }
+        return files;
+    }
+
+    private String kind(String path) {
+        if (path.startsWith("tests/features/")) return "feature";
+        if (path.startsWith("tests/plans/")) return "plan";
+        if (path.startsWith("tests/resources/") || path.contains("/resources/")) return "resource";
+        if (path.startsWith("ecosystems/")) return "ecosystem";
+        return "file";
     }
 
     private void copyTree(Path source, Path target) throws IOException {

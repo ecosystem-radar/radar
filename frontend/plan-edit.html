@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css">
   <link rel="stylesheet" href="/vendor/codemirror/theme/material-darker.min.css">
   <link rel="stylesheet" href="/vendor/codemirror/addon/hint/show-hint.min.css">
-  <link rel="stylesheet" href="/scenarios.css?v=20261206-project2">
+  <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
   <link rel="stylesheet" href="/ecosystem-edit.css?v=20261128">
   <link rel="stylesheet" href="/plan-edit.css?v=20261128">
   <link rel="stylesheet" href="/resource-panel.css?v=20261202b">
@@ -71,7 +71,7 @@
     <header class="topbar">
       <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/scan-plans.html">Scan plans</a><span class="crumb-sep">/</span><strong>Edit</strong></div>
       <div class="topbar-actions">
-        <a class="btn btn-ghost" href="/scan-plans.html"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back to plans</span></a>
+        <a class="btn btn-ghost editor-back" href="/projects.html" title="Back to project" aria-label="Back to project"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back</span></a>
       </div>
     </header>
 
@@ -92,7 +92,7 @@
           </div>
           <div class="editor-toolbar-right">
             <span class="editor-status" id="saveStatus">loading…</span>
-            <button class="btn btn-ghost editor-save" id="saveBtn" type="button" disabled><svg class="icon"><use href="#i-save"/></svg><span>Save to project</span></button>
+            <span class="editor-save-wrap"><button class="btn btn-ghost editor-save" id="saveBtn" type="button" disabled><svg class="icon"><use href="#i-save"/></svg><span>Save</span></button></span>
           </div>
         </div>
         <div class="editor-shell">
@@ -120,8 +120,8 @@
 <script src="/vendor/codemirror/codemirror.min.js"></script>
 <script src="/vendor/codemirror/mode/yaml/yaml.min.js"></script>
 <script src="/vendor/codemirror/addon/hint/show-hint.min.js"></script>
-<script src="/resource-panel.js?v=20261202b" defer></script>
-<script src="/plan-edit.js?v=20261206-drafts2" defer></script>
+<script src="/resource-panel.js?v=20261206-drafts5" defer></script>
+<script src="/plan-edit.js?v=20261206-drafts6" defer></script>
 <dialog class="create-dialog confirm-dialog" id="removeItemDialog">
   <div class="create-dialog-body">
     <div class="create-dialog-head"><div><div class="eyebrow">REMOVE</div><h2>Remove plan?</h2></div><button class="icon-button" id="removeItemCancel" type="button" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>

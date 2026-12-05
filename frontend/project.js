@@ -24,12 +24,14 @@
     project: null,
     drafts: [],
     selected: null,
-    features: [],
-    ecosystems: [],
-    plans: [],
+    allFeatures: [],
+    allEcosystems: [],
+    allPlans: [],
+    changes: [],
     nameMode: null,
     nameTarget: null,
     applyTarget: null,
+    applyChanges: [],
   };
   const $ = (id) => document.getElementById(id);
 
@@ -45,6 +47,11 @@
 
   function projectOf(path) {
     return String(path || '').split('/')[0] || '';
+  }
+
+  function relative(path, folder) {
+    const prefix = `${folder}/`;
+    return String(path || '').startsWith(prefix) ? path.slice(prefix.length) : path.split('/').slice(1).join('/');
   }
 
   function api(path, options = {}) {
@@ -81,12 +88,34 @@
   }
 
   function editorLink(kind, path) {
-    if (!state.selected) return null;
+    const project = encodeURIComponent(projectName);
+    const draft = state.selected ? `&draft=${encodeURIComponent(state.selected.id)}` : '';
     if (kind === 'ecosystem') {
-      return `/ecosystem-edit.html?ecosystem=${encodeURIComponent(path)}&project=${encodeURIComponent(workspace())}`;
+      return `/ecosystem-edit.html?ecosystem=${encodeURIComponent(path)}&workspace=${encodeURIComponent(workspace())}&project=${project}${draft}`;
     }
-    if (kind === 'plan') return `/plan-edit.html?plan=${encodeURIComponent(path)}`;
-    return `/feature-edit.html?feature=${encodeURIComponent(path)}`;
+    if (kind === 'plan') return `/plan-edit.html?plan=${encodeURIComponent(path)}&project=${project}${draft}`;
+    return `/feature-edit.html?feature=${encodeURIComponent(path)}&project=${project}${draft}`;
+  }
+
+  function changePill(status) {
+    if (!status) return '';
+    const label = status === 'ADDED' ? 'added' : status === 'DELETED' ? 'deleted' : 'modified';
+    return `<span class="change-pill is-${label}">${label}</span>`;
+  }
+
+  function changeFor(kind, path) {
+    return state.changes.find((change) => change.kind === kind && change.path === path) || null;
+  }
+
+  function ecosystemChange(name) {
+    const prefix = `ecosystems/${name}/`;
+    const matches = state.changes.filter((change) => change.path.startsWith(prefix));
+    if (!matches.length) return null;
+    if (matches.some((change) => change.path === `${prefix}${name}.json` && change.status === 'DELETED')) {
+      return 'DELETED';
+    }
+    if (matches.some((change) => change.status === 'ADDED')) return 'ADDED';
+    return 'MODIFIED';
   }
 
   function renderProject() {
@@ -104,11 +133,8 @@
     const selected = state.selected;
     $('draftCount').textContent = `${state.drafts.length} draft${state.drafts.length === 1 ? '' : 's'}`;
     $('newDraft').disabled = !projectId();
-    $('renameDraft').disabled = !selected;
-    $('deleteDraft').disabled = !selected;
-    $('applyDraft').disabled = !selected;
     $('draftPreview').textContent = selected
-      ? `Editing “${selected.name}” · files save into ${selected.folder}`
+      ? `Editing “${selected.name}” · ${state.changes.length} changed or deleted file${state.changes.length === 1 ? '' : 's'}`
       : projectId()
         ? 'Create or select a draft to start editing.'
         : 'Login and attach a project to manage drafts.';
@@ -154,43 +180,105 @@
     }
   }
 
+  function featureEntries() {
+    const entries = new Map();
+    state.allFeatures.forEach((feature) => {
+      const owner = projectOf(feature);
+      if (owner !== projectName && !(state.selected && owner === workspace())) return;
+      const rel = relative(feature, owner);
+      const current = entries.get(rel);
+      if (!current || owner === workspace()) entries.set(rel, { path: feature, owner, rel });
+    });
+    return [...entries.values()].sort((a, b) => a.rel.localeCompare(b.rel));
+  }
+
+  function planEntries() {
+    const entries = new Map();
+    state.allPlans.forEach((plan) => {
+      const full = plan.path || plan.plan || '';
+      const owner = plan.projectId || projectOf(full);
+      if (owner !== projectName && !(state.selected && owner === workspace())) return;
+      const rel = relative(full, owner);
+      const current = entries.get(rel);
+      if (!current || owner === workspace()) entries.set(rel, { plan, path: full, owner, rel });
+    });
+    return [...entries.values()].sort((a, b) => a.rel.localeCompare(b.rel));
+  }
+
+  function ecosystemEntries() {
+    const entries = new Map();
+    state.allEcosystems.forEach((ecosystem) => {
+      const owner = ecosystem.projectId;
+      if (owner !== projectName && !(state.selected && owner === workspace())) return;
+      entries.set(ecosystem.name, ecosystem);
+    });
+    return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   function renderFeatures() {
-    $('featureCount').textContent = String(state.features.length);
-    $('projectFeatures').innerHTML = state.features.length
-      ? state.features.map((feature) => {
-          const link = editorLink('feature', feature);
-          const label = feature.slice(workspace().length + 1);
+    const entries = featureEntries();
+    $('featureCount').textContent = String(entries.length);
+    $('projectFeatures').innerHTML = entries.length
+      ? entries.map((entry) => {
+          const change = changeFor('feature', `tests/features/${entry.rel}`);
+          const link = change?.status === 'DELETED' ? null : editorLink('feature', entry.path);
+          const body = `<span class="project-badge">feature</span><code>${escapeHtml(entry.rel)}</code>`;
           return link
-            ? `<a class="project-item" href="${link}"><span class="project-badge">feature</span><code>${escapeHtml(label)}</code><span>Edit ↗</span></a>`
-            : `<div class="project-item"><span class="project-badge">feature</span><code>${escapeHtml(label)}</code><span>Create a draft to edit</span></div>`;
+            ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}<span>${state.selected ? 'Edit ↗' : 'Open read-only ↗'}</span></span></a>`
+            : `<div class="project-item ${change ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(change?.status)}<span>${change?.status === 'DELETED' ? 'Deleted' : 'Create a draft to edit'}</span></span></div>`;
         }).join('')
       : '<div class="project-empty">No features in this project yet.</div>';
   }
 
   function renderEcosystems() {
-    $('ecosystemCount').textContent = String(state.ecosystems.length);
-    $('projectEcosystems').innerHTML = state.ecosystems.length
-      ? state.ecosystems.map((ecosystem) => {
-          const link = editorLink('ecosystem', ecosystem.name);
+    const entries = ecosystemEntries();
+    $('ecosystemCount').textContent = String(entries.length);
+    $('projectEcosystems').innerHTML = entries.length
+      ? entries.map((ecosystem) => {
+          const status = ecosystemChange(ecosystem.name);
+          const link = status === 'DELETED' ? null : editorLink('ecosystem', ecosystem.name);
+          const body = `<span class="project-badge">ecosystem</span><code>${escapeHtml(ecosystem.name)}</code>`;
           return link
-            ? `<a class="project-item" href="${link}"><span class="project-badge">ecosystem</span><code>${escapeHtml(ecosystem.name)}</code><span>Edit ↗</span></a>`
-            : `<div class="project-item"><span class="project-badge">ecosystem</span><code>${escapeHtml(ecosystem.name)}</code><span>Create a draft to edit</span></div>`;
+            ? `<a class="project-item ${status ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(status)}<span>${state.selected ? 'Edit ↗' : 'Open read-only ↗'}</span></span></a>`
+            : `<div class="project-item ${status ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(status)}<span>${status === 'DELETED' ? 'Deleted' : 'Create a draft to edit'}</span></span></div>`;
         }).join('')
       : '<div class="project-empty">No ecosystems in this project yet.</div>';
   }
 
   function renderPlans() {
-    $('planCount').textContent = String(state.plans.length);
-    $('projectPlans').innerHTML = state.plans.length
-      ? state.plans.map((plan) => {
-          const path = plan.path || plan.plan || '';
-          const link = editorLink('plan', path);
-          const label = plan.displayName || plan.name || basename(path);
-          return link
-            ? `<a class="project-item" href="${link}"><span class="project-badge">plan</span><code>${escapeHtml(label)}</code><span>Edit ↗</span></a>`
-            : `<div class="project-item"><span class="project-badge">plan</span><code>${escapeHtml(label)}</code><span>Create a draft to edit</span></div>`;
+    const entries = planEntries();
+    $('planCount').textContent = String(entries.length);
+    $('projectPlans').innerHTML = entries.length
+      ? entries.map((entry) => {
+          const change = changeFor('plan', `tests/plans/${entry.rel}`);
+          const link = change?.status === 'DELETED' ? null : editorLink('plan', entry.path);
+          const label = entry.plan.displayName || entry.plan.name || basename(entry.rel);
+          const body = `<span class="project-badge">plan</span><code>${escapeHtml(label)}</code>`;
+          const run = `<button class="btn btn-ghost project-run-btn" type="button" data-plan-run="${escapeHtml(entry.path)}" data-plan-label="${escapeHtml(label)}">Run</button>`;
+          const open = link ? ` data-plan-open="${escapeHtml(link)}" role="link" tabindex="0"` : '';
+          return `<div class="project-item ${change ? 'is-changed' : ''} ${link ? 'is-clickable' : ''}"${open}>${body}<span class="project-item-end">${changePill(change?.status)}${link ? run : `<span>Deleted</span>`}</span></div>`;
         }).join('')
       : '<div class="project-empty">No plans in this project yet.</div>';
+    $('projectPlans').querySelectorAll('[data-plan-run]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        runPlan(button.dataset.planRun, button.dataset.planLabel);
+      });
+    });
+    $('projectPlans').querySelectorAll('[data-plan-open]').forEach((row) => {
+      const open = () => { window.location.href = row.dataset.planOpen; };
+      row.addEventListener('click', (event) => {
+        if (event.target.closest('[data-plan-run]')) return;
+        open();
+      });
+      row.addEventListener('keydown', (event) => {
+        if (event.target.closest('[data-plan-run]')) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      });
+    });
   }
 
   function renderCatalogs() {
@@ -199,18 +287,46 @@
     renderPlans();
   }
 
+  function setRunStatus(text, tone = '') {
+    const element = $('projectPlanRun');
+    element.hidden = false;
+    element.className = `project-plan-run ${tone}`;
+    element.textContent = text;
+  }
+
+  async function runPlan(path, label) {
+    const buttons = [...document.querySelectorAll('[data-plan-run]')];
+    buttons.forEach((button) => { button.disabled = true; });
+    setRunStatus(`Running “${label}”…`, 'is-running');
+    try {
+      let run = await api(`/tests-api/api/feature/plan/start?plan=${encodeURIComponent(path)}`, { method: 'POST' });
+      const poll = async () => {
+        if (run.status !== 'RUNNING') {
+          buttons.forEach((button) => { button.disabled = false; });
+          setRunStatus(`Plan “${label}” · ${run.status} · ${run.completedFeatures || 0}/${run.totalFeatures || 0}`, run.status === 'PASSED' ? 'is-passed' : 'is-failed');
+          return;
+        }
+        setRunStatus(`Running “${label}” · ${run.completedFeatures || 0}/${run.totalFeatures || 0}`, 'is-running');
+        run = await api(`/tests-api/api/feature/plan/runs/${encodeURIComponent(run.id)}`);
+        window.setTimeout(poll, 1000);
+      };
+      await poll();
+    } catch (error) {
+      buttons.forEach((button) => { button.disabled = false; });
+      setRunStatus(`Could not run plan: ${error.message}`, 'is-failed');
+    }
+  }
+
   async function loadDrafts() {
     if (!projectId()) {
       state.drafts = [];
       state.selected = null;
+      state.changes = [];
       return;
     }
     state.drafts = await api(draftUrl(''));
     state.selected = state.drafts.find((draft) => draft.id === requestedDraft) || null;
-  }
-
-  function scoped(feature, workspaceId) {
-    return feature && projectOf(feature) === workspaceId;
+    state.changes = state.selected ? await api(draftUrl(`/${state.selected.id}/changes`)) : [];
   }
 
   async function load() {
@@ -239,25 +355,21 @@
     if (projects.status === 'fulfilled') {
       state.project = projects.value.find((project) => (project.projectId || project.name) === projectName) || null;
     }
+    if (features.status === 'fulfilled' && Array.isArray(features.value)) {
+      state.allFeatures = features.value.map((feature) => typeof feature === 'string' ? feature : feature.feature).filter(Boolean);
+    }
+    if (ecosystems.status === 'fulfilled' && Array.isArray(ecosystems.value)) {
+      state.allEcosystems = ecosystems.value;
+    }
+    if (plans.status === 'fulfilled' && Array.isArray(plans.value)) {
+      state.allPlans = plans.value;
+    }
 
     try {
       await loadDrafts();
     } catch (error) {
       $('projectError').hidden = false;
       $('projectError').textContent = `Could not load drafts: ${error.message}`;
-    }
-
-    const workspaceId = workspace();
-    if (features.status === 'fulfilled' && Array.isArray(features.value)) {
-      state.features = features.value
-        .map((feature) => typeof feature === 'string' ? feature : feature.feature)
-        .filter((feature) => scoped(feature, workspaceId));
-    }
-    if (ecosystems.status === 'fulfilled' && Array.isArray(ecosystems.value)) {
-      state.ecosystems = ecosystems.value.filter((ecosystem) => ecosystem.projectId === workspaceId);
-    }
-    if (plans.status === 'fulfilled' && Array.isArray(plans.value)) {
-      state.plans = plans.value.filter((plan) => (plan.projectId || projectOf(plan.path || plan.plan)) === workspaceId);
     }
 
     renderProject();
@@ -333,11 +445,26 @@
     }
   }
 
-  function openApplyDialog(draft) {
-    state.applyTarget = draft;
-    $('draftApplyName').textContent = draft.name;
-    $('draftApplyError').hidden = true;
-    $('draftApplyDialog').showModal();
+  async function openApplyDialog(draft) {
+    try {
+      state.applyTarget = draft;
+      state.applyChanges = await api(draftUrl(`/${draft.id}/changes`));
+      $('draftApplyName').textContent = draft.name;
+      $('draftApplyError').hidden = true;
+      $('draftApplyFiles').innerHTML = state.applyChanges.length
+        ? state.applyChanges.map((change) => `
+            <div class="draft-change-row">
+              <span class="change-pill is-${change.status.toLowerCase()}">${change.status.toLowerCase()}</span>
+              <code>${escapeHtml(change.path)}</code>
+              <span>${escapeHtml(change.kind)}</span>
+            </div>`).join('')
+        : '<div class="draft-change-empty">No file changes in this draft.</div>';
+      $('draftApplyConfirm').disabled = state.applyChanges.length === 0;
+      $('draftApplyDialog').showModal();
+    } catch (error) {
+      $('projectError').hidden = false;
+      $('projectError').textContent = `Could not read draft changes: ${error.message}`;
+    }
   }
 
   async function applyDraft() {
@@ -357,13 +484,6 @@
   }
 
   $('newDraft').addEventListener('click', () => openNameDialog('create'));
-  $('renameDraft').addEventListener('click', () => state.selected && openNameDialog('rename', state.selected));
-  $('deleteDraft').addEventListener('click', () => {
-    if (state.selected && window.confirm(`Delete draft “${state.selected.name}”? The project files are not changed.`)) {
-      deleteDraft(state.selected);
-    }
-  });
-  $('applyDraft').addEventListener('click', () => state.selected && openApplyDialog(state.selected));
   $('draftNameClose').addEventListener('click', () => $('draftNameDialog').close());
   $('draftNameCancel').addEventListener('click', () => $('draftNameDialog').close());
   $('draftNameSave').addEventListener('click', saveName);

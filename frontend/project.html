@@ -22,9 +22,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Radar · Project</title>
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <link rel="stylesheet" href="/scenarios.css?v=20261206-project2">
-  <link rel="stylesheet" href="/project.css?v=20261206-drafts2">
-  <link rel="stylesheet" href="/draft.css?v=20261206-drafts2">
+  <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
+  <link rel="stylesheet" href="/project.css?v=20261206-drafts7">
+  <link rel="stylesheet" href="/draft.css?v=20261206-drafts7">
 </head>
 <body data-page="project">
 <svg class="icon-sprite" aria-hidden="true">
@@ -66,7 +66,7 @@
     <header class="topbar">
       <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/projects.html">Projects</a><span class="crumb-sep">/</span><strong id="projectCrumb">Project</strong></div>
       <div class="topbar-actions">
-        <a class="btn btn-ghost editor-back" href="/projects.html"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back to projects</span></a>
+        <a class="btn btn-ghost editor-back" href="/projects.html" title="Back to projects" aria-label="Back to projects"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back</span></a>
       </div>
     </header>
 
@@ -93,11 +93,6 @@
         <div id="draftFiles" class="project-draft-files"></div>
         <div class="project-draft-foot">
           <span id="draftPreview" class="project-draft-preview">Create or select a draft to start editing.</span>
-          <div class="project-draft-actions">
-            <button class="btn btn-ghost" type="button" id="renameDraft" disabled>Rename</button>
-            <button class="btn btn-ghost" type="button" id="deleteDraft" disabled>Delete</button>
-            <button class="btn btn-primary" type="button" id="applyDraft" disabled>Create merge request</button>
-          </div>
         </div>
       </section>
 
@@ -112,6 +107,7 @@
         </section>
         <section class="panel project-section">
           <div class="project-section-head"><div><div class="eyebrow">RUNS</div><h2>Plans</h2></div><span class="soft-pill" id="planCount">0</span></div>
+          <div id="projectPlanRun" class="project-plan-run" hidden></div>
           <div id="projectPlans" class="project-item-list"></div>
         </section>
       </div>
@@ -144,6 +140,7 @@
       <button class="icon-button" type="button" id="draftApplyClose" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
     <p class="confirm-copy">This local project has no Git remote. Creating the merge request applies <code id="draftApplyName"></code> and replaces the project files with its contents.</p>
+    <div class="draft-change-list" id="draftApplyFiles"></div>
     <div class="draft-mr-note">The draft folder is deleted after the files are applied. The project folder keeps its <code>.git</code> metadata.</div>
     <div class="create-error" id="draftApplyError" hidden></div>
     <div class="create-actions">
@@ -153,7 +150,7 @@
   </div>
 </dialog>
 
-<script src="/project.js?v=20261206-drafts2" defer></script>
+<script src="/project.js?v=20261206-drafts7" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>
 </html>

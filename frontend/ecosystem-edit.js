@@ -19,13 +19,34 @@
 
   const params = new URLSearchParams(window.location.search);
   const ecosystem = params.get('ecosystem') || '';
-  const projectId = params.get('project') || '';
+  const workspace = params.get('workspace') || params.get('project') || '';
+  const draftId = params.get('draft') || '';
   const textarea = document.getElementById('ecosystemEditor');
   const nameEl = document.getElementById('ecosystemName');
   const pathEl = document.getElementById('ecosystemPath');
   const statusEl = document.getElementById('saveStatus');
   const saveBtn = document.getElementById('saveBtn');
   const errorEl = document.getElementById('editorError');
+
+  function configureBack() {
+    const project = params.get('project') || '';
+    const draft = params.get('draft') || '';
+    const href = project
+      ? `/project.html?project=${encodeURIComponent(project)}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}#draft`
+      : '/projects.html';
+    const back = document.querySelector('.editor-back');
+    if (back) {
+      back.href = href;
+      const label = back.querySelector('span');
+      if (label) label.textContent = 'Back';
+    }
+    const crumb = document.querySelector('.crumbs a');
+    if (crumb) {
+      crumb.href = href;
+      crumb.textContent = project || 'Projects';
+    }
+  }
+
   let editor = null;
   let loaded = false;
   let dirty = false;
@@ -49,7 +70,7 @@
 
   function mountResources() {
     window.RadarResourcePanel?.mountEcosystem(
-      document.getElementById('resourcePanel'), ecosystem);
+      document.getElementById('resourcePanel'), ecosystem, !draftId);
   }
 
   function ecosystemHint(cm) {
@@ -91,7 +112,8 @@
   function initEditor() {
     if (typeof CodeMirror === 'undefined') {
       textarea.hidden = false;
-      setStatus('plain editor');
+      textarea.readOnly = !draftId;
+      setStatus(draftId ? 'plain editor' : 'read-only · open a draft to edit');
       window.RadarActiveEditor = {
         getValue: () => textarea.value,
         setValue: (value) => { textarea.value = value; },
@@ -102,6 +124,7 @@
     CodeMirror.registerHelper('hint', 'javascript', ecosystemHint);
     editor = CodeMirror.fromTextArea(textarea, {
       mode: { name: 'javascript', json: true },
+      readOnly: !draftId,
       theme: 'material-darker',
       lineNumbers: true,
       lineWrapping: true,
@@ -154,7 +177,7 @@
     document.title = `Radar · ${ecosystem} ecosystem`;
     try {
       await window.RadarEcosystemHints?.load();
-      const query = `ecosystem=${encodeURIComponent(ecosystem)}${projectId ? `&projectId=${encodeURIComponent(projectId)}` : ''}`;
+      const query = `ecosystem=${encodeURIComponent(ecosystem)}${workspace ? `&projectId=${encodeURIComponent(workspace)}` : ''}`;
       const response = await fetch(`/launcher-api/api/ecosystems/source?${query}`, { cache: 'no-store' });
       const body = await response.text();
       if (!response.ok) throw new Error(body || `HTTP ${response.status}`);
@@ -164,8 +187,10 @@
       refreshEditor();
       loaded = true;
       dirty = false;
-      setStatus('saved', 'is-saved');
-      saveBtn.disabled = false;
+      setStatus(draftId ? 'saved' : 'read-only · open a draft to edit');
+      saveBtn.disabled = !draftId;
+      saveBtn.title = draftId ? '' : 'Open a draft first to save changes';
+      if (saveBtn.parentElement?.classList.contains('editor-save-wrap')) saveBtn.parentElement.title = saveBtn.title;
       clearError();
       mountResources();
     } catch (error) {
@@ -176,6 +201,10 @@
 
   async function save() {
     if (!loaded) return;
+    if (!draftId) {
+      setStatus('read-only · open a draft to edit');
+      return;
+    }
     if (!editor) {
       showError('Editor is not ready.');
       return;
@@ -187,7 +216,7 @@
       const response = await fetch('/launcher-api/api/ecosystems/source', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: ecosystem, projectId, content: editor.getValue() }),
+        body: JSON.stringify({ name: ecosystem, projectId: workspace, content: editor.getValue() }),
       });
       const body = await response.text();
       if (!response.ok) throw new Error(body || `HTTP ${response.status}`);
@@ -202,6 +231,7 @@
   }
 
   saveBtn.addEventListener('click', save);
+  configureBack();
   initEditor();
   load();
 })();

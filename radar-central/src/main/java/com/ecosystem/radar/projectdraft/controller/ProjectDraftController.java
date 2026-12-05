@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.projectdraft.controller;
 
+import com.ecosystem.radar.projectdraft.dto.ProjectDraftChangeDto;
 import com.ecosystem.radar.projectdraft.dto.ProjectDraftDto;
 import com.ecosystem.radar.projectdraft.dto.ProjectDraftRequest;
 import com.ecosystem.radar.projectdraft.model.ProjectDraft;
@@ -58,6 +59,11 @@ public class ProjectDraftController {
                                   @PathVariable UUID draftId,
                                   @RequestBody ProjectDraftRequest request) {
         return toDto(service.rename(projectId, draftId, request == null ? null : request.getName()));
+    }
+
+    @GetMapping("/{draftId}/changes")
+    public List<ProjectDraftChangeDto> changes(@PathVariable UUID projectId, @PathVariable UUID draftId) {
+        return service.changes(projectId, draftId);
     }
 
     @DeleteMapping("/{draftId}")

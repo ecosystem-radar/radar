@@ -19,12 +19,33 @@
 
   const params = new URLSearchParams(window.location.search);
   const planPath = params.get('plan') || '';
+  const draftId = params.get('draft') || '';
   const textarea = document.getElementById('planEditor');
   const nameEl = document.getElementById('planName');
   const pathEl = document.getElementById('planPath');
   const statusEl = document.getElementById('saveStatus');
   const saveBtn = document.getElementById('saveBtn');
   const errorEl = document.getElementById('editorError');
+
+  function configureBack() {
+    const project = params.get('project') || '';
+    const draft = params.get('draft') || '';
+    const href = project
+      ? `/project.html?project=${encodeURIComponent(project)}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}#draft`
+      : '/projects.html';
+    const back = document.querySelector('.editor-back');
+    if (back) {
+      back.href = href;
+      const label = back.querySelector('span');
+      if (label) label.textContent = 'Back';
+    }
+    const crumb = document.querySelector('.crumbs a');
+    if (crumb) {
+      crumb.href = href;
+      crumb.textContent = project || 'Projects';
+    }
+  }
+
   let editor = null;
   let loaded = false;
   let dirty = false;
@@ -50,7 +71,7 @@
 
   function mountResources(projectId) {
     window.RadarResourcePanel?.mountTests(
-      document.getElementById('resourcePanel'), projectId || 'radar-project');
+      document.getElementById('resourcePanel'), projectId || 'radar-project', !draftId);
   }
 
   function planHint(cm) {
@@ -95,7 +116,8 @@
   function initEditor() {
     if (typeof CodeMirror === 'undefined') {
       textarea.hidden = false;
-      setStatus('plain editor');
+      textarea.readOnly = !draftId;
+      setStatus(draftId ? 'plain editor' : 'read-only · open a draft to edit');
       window.RadarActiveEditor = {
         getValue: () => textarea.value,
         setValue: (value) => { textarea.value = value; },
@@ -105,6 +127,7 @@
     CodeMirror.registerHelper('hint', 'yaml', planHint);
     editor = CodeMirror.fromTextArea(textarea, {
       mode: 'yaml',
+      readOnly: !draftId,
       theme: 'material-darker',
       lineNumbers: true,
       lineWrapping: true,
@@ -166,8 +189,10 @@
       refreshEditor();
       loaded = true;
       dirty = false;
-      setStatus('saved', 'is-saved');
-      saveBtn.disabled = false;
+      setStatus(draftId ? 'saved' : 'read-only · open a draft to edit');
+      saveBtn.disabled = !draftId;
+      saveBtn.title = draftId ? '' : 'Open a draft first to save changes';
+      if (saveBtn.parentElement?.classList.contains('editor-save-wrap')) saveBtn.parentElement.title = saveBtn.title;
       clearError();
       mountResources(data.projectId);
     } catch (error) {
@@ -178,6 +203,10 @@
 
   async function save() {
     if (!loaded || !editor) return;
+    if (!draftId) {
+      setStatus('read-only · open a draft to edit');
+      return;
+    }
     clearError();
     saveBtn.disabled = true;
     setStatus('saving…');
@@ -200,6 +229,7 @@
   }
 
   saveBtn.addEventListener('click', save);
+  configureBack();
   initEditor();
   load();
 })();

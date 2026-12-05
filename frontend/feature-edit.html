@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css">
   <link rel="stylesheet" href="/vendor/codemirror/theme/material-darker.min.css">
   <link rel="stylesheet" href="/vendor/codemirror/addon/hint/show-hint.min.css">
-  <link rel="stylesheet" href="/scenarios.css?v=20261206-project2">
+  <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
   <link rel="stylesheet" href="/feature-edit.css?v=20261128-alias">
   <link rel="stylesheet" href="/resource-panel.css?v=20261202b">
 </head>
@@ -70,7 +70,7 @@
     <header class="topbar">
       <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/features.html">Features</a><span class="crumb-sep">/</span><strong>Edit</strong></div>
       <div class="topbar-actions">
-        <a class="btn btn-ghost editor-back" href="/features.html"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back to features</span></a>
+        <a class="btn btn-ghost editor-back" href="/projects.html" title="Back to project" aria-label="Back to project"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back</span></a>
       </div>
     </header>
 
@@ -91,7 +91,7 @@
           </div>
           <div class="editor-toolbar-right">
             <span class="editor-status" id="saveStatus">loading…</span>
-            <button class="btn btn-ghost editor-save" id="saveBtn" type="button" disabled><svg class="icon"><use href="#i-save"/></svg><span>Save to project</span></button>
+            <span class="editor-save-wrap"><button class="btn btn-ghost editor-save" id="saveBtn" type="button" disabled><svg class="icon"><use href="#i-save"/></svg><span>Save</span></button></span>
           </div>
         </div>
         <div class="editor-shell">
@@ -130,8 +130,8 @@
 <script src="/vendor/codemirror/addon/mode/simple.min.js"></script>
 <script src="/vendor/codemirror/addon/hint/show-hint.min.js"></script>
 <script src="/vendor/codemirror/addon/edit/closebrackets.min.js"></script>
-<script src="/resource-panel.js?v=20261202b" defer></script>
-<script src="/feature-edit.js?v=20261206-drafts2" defer></script>
+<script src="/resource-panel.js?v=20261206-drafts5" defer></script>
+<script src="/feature-edit.js?v=20261206-drafts6" defer></script>
 <script src="/remove-editor.js?v=20261128b" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>

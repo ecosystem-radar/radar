@@ -150,6 +150,8 @@ button { font-family: inherit; }
 .crumbs strong { color: var(--text-2); font-weight: 500; }
 .crumb-sep { color: var(--muted-2); }
 .topbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.topbar-actions .btn, .topbar-auth .btn { height: 30px; padding: 0 10px; gap: 6px; font-size: 9.5px; }
+.topbar-actions .btn .icon, .topbar-auth .btn .icon { width: 12px; height: 12px; }
 .live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 9.5px; letter-spacing: 0.04em; }
 .live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(53, 211, 155, 0.1); animation: pulse 2.4s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -846,3 +848,5 @@ body[data-page="features"] .feature-meta { font-size: 8px; }
 
 .auth-field select { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--text); outline: none; font: inherit; font-size: 10px; }
 .auth-field select:focus { border-color: rgba(95, 160, 255, .55); }
+
+.editor-save-wrap { display: inline-flex; }

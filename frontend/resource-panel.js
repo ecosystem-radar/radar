@@ -68,6 +68,7 @@
 
   function mount(root, options) {
     if (!root) return;
+    const readOnly = Boolean(options.readOnly);
     root.hidden = false;
     root.innerHTML = `
       <div class="resource-panel-head">
@@ -91,7 +92,7 @@
                     placeholder="Pick a text resource to view and edit it."></textarea>
           <div class="resource-editor-foot">
             <span class="resource-message" id="resourceMessage">File is too large to open in the browser when it is an image, audio, binary or over 1 MB.</span>
-            <button class="btn btn-ghost resource-save" id="resourceSave" type="button" disabled>Save resource</button>
+            <button class="btn btn-ghost resource-save" id="resourceSave" type="button" disabled>Save</button>
           </div>
         </div>
       </div>`;
@@ -104,6 +105,7 @@
     const messageEl = root.querySelector('#resourceMessage');
     const saveBtn = root.querySelector('#resourceSave');
     const refreshBtn = root.querySelector('#resourceRefresh');
+    saveBtn.title = readOnly ? 'Open a draft first to save changes' : '';
 
     let entries = [];
     let selected = null;
@@ -207,16 +209,19 @@
           return;
         }
         textEl.value = file.content || '';
+        textEl.readOnly = readOnly;
         textEl.disabled = false;
-        saveBtn.disabled = false;
-        setMessage(`${file.kind || 'text'} · ${formatSize(file.size)} · editable`);
+        saveBtn.disabled = readOnly;
+        setMessage(readOnly
+          ? `${file.kind || 'text'} · ${formatSize(file.size)} · read-only · open a draft to edit`
+          : `${file.kind || 'text'} · ${formatSize(file.size)} · editable`);
       } catch (error) {
         setMessage(`Could not open file: ${error.message || 'request failed'}`, true);
       }
     }
 
     async function save() {
-      if (!selected) return;
+      if (!selected || readOnly) return;
       const request = options.save(selected.path, textEl.value);
       saveBtn.disabled = true;
       setMessage('saving…');
@@ -235,7 +240,7 @@
       } catch (error) {
         setMessage(`Could not save file: ${error.message || 'request failed'}`, true);
       } finally {
-        saveBtn.disabled = false;
+        saveBtn.disabled = readOnly || !selected?.editable;
       }
     }
 
@@ -272,7 +277,7 @@
     refresh();
   }
 
-  function mountTests(root, projectId) {
+  function mountTests(root, projectId, readOnly = false) {
     const project = projectId || 'radar-project';
     const query = `projectId=${encodeURIComponent(project)}`;
     mount(root, {
@@ -286,10 +291,11 @@
           body: JSON.stringify({ projectId: project, path, content }),
         },
       }),
+      readOnly,
     });
   }
 
-  function mountEcosystem(root, ecosystem) {
+  function mountEcosystem(root, ecosystem, readOnly = false) {
     const name = encodeURIComponent(ecosystem || '');
     mount(root, {
       listUrl: `/launcher-api/api/ecosystems/${name}/resources`,
@@ -302,6 +308,7 @@
           body: JSON.stringify({ path, content }),
         },
       }),
+      readOnly,
     });
   }
 

@@ -27,8 +27,15 @@ Planned first public release; the date is still open.
 ### Added
 - Projects now have named, server-side drafts: a draft is a physical copy of
   the project folder, every user can see, rename and delete it, and applying it
-  reconciles the draft files back into the project. The built-in `radar-project`
-  is now a regular database record in a system organization.
+  reconciles the draft files back into the project. Changed, added and deleted
+  files are marked in the feature, ecosystem and plan lists; the apply dialog
+  lists every changed file, including resources. Project items can be opened
+  read-only without a draft, Save is disabled with an “open a draft first”
+  tooltip, editors return to the project workspace, and plans can be run directly
+  from the project page. A plan row opens the editor on click (read-only or
+  draft editing) and keeps a separate Run button. Topbar back actions were
+  reduced to a compact Back button. The built-in `radar-project` is now a regular database
+  record in a system organization.
 - Published the radar feature language and plan specifications in
   `documentation/standard/`, linked from the README.
 - The radar platform: a Spring Boot control plane (radar-central, ecosystem,

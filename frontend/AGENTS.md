@@ -41,7 +41,12 @@ Drafts are server-side physical copies of a project folder, stored by
 `radar-central` in `project_drafts`. `project.html?project=<name>&draft=<id>`
 switches the workspace to the draft folder, so the existing feature, ecosystem
 and plan editors save into the draft. Applying a draft reconciles its files back
-into the project folder and deletes the draft. Drafts have names and are visible
+into the project folder and deletes the draft. The project view marks
+modified/added/deleted features, ecosystems and plans; the apply dialog lists
+every changed file, including resources. Without a selected draft, editors
+open read-only and Save is disabled with an “open a draft first” tooltip; plan
+Run buttons work from the project page. Editor back buttons return to the
+project workspace. Drafts have names and are visible
 to every user; there is no per-user ownership yet.
 
 ## Pages
