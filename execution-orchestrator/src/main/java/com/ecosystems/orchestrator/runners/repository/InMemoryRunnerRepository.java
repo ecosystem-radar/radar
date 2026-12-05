@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.repository;
+package com.ecosystems.orchestrator.runners.repository;
 
-import com.ecosystems.orchestrator.runner.model.RunnerInstance;
+import com.ecosystems.orchestrator.runners.model.Runner;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,20 +26,20 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class InMemoryRunnerRepository implements RunnerRepository {
 
-    private final ConcurrentMap<String, RunnerInstance> runners = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, Runner> runners = new ConcurrentHashMap<>();
 
     @Override
-    public List<RunnerInstance> findAll() {
+    public List<Runner> findAll() {
         return List.copyOf(runners.values());
     }
 
     @Override
-    public Optional<RunnerInstance> findByName(String name) {
+    public Optional<Runner> findByName(String name) {
         return Optional.ofNullable(runners.get(name));
     }
 
     @Override
-    public RunnerInstance save(RunnerInstance runner) {
+    public Runner save(Runner runner) {
         runners.put(runner.getName(), runner);
         return runner;
     }

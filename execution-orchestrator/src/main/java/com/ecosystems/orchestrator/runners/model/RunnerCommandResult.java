@@ -14,19 +14,30 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.model;
+package com.ecosystems.orchestrator.runners.model;
 
+import com.ecosystems.orchestrator.ground.model.UnitLogs;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Properties shared by all runner instances of the same type. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RunnerDefinition {
-    private String type;
-    private List<String> capabilities;
-    private String description;
+public class RunnerCommandResult {
+    private boolean success;
+    private int exitCode;
+    private String message;
+    private List<String> output;
+    private RunnerGroundStatus groundStatus;
+    private UnitLogs logs;
+
+    public static RunnerCommandResult ok(List<String> output) {
+        return new RunnerCommandResult(true, 0, "", output, null, null);
+    }
+
+    public static RunnerCommandResult failed(String message) {
+        return new RunnerCommandResult(false, -1, message, List.of(), null, null);
+    }
 }

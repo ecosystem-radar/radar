@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.model;
+package com.ecosystems.orchestrator.runners.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,9 +23,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RunnerHealth {
-    private String id;
-    private String type;
-    private String status;
-    private String message;
+public class RunnerComponent {
+    private String name;
+    private String kind;
+    private String runtimeId;
+    private String state;
+    private String health;
+    private String image;
+    private String architecture;
+    private boolean healthchecked;
 }

@@ -16,9 +16,9 @@
 
 package com.localrunner.runner;
 
-import com.ecosystems.orchestrator.runner.model.RunnerCommand;
-import com.ecosystems.orchestrator.runner.model.RunnerCommandResult;
-import com.ecosystems.orchestrator.runner.model.RunnerHealth;
+import com.ecosystems.orchestrator.runners.model.RunnerCommand;
+import com.ecosystems.orchestrator.runners.model.RunnerCommandResult;
+import com.ecosystems.orchestrator.runners.model.RunnerHealth;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;

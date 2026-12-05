@@ -63,10 +63,11 @@ Planned first public release; the date is still open.
 - Split the Docker console into a clean `execution-orchestrator` (ground state,
   lifecycle, runner registry) and `docker-compose-local-runner` (the
   `LocalDockerRunner` execution implementation).
-- The execution-orchestrator keeps concrete runners in a repository with a
-  shared `RunnerDefinition`, executes through the cached runner and serializes
-  commands per runner. Runner commands now use `ecosystemUnit` instead of a
-  Docker container name.
+- The execution-orchestrator keeps concrete runners in a repository with
+  `RunnerDefinition`/`RunnerService`, executes through the cached runner and
+  serializes commands per runner. HTTP runners live in
+  `runners.runner.http`; the old registry service is now `RunnersRegistry`.
+  Runner commands use `ecosystemUnit` instead of a Docker container name.
   Legacy console routes, environment names and frontend helpers were removed;
   unit logs are exposed only at `/api/grounds/{ground}/units/{unit}/logs`.
 

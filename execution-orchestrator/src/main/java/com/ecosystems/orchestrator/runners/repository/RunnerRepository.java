@@ -14,15 +14,16 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner;
+package com.ecosystems.orchestrator.runners.repository;
 
-import com.ecosystems.orchestrator.runner.model.RunnerCommand;
-import com.ecosystems.orchestrator.runner.model.RunnerCommandResult;
-import com.ecosystems.orchestrator.runner.model.RunnerHealth;
+import com.ecosystems.orchestrator.runners.model.Runner;
+import java.util.List;
+import java.util.Optional;
 
-/** Concrete execution backend. Implemented by local Docker, Kubernetes, or remote clients. */
-public interface Runner {
-    RunnerCommandResult execute(RunnerCommand command);
+public interface RunnerRepository {
+    List<Runner> findAll();
 
-    RunnerHealth health();
+    Optional<Runner> findByName(String name);
+
+    Runner save(Runner runner);
 }

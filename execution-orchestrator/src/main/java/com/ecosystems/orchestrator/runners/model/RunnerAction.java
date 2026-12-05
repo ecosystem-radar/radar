@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.model;
+package com.ecosystems.orchestrator.runners.model;
 
 public enum RunnerAction {
     START,

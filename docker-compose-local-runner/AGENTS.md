@@ -61,7 +61,8 @@ com.localrunner
 
 Key classes:
 
-- `LocalDockerRunner` — implements `Runner`, switches on `RunnerCommand`.
+- `LocalDockerRunner` — implements `Runner`, switches on `RunnerCommand`;
+  `LocalDockerRunnerDefinition` links it to its `RunnerService`.
 - `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
   or `down`.
 - `RunnerStatusService` — returns raw `RunnerComponent` data (state, health,

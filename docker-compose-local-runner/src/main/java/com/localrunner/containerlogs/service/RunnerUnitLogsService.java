@@ -17,8 +17,8 @@
 package com.localrunner.containerlogs.service;
 
 import com.ecosystems.orchestrator.ground.model.UnitLogs;
-import com.ecosystems.orchestrator.runner.model.RunnerComponent;
-import com.ecosystems.orchestrator.runner.model.RunnerGroundStatus;
+import com.ecosystems.orchestrator.runners.model.RunnerComponent;
+import com.ecosystems.orchestrator.runners.model.RunnerGroundStatus;
 import com.localrunner.groundstatus.service.RunnerStatusService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

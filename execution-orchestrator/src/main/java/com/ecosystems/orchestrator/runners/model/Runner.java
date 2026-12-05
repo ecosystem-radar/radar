@@ -14,22 +14,25 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.model;
+package com.ecosystems.orchestrator.runners.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.time.Instant;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class RunnerComponent {
-    private String name;
-    private String kind;
-    private String runtimeId;
-    private String state;
-    private String health;
-    private String image;
-    private String architecture;
-    private boolean healthchecked;
+/** A concrete registered runner: its own name/endpoint and a shared definition. */
+public interface Runner {
+    String getName();
+
+    String getEndpoint();
+
+    RunnerDefinition getDefinition();
+
+    String getStatus();
+
+    void setStatus(String status);
+
+    Instant getRegisteredAt();
+
+    Instant getLastSeenAt();
+
+    void setLastSeenAt(Instant lastSeenAt);
 }

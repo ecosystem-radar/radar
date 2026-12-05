@@ -14,16 +14,19 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.repository;
+package com.ecosystems.orchestrator.runners.model;
 
-import com.ecosystems.orchestrator.runner.model.RunnerInstance;
+import com.ecosystems.orchestrator.runners.service.RunnerService;
+
 import java.util.List;
-import java.util.Optional;
 
-public interface RunnerRepository {
-    List<RunnerInstance> findAll();
+/** Properties shared by runners of one type; links the type to its execution service. */
+public interface RunnerDefinition {
+    String getType();
 
-    Optional<RunnerInstance> findByName(String name);
+    List<String> getCapabilities();
 
-    RunnerInstance save(RunnerInstance runner);
+    String getDescription();
+
+    RunnerService getRunnerService();
 }

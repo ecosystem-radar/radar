@@ -21,9 +21,9 @@ import com.ecosystems.orchestrator.ground.model.ComponentStatus;
 import com.ecosystems.orchestrator.ground.model.GroundStatus;
 import com.ecosystems.orchestrator.ground.model.UnitLogs;
 import com.ecosystems.orchestrator.ground.service.GroundStatusService;
-import com.ecosystems.orchestrator.runner.model.RunnerCommand;
-import com.ecosystems.orchestrator.runner.model.RunnerCommandResult;
-import com.ecosystems.orchestrator.runner.service.RunnersService;
+import com.ecosystems.orchestrator.runners.model.RunnerCommand;
+import com.ecosystems.orchestrator.runners.model.RunnerCommandResult;
+import com.ecosystems.orchestrator.runners.service.RunnersRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,7 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class UnitLogsController {
 
-    private final RunnersService runners;
+    private final RunnersRegistry runners;
     private final GroundStatusService statusService;
 
     @GetMapping("/{ground}/units/{unit}/logs")

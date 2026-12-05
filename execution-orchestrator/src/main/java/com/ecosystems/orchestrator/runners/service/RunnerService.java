@@ -14,17 +14,16 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.model;
+package com.ecosystems.orchestrator.runners.service;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.ecosystems.orchestrator.runners.model.Runner;
+import com.ecosystems.orchestrator.runners.model.RunnerCommand;
+import com.ecosystems.orchestrator.runners.model.RunnerCommandResult;
+import com.ecosystems.orchestrator.runners.model.RunnerHealth;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class RunnerRegistrationRequest {
-    private String name;
-    private String endpoint;
-    private RunnerDefinition definition;
+/** Execution protocol used by a runner definition. */
+public interface RunnerService {
+    RunnerCommandResult execute(Runner runner, RunnerCommand command);
+
+    RunnerHealth health(Runner runner);
 }

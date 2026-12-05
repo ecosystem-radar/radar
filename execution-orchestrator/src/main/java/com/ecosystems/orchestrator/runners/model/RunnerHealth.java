@@ -14,32 +14,18 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.model;
+package com.ecosystems.orchestrator.runners.model;
 
-import com.ecosystems.orchestrator.runner.Runner;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** A concrete registered runner: its own name and endpoint plus a shared definition. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RunnerInstance {
-    private String name;
-    private String endpoint;
-    private RunnerDefinition definition;
+public class RunnerHealth {
+    private String id;
+    private String type;
     private String status;
-    private Instant registeredAt;
-    private Instant lastSeenAt;
-
-    @JsonIgnore
-    private Runner runner;
-
-    public RunnerInstance(String name, String endpoint, RunnerDefinition definition,
-                          String status, Instant registeredAt, Instant lastSeenAt) {
-        this(name, endpoint, definition, status, registeredAt, lastSeenAt, null);
-    }
+    private String message;
 }

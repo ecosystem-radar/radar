@@ -20,10 +20,10 @@ import com.ecosystems.orchestrator.ground.model.ComponentStatus;
 import com.ecosystems.orchestrator.ground.model.GroundState;
 import com.ecosystems.orchestrator.ground.model.GroundStateSnapshot;
 import com.ecosystems.orchestrator.ground.model.GroundStatus;
-import com.ecosystems.orchestrator.runner.model.RunnerCommand;
-import com.ecosystems.orchestrator.runner.model.RunnerCommandResult;
-import com.ecosystems.orchestrator.runner.model.RunnerComponent;
-import com.ecosystems.orchestrator.runner.service.RunnersService;
+import com.ecosystems.orchestrator.runners.model.RunnerCommand;
+import com.ecosystems.orchestrator.runners.model.RunnerCommandResult;
+import com.ecosystems.orchestrator.runners.model.RunnerComponent;
+import com.ecosystems.orchestrator.runners.service.RunnersRegistry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class GroundStatusService {
 
-    private final RunnersService runners;
+    private final RunnersRegistry runners;
     private final GroundStateService state;
 
     public GroundStatus status(String ecosystem) {

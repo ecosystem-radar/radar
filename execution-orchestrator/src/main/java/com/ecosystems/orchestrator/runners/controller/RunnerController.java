@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-package com.ecosystems.orchestrator.runner.controller;
+package com.ecosystems.orchestrator.runners.controller;
 
-import com.ecosystems.orchestrator.runner.model.RunnerInstance;
-import com.ecosystems.orchestrator.runner.model.RunnerRegistrationRequest;
-import com.ecosystems.orchestrator.runner.model.RunnerHealth;
-import com.ecosystems.orchestrator.runner.service.RunnersService;
+import com.ecosystems.orchestrator.runners.model.Runner;
+import com.ecosystems.orchestrator.runners.model.RunnerHealth;
+import com.ecosystems.orchestrator.runners.model.RunnerRegistrationRequest;
+import com.ecosystems.orchestrator.runners.service.RunnersRegistry;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,30 +34,30 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RunnerController {
 
-    private final RunnersService runners;
+    private final RunnersRegistry registry;
 
     @GetMapping
-    public List<RunnerInstance> list() {
-        return runners.runners();
+    public List<Runner> list() {
+        return registry.runners();
     }
 
     @PostMapping("/register")
-    public RunnerInstance register(@RequestBody RunnerRegistrationRequest runner) {
-        return runners.register(runner);
+    public Runner register(@RequestBody RunnerRegistrationRequest runner) {
+        return registry.register(runner);
     }
 
     @GetMapping("/{id}/health")
     public RunnerHealth health(@PathVariable String id) {
-        return runners.health(id);
+        return registry.health(id);
     }
 
     @PostMapping("/{id}/poll")
-    public RunnerInstance poll(@PathVariable String id) {
-        return runners.poll(id);
+    public Runner poll(@PathVariable String id) {
+        return registry.poll(id);
     }
 
     @PostMapping("/{id}/heartbeat")
-    public RunnerInstance heartbeat(@PathVariable String id, @RequestBody RunnerHealth health) {
-        return runners.heartbeat(id, health);
+    public Runner heartbeat(@PathVariable String id, @RequestBody RunnerHealth health) {
+        return registry.heartbeat(id, health);
     }
 }
