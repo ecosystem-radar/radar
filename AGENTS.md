@@ -108,7 +108,7 @@ Frontend nginx routes:
 /               -> static frontend
 /api/           -> core-facade
 /launcher-api/  -> ecosystem
-/docker-api/    -> execution-orchestrator
+/orchestrator-api/ -> execution-orchestrator
 /tests-api/     -> radar_tests
 ```
 
@@ -126,7 +126,7 @@ Frontend nginx routes:
 3. `GET http://localhost:8095/api/grounds/{eco}/status`
    — the orchestrator asks the runner for raw component data and builds the
    public status/table from its own state.
-4. `GET http://localhost:8095/api/grounds/{eco}/containers/{container}/logs`
+4. `GET http://localhost:8095/api/grounds/{eco}/units/{unit}/logs`
    — container logs.
 5. `POST http://localhost:8095/api/grounds/{eco}/stop`.
 

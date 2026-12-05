@@ -55,7 +55,7 @@ services:
       # LangGraph checkpoints (per chat session) live in the shared Postgres.
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-ecosystem:8080
-      DOCKER_CONSOLE_API_URL: http://radar-execution-orchestrator:8080
+      ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: radar-project
     depends_on:
       radar_db:
@@ -80,7 +80,7 @@ services:
     environment:
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-ecosystem:8080
-      DOCKER_CONSOLE_API_URL: http://radar-execution-orchestrator:8080
+      ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: radar-project
     ports:
       - "8097:8097"

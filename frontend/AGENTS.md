@@ -69,7 +69,7 @@ other binaries and files over 1 MB are listed as locked and show
 ```text
 /api/           -> radar_core_facade:8080
 /launcher-api/  -> radar_ecosystem:8080
-/docker-api/    -> radar-execution-orchestrator:8080
+/orchestrator-api/ -> radar-execution-orchestrator:8080
 /tests-api/     -> radar_tests:8080
 ```
 
@@ -77,7 +77,7 @@ Frontend uses:
 
 ```text
 ECO_API     = /launcher-api/api/ecosystems
-DOCKER_API  = /docker-api/api/grounds
+ORCHESTRATOR_API = /orchestrator-api/api/grounds
 RUNNER      = /tests-api/api/feature
 ```
 

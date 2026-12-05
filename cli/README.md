@@ -131,7 +131,6 @@ Environment variables:
 RADAR_TESTS_URL                     default http://localhost:8094
 RADAR_ECOSYSTEM_URL                 default http://localhost:8093
 RADAR_ORCHESTRATOR_URL              execution orchestrator URL, default http://localhost:8095
-RADAR_DOCKER_CONSOLE_URL            legacy alias for RADAR_ORCHESTRATOR_URL
 RADAR_CORE_URL                      default http://localhost:8090
 RADAR_WORKSPACE                     default current folder (project init)
 RADAR_USER_EMAIL                    optional account email

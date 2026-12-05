@@ -46,14 +46,14 @@ a concrete runner. Remote runners are called through `HttpRunner`.
 
 ## Public API
 
-Compatible with the former docker-compose-console contract:
+Public API:
 
 ```text
 POST /api/grounds/{ground}/start?async=true
 POST /api/grounds/{ground}/stop
 POST /api/grounds/{ground}/attachTests
 GET  /api/grounds/{ground}/status
-GET  /api/grounds/{ground}/units/{unit}/logs?tail=250  (legacy alias: /containers/{unit}/logs)
+GET  /api/grounds/{ground}/units/{unit}/logs?tail=250
 ```
 
 Runner registry/future callbacks:

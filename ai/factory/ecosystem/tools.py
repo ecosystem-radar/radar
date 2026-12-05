@@ -21,7 +21,7 @@ from urllib.parse import quote
 import httpx
 
 DEFAULT_ECOSYSTEM_API = "http://radar-ecosystem:8080"
-DEFAULT_DOCKER_CONSOLE_API = "http://radar-execution-orchestrator:8080"
+DEFAULT_ORCHESTRATOR_API = "http://radar-execution-orchestrator:8080"
 
 
 class EcosystemTools:
@@ -29,13 +29,13 @@ class EcosystemTools:
     def __init__(
         self,
         ecosystem_api: str | None = None,
-        docker_console_api: str | None = None,
+        orchestrator_api: str | None = None,
         project_id: str | None = None,
     ):
         self.ecosystem_api = (ecosystem_api or os.getenv(
             "ECOSYSTEM_API_URL", DEFAULT_ECOSYSTEM_API)).rstrip("/")
-        self.docker_console_api = (docker_console_api or os.getenv(
-            "DOCKER_CONSOLE_API_URL", DEFAULT_DOCKER_CONSOLE_API)).rstrip("/")
+        self.orchestrator_api = (orchestrator_api or os.getenv(
+            "ORCHESTRATOR_API_URL", DEFAULT_ORCHESTRATOR_API)).rstrip("/")
         self.project_id = project_id or os.getenv("RADAR_PROJECT_ID", "radar-project")
         self.client = httpx.Client(timeout=30.0)
 
@@ -87,19 +87,19 @@ class EcosystemTools:
 
     def ground_status(self, ecosystem: str) -> dict:
         response = self.client.get(
-            f"{self.docker_console_api}/api/grounds/{ecosystem}/status")
+            f"{self.orchestrator_api}/api/grounds/{ecosystem}/status")
         response.raise_for_status()
         return response.json()
 
     def stop_ground(self, ecosystem: str) -> dict:
         response = self.client.post(
-            f"{self.docker_console_api}/api/grounds/{ecosystem}/stop")
+            f"{self.orchestrator_api}/api/grounds/{ecosystem}/stop")
         response.raise_for_status()
         return response.json() if response.content else {}
 
     def launch_ecosystem(self, ecosystem: str) -> dict:
         response = self.client.post(
-            f"{self.docker_console_api}/api/grounds/{ecosystem}/start",
+            f"{self.orchestrator_api}/api/grounds/{ecosystem}/start",
             params={"async": "true"},
         )
         response.raise_for_status()
@@ -110,7 +110,7 @@ class EcosystemTools:
         last = {}
         while time.monotonic() < deadline:
             response = self.client.get(
-                f"{self.docker_console_api}/api/grounds/{ecosystem}/status")
+                f"{self.orchestrator_api}/api/grounds/{ecosystem}/status")
             if response.status_code < 500:
                 last = response.json()
                 if last.get("overall") == "UP":

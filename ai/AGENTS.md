@@ -120,7 +120,7 @@ in the AI console Settings → Tokens), so a client passes no token, no user and
 provider settings. When no row exists the tool raises `No LLM provider
 configured; save the provider URL and token in Settings -> Tokens`. Only the
 infrastructure URLs come from the environment: `POSTGRES_URL`,
-`ECOSYSTEM_API_URL`, `DOCKER_CONSOLE_API_URL`, `RADAR_PROJECT_ID`.
+`ECOSYSTEM_API_URL`, `ORCHESTRATOR_API_URL`, `RADAR_PROJECT_ID`.
 
 For clients that spawn the process themselves, run it over stdio:
 
@@ -141,6 +141,6 @@ docker build -t radar_ai:local ai
 - `mcp` is pinned to 1.x: mcp 2.x pulls `starlette` 1.x, which conflicts with
   the FastAPI version used by the agent server.
 - The ecosystem REST API and execution orchestrator URLs come from `ECOSYSTEM_API_URL`
-  and `DOCKER_CONSOLE_API_URL`.
+  and `ORCHESTRATOR_API_URL`.
 - The checkpointer is created lazily on the first run and cached per process;
   if `radar_db` is down the run fails.

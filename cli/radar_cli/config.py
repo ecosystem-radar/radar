@@ -22,8 +22,7 @@ ROOT = CLI_DIR.parent
 
 TESTS_URL = os.getenv("RADAR_TESTS_URL", "http://localhost:8094")
 ECOSYSTEM_URL = os.getenv("RADAR_ECOSYSTEM_URL", "http://localhost:8093")
-DOCKER_URL = os.getenv("RADAR_ORCHESTRATOR_URL",
-                             os.getenv("RADAR_DOCKER_CONSOLE_URL", "http://localhost:8095"))
+ORCHESTRATOR_URL = os.getenv("RADAR_ORCHESTRATOR_URL", "http://localhost:8095")
 CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090")
 
 PROJECTS_DIR = Path(os.getenv("RADAR_PROJECTS_DIRECTORY", ROOT / "projects"))

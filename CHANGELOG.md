@@ -67,6 +67,8 @@ Planned first public release; the date is still open.
   shared `RunnerDefinition`, executes through the cached runner and serializes
   commands per runner. Runner commands now use `ecosystemUnit` instead of a
   Docker container name.
+  Legacy console routes, environment names and frontend helpers were removed;
+  unit logs are exposed only at `/api/grounds/{ground}/units/{unit}/logs`.
 
 - Step names now consistently start with their family prefix (`json-...`, `body-...`,
   `redis-...`), and shared step helpers live under `facility/<family>/`.

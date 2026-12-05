@@ -39,8 +39,7 @@ public class UnitLogsController {
     private final RunnersService runners;
     private final GroundStatusService statusService;
 
-    /** The legacy /containers path stays as an alias; the identifier is the ecosystem unit. */
-    @GetMapping({"/{ground}/units/{unit}/logs", "/{ground}/containers/{unit}/logs"})
+    @GetMapping("/{ground}/units/{unit}/logs")
     public UnitLogs logs(@PathVariable String ground,
                          @PathVariable String unit,
                          @RequestParam(defaultValue = "250") int tail) {

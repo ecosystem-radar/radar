@@ -20,7 +20,7 @@
   const PAGE = document.body.dataset.page || 'ground';
   const ECOSYSTEM_STORAGE = 'radar.ecosystem';
   const ECO_API = '/launcher-api/api/ecosystems';
-  const DOCKER_API = '/docker-api/api/grounds';
+  const ORCHESTRATOR_API = '/orchestrator-api/api/grounds';
   const RUNNER = '/tests-api/api/feature';
   const STATUS_INTERVAL_MS = 3000;
   const RUNNER_INTERVAL_MS = 30000;
@@ -61,7 +61,7 @@
 
   const $ = (id) => document.getElementById(id);
   const ecosystemBase = () => `${ECO_API}/${encodeURIComponent(state.ecosystem)}`;
-  const dockerBase = () => `${DOCKER_API}/${encodeURIComponent(state.ecosystem)}`;
+  const orchestratorBase = () => `${ORCHESTRATOR_API}/${encodeURIComponent(state.ecosystem)}`;
 
   const icon = (name, extra = '') =>
     `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -379,7 +379,7 @@
     const output = $('logOutput');
     if (output) output.textContent = state.logText || 'Loading logs…';
     try {
-      const data = await api(`${dockerBase()}/units/${encodeURIComponent(state.logComponent)}/logs?tail=${state.logTail}`);
+      const data = await api(`${orchestratorBase()}/units/${encodeURIComponent(state.logComponent)}/logs?tail=${state.logTail}`);
       if (request !== state.logRequest || !state.logComponent) return;
       state.logText = data.logs || '';
       setText('logTitle', data.ecosystemUnit || state.logComponent);
@@ -774,7 +774,7 @@
     if (PAGE !== 'ground' || !state.ecosystems.length) return;
     const entries = await Promise.all(state.ecosystems.map(async (ecosystem) => {
       try {
-        return [ecosystem.name, await api(`${DOCKER_API}/${encodeURIComponent(ecosystem.name)}/status`)];
+        return [ecosystem.name, await api(`${ORCHESTRATOR_API}/${encodeURIComponent(ecosystem.name)}/status`)];
       } catch {
         return [ecosystem.name, null];
       }
@@ -912,7 +912,7 @@
 
   async function refreshStatus() {
     try {
-      state.status = await api(`${dockerBase()}/status`);
+      state.status = await api(`${orchestratorBase()}/status`);
       state.statusError = null;
       state.lastPoll = new Date();
     } catch (error) {
@@ -952,7 +952,7 @@
 
   async function attachTests() {
     try {
-      await api(`${dockerBase()}/attachTests`, { method: 'POST' });
+      await api(`${orchestratorBase()}/attachTests`, { method: 'POST' });
     } catch (error) {
       console.warn('attachTests failed:', error.message);
     }
@@ -967,7 +967,7 @@
       renderResult();
       try {
         await api(`${ecosystemBase()}/createGround`, { method: 'POST' });
-        await api(`${dockerBase()}/start?async=true`, { method: 'POST' });
+        await api(`${orchestratorBase()}/start?async=true`, { method: 'POST' });
         toast('Ecosystem start requested. Regenerating the ground and watching components…', 'ok');
         await waitForOverall('UP', START_TIMEOUT_MS);
         await attachTests();
@@ -996,7 +996,7 @@
     renderStatus();
     renderRunState();
     try {
-      await api(`${dockerBase()}/stop`, { method: 'POST' });
+      await api(`${orchestratorBase()}/stop`, { method: 'POST' });
       await waitForStopped(120000);
       toast('Ecosystem stopped.', 'ok');
     } catch (error) {

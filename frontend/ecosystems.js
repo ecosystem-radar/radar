@@ -18,7 +18,7 @@
   'use strict';
 
   const BASE = '/launcher-api/api/ecosystems';
-  const DOCKER_BASE = '/docker-api/api/grounds';
+  const ORCHESTRATOR_BASE = '/orchestrator-api/api/grounds';
   const state = {
     list: [],
     listError: null,
@@ -254,7 +254,7 @@
   async function refreshStatus() {
     if (!state.selected) return;
     try {
-      state.status = await api(`${DOCKER_BASE}/${encodeURIComponent(state.selected)}/status`);
+      state.status = await api(`${ORCHESTRATOR_BASE}/${encodeURIComponent(state.selected)}/status`);
       state.statusError = null;
       state.lastPoll = new Date();
     } catch (error) {
@@ -387,7 +387,7 @@
   }
 
   async function attachTests() {
-    try { await api(`${DOCKER_BASE}/${encodeURIComponent(state.selected)}/attachTests`, { method: 'POST' }); } catch (error) { console.warn(error.message); }
+    try { await api(`${ORCHESTRATOR_BASE}/${encodeURIComponent(state.selected)}/attachTests`, { method: 'POST' }); } catch (error) { console.warn(error.message); }
   }
 
   async function startEcosystem() {
@@ -397,7 +397,7 @@
       renderDetail();
       try {
         await api(`${BASE}/${encodeURIComponent(state.selected)}/createGround`, { method: 'POST' });
-        await api(`${DOCKER_BASE}/${encodeURIComponent(state.selected)}/start?async=true`, { method: 'POST' });
+        await api(`${ORCHESTRATOR_BASE}/${encodeURIComponent(state.selected)}/start?async=true`, { method: 'POST' });
         toast('Ecosystem start requested. Recreating the ground…', 'ok');
         await waitForOverall('UP', 15 * 60 * 1000);
         await attachTests();
@@ -424,7 +424,7 @@
     state.phase = 'stopping';
     renderDetail();
     try {
-      await api(`${DOCKER_BASE}/${encodeURIComponent(state.selected)}/stop`, { method: 'POST' });
+      await api(`${ORCHESTRATOR_BASE}/${encodeURIComponent(state.selected)}/stop`, { method: 'POST' });
       await waitForStopped(120000);
       toast('Ecosystem stopped.', 'ok');
     } catch (error) {

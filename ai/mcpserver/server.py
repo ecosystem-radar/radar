@@ -28,7 +28,7 @@ Use stdio when the client spawns the process itself:
     python -m mcpserver.server --stdio
 
 Infrastructure comes from the environment: `POSTGRES_URL`, `ECOSYSTEM_API_URL`,
-`DOCKER_CONSOLE_API_URL`, `RADAR_PROJECT_ID`.
+`ORCHESTRATOR_API_URL`, `RADAR_PROJECT_ID`.
 """
 
 import argparse

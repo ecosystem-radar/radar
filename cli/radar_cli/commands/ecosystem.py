@@ -41,7 +41,7 @@ def ls(_args):
         state = "-"
         if name in ground_names:
             try:
-                state = CLIENT.get(url(config.DOCKER_URL, f"/api/grounds/{name}/status")).get("overall") or "UNKNOWN"
+                state = CLIENT.get(url(config.ORCHESTRATOR_URL, f"/api/grounds/{name}/status")).get("overall") or "UNKNOWN"
             except RadarError:
                 state = "UNKNOWN"
         rows.append([name, ecosystem.get("projectId", ""), units, state])
@@ -52,7 +52,7 @@ def ls(_args):
 
 
 def status(args):
-    status_body = CLIENT.get(url(config.DOCKER_URL, f"/api/grounds/{args.name}/status"))
+    status_body = CLIENT.get(url(config.ORCHESTRATOR_URL, f"/api/grounds/{args.name}/status"))
     print(f"Ground:   {args.name}")
     for key in ("overall", "startedAt", "elapsed", "message"):
         value = status_body.get(key)
@@ -70,13 +70,13 @@ def status(args):
 
 def start(args):
     CLIENT.post(url(config.ECOSYSTEM_URL, f"/api/ecosystems/{args.name}/createGround"))
-    started = CLIENT.post(url(config.DOCKER_URL, f"/api/grounds/{args.name}/start?async=true"))
+    started = CLIENT.post(url(config.ORCHESTRATOR_URL, f"/api/grounds/{args.name}/start?async=true"))
     print(f"Ground '{args.name}' start requested.")
     print(f"State: {started.get('overall', 'unknown')}")
     print(f"Follow it with: radar ecosystem status {args.name}")
 
 
 def stop(args):
-    stopped = CLIENT.post(url(config.DOCKER_URL, f"/api/grounds/{args.name}/stop"))
+    stopped = CLIENT.post(url(config.ORCHESTRATOR_URL, f"/api/grounds/{args.name}/stop"))
     print(f"Ground '{args.name}' stop requested.")
     print(f"State: {stopped.get('overall', 'unknown')}")
