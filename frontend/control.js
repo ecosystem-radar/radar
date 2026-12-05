@@ -229,7 +229,7 @@
     if (note) {
       if (PAGE === 'ground') {
         note.innerHTML = state.hasRouter
-          ? `${icon('route')}<span>Single-ground mode · starting ${escapeHtml(state.ecosystem)} recreates its ground. Inspect features from the Features tab.</span>`
+          ? `${icon('route')}<span>Single-ground mode · starting ${escapeHtml(state.ecosystem)} recreates its ground. Inspect features in the project workspace.</span>`
           : `${icon('alert')}<span>Single-ground mode · ${escapeHtml(state.ecosystem)} has no router; database and other non-GraphQL feature steps remain available.</span>`;
       } else {
         note.innerHTML = state.hasRouter

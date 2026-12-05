@@ -25,6 +25,10 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Projects now have named, server-side drafts: a draft is a physical copy of
+  the project folder, every user can see, rename and delete it, and applying it
+  reconciles the draft files back into the project. The built-in `radar-project`
+  is now a regular database record in a system organization.
 - Published the radar feature language and plan specifications in
   `documentation/standard/`, linked from the README.
 - The radar platform: a Spring Boot control plane (radar-central, ecosystem,
@@ -63,6 +67,9 @@ Planned first public release; the date is still open.
 - Renamed the control-plane module and Compose service from `core-facade`
   to `radar-central` / `radar_central`; the REST API, schema ownership and
   host port stay the same.
+- The sidebar now starts with Projects and no longer exposes the Scan plans,
+  Ecosystems or Features tabs. Clicking anywhere on a project row opens its
+  project workspace.
 - Split the Docker console into a clean `execution-orchestrator` (ground state,
   lifecycle, runner registry) and `docker-compose-local-runner` (the
   `LocalDockerRunner` execution implementation).

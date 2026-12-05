@@ -19,6 +19,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const ecosystem = params.get('ecosystem') || '';
+  const projectId = params.get('project') || '';
   const textarea = document.getElementById('ecosystemEditor');
   const nameEl = document.getElementById('ecosystemName');
   const pathEl = document.getElementById('ecosystemPath');
@@ -91,6 +92,10 @@
     if (typeof CodeMirror === 'undefined') {
       textarea.hidden = false;
       setStatus('plain editor');
+      window.RadarActiveEditor = {
+        getValue: () => textarea.value,
+        setValue: (value) => { textarea.value = value; },
+      };
       return;
     }
     CodeMirror.registerHelper('hint', 'json', ecosystemHint);
@@ -132,6 +137,10 @@
     window.addEventListener('resize', refreshEditor);
     if (document.fonts?.ready) document.fonts.ready.then(refreshEditor);
     [100, 350, 1000, 2000].forEach((delay) => window.setTimeout(refreshEditor, delay));
+    window.RadarActiveEditor = {
+      getValue: () => editor ? editor.getValue() : textarea.value,
+      setValue: (value) => { if (editor) editor.setValue(value); else textarea.value = value; },
+    };
   }
 
   async function load() {
@@ -145,11 +154,13 @@
     document.title = `Radar · ${ecosystem} ecosystem`;
     try {
       await window.RadarEcosystemHints?.load();
-      const response = await fetch(`/launcher-api/api/ecosystems/source?ecosystem=${encodeURIComponent(ecosystem)}`, { cache: 'no-store' });
+      const query = `ecosystem=${encodeURIComponent(ecosystem)}${projectId ? `&projectId=${encodeURIComponent(projectId)}` : ''}`;
+      const response = await fetch(`/launcher-api/api/ecosystems/source?${query}`, { cache: 'no-store' });
       const body = await response.text();
       if (!response.ok) throw new Error(body || `HTTP ${response.status}`);
       const data = body ? JSON.parse(body) : {};
-      if (editor) editor.setValue(data.content || ''); else textarea.value = data.content || '';
+      const content = data.content || '';
+      if (editor) editor.setValue(content); else textarea.value = content;
       refreshEditor();
       loaded = true;
       dirty = false;
@@ -176,7 +187,7 @@
       const response = await fetch('/launcher-api/api/ecosystems/source', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: ecosystem, content: editor.getValue() }),
+        body: JSON.stringify({ name: ecosystem, projectId, content: editor.getValue() }),
       });
       const body = await response.text();
       if (!response.ok) throw new Error(body || `HTTP ${response.status}`);

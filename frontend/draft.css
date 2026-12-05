@@ -1,0 +1,25 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.draft-badge { flex: none; padding: 5px 7px; border: 1px solid rgba(76, 158, 255, .4); border-radius: 6px; color: #8fc5ff; background: rgba(49, 135, 247, .12); font-family: var(--mono); font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+
+.draft-mr-dialog { width: min(560px, calc(100vw - 32px)); }
+.draft-mr-copy { margin: 0 0 15px; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
+.draft-mr-file { display: flex; align-items: center; gap: 8px; margin-top: 15px; padding: 9px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(4, 9, 16, .32); }
+.draft-mr-file code { flex: 1; overflow: hidden; color: var(--blue); font-family: var(--mono); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.draft-mr-file span:last-child { color: var(--muted-2); font-family: var(--mono); font-size: 8px; white-space: nowrap; }
+.draft-mr-file-badge { display: inline-grid; place-items: center; width: 17px; height: 17px; border: 1px solid rgba(255, 180, 84, .35); border-radius: 4px; color: #ffb454; font-family: var(--mono); font-size: 8px; }
+.draft-mr-note { margin-top: 9px; color: var(--muted-2); font-size: 9px; line-height: 1.5; }

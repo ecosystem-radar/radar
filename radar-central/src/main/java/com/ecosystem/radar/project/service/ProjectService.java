@@ -68,7 +68,7 @@ public class ProjectService {
     @Transactional(readOnly = true)
     public List<Project> findAllForOrganization(UUID organizationId) {
         List<Project> projects = new java.util.ArrayList<>();
-        projects.add(builtInProject("radar-project"));
+        repository.findByName("radar-project").map(this::withStats).ifPresent(projects::add);
         repository.findByOrganization_Id(organizationId).stream().map(this::withStats).forEach(projects::add);
         return projects;
     }
@@ -238,30 +238,21 @@ public class ProjectService {
         repository.delete(entity);
     }
 
-    private Project builtInProject(String id) {
-        Project project = new Project();
-        project.setProjectId(id);
-        project.setName(id);
-        project.setIntegrationType("built_in");
-        project.setBuiltIn(true);
-        Path root = Path.of(properties.getDirectory()).toAbsolutePath().normalize().resolve(id);
-        project.setFolderPath(root.toString());
-        project.setEcosystems(countDirectories(root.resolve("ecosystems")));
-        project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
-        project.setFeatures(countFiles(root.resolve("tests/features"), ".feature"));
-        return project;
-    }
-
     private Project withStats(ProjectEntity entity) {
         Project project = mapper.fromEntityToModel(entity);
         project.setProjectId(entity.getName());
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
+            project.setBuiltIn("built_in".equals(integration.getType()));
             JsonNode path = integration.getIntegrationParameters() == null
                     ? null : integration.getIntegrationParameters().get("path");
             if (path != null && path.isTextual()) {
-                project.setFolderPath(path.asText());
-                Path root = Path.of(path.asText());
+                Path configured = Path.of(path.asText());
+                Path root = configured.isAbsolute()
+                        ? configured
+                        : Path.of(properties.getDirectory()).toAbsolutePath().normalize().resolve(configured);
+                root = root.toAbsolutePath().normalize();
+                project.setFolderPath(root.toString());
                 project.setEcosystems(countDirectories(root.resolve("ecosystems")));
                 project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
                 project.setFeatures(countFiles(root.resolve("tests/features"), ".feature"));

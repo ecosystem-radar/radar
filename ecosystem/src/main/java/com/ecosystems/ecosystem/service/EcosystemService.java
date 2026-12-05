@@ -44,8 +44,16 @@ public class EcosystemService {
         return repository.source(ecosystem);
     }
 
+    public String source(String ecosystem, String projectId) {
+        return repository.source(ecosystem, projectId);
+    }
+
     public String saveSource(String ecosystem, String content) {
         return repository.saveSource(ecosystem, content);
+    }
+
+    public String saveSource(String ecosystem, String content, String projectId) {
+        return repository.saveSource(ecosystem, content, projectId);
     }
 
     public void delete(String ecosystem) {

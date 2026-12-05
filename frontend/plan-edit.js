@@ -96,6 +96,10 @@
     if (typeof CodeMirror === 'undefined') {
       textarea.hidden = false;
       setStatus('plain editor');
+      window.RadarActiveEditor = {
+        getValue: () => textarea.value,
+        setValue: (value) => { textarea.value = value; },
+      };
       return;
     }
     CodeMirror.registerHelper('hint', 'yaml', planHint);
@@ -135,6 +139,10 @@
     window.addEventListener('resize', refreshEditor);
     if (document.fonts?.ready) document.fonts.ready.then(refreshEditor);
     [100, 350, 1000, 2000].forEach((delay) => window.setTimeout(refreshEditor, delay));
+    window.RadarActiveEditor = {
+      getValue: () => editor ? editor.getValue() : textarea.value,
+      setValue: (value) => { if (editor) editor.setValue(value); else textarea.value = value; },
+    };
   }
 
   async function load() {

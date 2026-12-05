@@ -104,12 +104,20 @@ public class EcosystemRepository {
     }
 
     public String source(String name) {
-        try { return Files.readString(sourceFile(name)); }
+        return source(name, null);
+    }
+
+    public String source(String name, String projectId) {
+        try { return Files.readString(sourceFile(name, projectId)); }
         catch (IOException error) { throw new RuntimeException("cannot read ecosystem " + name + ": " + error.getMessage(), error); }
     }
 
     public String saveSource(String name, String content) {
-        Path file = sourceFile(name);
+        return saveSource(name, content, null);
+    }
+
+    public String saveSource(String name, String content, String projectId) {
+        Path file = sourceFile(name, projectId);
         String next = content == null ? "" : content;
         try {
             mapper.readTree(next);
@@ -178,6 +186,18 @@ public class EcosystemRepository {
     }
 
     private Path sourceFile(String name) {
+        return sourceFile(name, null);
+    }
+
+    private Path sourceFile(String name, String projectId) {
+        if (projectId != null && !projectId.isBlank()) {
+            Path root = properties.getEcosystemsDirectory().toAbsolutePath().normalize()
+                    .resolve(projectId).resolve("ecosystems").normalize();
+            Path directory = root.resolve(name).normalize();
+            Path file = directory.resolve(name + ".json").normalize();
+            if (file.startsWith(directory) && Files.isRegularFile(file)) return file;
+            throw new RuntimeException("ecosystem not found: " + projectId + "/" + name);
+        }
         for (ProjectEcosystem item : list()) {
             if (!item.getName().equals(name)) continue;
             Path directory = properties.getEcosystemsDirectory().toAbsolutePath().normalize()

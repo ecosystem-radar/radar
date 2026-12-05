@@ -1,0 +1,76 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.project-page { max-width: 1180px; }
+.project-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 2px 2px 22px; }
+.project-heading h1 { margin: 7px 0 6px; color: #f1f6ff; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -.045em; }
+.project-heading p { margin: 0; color: var(--muted-2); font-family: var(--mono); font-size: 9.5px; }
+.project-heading-meta { display: flex; align-items: center; gap: 8px; padding-bottom: 5px; }
+.project-draft-mode { padding: 4px 7px; border: 1px solid rgba(76, 158, 255, .28); border-radius: 5px; color: #8fc5ff; background: rgba(49, 135, 247, .08); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
+.project-draft-panel { margin-bottom: 18px; padding: 0; overflow: hidden; border-color: rgba(76, 158, 255, .24); background: linear-gradient(130deg, rgba(49, 135, 247, .07), rgba(9, 17, 28, .5) 45%); }
+.project-draft-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 15px 17px 0; }
+.project-draft-title { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.project-draft-title h2 { margin: 0 0 4px; color: #f1f6ff; font-size: 16px; letter-spacing: -.025em; }
+.project-draft-title p { margin: 0; color: var(--muted-2); font-size: 9.5px; line-height: 1.5; }
+.project-draft-head .draft-badge { margin-top: 1px; }
+.project-draft-files { display: grid; gap: 1px; margin-top: 13px; border-top: 1px solid var(--line-soft); }
+.project-draft-file { display: flex; align-items: center; gap: 10px; padding: 10px 17px; border-bottom: 1px solid var(--line-soft); color: var(--text-2); text-decoration: none; transition: background .15s ease; }
+.project-draft-file:hover { background: rgba(76, 158, 255, .055); }
+.project-draft-kind { flex: none; min-width: 45px; color: #8fc5ff; font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
+.project-draft-file code { flex: 1; overflow: hidden; color: var(--muted); font-family: var(--mono); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.project-draft-file span:last-child { flex: none; color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
+.project-draft-empty { padding: 17px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.project-draft-empty code { color: var(--blue); font-family: var(--mono); font-size: 9px; }
+.project-draft-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 17px; }
+.project-draft-preview { color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
+.project-draft-actions { display: flex; align-items: center; gap: 8px; }
+.project-draft-actions .btn { height: 30px; font-size: 9px; }
+.project-sections { display: grid; gap: 14px; }
+.project-section { padding: 0; overflow: hidden; }
+.project-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--line-soft); }
+.project-section-head h2 { margin: 4px 0 0; color: #f1f6ff; font-size: 15px; letter-spacing: -.02em; }
+.project-item-list { display: grid; }
+.project-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line-soft); color: var(--text-2); text-decoration: none; }
+.project-item:last-child { border-bottom: 0; }
+.project-item:hover { background: rgba(76, 158, 255, .05); }
+.project-item .project-badge { flex: none; }
+.project-item code { flex: 1; overflow: hidden; color: var(--muted); font-family: var(--mono); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.project-item span:last-child { color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
+.project-empty { padding: 16px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.draft-mr-files { display: grid; gap: 1px; margin-top: 14px; border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden; }
+.draft-mr-files .draft-mr-file { margin: 0; border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; }
+.draft-mr-files .draft-mr-file:last-child { border-bottom: 0; }
+.project-link { color: inherit; text-decoration: none; }
+.project-link:hover { color: #f5f9ff; }
+@media (max-width: 720px) {
+  .project-heading { align-items: flex-start; flex-direction: column; }
+  .project-draft-foot { align-items: flex-start; flex-direction: column; }
+  .project-draft-actions { width: 100%; justify-content: flex-end; }
+}
+
+.project-draft-head-actions { display: flex; align-items: center; gap: 8px; }
+.project-draft-head-actions .btn { height: 30px; font-size: 9px; }
+.project-draft-file { align-items: center; }
+.project-draft-file.is-selected { background: rgba(76, 158, 255, .08); box-shadow: inset 2px 0 0 #4c9eff; }
+.project-draft-copy { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.project-draft-copy strong { overflow: hidden; color: var(--text-2); font-size: 10.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.project-draft-copy code { overflow: hidden; color: var(--muted-2); font-family: var(--mono); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.project-draft-row-actions { display: flex; flex: none; align-items: center; gap: 5px; }
+.project-draft-row-actions .btn { height: 26px; padding: 0 7px; font-size: 8px; }
+@media (max-width: 900px) {
+  .project-draft-file { align-items: flex-start; flex-wrap: wrap; }
+  .project-draft-row-actions { width: 100%; justify-content: flex-end; padding-top: 5px; }
+}

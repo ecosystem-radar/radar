@@ -35,6 +35,15 @@ The scenario caret uses `/icons/caret-right.svg`; feature cards use
 `/icons/clipboard2-check-fill.svg`. Other UI icons are inline SVG symbols
 (`#i-*`) declared in each page.
 
+## Project drafts
+
+Drafts are server-side physical copies of a project folder, stored by
+`radar-central` in `project_drafts`. `project.html?project=<name>&draft=<id>`
+switches the workspace to the draft folder, so the existing feature, ecosystem
+and plan editors save into the draft. Applying a draft reconciles its files back
+into the project folder and deletes the draft. Drafts have names and are visible
+to every user; there is no per-user ownership yet.
+
 ## Pages
 
 ```text
@@ -50,12 +59,14 @@ plan-edit.html          scan plan YAML editor with save
 chat-console.html       AI console
 faq.html                docs tree: concept, step-by-step guide, feature language, CLI, projects, MCP, endpoints, AI, tokens, config
 projects.html           project inventory
+project.html            project workspace: draft, features, ecosystems, plans
 project-create.html     attach instructions (CLI mount, symlink, backend)
 settings.html           General, Account and Tokens tabs
 ```
 
 Shared JS: `control.js` (ground/test), `ecosystems.js`, `scan-steps.js`,
-`chat-console.js`, `resource-panel.js`, `faq.js` (documentation tree/router).
+`chat-console.js`, `resource-panel.js`, `project.js`,
+`faq.js` (documentation tree/router).
 
 `resource-panel.js` (+) `resource-panel.css` render the resources panel at the
 bottom of `feature-edit.html`, `plan-edit.html` and `ecosystem-edit.html`: a tree
