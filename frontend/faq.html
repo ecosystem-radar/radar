@@ -150,13 +150,15 @@
             <pre class="faq-code">{
   "name": "my-stack",
   "http-rest-servers": [
-    {"name": "api", "type": "http-rest-server", "calls": ["http/hello.json"]}
+    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["http/hello.json"]}
   ],
   "databases": [
-    {"name": "db", "type": "postgresql-database",
+    {"name": "db", "type": "postgresql-database", "version": "17",
      "database": "my_db", "username": "radar", "password": "radar"}
   ]
 }</pre>
+            <p>Every unit declares its <code>version</code>; each version is a separate unit
+              implementation, resolved by type and version.</p>
             <p>See <a href="#ecosystem">1. Ecosystem anatomy</a> and
               <a href="#units">5. Units &amp; resources</a> for the file details.</p>
 
@@ -215,6 +217,7 @@ radar plan start example/example.yaml</pre>
     {
       "name": "my-rest",
       "type": "http-rest-server",
+      "version": "1.0.0",
       "calls": ["http/hello.json"]
     }
   ]
@@ -226,6 +229,7 @@ radar plan start example/example.yaml</pre>
                 <tr><td><code>http-rest-servers</code></td><td>A section with units of one kind. Each array is a tag; any number of sections can coexist.</td></tr>
                 <tr><td><code>name</code> (unit)</td><td>Service name inside the ground network. Features reach it as <code>http://my-rest</code>.</td></tr>
                 <tr><td><code>type</code></td><td>Which unit template to use — here <code>http-rest-server</code>.</td></tr>
+                <tr><td><code>version</code></td><td>Unit version — required; resolves which unit implementation is used (for example <code>1.0.0</code>).</td></tr>
                 <tr><td><code>calls</code></td><td>Files under <code>resources/</code> that describe the endpoints this server answers.</td></tr>
               </tbody>
             </table>
@@ -266,6 +270,7 @@ radar ecosystem status my-http</pre>
     {
       "name": "my-rest",
       "type": "http-rest-server",
+      "version": "1.0.0",
       "calls": ["http/hello.json"]
     }
   ]
@@ -427,10 +432,10 @@ radar plan status &lt;run-id&gt;</pre>
             <pre class="faq-code">{
   "name": "my-stack",
   "http-rest-servers": [
-    {"name": "api", "type": "http-rest-server", "calls": ["http/hello.json"]}
+    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["http/hello.json"]}
   ],
   "databases": [
-    {"name": "db", "type": "postgresql-database", "database": "my_db",
+    {"name": "db", "type": "postgresql-database", "version": "17", "database": "my_db",
      "username": "radar", "password": "radar"}
   ]
 }</pre>

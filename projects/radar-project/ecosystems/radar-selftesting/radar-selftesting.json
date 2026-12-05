@@ -4,6 +4,7 @@
     {
       "name": "radar-database-db",
       "type": "postgresql-database",
+      "version": "17",
       "database": "radar_database",
       "username": "radar",
       "password": "radar"
@@ -13,6 +14,7 @@
     {
       "name": "radar-graphql-server",
       "type": "graphql-server",
+      "version": "1.0.0",
       "schema": "graphql/schema.graphql",
       "queries": [
         "graphql/user.json",
@@ -25,6 +27,7 @@
     {
       "name": "radar-graphql-router",
       "type": "router",
+      "version": "1.30.1",
       "services": [
         "radar-graphql-server"
       ],
@@ -35,6 +38,7 @@
     {
       "name": "radar-http-server",
       "type": "http-rest-server",
+      "version": "1.0.0",
       "calls": [
         "http/get-user.json",
         "http/create-user.json",

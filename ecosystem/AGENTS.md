@@ -56,20 +56,48 @@ http-rest-server
 chromium-browser
 ```
 
-Per-unit code lives under:
+Every unit is versioned. A unit is identified by `type` + `version`, and each
+version has its own classes and its own resources — the same unit type with two
+versions is two different units.
+
+Per-version code lives under:
 
 ```text
-src/main/java/com/ecosystems/units/unit/<unit>/
+src/main/java/com/ecosystems/units/unit/<unit>/version_<x>/
   model/
   service/
   ground/docker/
 ```
 
-Per-unit descriptions/templates:
+Per-version descriptions/templates:
 
 ```text
-src/main/resources/ecosystems/units/<type>/
+src/main/resources/ecosystems/units/<type>/version_<x>/
 ```
+
+The `description.yaml` declares the `version` and its versioned `directory`:
+
+```yaml
+type: kafka
+version: "3.9.0"
+directory: kafka/version_3_9_0
+```
+
+Available versions:
+
+```text
+kafka                 3.9.0
+postgresql-database   17
+redis                 7
+runtime-graphql-federation-router 1.30.1
+http-rest-server      1.0.0
+graphql-server        1.0.0
+chromium-browser      1.0.0
+docker-service        1.0.0
+```
+
+Ecosystem JSON must declare `version` for every unit; a missing or unknown
+version fails the ecosystem load.
 
 `EcosystemUnitDefinition` exposes both `getDockerComposeRenderService()` and
 `getUnitDockerComposeDefinitionService()`.

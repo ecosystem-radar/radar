@@ -60,14 +60,17 @@ projects/radar-project/
 ## Ecosystem JSON
 
 An ecosystem is a dynamic JSON document. Array section names become unit tags.
-Every unit needs a `type`; supported types include:
+Every unit needs a `type` and a mandatory `version`; supported types include:
 
 ```text
-docker-service
-postgresql-database
-kafka
-redis
-router
+docker-service        1.0.0
+postgresql-database   17
+kafka                 3.9.0
+redis                 7
+router                1.30.1
+http-rest-server      1.0.0
+graphql-server        1.0.0
+chromium-browser      1.0.0
 ```
 
 `radar-database` contains only the database; `radar-graphql` contains the mock

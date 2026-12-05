@@ -246,6 +246,9 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   `kafka-`, `redis-`, `sql-database-`, `xml-`.
 - Shared step helpers (connections, clients, resource readers) live under
   `facility/<family>/`; step packages hold only model, repository and service.
+- Units are versioned: each version has its own classes under
+  `unit/<unit>/version_<x>/` and its own resources under
+  `units/<type>/version_<x>/`; `version` is mandatory in ecosystem JSON.
 
 ## Current state
 

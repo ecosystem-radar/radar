@@ -4,6 +4,7 @@
     {
       "name": "radar-http-server",
       "type": "http-rest-server",
+      "version": "1.0.0",
       "calls": [
         "http/get-user.json",
         "http/create-user.json",

@@ -84,10 +84,16 @@ public class EcosystemRepository {
                     if (type == null || type.isBlank()) {
                         throw new RuntimeException("unit in section \"" + tag + "\" has no type");
                     }
+                    String version = node.path("version").asText(null);
+                    if (version == null || version.isBlank()) {
+                        throw new RuntimeException("unit in section \"" + tag + "\" has no version");
+                    }
                     EcosystemUnitService service = unitServices.stream()
-                            .filter(candidate -> type.equals(candidate.getType()))
+                            .filter(candidate -> type.equals(candidate.getType())
+                                    && version.equals(candidate.getVersion()))
                             .findFirst()
-                            .orElseThrow(() -> new RuntimeException("unknown unit type: " + type));
+                            .orElseThrow(() -> new RuntimeException(
+                                    "unknown unit type/version: " + type + " " + version));
                     units.add(service.fromJson(service.getDefinition(), node, tag));
                 }
             });

@@ -25,6 +25,10 @@ public interface EcosystemUnitDefinition {
     String getDescription();
     boolean isHealthchecked();
     String getDirectory();
+
+    default String getImageName() {
+        return "radar_unit_" + getDirectory().replace('/', '_') + ":local";
+    }
     UnitDockerComposeRenderService getDockerComposeRenderService();
     UnitDockerComposeDefinitionService getUnitDockerComposeDefinitionService();
 }

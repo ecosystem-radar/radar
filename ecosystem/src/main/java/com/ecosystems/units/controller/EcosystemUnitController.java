@@ -41,13 +41,15 @@ public class EcosystemUnitController {
     @GetMapping
     public List<EcosystemUnitDefinitionDto> list() {
         return unitServices.stream()
-                .map(EcosystemUnitService::getDefinition)
-                .sorted(Comparator.comparing(definition -> definition.getType()))
-                .map(definition -> {
+                .sorted(Comparator.comparing(EcosystemUnitService::getType)
+                        .thenComparing(EcosystemUnitService::getVersion))
+                .map(service -> {
+                    var definition = service.getDefinition();
                     Object example = descriptions.load(definition.getDirectory()).get("example");
                     return new EcosystemUnitDefinitionDto(
-                            definition.getDirectory(),
+                            service.getType() + "-" + service.getVersion(),
                             definition.getType(),
+                            service.getVersion(),
                             definition.getDescription(),
                             definition.isHealthchecked(),
                             example == null ? null : String.valueOf(example));
@@ -57,11 +59,10 @@ public class EcosystemUnitController {
 
     @GetMapping("/{unit}/source")
     public EcosystemUnitSourceDto source(@PathVariable String unit) {
-        boolean known = unitServices.stream()
-                .anyMatch(service -> service.getDefinition().getDirectory().equals(unit));
-        if (!known) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ecosystem unit not found");
-        }
-        return new EcosystemUnitSourceDto(unit, descriptions.source(unit));
+        EcosystemUnitService service = unitServices.stream()
+                .filter(candidate -> (candidate.getType() + "-" + candidate.getVersion()).equals(unit))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ecosystem unit not found"));
+        return new EcosystemUnitSourceDto(unit, descriptions.source(service.getDefinition().getDirectory()));
     }
 }

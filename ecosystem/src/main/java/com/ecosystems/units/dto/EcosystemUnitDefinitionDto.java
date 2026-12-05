@@ -24,6 +24,7 @@ import lombok.Data;
 public class EcosystemUnitDefinitionDto {
     private String name;
     private String type;
+    private String version;
     private String description;
     private boolean healthchecked;
     private String example;

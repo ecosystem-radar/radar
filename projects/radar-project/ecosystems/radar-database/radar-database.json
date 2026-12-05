@@ -4,6 +4,7 @@
     {
       "name": "radar-database-db",
       "type": "postgresql-database",
+      "version": "17",
       "database": "radar_database",
       "username": "radar",
       "password": "radar"

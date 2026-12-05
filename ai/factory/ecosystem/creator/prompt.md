@@ -60,6 +60,19 @@ ports are the safest default and prevent duplicate-port failures between grounds
 
 ## Available units
 
+Every unit declaration must include `version`; units are resolved by `type` + `version`. Available versions:
+
+```text
+docker-service        1.0.0
+postgresql-database   17
+redis                 7
+kafka                 3.9.0
+router                1.30.1
+http-rest-server      1.0.0
+graphql-server        1.0.0
+chromium-browser      1.0.0
+```
+
 ### `chromium-browser` — `chromium-browser`
 
 Headless Chromium browser exposed through the Chrome DevTools Protocol.
@@ -67,7 +80,8 @@ Headless Chromium browser exposed through the Chrome DevTools Protocol.
 ```json
 {
   "name": "{name}",
-  "type": "chromium-browser"
+  "type": "chromium-browser",
+  "version": "1.0.0"
 }
 ```
 
@@ -79,6 +93,7 @@ Real container service with mounted configuration and router healthcheck.
 {
   "name": "{name}",
   "type": "docker-service",
+  "version": "1.0.0",
   "image": "{image}",
   "mounts": [
     {
@@ -97,6 +112,7 @@ Fixture-backed GraphQL server with schema and query fixtures.
 {
   "name": "{name}",
   "type": "graphql-server",
+  "version": "1.0.0",
   "schema": "{schema}",
   "queries": [
     "{query}"
@@ -112,6 +128,7 @@ Fixture-backed HTTP REST server with request/response call files.
 {
   "name": "{name}",
   "type": "http-rest-server",
+  "version": "1.0.0",
   "calls": [
     "{call}"
   ]
@@ -125,7 +142,8 @@ Single-node KRaft Kafka facility for async scenarios.
 ```json
 {
   "name": "{name}",
-  "type": "kafka"
+  "type": "kafka",
+  "version": "3.9.0"
 }
 ```
 
@@ -137,6 +155,7 @@ PostgreSQL 17 facility used as a unit database.
 {
   "name": "{name}",
   "type": "postgresql-database",
+  "version": "17",
   "database": "{database}",
   "username": "{username}",
   "password": "{password}"
@@ -151,6 +170,7 @@ Apollo Router/Rover facility that composes unit subgraphs.
 {
   "name": "{name}",
   "type": "router",
+  "version": "1.30.1",
   "services": [
     "{service}"
   ]

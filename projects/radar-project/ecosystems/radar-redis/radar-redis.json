@@ -4,11 +4,13 @@
     {
       "name": "redis-txt",
       "type": "redis",
+      "version": "7",
       "prefill": "redis/seed.txt"
     },
     {
       "name": "redis-json",
       "type": "redis",
+      "version": "7",
       "prefill": "redis/seed.json"
     }
   ]

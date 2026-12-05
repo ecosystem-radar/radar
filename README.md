@@ -131,7 +131,8 @@ can start empty.
 
 ### Ecosystem and resources
 
-An ecosystem is JSON; this one starts a mock REST server:
+An ecosystem is JSON; this one starts a mock REST server. Every unit declares its `version`, and each
+version is a separate unit implementation:
 
 ```json
 {
@@ -140,6 +141,7 @@ An ecosystem is JSON; this one starts a mock REST server:
     {
       "name": "example-rest",
       "type": "http-rest-server",
+      "version": "1.0.0",
       "calls": ["http/hello.json"]
     }
   ]

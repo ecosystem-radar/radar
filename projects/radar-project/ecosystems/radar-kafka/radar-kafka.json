@@ -4,6 +4,7 @@
     {
       "name": "kafka",
       "type": "kafka",
+      "version": "3.9.0",
       "port": 9092
     }
   ]

@@ -37,6 +37,9 @@ Planned first public release; the date is still open.
   JSON/XML/SQL/Kafka assertions, aliases and plans.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings.
+- Versioned ecosystem units: every version has its own classes and resources, and
+  `version` is mandatory in ecosystem JSON (kafka 3.9.0, postgres 17, redis 7,
+  router 1.30.1, mock servers 1.0.0).
 - Redis support: a prefillable Redis unit (txt commands or json key/value map) and
   a redis step family for CRUD, file values, polling and increment, covered by the
   radar self-testing plan.

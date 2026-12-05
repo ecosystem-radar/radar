@@ -24,5 +24,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 public interface EcosystemUnitService {
     EcosystemUnitDefinition getDefinition();
     String getType();
+    String getVersion();
     EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag);
 }

@@ -37,7 +37,7 @@
   function visible() {
     const query = state.query.trim().toLowerCase();
     return state.units.filter((unit) =>
-      !query || `${unit.name} ${unit.type} ${unit.description || ''}`.toLowerCase().includes(query));
+      !query || `${unit.name} ${unit.type} ${unit.version} ${unit.description || ''}`.toLowerCase().includes(query));
   }
 
   function render() {
@@ -49,7 +49,7 @@
     }
     $('unitList').innerHTML = `<section class="step-group"><div class="group-head"><span class="group-icon other">${icon('cube')}</span><div class="group-copy"><h2>Available units</h2><p>Ecosystem facility types available to project ecosystems.</p></div><span class="group-count">${units.length}</span></div><div class="step-grid">${units.map((unit) => `
       <article class="step-card" data-unit="${escapeHtml(unit.name)}" tabindex="0" role="link">
-        <div class="step-card-head"><span class="type-icon database">${icon('cube')}</span><div class="step-head-copy"><h3>${escapeHtml(unit.type)}</h3></div><span class="type-pill">${unit.healthchecked ? 'healthchecked' : 'unit'}</span></div>
+        <div class="step-card-head"><span class="type-icon database">${icon('cube')}</span><div class="step-head-copy"><h3>${escapeHtml(unit.type)} <small>v${escapeHtml(unit.version)}</small></h3></div><span class="type-pill">${unit.healthchecked ? 'healthchecked' : 'unit'}</span></div>
         <p class="step-description">${escapeHtml(unit.description || 'No description')}</p>
         <div class="step-foot"><span class="step-code">${escapeHtml(unit.name)} / description.yaml</span><span class="copy-btn">${icon('arrow')} Open</span></div>
       </article>`).join('')}</div></section>`;
