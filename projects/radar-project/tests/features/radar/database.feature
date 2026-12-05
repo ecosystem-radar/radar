@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import radar.core.json.equals-resource@1.0.0
+import radar.core.json.response-body-has-items@1.0.0
+import radar.core.json.response-body-items-equal-resource-any-order@1.0.0
+import radar.core.sqldatabase.clean@1.0.0
+import radar.core.sqldatabase.find-like@1.0.0
+import radar.core.sqldatabase.insert@1.0.0
+import radar.core.sqldatabase.query@1.0.0
+import radar.core.sqldatabase.read@1.0.0
+
 Feature: Radar self-testing database
   Verify radar database test steps against the self-testing ground.
 

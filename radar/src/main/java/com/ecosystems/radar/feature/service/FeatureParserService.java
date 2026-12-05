@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.feature.model.Scenario;
+import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.model.Step;
 import org.springframework.stereotype.Component;
 
@@ -42,6 +43,9 @@ public class FeatureParserService {
             "^(Given|When|Then|And|But)\\s+(.+)$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+    private static final Pattern IMPORT = Pattern.compile(
+            "^import\\s+([A-Za-z0-9._-]+)@([A-Za-z0-9._-]+)$");
+
     public Feature parse(Path file) {
         List<String> rawLines;
         try {
@@ -52,10 +56,35 @@ public class FeatureParserService {
 
         Map<String, String> aliases = new LinkedHashMap<>();
         List<String> lines = new ArrayList<>();
+        List<StepImport> imports = new ArrayList<>();
+        boolean seenFeature = false;
         int aliasIndent = -1;
         for (String raw : rawLines) {
             int indent = raw.length() - raw.stripLeading().length();
             String line = raw.trim();
+            if (line.startsWith("Feature:")) {
+                seenFeature = true;
+            }
+            if (line.startsWith("import ") || line.equals("import")) {
+                if (seenFeature) {
+                    throw new TestFailureException("imports must appear before Feature in " + file + ": " + line);
+                }
+                Matcher importMatcher = IMPORT.matcher(line);
+                if (!importMatcher.matches()) {
+                    throw new TestFailureException(
+                            "invalid step import in " + file + " (expected import package@version): " + line);
+                }
+                String packageName = importMatcher.group(1);
+                String version = importMatcher.group(2);
+                for (StepImport existing : imports) {
+                    if (existing.getPackageName().equals(packageName)) {
+                        throw new TestFailureException("duplicate step import in " + file + ": " + packageName
+                                + " (only one version per step is allowed)");
+                    }
+                }
+                imports.add(new StepImport(packageName, version));
+                continue;
+            }
             if (aliasIndent < 0 && line.equalsIgnoreCase("Aliases:")) {
                 aliasIndent = indent;
                 continue;
@@ -174,7 +203,8 @@ public class FeatureParserService {
         if (scenarios.isEmpty()) {
             throw new TestFailureException("feature has no scenarios: " + file);
         }
-        return new Feature(featureName, String.join(" ", featureDescription).trim(), List.copyOf(scenarios));
+        return new Feature(featureName, String.join(" ", featureDescription).trim(), List.copyOf(scenarios),
+                List.copyOf(imports));
     }
     private static String unquote(String value) {
         if (value.length() >= 2

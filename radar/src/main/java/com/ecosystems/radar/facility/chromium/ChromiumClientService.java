@@ -55,7 +55,7 @@ public class ChromiumClientService {
             .build();
 
     public ChromiumPage open(String browserUrl, String pageUrl) {
-        JsonNode target = createTarget(browserUrl, pageUrl);
+        JsonNode target = createTargetWithRetry(browserUrl, pageUrl);
         String targetId = target.path("id").asText();
         String websocketUrl = target.path("webSocketDebuggerUrl").asText();
         if (targetId.isBlank() || websocketUrl.isBlank()) {
@@ -89,6 +89,27 @@ public class ChromiumClientService {
             }
             closeTarget(browserUrl, targetId);
         }
+    }
+
+    private JsonNode createTargetWithRetry(String browserUrl, String pageUrl) {
+        TestFailureException last = null;
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            try {
+                return createTarget(browserUrl, pageUrl);
+            } catch (TestFailureException error) {
+                last = error;
+                if (attempt == 5) {
+                    throw error;
+                }
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new TestFailureException("Chromium request interrupted");
+                }
+            }
+        }
+        throw last;
     }
 
     private JsonNode createTarget(String browserUrl, String pageUrl) {

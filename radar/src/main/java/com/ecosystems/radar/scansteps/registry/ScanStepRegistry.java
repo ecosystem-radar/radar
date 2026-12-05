@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -67,7 +68,14 @@ public class ScanStepRegistry {
     }
 
     public Optional<MatchedStep> match(String text) {
+        return match(text, null);
+    }
+
+    public Optional<MatchedStep> match(String text, Set<String> imports) {
         for (CompiledStepDefinition definition : definitions) {
+            if (imports != null && !imports.contains(key(definition.getStepDefinition()))) {
+                continue;
+            }
             for (StepPattern stepPattern : definition.getPatterns()) {
                 Matcher matcher = stepPattern.getPattern().matcher(text);
                 if (!matcher.matches()) {
@@ -82,6 +90,26 @@ public class ScanStepRegistry {
             }
         }
         return Optional.empty();
+    }
+
+    public boolean hasStep(String packageName, String version) {
+        String key = packageName + "@" + version;
+        return definitions.stream().anyMatch(definition -> key(definition.getStepDefinition()).equals(key));
+    }
+
+    public Optional<StepDefinition> definitionFor(String text) {
+        for (CompiledStepDefinition definition : definitions) {
+            for (StepPattern stepPattern : definition.getPatterns()) {
+                if (stepPattern.getPattern().matcher(text).matches()) {
+                    return Optional.of(definition.getStepDefinition());
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static String key(StepDefinition definition) {
+        return definition.getPackageName() + "@" + definition.getVersion();
     }
 
     private static StepPattern compile(String template) {

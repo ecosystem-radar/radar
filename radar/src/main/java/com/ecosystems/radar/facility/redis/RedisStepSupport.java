@@ -68,11 +68,35 @@ public class RedisStepSupport {
                 throw new TestFailureException("redis connection " + connection + " has invalid port: " + portValue);
             }
         }
-        Jedis jedis = new Jedis(String.valueOf(host), port);
-        Object password = config.get("password");
-        if (password != null && !String.valueOf(password).isBlank()) {
-            jedis.auth(String.valueOf(password));
+        TestFailureException last = null;
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            Jedis jedis = new Jedis(String.valueOf(host), port);
+            try {
+                Object password = config.get("password");
+                if (password != null && !String.valueOf(password).isBlank()) {
+                    jedis.auth(String.valueOf(password));
+                }
+                jedis.ping();
+                return jedis;
+            } catch (RuntimeException error) {
+                try {
+                    jedis.close();
+                } catch (RuntimeException ignored) {
+                    // best effort
+                }
+                last = new TestFailureException(
+                        "redis connection " + connection + " failed: " + error.getMessage());
+                if (attempt == 5) {
+                    throw last;
+                }
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new TestFailureException("interrupted while connecting to redis");
+                }
+            }
         }
-        return jedis;
+        throw last;
     }
 }

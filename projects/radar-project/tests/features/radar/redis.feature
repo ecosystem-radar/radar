@@ -1,3 +1,15 @@
+
+import radar.core.redis.delete@1.0.0
+import radar.core.redis.exists@1.0.0
+import radar.core.redis.get-equals-from-file@1.0.0
+import radar.core.redis.get-equals@1.0.0
+import radar.core.redis.increment@1.0.0
+import radar.core.redis.missing@1.0.0
+import radar.core.redis.set-from-file@1.0.0
+import radar.core.redis.set@1.0.0
+import radar.core.redis.wait-for-key@1.0.0
+import radar.core.redis.wait-for-value@1.0.0
+
 Feature: Radar self-testing redis
   Verify the redis unit prefill and the redis steps against the self-testing ground.
 

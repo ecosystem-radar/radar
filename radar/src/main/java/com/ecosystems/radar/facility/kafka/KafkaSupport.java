@@ -35,7 +35,7 @@ public class KafkaSupport {
     private final StepDefinitionYamlRepository yaml;
 
     public String bootstrap() {
-        Map<String, Object> facility = yaml.loadFacility("kafka/produce");
+        Map<String, Object> facility = yaml.loadFacility("kafka/produce/version_1_0_0");
         Object value = facility.get("bootstrap-servers");
         if (value == null || String.valueOf(value).isBlank()) {
             throw new TestFailureException("kafka facility has no bootstrap-servers");

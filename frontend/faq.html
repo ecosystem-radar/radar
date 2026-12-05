@@ -181,7 +181,11 @@
               which order, and which ecosystem each one needs. Both are deterministic — same
               definition, same stack, same checks.</p>
 
-            <pre class="faq-code">Scenario: Hello endpoint
+            <pre class="faq-code">import radar.core.http.get@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Scenario: Hello endpoint
   Given Send HTTP GET request to '$api/hello'
       with parameters 'my/http/hello-parameters.json'
   Then HTTP response status equals '200'
@@ -334,7 +338,11 @@ radar ecosystem status my-http</pre>
 
             <h3>The feature</h3>
             <p><code>tests/features/my/hello.feature</code></p>
-            <pre class="faq-code">Feature: My first REST service
+            <pre class="faq-code">import radar.core.http.get@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Feature: My first REST service
   Aliases:
     rest: 'http://my-rest'
 
@@ -462,11 +470,16 @@ radar plan status &lt;run-id&gt;</pre>
             <div class="faq-page-kicker">Language</div>
             <h2>Radar feature language</h2>
             <p>Features are written in radar feature language — close to human language. Keywords are
-              English, every step maps to a definition in the Steps library, and every input is a quoted
+              English, every step is imported by version from the Steps library, and every input is a quoted
               resource, so a feature stays readable by a person and deterministic for the runner.</p>
 
             <h3>A complete feature</h3>
-            <pre class="faq-code">Feature: HTTP service smoke test
+            <pre class="faq-code">import radar.core.http.get@1.0.0
+import radar.core.http.request-header@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Feature: HTTP service smoke test
   Verify the REST server answers the hello endpoint.
 
   Aliases:
@@ -486,6 +499,7 @@ radar plan status &lt;run-id&gt;</pre>
               <thead><tr><th>Keyword</th><th>What it means</th></tr></thead>
               <tbody>
                 <tr><td><code>Feature:</code></td><td>Starts the file. The indented lines below it are the description.</td></tr>
+                <tr><td><code>import</code></td><td>Imports a step package and version, for example <code>import radar.core.http.get@1.0.0</code>. Imports go after the license and before <code>Feature:</code>; every step used must be imported. The standard package is <code>radar.core.&lt;family&gt;.&lt;step&gt;</code>, and custom packages are allowed.</td></tr>
                 <tr><td><code>Aliases:</code></td><td><code>name: 'value'</code> pairs. Use <code>$name</code> in steps; this is how scenarios avoid hard-coded URLs.</td></tr>
                 <tr><td><code>Before every feature:</code> / <code>Background:</code></td><td>Setup steps that run before each scenario in the file.</td></tr>
                 <tr><td><code>Scenario:</code></td><td>One test case. A feature can contain many scenarios.</td></tr>

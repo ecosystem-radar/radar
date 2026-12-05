@@ -37,6 +37,12 @@ Planned first public release; the date is still open.
   JSON/XML/SQL/Kafka assertions, aliases and plans.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings.
+- Versioned scan steps: each step has its own package and version, and features
+  import every step they use (`import radar.core.http.get@1.0.0`) after the
+  license; missing, duplicate or unknown imports fail the feature before it runs.
+  Packages are free-form identifiers, so projects can define their own (for
+  example `example.component@1.0.0`); standard steps use
+  `radar.core.<family>.<step>`.
 - Versioned ecosystem units: every version has its own classes and resources, and
   `version` is mandatory in ecosystem JSON (kafka 3.9.0, postgres 17, redis 7,
   router 1.30.1, mock servers 1.0.0).
@@ -61,6 +67,8 @@ Planned first public release; the date is still open.
   illustrated feature example.
 
 ### Fixed
+- Grounds now report `UP` only after the test runner is attached to the ground
+  network, and the runner detaches from stale ground networks before a plan runs.
 
 - Repaired the Docker and radar module builds: removed a stale adapter-worker
   COPY, moved the AI image to Python 3.12, fixed a case-mismatched source file

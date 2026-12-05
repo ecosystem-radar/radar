@@ -131,14 +131,17 @@ plus the overall plan status.
 
 ## Step architecture
 
-Each step is a package under:
+Each step version is a package under:
 
 ```text
-src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/
+src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/version_<x>/
   model/       # StepDefinition + executable service references
   repository/  # loads definition.yaml
   service/     # implements ScanStep: getStepDefinition() and execute()
 ```
+
+A step with another version is a separate step: its own classes, resources and
+`package`/`version` in `definition.yaml`.
 
 Families are `sqldatabase`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xml` and `body`.
 
@@ -151,13 +154,20 @@ SQL steps share the `scansteps/scanstep/sqldatabase/` package and are split by
 step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
 `queryequals` and `queryequalsordered`.
 
-Definitions/resources are grouped by family:
+Definitions/resources are grouped by family and version:
 
 ```text
-src/main/resources/scansteps/sqldatabase/<step>/definition.yaml
-src/main/resources/scansteps/graphql/<step>/definition.yaml
-src/main/resources/scansteps/kafka/produce/definition.yaml
-src/main/resources/scansteps/kafka/produce/facility.yaml
+src/main/resources/scansteps/http/get/version_1_0_0/definition.yaml
+src/main/resources/scansteps/graphql/query/version_1_0_0/definition.yaml
+src/main/resources/scansteps/kafka/produce/version_1_0_0/definition.yaml
+src/main/resources/scansteps/kafka/produce/version_1_0_0/facility.yaml
+```
+
+Each `definition.yaml` declares its import identity:
+
+```yaml
+package: "radar.core.http.get"
+version: "1.0.0"
 ```
 
 `ScanStep` contract:
@@ -170,6 +180,26 @@ void execute(ScanContext context);
 `ScanStepRegistry` compiles templates into regexes and matches scenario text.
 Steps have no ordering constraints; any defined step can follow any other step.
 Step definitions are English-only.
+
+## Feature imports
+
+A feature imports every step it uses after the license header and before `Feature:`:
+
+```text
+import radar.core.http.get@1.0.0
+import radar.core.http.status@1.0.0
+```
+
+- The version is mandatory; the package alone is not enough.
+- Only one version of a step package may be imported per feature; a second
+  import of the same package is an error.
+- Every step used by a scenario or background must be imported, otherwise the
+  feature fails before running with `step not imported: ...`.
+- Old features stay valid because their imports pin the old step version.
+- A package is an opaque identifier: the runner matches the `package` and
+  `version` declared in `definition.yaml`, with no hardcoded prefix. Standard
+  steps follow `radar.core.<family>.<step>`; a project may declare and import
+  its own packages such as `example.component@1.0.0`.
 
 Step names are prefixed with their family: `http-get`, `json-path-equals`, `kafka-produce`,
 `sql-database-insert`, `chromium-open`, `xml-path-equals`, `body-load-from-resource`, `redis-set`.

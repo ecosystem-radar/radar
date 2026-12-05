@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import radar.core.body.load-from-resource@1.0.0
+import radar.core.json.equals-resource@1.0.0
+import radar.core.json.path-equals-number@1.0.0
+import radar.core.json.path-equals@1.0.0
+import radar.core.json.path-not-empty@1.0.0
+import radar.core.xml.equals-resource@1.0.0
+import radar.core.xml.path-equals@1.0.0
+import radar.core.xml.path-not-empty@1.0.0
+
 Feature: General JSON and XML assertions
   Verify the general assertion steps against fixture bodies.
 

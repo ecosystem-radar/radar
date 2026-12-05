@@ -129,7 +129,7 @@ Frontend nginx routes:
 ```text
 radar_tests reads projects/radar-project/tests/features/**
   -> parses radar scenarios (English syntax)
-  -> matches steps from radar/src/main/resources/scansteps/<step>/definition.yaml
+  -> matches imported steps from radar/src/main/resources/scansteps/<family>/<step>/version_<x>/definition.yaml
   -> executes database/GraphQL/Kafka steps
   -> returns per-scenario/per-step PASSED/FAILED/SKIPPED
 ```
@@ -249,6 +249,12 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Units are versioned: each version has its own classes under
   `unit/<unit>/version_<x>/` and its own resources under
   `units/<type>/version_<x>/`; `version` is mandatory in ecosystem JSON.
+- Steps are versioned the same way (`scansteps/<family>/<step>/version_<x>/`);
+  each feature imports every step package + version it uses, and one step
+  package can only be imported at one version per feature.
+- Step packages are free-form identifiers resolved from `definition.yaml`; the
+  standard is `radar.core.<family>.<step>`, custom packages (e.g.
+  `example.component`) are allowed.
 
 ## Current state
 

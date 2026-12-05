@@ -86,6 +86,9 @@ browser unit for browser-rendering checks.
 
 - English only (radar feature language); keep physical step lines ≤120 characters and split long
   steps across deeper-indented continuation lines.
+- Every step used must be imported after the license header, before `Feature:`, with a
+  mandatory version (for example `import radar.core.http.get@1.0.0`); only one
+  version of a step package may be imported per feature.
 - Add an `Aliases:` block after the `Feature:` description for repeated long
   resource paths and use `$alias` in steps; aliases are expanded before parsing.
 - Features under `tests/features/**`.

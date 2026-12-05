@@ -27,4 +27,5 @@ public class Feature {
     private String name;
     private String description;
     private List<Scenario> scenarios;
+    private List<StepImport> imports;
 }

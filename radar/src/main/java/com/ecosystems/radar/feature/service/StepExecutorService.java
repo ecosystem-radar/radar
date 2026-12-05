@@ -18,9 +18,11 @@ package com.ecosystems.radar.feature.service;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.scansteps.model.MatchedStep;
+import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 import com.ecosystems.radar.scansteps.registry.ScanStepRegistry;
 import com.ecosystems.radar.feature.model.Step;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
@@ -36,10 +38,17 @@ public class StepExecutorService {
         this.registry = registry;
     }
 
-    public void execute(Step step, ScanContext context) {
-        MatchedStep matched = registry.match(step.getText())
-                .orElseThrow(() -> new TestFailureException(
-                        "undefined step: " + step.getKeyword() + " " + step.getText()));
+    public void execute(Step step, ScanContext context, Set<String> imports) {
+        MatchedStep matched = registry.match(step.getText(), imports)
+                .orElseThrow(() -> {
+                    StepDefinition definition = registry.definitionFor(step.getText()).orElse(null);
+                    if (definition == null) {
+                        return new TestFailureException(
+                                "undefined step: " + step.getKeyword() + " " + step.getText());
+                    }
+                    return new TestFailureException("step not imported: " + step.getKeyword() + " " + step.getText()
+                            + " (add import " + definition.getPackageName() + "@" + definition.getVersion() + ")");
+                });
         context.setParameters(matched.getParameters());
         matched.getStep().execute(context);
     }

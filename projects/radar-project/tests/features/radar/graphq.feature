@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import radar.core.graphql.mutation@1.0.0
+import radar.core.graphql.query-poll@1.0.0
+import radar.core.graphql.query@1.0.0
+import radar.core.graphql.response-no-errors@1.0.0
+import radar.core.json.path-equals-number@1.0.0
+import radar.core.json.path-equals-request-field@1.0.0
+import radar.core.json.path-equals@1.0.0
+import radar.core.json.path-not-empty@1.0.0
+
 Feature: GraphQL server and router
   Verify GraphQL queries and mutations through the self-testing router.
 

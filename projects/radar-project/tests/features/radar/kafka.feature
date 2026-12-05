@@ -12,6 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import radar.core.json.equals-resource@1.0.0
+import radar.core.kafka.create-topic@1.0.0
+import radar.core.kafka.delete-topic@1.0.0
+import radar.core.kafka.key-equals@1.0.0
+import radar.core.kafka.list-topics@1.0.0
+import radar.core.kafka.poll@1.0.0
+import radar.core.kafka.produce-with-key@1.0.0
+import radar.core.kafka.read-first@1.0.0
+import radar.core.kafka.read-last@1.0.0
+import radar.core.kafka.read-offset@1.0.0
+
 Feature: Kafka broker
   Verify Kafka topic, message and polling steps against the self-testing broker.
 

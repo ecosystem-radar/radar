@@ -27,6 +27,8 @@ public interface StepDefinition {
     String getDescription();
     List<String> getStepDefinition();
     List<StepParameterDefinition> getParameters();
+    String getPackageName();
+    String getVersion();
 
     default Map<String, Object> getFacilityProperties() {
         return Map.of();

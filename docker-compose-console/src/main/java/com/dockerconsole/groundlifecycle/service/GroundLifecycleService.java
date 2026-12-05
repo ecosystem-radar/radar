@@ -53,8 +53,8 @@ public class GroundLifecycleService {
         try {
             ComposeResult result = dockerComposeService.start(ecosystem);
             if (result.getExitCode() == 0) {
-                groundStateService.up(ecosystem);
                 testRunnerLinker.attach(ecosystem);
+                groundStateService.up(ecosystem);
             } else {
                 groundStateService.failed(ecosystem,
                         "docker compose start failed with exit code " + result.getExitCode());

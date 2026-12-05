@@ -164,7 +164,10 @@ A feature is a `.feature` file under `tests/features/` — any folder, any file 
 
 A feature contains one or more **scenarios**; a scenario is a sequence of **steps** (`Given`, `When`,
 `Then`, `And`, `But`). Each step comes from the step library and receives its inputs as quoted
-resources.
+resources. Every step must be imported by package and version at the top of the file, after the
+license header — imports pin the step version, so existing features keep working when a new step
+version is added. Standard steps use `radar.core.<family>.<step>@1.0.0`; packages are free-form, so
+your own steps can use a package such as `example.component`.
 
 The language is called **radar feature language**. It has its own structure (a feature holds
 scenarios, a scenario holds steps) and a specification that is being written — it is not published

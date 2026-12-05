@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import radar.core.http.delete@1.0.0
+import radar.core.http.get@1.0.0
+import radar.core.http.post@1.0.0
+import radar.core.http.put@1.0.0
+import radar.core.http.request-header@1.0.0
+import radar.core.http.response-header@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
 Feature: HTTP REST server
   Verify HTTP methods against the self-testing REST server.
 

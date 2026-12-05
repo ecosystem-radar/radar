@@ -20,6 +20,8 @@ import com.ecosystems.radar.ProjectPathService;
 import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.scansteps.model.ScanContext;
+import com.ecosystems.radar.scansteps.model.StepDefinition;
+import com.ecosystems.radar.scansteps.registry.ScanStepRegistry;
 import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.feature.model.FeatureResult;
@@ -31,13 +33,16 @@ import com.ecosystems.radar.feature.model.ScenarioSummary;
 import com.ecosystems.radar.feature.model.Step;
 import com.ecosystems.radar.feature.model.StepResult;
 import com.ecosystems.radar.feature.model.StepSummary;
+import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.model.TestStatus;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
@@ -48,13 +53,15 @@ public class TestFeatureService {
     private final StepExecutorService stepExecutor;
     private final ProjectPathService paths;
     private final TestStepResourcesRepository resources;
+    private final ScanStepRegistry registry;
 
     public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectPathService paths,
-                              TestStepResourcesRepository resources) {
+                              TestStepResourcesRepository resources, ScanStepRegistry registry) {
         this.parser = parser;
         this.stepExecutor = stepExecutor;
         this.paths = paths;
         this.resources = resources;
+        this.registry = registry;
     }
 
     public FeatureResult run(String featurePath) {
@@ -80,6 +87,8 @@ public class TestFeatureService {
     private FeatureResult execute(String projectId, String featurePath, Path file) {
         long featureStart = System.nanoTime();
         Feature feature = parser.parse(file);
+        Set<String> imported = validateImports(feature);
+        validateSteps(feature, imported);
         List<ScenarioResult> scenarioResults = new ArrayList<>();
         boolean anyFailed = false;
 
@@ -98,7 +107,7 @@ public class TestFeatureService {
                     error = "previous step failed";
                 } else {
                     try {
-                        stepExecutor.execute(step, context);
+                        stepExecutor.execute(step, context, imported);
                         status = TestStatus.PASSED;
                     } catch (RuntimeException e) {
                         status = TestStatus.FAILED;
@@ -127,6 +136,33 @@ public class TestFeatureService {
                 status,
                 elapsedMillis(featureStart),
                 List.copyOf(scenarioResults));
+    }
+
+    private Set<String> validateImports(Feature feature) {
+        Set<String> imported = new LinkedHashSet<>();
+        for (StepImport stepImport : feature.getImports()) {
+            if (!registry.hasStep(stepImport.getPackageName(), stepImport.getVersion())) {
+                throw new TestFailureException("unknown step import: " + stepImport.asText());
+            }
+            imported.add(stepImport.key());
+        }
+        return imported;
+    }
+
+    private void validateSteps(Feature feature, Set<String> imported) {
+        for (Scenario scenario : feature.getScenarios()) {
+            for (Step step : scenario.getSteps()) {
+                if (registry.match(step.getText(), imported).isPresent()) {
+                    continue;
+                }
+                StepDefinition definition = registry.definitionFor(step.getText()).orElse(null);
+                if (definition != null) {
+                    throw new TestFailureException("step not imported: " + step.getKeyword() + " " + step.getText()
+                            + " (add import " + definition.getPackageName() + "@" + definition.getVersion() + ")");
+                }
+                throw new TestFailureException("undefined step: " + step.getKeyword() + " " + step.getText());
+            }
+        }
     }
 
     public List<FeatureSummary> catalog() {

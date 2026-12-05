@@ -66,7 +66,7 @@ public class HttpClientService {
             } else {
                 builder.method(method, HttpRequest.BodyPublishers.noBody());
             }
-            HttpResponse<String> response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = send(builder.build());
             Object parsed;
             if (response.body() == null || response.body().isBlank()) {
                 parsed = mapper.getNodeFactory().nullNode();
@@ -89,5 +89,21 @@ public class HttpClientService {
             Thread.currentThread().interrupt();
             throw new TestFailureException("HTTP request interrupted");
         }
+    }
+
+    private HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
+        IOException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                return http.send(request, HttpResponse.BodyHandlers.ofString());
+            } catch (IOException error) {
+                last = error;
+                if (attempt == 3) {
+                    throw error;
+                }
+                Thread.sleep(300);
+            }
+        }
+        throw last;
     }
 }

@@ -12,6 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import radar.core.chromium.contains-text@1.0.0
+import radar.core.chromium.open@1.0.0
+import radar.core.chromium.title@1.0.0
+
 Feature: Chromium HTML page
   Verify that headless Chromium renders the page served by the HTTP page server.
 

@@ -78,6 +78,7 @@ public class GroundLifecycleClient {
         while (true) {
             last = status(ecosystem);
             if ("UP".equals(last)) {
+                attachTests(ecosystem);
                 return;
             }
             if ("FAILED".equals(last)) {
@@ -94,6 +95,12 @@ public class GroundLifecycleClient {
                 throw new TestFailureException("interrupted while waiting for ground " + ecosystem);
             }
         }
+    }
+
+    private void attachTests(String ecosystem) {
+        String url = properties.getDockerConsoleUrl() + "/api/grounds/"
+                + encode(ecosystem) + "/attachTests";
+        send("POST", url);
     }
 
     private String status(String ecosystem) {
