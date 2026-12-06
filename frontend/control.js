@@ -23,6 +23,7 @@
   const ORCHESTRATOR_API = '/orchestrator-api/api/grounds';
   const RUNNER = '/tests-api/api/feature';
   const STATUS_INTERVAL_MS = 3000;
+  const GROUNDS_INTERVAL_MS = 1000;
   const RUNNER_INTERVAL_MS = 30000;
   const START_TIMEOUT_MS = 15 * 60 * 1000;
 
@@ -30,8 +31,8 @@
     ecosystems: [],
     ecosystem: 'radar-selftesting',
     groundStatuses: {},
-    groundQuery: '',
     groundSelected: false,
+    expandedGrounds: new Set(),
     hasRouter: false,
     inventory: null,
     status: null,
@@ -748,23 +749,33 @@
       </tr>`;
   }
 
+  function groundExpansion(ecosystem) {
+    const status = state.groundStatuses[ecosystem.name];
+    const components = status?.components || [];
+    const rows = components.length
+      ? components.map((component) => `
+          <tr>
+            <td>${escapeHtml(component.name || '—')}</td>
+            <td>${escapeHtml(component.kind || '—')}</td>
+            <td><span class="status-pill ${statusTone(component.status || component.state)}">${escapeHtml(component.status || component.state || '—')}</span></td>
+            <td>${escapeHtml(component.health || '—')}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="4"><div class="empty-inline">No components reported yet.</div></td></tr>';
+    return `<tr class="ground-expansion-row"><td colspan="4"><div class="ground-expansion">
+      <div class="ground-expansion-head"><span>Components</span><span>${escapeHtml(status?.overall || '—')} · ${escapeHtml(status?.elapsed || '—')}</span></div>
+      <table class="ground-expansion-table"><thead><tr><th>Component</th><th>Kind</th><th>Status</th><th>Health</th></tr></thead><tbody>${rows}</tbody></table>
+    </div></td></tr>`;
+  }
+
   function renderGroundLists() {
-    const listBody = $('groundListBody');
     const runningBody = $('runningGroundsBody');
-    if (!listBody || !runningBody) return;
-    const query = state.groundQuery.trim().toLowerCase();
-    const visible = query
-      ? state.ecosystems.filter((ecosystem) => ecosystem.name.toLowerCase().includes(query))
-      : state.ecosystems;
-    listBody.innerHTML = visible.length
-      ? visible.map(groundRow).join('')
-      : `<tr><td colspan="4"><div class="empty-inline">${state.ecosystems.length ? 'No grounds match this search.' : 'No grounds found.'}</div></td></tr>`;
+    if (!runningBody) return;
     const running = state.ecosystems.filter((ecosystem) => {
       const overall = state.groundStatuses[ecosystem.name]?.overall;
-      return overall === 'UP' || overall === 'STARTING' || overall === 'RUNNING';
+      return ['UP', 'STARTING', 'PENDING', 'STOPPING', 'RUNNING', 'FAILED'].includes(overall);
     });
     runningBody.innerHTML = running.length
-      ? running.map(groundRow).join('')
+      ? running.map((ecosystem) => groundRow(ecosystem) + (state.expandedGrounds.has(ecosystem.name) ? groundExpansion(ecosystem) : '')).join('')
       : '<tr><td colspan="4"><div class="empty-inline">No running grounds.</div></td></tr>';
     setText('runningCount', running.length ? `${running.length} running` : '—');
     renderGroundTabs();
@@ -830,7 +841,9 @@
   async function loadEcosystems() {
     try {
       const ecosystems = await api('/launcher-api/api/ecosystems');
-      state.ecosystems = Array.isArray(ecosystems) ? ecosystems : [];
+      const unique = new Map();
+      (Array.isArray(ecosystems) ? ecosystems : []).forEach((item) => unique.set(item.name, item));
+      state.ecosystems = [...unique.values()];
       const fromUrl = new URLSearchParams(window.location.search).get('ecosystem');
       const stored = window.localStorage.getItem(ECOSYSTEM_STORAGE);
       const names = state.ecosystems.map((item) => item.name);
@@ -1077,15 +1090,16 @@
     });
     $('groundsTab')?.addEventListener('click', showGroundsList);
     $('groundDetailTab')?.addEventListener('click', () => { if (state.ecosystem) showGroundDetail(); });
-    $('groundSearch')?.addEventListener('input', (event) => {
-      state.groundQuery = event.target.value;
-      renderGroundLists();
-    });
     const chooseGround = (event) => {
       const row = event.target.closest('tr[data-ground]');
-      if (row?.dataset.ground) selectEcosystem(row.dataset.ground).catch((error) => toast(error.message, 'error'));
+      if (!row?.dataset.ground) return;
+      if (state.expandedGrounds.has(row.dataset.ground)) {
+        state.expandedGrounds.delete(row.dataset.ground);
+      } else {
+        state.expandedGrounds.add(row.dataset.ground);
+      }
+      renderGroundLists();
     };
-    $('groundListBody')?.addEventListener('click', chooseGround);
     $('runningGroundsBody')?.addEventListener('click', chooseGround);
     $('startGroundBtn')?.addEventListener('click', () => {
       startGround().catch(() => {});
@@ -1146,6 +1160,11 @@
     window.setInterval(() => {
       if (!document.hidden) refreshStatus();
     }, STATUS_INTERVAL_MS);
+    if (PAGE === 'ground') {
+      window.setInterval(() => {
+        if (!document.hidden) refreshGroundStatuses();
+      }, GROUNDS_INTERVAL_MS);
+    }
     if (PAGE === 'features') {
       window.setInterval(() => {
         if (!document.hidden) loadRunner();

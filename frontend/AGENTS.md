@@ -52,7 +52,7 @@ to every user; there is no per-user ownership yet.
 ## Pages
 
 ```text
-ground.html             ground lifecycle/components/logs (also / and /scenarios.html alias)
+ground.html             Control panel: expandable running grounds and plans with live feature statuses (also / and /scenarios.html alias)
 features.html           feature catalog and editor entry points
 feature-edit.html       Scenario source editor with save
 ecosystem-edit.html     ecosystem JSON editor with save
@@ -70,7 +70,7 @@ settings.html           General, Account and Tokens tabs
 ```
 
 Shared JS: `control.js` (ground/test), `ecosystems.js`, `scan-steps.js`,
-`chat-console.js`, `resource-panel.js`, `project.js`,
+`chat-console.js`, `resource-panel.js`, `project.js`, `control-panel.js`,
 `faq.js` (documentation tree/router).
 
 `resource-panel.js` (+) `resource-panel.css` render the resources panel at the

@@ -51,42 +51,46 @@ public class FeaturePlanService {
         boolean anyFailed = false;
 
         int index = 0;
-        for (FeaturePlanItem item : plan.getFeatures()) {
-            listener.featureStarted(index, item);
-            long itemStart = System.nanoTime();
-            String status;
-            String error = null;
-            FeatureResult featureResult = null;
-            try {
-                grounds.prepare(item.getEcosystem());
-                featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
-                status = featureResult.getStatus();
-                if (TestStatus.FAILED.equals(status)) {
+        try {
+            for (FeaturePlanItem item : plan.getFeatures()) {
+                listener.featureStarted(index, item);
+                long itemStart = System.nanoTime();
+                String status;
+                String error = null;
+                FeatureResult featureResult = null;
+                try {
+                    grounds.prepare(item.getEcosystem());
+                    featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
+                    status = featureResult.getStatus();
+                    if (TestStatus.FAILED.equals(status)) {
+                        anyFailed = true;
+                    }
+                } catch (RuntimeException e) {
+                    status = TestStatus.FAILED;
+                    error = e.getMessage();
                     anyFailed = true;
+                    grounds.reset();
                 }
-            } catch (RuntimeException e) {
-                status = TestStatus.FAILED;
-                error = e.getMessage();
-                anyFailed = true;
-                grounds.reset();
+                FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
+                        item.getFeature(),
+                        item.getEcosystem(),
+                        status,
+                        elapsedMillis(itemStart),
+                        featureResult,
+                        error);
+                listener.featureFinished(index, itemResult);
+                results.add(itemResult);
+                index++;
             }
-            FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
-                    item.getFeature(),
-                    item.getEcosystem(),
-                    status,
-                    elapsedMillis(itemStart),
-                    featureResult,
-                    error);
-            listener.featureFinished(index, itemResult);
-            results.add(itemResult);
-            index++;
-        }
 
-        return new FeaturePlanResult(
-                plan.getName(),
-                anyFailed ? TestStatus.FAILED : TestStatus.PASSED,
-                elapsedMillis(planStart),
-                List.copyOf(results));
+            return new FeaturePlanResult(
+                    plan.getName(),
+                    anyFailed ? TestStatus.FAILED : TestStatus.PASSED,
+                    elapsedMillis(planStart),
+                    List.copyOf(results));
+        } finally {
+            grounds.stopCurrent();
+        }
     }
 
     private static long elapsedMillis(long start) {

@@ -26,6 +26,7 @@ import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import jakarta.annotation.PreDestroy;
 import java.time.Instant;
 import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,6 +53,10 @@ public class FeaturePlanExecutionService {
         state.setStatus("RUNNING");
         state.setStartedAt(Instant.now().toString());
         state.setTotalFeatures(plan.getFeatures().size());
+        state.setFeatureStatuses(new java.util.ArrayList<>(plan.getFeatures().stream()
+                .map(item -> new com.ecosystems.radar.featureplan.model.FeaturePlanItemResult(
+                        item.getFeature(), item.getEcosystem(), "NOT_RUN", 0, null, null))
+                .toList()));
         runs.put(state.getId(), state);
         executor.submit(() -> execute(state, planPath));
         return state;
@@ -59,6 +64,13 @@ public class FeaturePlanExecutionService {
 
     public Optional<FeaturePlanRunState> get(String id) {
         return Optional.ofNullable(runs.get(id));
+    }
+
+    public List<FeaturePlanRunState> running() {
+        return runs.values().stream()
+                .filter(state -> "RUNNING".equals(state.getStatus()))
+                .sorted(java.util.Comparator.comparing(FeaturePlanRunState::getStartedAt))
+                .toList();
     }
 
     private void execute(FeaturePlanRunState state, String planPath) {
@@ -75,11 +87,17 @@ public class FeaturePlanExecutionService {
                     state.setCurrentFeatureIndex(index);
                     state.setCurrentFeature(item.getFeature());
                     state.setCurrentEcosystem(item.getEcosystem());
+                    if (index >= 0 && index < state.getFeatureStatuses().size()) {
+                        state.getFeatureStatuses().get(index).setStatus("RUNNING");
+                    }
                 }
 
                 @Override
                 public void featureFinished(int index, FeaturePlanItemResult item) {
                     state.getFeatures().add(item);
+                    if (index >= 0 && index < state.getFeatureStatuses().size()) {
+                        state.getFeatureStatuses().set(index, item);
+                    }
                     state.setCompletedFeatures(index + 1);
                     state.setCurrentFeatureIndex(-1);
                     state.setCurrentFeature(null);

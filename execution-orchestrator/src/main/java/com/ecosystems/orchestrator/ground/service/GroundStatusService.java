@@ -125,6 +125,9 @@ public class GroundStatusService {
     }
 
     private static String overall(List<ComponentStatus> components, GroundState trackerState) {
+        if (trackerState == GroundState.STOPPING) {
+            return "STOPPING";
+        }
         if (trackerState == GroundState.FAILED) {
             return "FAILED";
         }

@@ -32,6 +32,7 @@ public class FeaturePlanRunStateDto {
     private String currentFeature;
     private String currentEcosystem;
     private List<FeaturePlanItemResultDto> features;
+    private List<FeaturePlanItemResultDto> featureStatuses;
     private FeaturePlanResultDto result;
     private String error;
 }

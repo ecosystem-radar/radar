@@ -77,6 +77,10 @@ Planned first public release; the date is still open.
 - The sidebar now starts with Projects and no longer exposes the Scan plans,
   Ecosystems or Features tabs. Clicking anywhere on a project row opens its
   project workspace.
+- The Ground tab is now the Control panel: it shows active grounds (starting,
+  stopping, up or failed) and running plans. Rows expand in place: grounds show
+  components and state, while a plan shows its current feature, progress bar and
+  every plan feature marked not run, running, passed or failed.
 - Split the Docker console into a clean `execution-orchestrator` (ground state,
   lifecycle, runner registry) and `docker-compose-local-runner` (the
   `LocalDockerRunner` execution implementation).
@@ -100,6 +104,13 @@ Planned first public release; the date is still open.
 ### Fixed
 - Grounds now report `UP` only after the test runner is attached to the ground
   network, and the runner detaches from stale ground networks before a plan runs.
+- A plan now stops its final ecosystem ground after the last feature, so the
+  last ground (for example `radar-database`) is not left running.
+- The Control panel now refreshes the status of every ground every second, so
+  short `STARTING` and `STOPPING` transitions are visible while a plan switches
+  ecosystems.
+- Grounds report `STOPPING` while they are being torn down, so short-lived
+  transitions are visible instead of disappearing immediately.
 
 - Repaired the Docker and radar module builds: removed a stale adapter-worker
   COPY, moved the AI image to Python 3.12, fixed a case-mismatched source file

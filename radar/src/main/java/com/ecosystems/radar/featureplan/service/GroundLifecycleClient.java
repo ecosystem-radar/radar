@@ -55,8 +55,19 @@ public class GroundLifecycleClient {
         current = ecosystem;
     }
 
-    public void reset() {
+    public void stopCurrent() {
+        String ecosystem = current;
         current = null;
+        if (ecosystem == null) return;
+        try {
+            stopQuietly(ecosystem);
+        } catch (RuntimeException ignored) {
+            // Plan cleanup is best effort; the next prepare also stops stale grounds.
+        }
+    }
+
+    public void reset() {
+        stopCurrent();
     }
 
     private void createGround(String ecosystem) {

@@ -18,10 +18,14 @@ package com.ecosystems.radar.feature.controller;
 
 import com.ecosystems.radar.feature.dto.FeatureDto;
 import com.ecosystems.radar.feature.dto.FeatureResultDto;
+import com.ecosystems.radar.feature.dto.FeatureRunStateDto;
+import com.ecosystems.radar.feature.dto.FeatureStepStateDto;
 import com.ecosystems.radar.feature.dto.FeatureSourceDto;
 import com.ecosystems.radar.feature.dto.FeatureSummaryDto;
 import com.ecosystems.radar.feature.dto.SaveFeatureRequest;
 import com.ecosystems.radar.feature.mapper.FeatureSummaryMapper;
+import com.ecosystems.radar.feature.model.FeatureRunState;
+import com.ecosystems.radar.feature.service.FeatureRunRegistry;
 import com.ecosystems.radar.feature.service.TestFeatureService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -42,10 +46,23 @@ public class FeatureController {
 
     private final TestFeatureService runner;
     private final FeatureSummaryMapper summaryMapper;
+    private final FeatureRunRegistry runs;
 
     @PostMapping("/run")
     public ResponseEntity<FeatureResultDto> run(@RequestParam(required = false) String feature) {
         return ResponseEntity.ok(summaryMapper.toDto(runner.run(feature)));
+    }
+
+    @GetMapping("/runs")
+    public List<FeatureRunStateDto> runs() {
+        return runs.running().stream().map(this::toDto).toList();
+    }
+
+    @GetMapping("/runs/{id}")
+    public ResponseEntity<FeatureRunStateDto> runState(@org.springframework.web.bind.annotation.PathVariable String id) {
+        return runs.get(id)
+                .map(state -> ResponseEntity.ok(toDto(state)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/features")
@@ -81,5 +98,15 @@ public class FeatureController {
     @GetMapping("/catalog")
     public List<FeatureSummaryDto> catalog() {
         return runner.catalog().stream().map(summaryMapper::toDto).toList();
+    }
+
+    private FeatureRunStateDto toDto(FeatureRunState state) {
+        return new FeatureRunStateDto(state.getId(), state.getFeaturePath(), state.getStatus(),
+                state.getStartedAt(), state.getCurrentScenario(), state.getCurrentStep(),
+                state.getTotalScenarios(), state.getCompletedScenarios(), state.getError(),
+                state.getSteps().stream()
+                        .map(step -> new FeatureStepStateDto(step.getScenario(), step.getKeyword(),
+                                step.getText(), step.getStatus(), step.getError()))
+                        .toList());
     }
 }

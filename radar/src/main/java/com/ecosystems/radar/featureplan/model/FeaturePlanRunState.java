@@ -34,6 +34,7 @@ public class FeaturePlanRunState {
     private String currentFeature;
     private String currentEcosystem;
     private List<FeaturePlanItemResult> features = new ArrayList<>();
+    private List<FeaturePlanItemResult> featureStatuses = new ArrayList<>();
     private FeaturePlanResult result;
     private String error;
 }

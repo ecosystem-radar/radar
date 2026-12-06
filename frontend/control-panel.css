@@ -1,0 +1,57 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#runningPlansBody tr[data-run-id] { cursor: pointer; }
+#runningPlansBody tr[data-run-id]:hover { background: rgba(76, 158, 255, .045); }
+.control-run-path { display: block; margin-top: 3px; color: var(--muted-2); font-family: var(--mono); font-size: 7.5px; }
+.control-run-progress { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+.control-run-progress > span { width: 28px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
+.control-run-progress .progress-track { flex: 1; height: 4px; }
+
+
+.ground-expansion-row > td,
+.control-expansion-row > td { padding: 0 !important; background: rgba(4, 9, 16, .36); }
+.ground-expansion, .control-expansion { padding: 12px 16px 14px; border-top: 1px solid var(--line-soft); }
+.ground-expansion-head, .control-expand-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.ground-expansion-head span { color: var(--muted-2); font-family: var(--mono); font-size: 8px; text-transform: uppercase; }
+.control-expand-head .eyebrow { margin-bottom: 4px; }
+.control-expand-head strong { display: block; color: var(--text-2); font-family: var(--mono); font-size: 9px; font-weight: 500; }
+.control-expand-progress { display: flex; align-items: center; gap: 8px; width: 160px; }
+.control-expand-progress > span { color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
+.control-expand-progress .progress-track { flex: 1; height: 4px; }
+.ground-expansion-table { width: 100%; border-collapse: collapse; }
+.ground-expansion-table th { padding: 5px 8px; color: var(--muted-2); font-family: var(--mono); font-size: 7px; letter-spacing: .07em; text-align: left; text-transform: uppercase; }
+.ground-expansion-table td { padding: 7px 8px; border-top: 1px solid var(--line-soft); color: var(--muted); font-family: var(--mono); font-size: 8.5px; }
+.control-expand-empty { padding: 9px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
+
+.control-expand-subhead { margin: 12px 0 6px; color: var(--muted-2); font-family: var(--mono); font-size: 7px; letter-spacing: .09em; text-transform: uppercase; }
+.control-feature-status-list { display: grid; gap: 1px; border: 1px solid var(--line-soft); border-radius: 7px; overflow: hidden; }
+.control-feature-status { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 9px; border-bottom: 1px solid var(--line-soft); background: rgba(8, 14, 24, .45); }
+.control-feature-status:last-child { border-bottom: 0; }
+.control-feature-status-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted-2); }
+.control-feature-status.is-passed .control-feature-status-dot { background: #7fd49a; box-shadow: 0 0 7px rgba(127, 212, 154, .65); }
+.control-feature-status.is-failed .control-feature-status-dot { background: #ff6b81; box-shadow: 0 0 7px rgba(255, 107, 129, .55); }
+.control-feature-status.is-running .control-feature-status-dot { background: #ffb454; box-shadow: 0 0 7px rgba(255, 180, 84, .55); }
+.control-feature-status-name { flex: 1; overflow: hidden; color: var(--muted); font-family: var(--mono); font-size: 8.5px; text-overflow: ellipsis; white-space: nowrap; }
+.control-feature-status-eco { width: 120px; flex: none; overflow: hidden; color: var(--muted-2); font-family: var(--mono); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.control-feature-status-label { flex: none; color: var(--muted-2); font-family: var(--mono); font-size: 7px; text-transform: uppercase; }
+.control-feature-status.is-passed .control-feature-status-label { color: #7fd49a; }
+.control-feature-status.is-failed .control-feature-status-label { color: #ff9eac; }
+.control-feature-status.is-running .control-feature-status-label { color: #ffb454; }
+
+.ground-running-head.running-plans { margin-top: 22px; }
+
+.ground-running-head.running-grounds { margin-top: 14px; }

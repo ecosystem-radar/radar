@@ -61,6 +61,7 @@ public class GroundLifecycleService {
     }
 
     public synchronized LifecycleActionResult stop(String ecosystem) {
+        state.stopping(ecosystem);
         try {
             RunnerCommandResult result = runners.execute(RunnerCommand.stop(ecosystem));
             if (result.isSuccess()) {

@@ -85,6 +85,11 @@ public class FeaturePlanController {
         return ResponseEntity.ok(mapper.toDto(executionService.start(plan)));
     }
 
+    @GetMapping("/runs")
+    public List<FeaturePlanRunStateDto> runs() {
+        return executionService.running().stream().map(mapper::toDto).toList();
+    }
+
     @GetMapping("/runs/{id}")
     public ResponseEntity<FeaturePlanRunStateDto> runState(@PathVariable String id) {
         return executionService.get(id)

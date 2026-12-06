@@ -20,5 +20,6 @@ public enum GroundState {
     STARTING,
     UP,
     FAILED,
+    STOPPING,
     STOPPED
 }

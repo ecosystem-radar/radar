@@ -50,6 +50,14 @@ public class GroundStateService {
                 GroundState.UP, "", now, current.getStartedAt(), now));
     }
 
+    public void stopping(String ecosystem) {
+        Instant now = Instant.now();
+        GroundStateSnapshot current = snapshots.get(ecosystem);
+        if (current == null) return;
+        snapshots.put(ecosystem, new GroundStateSnapshot(
+                GroundState.STOPPING, "", now, current.getStartedAt(), current.getUpAt()));
+    }
+
     public void failed(String ecosystem, String message) {
         Instant now = Instant.now();
         GroundStateSnapshot current = snapshots.get(ecosystem);
