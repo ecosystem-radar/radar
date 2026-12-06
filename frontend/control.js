@@ -224,8 +224,6 @@
     if (manage) manage.href = `/ground.html?ecosystem=${encodeURIComponent(state.ecosystem)}`;
     const navGround = $('navGround');
     if (navGround) navGround.href = `/ground.html?ecosystem=${encodeURIComponent(state.ecosystem)}`;
-    const navTest = $('navTestConsole');
-    if (navTest) navTest.href = `/features.html?ecosystem=${encodeURIComponent(state.ecosystem)}`;
     const note = $('ecosystemNote');
     if (note) {
       if (PAGE === 'ground') {

@@ -57,6 +57,7 @@
   <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" class="spin-path"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 9h8M8 12.5h5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3"/></symbol>
+        <symbol id="i-test-step" viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6 7.2l4.3 3.3M13.7 13.2l4.3 3.3"/></symbol>
 </svg>
 
 <div class="app-shell">
@@ -68,9 +69,9 @@
     <div class="nav-label">Workspace</div>
     <nav class="nav">
       <a class="nav-item" href="/projects.html"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span></a>
-      <a class="nav-item active" href="/ground.html"><svg class="icon"><use href="#i-ground-flask"/></svg><span>Control panel</span><span class="nav-live"></span></a>
-      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Eco units library</span></a>
-      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-layers"/></svg><span>Steps library</span></a>
+      <a class="nav-item active" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span><span class="nav-live"></span></a>
+      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>
+      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-test-step"/></svg><span>Steps library</span></a>
       <a class="nav-item" href="/chat-console.html"><svg class="icon"><use href="#i-chat"/></svg><span>AI console</span></a>
       <a class="nav-item" href="/faq.html"><svg class="icon"><use href="#i-terminal"/></svg><span>F.A.Q.</span></a>
       <a class="nav-item" href="/settings.html"><svg class="icon"><use href="#i-terminal"/></svg><span>Settings</span></a>
@@ -87,7 +88,7 @@
 
     <div class="content">
       <div class="ground-tabs" role="tablist">
-        <button class="ground-tab active" id="groundsTab" type="button" role="tab">Grounds</button>
+        <button class="ground-tab active" id="groundsTab" type="button" role="tab">Monitoring</button>
         <button class="ground-tab" id="groundDetailTab" type="button" role="tab" hidden>Ground</button>
       </div>
 
@@ -213,7 +214,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/control-panel.js?v=20261206-control13" defer></script>
-<script src="/control.js?v=20261206-control11" defer></script>
+<script src="/control.js?v=20261206-pages" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>
 </html>

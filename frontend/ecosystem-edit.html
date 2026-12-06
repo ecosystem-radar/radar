@@ -43,20 +43,22 @@
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12l6.3-6.3"/><path d="M12 3a9 9 0 0 1 9 9"/></symbol>
+        <symbol id="i-test-step" viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6 7.2l4.3 3.3M13.7 13.2l4.3 3.3"/></symbol>
 </svg>
 
 <div class="app-shell">
   <aside class="sidebar">
-    <a class="brand" href="/ecosystems.html" aria-label="Radar ecosystems">
+    <a class="brand" href="/projects.html" aria-label="Radar projects">
       <span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span>
       <span class="brand-copy"><strong>Radar</strong><small>control room</small></span>
     </a>
     <div class="nav-label">Workspace</div>
     <nav class="nav">
       <a class="nav-item" href="/projects.html"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span></a>
-      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-ground-flask"/></svg><span>Control panel</span></a>
-      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Eco units library</span></a>
-      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-layers"/></svg><span>Steps library</span></a>
+      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span></a>
+      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>
+      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-test-step"/></svg><span>Steps library</span></a>
       <a class="nav-item" href="/chat-console.html"><svg class="icon"><use href="#i-chat"/></svg><span>AI console</span></a>
       <a class="nav-item" href="/faq.html"><svg class="icon"><use href="#i-terminal"/></svg><span>F.A.Q.</span></a>
       <a class="nav-item" href="/settings.html"><svg class="icon"><use href="#i-terminal"/></svg><span>Settings</span></a>
@@ -68,7 +70,7 @@
 
   <main class="main">
     <header class="topbar">
-      <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/ecosystems.html">Ecosystems</a><span class="crumb-sep">/</span><strong>Edit</strong></div>
+      <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/projects.html">Projects</a><span class="crumb-sep">/</span><strong>Edit</strong></div>
       <div class="topbar-actions">
         <a class="btn btn-ghost editor-back" href="/projects.html" title="Back to project" aria-label="Back to project"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back</span></a>
       </div>
@@ -132,7 +134,7 @@
 <script src="/ecosystem-hints-v2.js?v=20261201-units" defer></script>
 <script src="/resource-panel.js?v=20261206-drafts5" defer></script>
 <script src="/ecosystem-edit.js?v=20261206-drafts6" defer></script>
-<script src="/remove-editor.js?v=20261128b" defer></script>
+<script src="/remove-editor.js?v=20261206-pages" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>
 </html>

@@ -19,9 +19,9 @@
 
   const page = document.body.dataset.page;
   const config = {
-    'feature-edit': { key: 'feature', url: '/tests-api/api/feature/source', back: '/features.html', label: 'feature' },
-    'plan-edit': { key: 'plan', url: '/tests-api/api/feature/plan/source', back: '/scan-plans.html', label: 'plan' },
-    'ecosystem-edit': { key: 'ecosystem', url: '/launcher-api/api/ecosystems/source', back: '/ecosystems.html', label: 'ecosystem' },
+    'feature-edit': { key: 'feature', url: '/tests-api/api/feature/source', back: '/projects.html', label: 'feature' },
+    'plan-edit': { key: 'plan', url: '/tests-api/api/feature/plan/source', back: '/projects.html', label: 'plan' },
+    'ecosystem-edit': { key: 'ecosystem', url: '/launcher-api/api/ecosystems/source', back: '/projects.html', label: 'ecosystem' },
   }[page];
   if (!config) return;
 

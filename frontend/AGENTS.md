@@ -54,11 +54,8 @@ feature, scenario and step progress; finished plans are not retained.
 
 ```text
 ground.html             Control panel: expandable grounds, plans, features, scenarios and steps with live statuses/errors (also / and /scenarios.html alias)
-features.html           feature catalog and editor entry points
 feature-edit.html       Scenario source editor with save
 ecosystem-edit.html     ecosystem JSON editor with save
-scan-plans.html         plan selector, live plan progress and per-feature results
-ecosystems.html         ecosystem inventory
 scan-steps.html         Steps library
 step-view.html          read-only definition.yaml preview
 plan-edit.html          scan plan YAML editor with save
@@ -70,7 +67,7 @@ project-create.html     attach instructions (CLI mount, symlink, backend)
 settings.html           General, Account and Tokens tabs
 ```
 
-Shared JS: `control.js` (ground/test), `ecosystems.js`, `scan-steps.js`,
+Shared JS: `control.js` (ground/test), `scan-steps.js`,
 `chat-console.js`, `resource-panel.js`, `project.js`, `control-panel.js`,
 `faq.js` (documentation tree/router).
 
@@ -104,10 +101,8 @@ The step library page uses `/tests-api/api/scansteps/steps`.
 
 - Default ecosystem: `radar-selftesting`.
 - Ground Start/Stop and status/logs use the execution orchestrator.
-- The Features page lists the feature catalog, paths and scenarios. Feature
-  cards link to the source editor; the UI no longer exposes a run button.
-- Feature scenario rows are expandable: clicking a scenario name toggles its
-  full step flow.
+- The project workspace lists features, plans and ecosystems. Feature cards link
+  to the source editor; plans run from the project page.
 - `feature-edit.html` loads source through `GET /tests-api/api/feature/source`
   and saves through `PUT /tests-api/api/feature/source`. CodeMirror provides
   Scenario highlighting, automatic step completion with `{placeholders}`, and
@@ -119,10 +114,6 @@ The step library page uses `/tests-api/api/scansteps/steps`.
   `Tab` opens completion in a step, `Tab+Tab` opens it anywhere, `Ctrl+Space` opens the full list. Use the Save feature button to persist changes.
 - Step keywords (`Before every feature`, `Given`, `When`, `Then`, `And`, `But`)
   use the warm orange accent in both the catalog and result views.
-- `scan-plans.html` has a searchable plans table. Selecting a plan opens a
-  `Scan plan` detail tab with its description, feature/ecosystem breakdown,
-  launch button, and live `/runs/{id}` progress. Plans are launched through
-  `/tests-api/api/feature/plan/start`; no stat-card row is used.
 
 ## Gotchas
 
@@ -190,7 +181,7 @@ The topbar shows the user's default project and links to Account settings. The
 project filters preselect that default; `radar-project` is only visible when the
 user selects it explicitly.
 
-Eco units library lives at `/eco-units.html`; `/eco-unit-view.html?unit=<directory>`
+Units library lives at `/eco-units.html`; `/eco-unit-view.html?unit=<directory>`
 shows the unit `description.yaml`. The catalogue API is under ecosystem
 `/api/units` and `/api/units/{directory}/source`.
 

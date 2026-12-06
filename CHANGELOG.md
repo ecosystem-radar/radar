@@ -78,8 +78,12 @@ Planned first public release; the date is still open.
   Ecosystems or Features tabs. Clicking anywhere on a project row opens its
   project workspace; Plans are listed before Features. The plan editor no longer
   shows the resource-files panel.
-- The Ground tab is now the Control panel: it shows active grounds (starting,
-  stopping, up or failed) and running plans. Rows expand in place: grounds show
+- The Ground tab is now the Control panel with a radar icon; its active subtab
+  is called Monitoring. The Eco units library navigation label is now Units
+  library, and Steps library uses a test-step icon. Removed the standalone
+  Features, Ecosystems and Scan plans pages; the project workspace and Control
+  panel replace them. It shows active grounds (starting, stopping, up or
+  failed) and running plans. Rows expand in place: grounds show
   components and state, while a plan shows its current feature, progress bar and
   every plan feature marked not run, running, passed or failed. A passed or
   failed feature expands into its scenarios, each scenario expands into its

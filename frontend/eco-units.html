@@ -20,7 +20,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Radar · Eco units library</title>
+  <title>Radar · Units library</title>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/scenarios.css?v=20261130-unitlibrary">
   <link rel="stylesheet" href="/scan-steps.css?v=20261128-library">
@@ -38,16 +38,18 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+        <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12l6.3-6.3"/><path d="M12 3a9 9 0 0 1 9 9"/></symbol>
+        <symbol id="i-test-step" viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6 7.2l4.3 3.3M13.7 13.2l4.3 3.3"/></symbol>
 </svg>
 <div class="app-shell">
   <aside class="sidebar">
-    <a class="brand" href="/ecosystems.html" aria-label="Radar eco units"><span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></a>
+    <a class="brand" href="/projects.html" aria-label="Radar units library"><span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></a>
     <div class="nav-label">Workspace</div>
     <nav class="nav">
       <a class="nav-item" href="/projects.html"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span></a>
-      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-ground-flask"/></svg><span>Control panel</span></a>
-      <a class="nav-item active" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Eco units library</span></a>
-      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-layers"/></svg><span>Steps library</span></a>
+      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span></a>
+      <a class="nav-item active" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>
+      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-test-step"/></svg><span>Steps library</span></a>
       <a class="nav-item" href="/chat-console.html"><svg class="icon"><use href="#i-chat"/></svg><span>AI console</span></a>
       <a class="nav-item" href="/faq.html"><svg class="icon"><use href="#i-terminal"/></svg><span>F.A.Q.</span></a>
       <a class="nav-item" href="/settings.html"><svg class="icon"><use href="#i-terminal"/></svg><span>Settings</span></a>
@@ -55,9 +57,9 @@
     <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong>Eco units library</strong></div></header>
+    <header class="topbar"><div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong>Units library</strong></div></header>
     <div class="content">
-      <section class="hero scan-hero"><div class="hero-copy"><h1>Eco units library</h1><p>Available ecosystem unit types. Open a unit to inspect its <code>description.yaml</code>.</p></div></section>
+      <section class="hero scan-hero"><div class="hero-copy"><h1>Units library</h1><p>Available ecosystem unit types. Open a unit to inspect its <code>description.yaml</code>.</p></div></section>
       <section class="panel scan-toolbar"><div class="scan-toolbar-row"><label class="scan-search"><svg class="icon"><use href="#i-search"/></svg><input id="unitSearch" type="search" placeholder="Search units…" autocomplete="off"></label><span class="soft-pill" id="unitCount">—</span></div></section>
       <div id="unitList" class="step-groups"><div class="panel loading-panel">Loading eco units…</div></div>
       <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>ecosystem units, definitions</span><span class="footer-spacer"></span><span class="mono">units library</span></footer>
