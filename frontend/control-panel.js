@@ -23,6 +23,8 @@
   const state = {
     plans: [],
     expanded: new Set(),
+    expandedFeatures: new Set(),
+    expandedScenarios: new Set(),
     listTimer: null,
   };
 
@@ -60,16 +62,72 @@
     return String(status || 'not run').toLowerCase();
   }
 
+  function stepList(steps) {
+    if (!steps?.length) return '<div class="control-expand-empty">No steps reported yet.</div>';
+    return `<div class="control-step-list">${steps.map((step) => {
+      const status = step.status || 'NOT_RUN';
+      return `<div class="control-step is-${status.toLowerCase()}">
+        <span class="control-step-dot"></span>
+        <code>${escapeHtml([step.keyword, step.text].filter(Boolean).join(' '))}</code>
+        <span class="control-step-status">${statusLabel(status)}</span>
+        ${step.error ? `<span class="control-step-error" title="${escapeHtml(step.error)}">${escapeHtml(step.error)}</span>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function scenarioError(scenario) {
+    const errors = (scenario.steps || []).filter((step) => step.error);
+    if (!errors.length) {
+      return scenario.status === 'FAILED'
+        ? '<div class="control-scenario-error">Scenario failed without a step error.</div>'
+        : '';
+    }
+    return `<div class="control-scenario-error">${errors.map((step) => `
+      <div><strong>${escapeHtml([step.keyword, step.text].filter(Boolean).join(' '))}</strong><span>${escapeHtml(step.error)}</span></div>`).join('')}</div>`;
+  }
+
+  function scenarioList(plan, feature, featureIndex) {
+    const scenarios = feature.featureResult?.scenarios || [];
+    if (!scenarios.length) return '<div class="control-expand-empty">No scenarios reported yet.</div>';
+    return `<div class="control-scenario-list">${scenarios.map((scenario, scenarioIndex) => {
+      const status = scenario.status || 'NOT_RUN';
+      const key = `${plan.id}:${featureIndex}:${scenarioIndex}`;
+      const open = state.expandedScenarios.has(key);
+      return `<div class="control-scenario is-${status.toLowerCase()} ${open ? 'is-open' : ''}"
+                   data-feature-index="${featureIndex}" data-scenario-index="${scenarioIndex}">
+        <div class="control-scenario-head">
+          <span class="control-scenario-dot"></span>
+          <strong>${escapeHtml(scenario.name || 'Scenario')}</strong>
+          <span class="control-scenario-status">${statusLabel(status)}</span>
+          <span class="control-scenario-arrow">${open ? '−' : '+'}</span>
+        </div>
+        ${open ? `<div class="control-scenario-detail">${stepList(scenario.steps)}${scenarioError(scenario)}</div>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+  }
+
   function featureStatusRows(plan) {
     const features = plan.featureStatuses || plan.features || [];
     if (!features.length) return '<div class="control-expand-empty">No features reported yet.</div>';
-    return `<div class="control-feature-status-list">${features.map((feature) => {
+    return `<div class="control-feature-status-list">${features.map((feature, index) => {
       const status = feature.status || 'NOT_RUN';
-      return `<div class="control-feature-status is-${status.toLowerCase()}">
-        <span class="control-feature-status-dot"></span>
-        <span class="control-feature-status-name">${escapeHtml(feature.feature)}</span>
-        <span class="control-feature-status-eco">${escapeHtml(feature.ecosystem || '')}</span>
-        <span class="control-feature-status-label">${statusLabel(status)}</span>
+      const key = `${plan.id}:${index}`;
+      const open = state.expandedFeatures.has(key);
+      const canOpen = Boolean(feature.featureResult) || Boolean(feature.error);
+      return `<div class="control-feature-status is-${status.toLowerCase()} ${canOpen ? 'is-clickable' : ''} ${open ? 'is-open' : ''}"
+                   data-feature-index="${index}">
+        <div class="control-feature-status-head">
+          <span class="control-feature-status-dot"></span>
+          <span class="control-feature-status-name">${escapeHtml(feature.feature)}</span>
+          <span class="control-feature-status-eco">${escapeHtml(feature.ecosystem || '')}</span>
+          <span class="control-feature-status-label">${statusLabel(status)}</span>
+          ${canOpen ? `<span class="control-feature-status-arrow">${open ? '−' : '+'}</span>` : ''}
+        </div>
+        ${open ? `<div class="control-feature-detail">
+          ${feature.error
+            ? `<div class="control-scenario-error">${escapeHtml(feature.error)}</div>`
+            : scenarioList(plan, feature, index)}
+        </div>` : ''}
       </div>`;
     }).join('')}</div>`;
   }
@@ -114,13 +172,29 @@
     renderPlans();
   }
 
+  function toggle(set, key) {
+    if (set.has(key)) set.delete(key);
+    else set.add(key);
+  }
+
   function bind() {
     $('runningPlansBody')?.addEventListener('click', (event) => {
       const row = event.target.closest('tr[data-run-id]');
       if (!row) return;
-      const key = `${row.dataset.runKind}:${row.dataset.runId}`;
-      if (state.expanded.has(key)) state.expanded.delete(key);
-      else state.expanded.add(key);
+      const planId = row.dataset.runId;
+      const scenario = event.target.closest('[data-scenario-index]');
+      if (scenario) {
+        toggle(state.expandedScenarios, `${planId}:${scenario.dataset.featureIndex}:${scenario.dataset.scenarioIndex}`);
+        renderPlans();
+        return;
+      }
+      const feature = event.target.closest('[data-feature-index]');
+      if (feature) {
+        toggle(state.expandedFeatures, `${planId}:${feature.dataset.featureIndex}`);
+        renderPlans();
+        return;
+      }
+      toggle(state.expanded, `${row.dataset.runKind}:${planId}`);
       renderPlans();
     });
     loadRuns();

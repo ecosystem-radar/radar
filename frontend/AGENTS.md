@@ -47,12 +47,13 @@ every changed file, including resources. Without a selected draft, editors
 open read-only and Save is disabled with an “open a draft first” tooltip; plan
 Run buttons work from the project page. Editor back buttons return to the
 project workspace. Drafts have names and are visible
-to every user; there is no per-user ownership yet.
+to every user; there is no per-user ownership yet. An active plan on the project workspace expands automatically and exposes
+feature, scenario and step progress; finished plans are not retained.
 
 ## Pages
 
 ```text
-ground.html             Control panel: expandable running grounds and plans with live feature statuses (also / and /scenarios.html alias)
+ground.html             Control panel: expandable grounds, plans, features, scenarios and steps with live statuses/errors (also / and /scenarios.html alias)
 features.html           feature catalog and editor entry points
 feature-edit.html       Scenario source editor with save
 ecosystem-edit.html     ecosystem JSON editor with save
@@ -74,9 +75,9 @@ Shared JS: `control.js` (ground/test), `ecosystems.js`, `scan-steps.js`,
 `faq.js` (documentation tree/router).
 
 `resource-panel.js` (+) `resource-panel.css` render the resources panel at the
-bottom of `feature-edit.html`, `plan-edit.html` and `ecosystem-edit.html`: a tree
-of the scoped resources (tests/resources for features and plans, the ecosystem
-`resources/` folder for ecosystems) with a text editor and Save. Images, audio,
+bottom of `feature-edit.html` and `ecosystem-edit.html`: a tree of the scoped
+resources (tests/resources for features, the ecosystem `resources/` folder for
+ecosystems) with a text editor and Save. Plans do not show resources. Images, audio,
 other binaries and files over 1 MB are listed as locked and show
 "File is too large to open in the browser" instead of the content.
 

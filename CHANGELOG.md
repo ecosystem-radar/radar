@@ -76,11 +76,16 @@ Planned first public release; the date is still open.
   host port stay the same.
 - The sidebar now starts with Projects and no longer exposes the Scan plans,
   Ecosystems or Features tabs. Clicking anywhere on a project row opens its
-  project workspace.
+  project workspace; Plans are listed before Features. The plan editor no longer
+  shows the resource-files panel.
 - The Ground tab is now the Control panel: it shows active grounds (starting,
   stopping, up or failed) and running plans. Rows expand in place: grounds show
   components and state, while a plan shows its current feature, progress bar and
-  every plan feature marked not run, running, passed or failed.
+  every plan feature marked not run, running, passed or failed. A passed or
+  failed feature expands into its scenarios, each scenario expands into its
+  steps, and failed scenarios expose their step errors. The project workspace
+  automatically expands its active plan with the same nested progress; completed
+  plans are not retained as a second list of results.
 - Split the Docker console into a clean `execution-orchestrator` (ground state,
   lifecycle, runner registry) and `docker-compose-local-runner` (the
   `LocalDockerRunner` execution implementation).
