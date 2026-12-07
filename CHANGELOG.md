@@ -79,10 +79,13 @@ Planned first public release; the date is still open.
   `radar.core.<family>.<step>`.
 - Versioned ecosystem units: every version has its own classes and resources, and
   `version` is mandatory in ecosystem JSON (kafka 3.9.0, postgres 17, redis 7,
-  router 1.30.1, mock servers 1.0.0).
+  mongodb 7, router 1.30.1, mock servers 1.0.0).
 - Redis support: a prefillable Redis unit (txt commands or json key/value map) and
   a redis step family for CRUD, file values, polling and increment, covered by the
   radar self-testing plan.
+- MongoDB support: a MongoDB 7 unit and a mongodb step family for insert, count,
+  existence, field assertions, update, delete, clear and polling. The dedicated
+  `radar-mongodb-testing` plan and the full self-testing plan cover the unit.
 - A dependency-free Python CLI for ecosystems, features, plans and projects.
 - The AI ecosystem factory and an MCP server, using a user-provided
   OpenAI-compatible provider.

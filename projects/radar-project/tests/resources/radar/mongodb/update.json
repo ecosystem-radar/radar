@@ -1,0 +1,6 @@
+{
+  "$set": {
+    "amount": 99,
+    "active": false
+  }
+}

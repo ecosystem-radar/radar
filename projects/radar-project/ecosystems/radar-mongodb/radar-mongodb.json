@@ -1,0 +1,11 @@
+{
+  "name": "radar-mongodb",
+  "mongodb": [
+    {
+      "name": "mongodb",
+      "type": "mongodb",
+      "version": "7",
+      "database": "radar"
+    }
+  ]
+}

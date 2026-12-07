@@ -44,6 +44,7 @@ dependencies {
     implementation("org.apache.kafka:kafka-clients")
     implementation("org.yaml:snakeyaml")
     implementation("redis.clients:jedis")
+    implementation("org.mongodb:mongodb-driver-sync:5.3.1")
 
 }
 

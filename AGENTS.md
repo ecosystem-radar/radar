@@ -152,7 +152,8 @@ GET  /api/scansteps/steps
 ```
 
 Feature-specific ecosystems are `radar-database`, `radar-graphql`, `radar-http`,
-`radar-kafka` and `radar-redis`; `radar-selftesting` remains as a combined all-in-one ground.
+`radar-kafka`, `radar-redis` and `radar-mongodb`; `radar-selftesting` remains as a combined
+all-in-one ground.
 The plan uses the dedicated ecosystems so each feature starts the minimum stack.
 
 ### Chat / indexing
@@ -275,9 +276,10 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   stores the user's provider URL + OpenAPI token. The top-right profile name
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
-  `radar-redis`, plus the combined `radar-selftesting`.
+  `radar-redis`, `radar-mongodb`, plus the combined `radar-selftesting`.
 - Self-testing features: `projects/radar-project/tests/features/radar/database.feature`,
-  `graphq.feature`, `http.feature`, `kafka.feature`, `redis.feature`, and `assertions.feature`.
+  `graphq.feature`, `http.feature`, `kafka.feature`, `redis.feature`,
+  `mongodb.feature`, and `assertions.feature`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/radar-project/tests/plans/radar/radar-full-testing.yaml`; it switches
   SQL, GraphQL, HTTP, Kafka and Redis ecosystems per feature, followed by general
