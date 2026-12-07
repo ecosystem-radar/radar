@@ -28,4 +28,8 @@ public class AttachRemoteGitProjectRequest {
     @NotBlank
     private String integrationType;
     private String email;
+    private String url;
+    private String token;
+    private String branch;
+    private String radarPath;
 }

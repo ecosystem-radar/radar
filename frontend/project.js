@@ -41,6 +41,7 @@
     createKind: null,
     pointerX: 0,
     pointerY: 0,
+    checkoutTimer: null,
   };
   const $ = (id) => document.getElementById(id);
 
@@ -133,6 +134,65 @@
     return 'MODIFIED';
   }
 
+  function renderProjectTree() {
+    const tree = $('projectTree');
+    if (!tree || !state.project) return;
+    tree.hidden = false;
+    const current = $('projectTreeCurrent');
+    current.textContent = state.project.name || projectName;
+    current.href = `/project.html?project=${encodeURIComponent(projectName)}`;
+    $('projectTreeSettings').href = `/project-settings.html?project=${encodeURIComponent(projectName)}`;
+  }
+
+  function checkoutLabel(settings) {
+    if (settings.checkoutState === 'CHECKING_OUT') return 'Checking out the Git project…';
+    if (settings.checkoutState === 'FAILED') return settings.checkoutError || 'Git checkout failed.';
+    return '';
+  }
+
+  function renderCheckout(settings) {
+    const banner = $('projectCheckout');
+    if (!banner) return;
+    const label = checkoutLabel(settings);
+    banner.hidden = !label;
+    banner.classList.toggle('is-failed', settings.checkoutState === 'FAILED');
+    banner.innerHTML = settings.checkoutState === 'CHECKING_OUT'
+      ? `<span class="project-checkout-spinner"></span><span>${escapeHtml(label)}</span>`
+      : label ? `<span>${escapeHtml(label)}</span>` : '';
+  }
+
+  async function pollCheckout() {
+    if (!state.project || state.project.integrationType !== 'git' || state.selected) return;
+    try {
+      const settings = await api(`/api/projects/${state.project.id}/settings`);
+      renderCheckout(settings);
+      if (settings.checkoutState === 'CHECKING_OUT') {
+        state.checkoutTimer = window.setTimeout(pollCheckout, 1000);
+      }
+    } catch (error) {
+      renderCheckout({ checkoutState: 'FAILED', checkoutError: error.message });
+    }
+  }
+
+  async function triggerCheckout() {
+    if (!state.project || state.project.integrationType !== 'git' || state.selected) return;
+    try {
+      const current = await api(`/api/projects/${state.project.id}/settings`);
+      if (current.hasWebhookSecret) {
+        renderCheckout(current);
+        if (current.checkoutState === 'CHECKING_OUT') state.checkoutTimer = window.setTimeout(pollCheckout, 1000);
+        return;
+      }
+      const settings = await api(`/api/projects/${state.project.id}/checkout`, { method: 'POST' });
+      renderCheckout(settings);
+      if (settings.checkoutState === 'CHECKING_OUT') {
+        state.checkoutTimer = window.setTimeout(pollCheckout, 1000);
+      }
+    } catch (error) {
+      renderCheckout({ checkoutState: 'FAILED', checkoutError: error.message });
+    }
+  }
+
   function renderProject() {
     const name = state.project?.projectId || state.project?.name || projectName;
     $('projectName').textContent = name;
@@ -142,6 +202,7 @@
       : state.project?.folderPath || projectName;
     $('projectType').textContent = state.selected ? 'draft copy' : projectKind(state.project);
     document.title = `Radar · ${name}`;
+    renderProjectTree();
   }
 
   function renderDrafts() {
@@ -626,6 +687,7 @@
     renderProject();
     renderDrafts();
     renderCatalogs();
+    triggerCheckout();
     await loadPlanRuns();
     window.setInterval(() => {
       if (!document.hidden) loadPlanRuns();
@@ -714,7 +776,13 @@
               <span>${escapeHtml(change.kind)}</span>
             </div>`).join('')
         : '<div class="draft-change-empty">No file changes in this draft.</div>';
+      const git = state.project?.integrationType === 'git';
+      $('draftApplyNote').textContent = git
+        ? 'The draft is committed to a new Git branch and a merge request is created in GitLab. The draft folder is deleted only after the merge request is created.'
+        : 'The draft folder is deleted after the files are applied. The project folder keeps its .git metadata.';
+      $('draftMergeLink').hidden = true;
       $('draftApplyConfirm').disabled = state.applyChanges.length === 0;
+      $('draftApplyConfirm').textContent = git ? 'Create merge request' : 'Apply draft';
       $('draftApplyDialog').showModal();
     } catch (error) {
       $('projectError').hidden = false;
@@ -727,7 +795,15 @@
     const button = $('draftApplyConfirm');
     button.disabled = true;
     try {
-      await api(draftUrl(`/${state.applyTarget.id}/apply`), { method: 'POST' });
+      const result = await api(draftUrl(`/${state.applyTarget.id}/apply`), { method: 'POST' });
+      if (result?.mergeRequestUrl) {
+        const link = $('draftMergeLink');
+        link.href = result.mergeRequestUrl;
+        link.hidden = false;
+        $('draftApplyConfirm').textContent = 'Merge request created';
+        $('draftApplyConfirm').disabled = true;
+        return;
+      }
       $('draftApplyDialog').close();
       window.location.href = `/project.html?project=${encodeURIComponent(projectName)}`;
     } catch (error) {

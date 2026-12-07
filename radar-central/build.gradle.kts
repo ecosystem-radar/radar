@@ -43,6 +43,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-graphql")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.yaml:snakeyaml")
 
     implementation("org.flywaydb:flyway-core")
     // Flyway 10+ ships database support as separate modules; Postgres needs this one.

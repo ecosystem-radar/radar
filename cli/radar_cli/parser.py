@@ -40,6 +40,10 @@ def build_parser():
     attach = groups.add_parser("attach", help="attach a project from radar-config.yaml")
     attach.add_argument("path", nargs="?", default=".")
     attach.add_argument("--email")
+    attach.add_argument("--url")
+    attach.add_argument("--token")
+    attach.add_argument("--branch")
+    attach.add_argument("--radar-path")
     attach.set_defaults(func=project.attach_from_config)
 
     projects = groups.add_parser("project", help="local projects")

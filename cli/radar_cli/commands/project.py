@@ -131,6 +131,10 @@ def attach_from_config(args):
     external_id = config_value(data, "id", "projectId")
     integration = config_value(data, "integration", "integrationType", "type").lower()
     email = config_value(data, "email")
+    git_url = config_value(data, "url", "gitUrl", "gitlabUrl") or (getattr(args, "url", None) or "")
+    token = config_value(data, "token") or (getattr(args, "token", None) or "")
+    branch = config_value(data, "branch") or (getattr(args, "branch", None) or "main")
+    radar_path = config_value(data, "radarPath", "radar_path") or (getattr(args, "radar_path", None) or ".")
     if not name:
         raise RadarError(f"project name is missing in {config_file.name}")
     if not external_id:
@@ -143,12 +147,18 @@ def attach_from_config(args):
     if integration != "git":
         raise RadarError(f"unsupported integration type in {config_file.name}: {integration}")
 
+    if not git_url:
+        raise RadarError("Git repository URL is missing: set project.url in radar-config.yaml or pass --url")
     login_if_needed(email or args.email)
     project = CLIENT.post(url(config.CORE_URL, "/api/projects/attachRemoteGitProject"), {
         "name": name,
         "id": external_id,
         "integrationType": "git",
         "email": email,
+        "url": git_url,
+        "token": token,
+        "branch": branch,
+        "radarPath": radar_path,
     })
     print("Remote project attached.")
     print(f"Name:         {project.get('name', name)}")

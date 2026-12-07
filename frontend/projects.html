@@ -67,7 +67,7 @@
     <div class="content">
       <section class="hero project-hero">
         <div class="hero-copy"><div class="eyebrow accent">WORKSPACE <span class="eyebrow-divider">/</span> PROJECTS</div><h1>Projects</h1><p>Projects are linked to folders on your desktop. Each project exposes its ecosystems, plans and features to Radar.</p></div>
-        <div class="hero-actions"><a class="btn btn-primary" href="/project-create.html"><svg class="icon"><use href="#i-plus"/></svg><span>Add project</span></a></div>
+        <div class="hero-actions"><button class="btn btn-primary" id="addProjectBtn" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>Add project</span></button></div>
       </section>
       <div id="projectsError" class="editor-error" hidden></div>
       <section class="panel project-list-panel">
@@ -86,7 +86,26 @@
     <div class="create-actions"><button class="btn btn-ghost" id="removeProjectCancel2" type="button" onclick="document.getElementById('removeProjectCancel').click()">Cancel</button><button class="btn btn-danger" id="removeProjectConfirm" type="button">Remove</button></div>
   </div>
 </dialog>
-<script src="/projects.js?v=20261207-boxes" defer></script>
+<dialog class="create-dialog add-project-dialog" id="addProjectDialog">
+  <form class="create-dialog-body" id="addProjectForm">
+    <div class="create-dialog-head"><div><div class="eyebrow accent">PROJECT / ADD</div><h2>Add project</h2></div><button class="icon-button" id="addProjectClose" type="button"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="create-field"><label for="addProjectType">Integration type</label><select id="addProjectType"><option value="git">GitLab repository</option><option value="local">Local folder</option></select></div>
+    <div id="addGitFields">
+      <div class="create-field"><label for="addProjectName">Project name</label><input id="addProjectName" autocomplete="off" placeholder="billing-service"></div>
+      <div class="create-field"><label for="addGitUrl">Repository URL</label><input id="addGitUrl" autocomplete="off" spellcheck="false" placeholder="http://host.docker.internal:8929/lab/project.git"></div>
+      <div class="create-field"><label for="addGitToken">Access token</label><input id="addGitToken" type="password" autocomplete="off" placeholder="GitLab personal access token"></div>
+      <div class="add-fields-row"><div class="create-field"><label for="addGitBranch">Target branch</label><input id="addGitBranch" value="main" autocomplete="off"></div><div class="create-field"><label for="addGitRadarPath">Radar path</label><input id="addGitRadarPath" value="." autocomplete="off"></div></div>
+    </div>
+    <div id="addLocalFields" hidden>
+      <p class="add-local-copy">Local projects are attached from a folder already shared with Docker. Mount it from the radar repository, then reload this page:</p>
+      <code class="add-local-command">./start-cli.sh project attach /path/to/project</code>
+      <p class="add-local-copy">The CLI adds the bind mount and symlink. Drafts copy the project without touching the original folder.</p>
+    </div>
+    <div class="create-error" id="addProjectError" hidden></div>
+    <div class="create-actions"><button class="btn btn-ghost" id="addProjectCancel" type="button">Cancel</button><button class="btn btn-primary" id="addProjectCreate" type="submit">Create project</button></div>
+  </form>
+</dialog>
+<script src="/projects.js?v=20261207-addproject" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>
 </html>

@@ -18,6 +18,7 @@ package com.ecosystem.radar.projectdraft.service;
 
 import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
+import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.repository.ProjectRepository;
 import com.ecosystem.radar.projectdraft.dto.ProjectDraftChangeDto;
 import com.ecosystem.radar.projectdraft.entity.ProjectDraftEntity;
@@ -59,6 +60,7 @@ public class ProjectDraftService {
     private final ProjectRepository projectRepository;
     private final ProjectIntegrationRepository integrationRepository;
     private final ProjectsProperties properties;
+    private final GitProjectService gitProjectService;
 
     @Transactional(readOnly = true)
     public List<ProjectDraft> list(UUID projectId) {
@@ -153,7 +155,7 @@ public class ProjectDraftService {
         repository.delete(entity);
     }
 
-    public void apply(UUID projectId, UUID draftId) {
+    public String apply(UUID projectId, UUID draftId) {
         ProjectDraftEntity entity = findDraft(projectId, draftId);
         ProjectEntity project = findProject(projectId);
         Path source = projectSource(project);
@@ -161,13 +163,23 @@ public class ProjectDraftService {
         if (!Files.isDirectory(draft)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft folder does not exist");
         }
-        try {
-            replaceContents(draft, source);
-        } catch (IOException error) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot apply draft", error);
+        boolean git = integrationRepository.findByProject_Id(projectId)
+                .map(integration -> "git".equals(integration.getType()))
+                .orElse(false);
+        String mergeRequest = null;
+        if (git) {
+            mergeRequest = gitProjectService.applyDraftAndCreateMergeRequest(
+                    projectId, draftId, draft, source, entity.getName());
+        } else {
+            try {
+                replaceContents(draft, source);
+            } catch (IOException error) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot apply draft", error);
+            }
         }
         deleteTree(draft);
         repository.delete(entity);
+        return mergeRequest;
     }
 
     private ProjectEntity findProject(UUID projectId) {

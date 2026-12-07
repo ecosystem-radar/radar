@@ -104,6 +104,9 @@ project:
   id: 88ad5fe3-146e-453f-9785-b59b4372176b
   integration: git
   email: user@example.com
+  branch: main
+  radarPath: .
+  url: http://host.docker.internal:8929/group/project.git
 ```
 
 ```bash
@@ -113,8 +116,10 @@ radar attach ~/projects/billing-service
 The CLI reads the config and logs in with the configured email, so it does not
 prompt. With `integration: local` it runs the same bind-mount and symlink flow as
 `radar project attach`; with `integration: git` it calls
-`POST /api/projects/attachRemoteGitProject` and does not create mounts or
-symlinks. The project name and unique id are required.
+`POST /api/projects/attachRemoteGitProject`, which checks out the repository into
+the managed `.checkouts` folder and links the radar path into `projects/`. The
+project name, unique id and repository URL are required. Pass a token with
+`--token` when the repository is private; the settings page can store it later.
 
 ## Attach a local project
 

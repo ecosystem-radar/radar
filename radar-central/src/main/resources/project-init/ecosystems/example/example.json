@@ -1,0 +1,13 @@
+{
+  "name": "example",
+  "http-rest-servers": [
+    {
+      "name": "example-rest",
+      "type": "http-rest-server",
+      "version": "1.0.0",
+      "calls": [
+        "http/hello.json"
+      ]
+    }
+  ]
+}

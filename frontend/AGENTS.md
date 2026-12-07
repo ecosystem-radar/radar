@@ -61,13 +61,14 @@ step-view.html          read-only definition.yaml preview
 plan-edit.html          scan plan YAML editor with save
 chat-console.html       AI console
 faq.html                docs tree: concept, step-by-step guide, feature language, CLI, projects, MCP, endpoints, AI, tokens, config
-projects.html           project inventory
+projects.html           project inventory and Add project dialog
 project.html            project workspace: draft, features, ecosystems, plans
 project-create.html     attach instructions (CLI mount, symlink, backend)
+project-settings.html   project settings, Git checkout and webhook configuration
 settings.html           General, Account and Tokens tabs
 ```
 
-Shared JS: `control.js` (ground/test), `scan-steps.js`,
+Shared JS: `control.js` (ground/test), `scan-steps.js`, `project-settings.js`,
 `chat-console.js`, `resource-panel.js`, `project.js`, `control-panel.js`,
 `faq.js` (documentation tree/router).
 

@@ -95,6 +95,83 @@
     }
   }
 
+  function toggleAddType() {
+    const git = $('addProjectType').value === 'git';
+    $('addGitFields').hidden = !git;
+    $('addLocalFields').hidden = git;
+    $('addProjectCreate').hidden = !git;
+  }
+
+  function openAddDialog() {
+    $('addProjectForm').reset();
+    $('addProjectType').value = 'git';
+    toggleAddType();
+    $('addProjectError').hidden = true;
+    $('addProjectDialog').showModal();
+  }
+
+  async function addProject(event) {
+    event.preventDefault();
+    if ($('addProjectType').value !== 'git') return;
+    const button = $('addProjectCreate');
+    const name = $('addProjectName').value.trim();
+    const url = $('addGitUrl').value.trim();
+    if (!name) {
+      showAddError('Project name is required.');
+      return;
+    }
+    if (!url) {
+      showAddError('Repository URL is required.');
+      return;
+    }
+    button.disabled = true;
+    button.classList.add('is-loading');
+    button.textContent = 'Checking out…';
+    $('addProjectError').hidden = true;
+    try {
+      const response = await fetch('/api/projects/attachRemoteGitProject', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`,
+          integrationType: 'git',
+          url,
+          token: $('addGitToken').value,
+          branch: $('addGitBranch').value.trim() || 'main',
+          radarPath: $('addGitRadarPath').value.trim() || '.',
+        }),
+      });
+      if (!response.ok) {
+        let message = await response.text();
+        try { message = JSON.parse(message).message || message; } catch (ignored) {}
+        throw new Error(message || `HTTP ${response.status}`);
+      }
+      const project = await response.json();
+      window.location.href = `/project.html?project=${encodeURIComponent(project.name)}`;
+    } catch (error) {
+      showAddError(`Could not check out project: ${error.message}`);
+    } finally {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      button.textContent = 'Create project';
+    }
+  }
+
+  function showAddError(message) {
+    $('addProjectError').hidden = false;
+    $('addProjectError').textContent = message;
+  }
+
+  $('addProjectBtn')?.addEventListener('click', openAddDialog);
+  $('addProjectClose')?.addEventListener('click', () => $('addProjectDialog').close());
+  $('addProjectCancel')?.addEventListener('click', () => $('addProjectDialog').close());
+  $('addProjectType')?.addEventListener('change', toggleAddType);
+  $('addProjectForm')?.addEventListener('submit', addProject);
+  $('addProjectDialog')?.addEventListener('click', (event) => {
+    if (event.target === $('addProjectDialog')) $('addProjectDialog').close();
+  });
+
   $('removeProjectCancel')?.addEventListener('click', () => $('removeProjectDialog').close());
   $('removeProjectConfirm')?.addEventListener('click', remove);
   $('removeProjectDialog')?.addEventListener('click', (event) => {

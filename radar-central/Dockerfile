@@ -29,6 +29,8 @@ RUN gradle --no-daemon bootJar
 # Runtime stage: JRE only, no build tooling.
 FROM eclipse-temurin:21-jre-alpine
 
+RUN apk add --no-cache git
+
 WORKDIR /app
 
 COPY --from=build /home/gradle/src/build/libs/*-SNAPSHOT.jar /app/app.jar

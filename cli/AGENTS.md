@@ -63,6 +63,9 @@ project:
   id: 88ad5fe3-146e-453f-9785-b59b4372176b
   integration: git
   email: user@example.com
+  branch: main
+  radarPath: .
+  url: http://host.docker.internal:8929/group/project.git
 ```
 
 `integration: local` dispatches to the existing local attach flow. `integration:

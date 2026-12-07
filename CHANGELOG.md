@@ -27,11 +27,18 @@ Planned first public release; the date is still open.
 ### Added
 - Organizations can own more than one project; the previous one-project limit
   and its database uniqueness constraint are removed.
-- Projects can describe themselves in a root `radar-config.yaml` with their name,
-  unique id, integration type and email. `radar attach` reads it, logs in with
-  the configured email and attaches either a local project or a remote Git
-  project (`POST /api/projects/attachRemoteGitProject`) without mounts or
-  symlinks.
+- Git projects can be checked out from the project dialog. Radar reads
+  `radar-config.yaml` for the name, id, branch and radar path, clones into one
+  managed `.checkouts` directory, symlinks the radar folder into `projects/`, and
+  keeps the checkout fresh through a GitLab webhook or an async checkout on
+  project open. Each project has a settings page with repository URL, token,
+  branch, radar path and webhook secret stored in the integration parameters.
+  Drafts remain copies of the local checkout; applying a draft creates a branch,
+  commits it and opens a GitLab merge request against the configured target
+  branch, then returns the checkout to the target branch. If the push or merge
+  request fails, the checkout is restored, the remote draft branch is cleaned
+  up, and the draft stays available for a retry. Local folder projects keep the
+  existing bind-mount flow.
 - Projects now have named, server-side drafts: a draft is a physical copy of
   the project folder, every user can see, rename and delete it, and applying it
   reconciles the draft files back into the project. A created draft opens

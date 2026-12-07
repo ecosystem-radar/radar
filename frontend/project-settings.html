@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar · Project settings</title>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
+  <link rel="stylesheet" href="/project.css?v=20261207-git1">
+  <link rel="stylesheet" href="/control-panel.css?v=20261206-control13">
+  <link rel="stylesheet" href="/draft.css?v=20261206-drafts7">
+</head>
+<body data-page="project">
+<svg class="icon-sprite" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z"/></symbol>
+  <symbol id="i-ecosystem-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3.2 9.2c2.8 1.1 5.8 1.7 8.8 1.7s6-.6 8.8-1.7"/><path d="M3.2 14.8c2.8-1.1 5.8-1.7 8.8-1.7s6 .6 8.8 1.7"/></symbol>
+  <symbol id="i-ground-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.3L5.3 18.2A2 2 0 0 0 7.1 21h9.8a2 2 0 0 0 1.8-2.8L14 9.3V3"/><path d="M7.6 15.8h8.8"/><path d="M8.4 19.4l1.8-2.6 1.4 1.5 1.4-2.2 2.4 3.3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 5l4 4"/></symbol>
+        <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12l6.3-6.3"/><path d="M12 3a9 9 0 0 1 9 9"/></symbol>
+        <symbol id="i-test-step" viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6 7.2l4.3 3.3M13.7 13.2l4.3 3.3"/></symbol>
+        <symbol id="i-boxes" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M7.752.066a.5.5 0 0 1 .496 0l3.75 2.143a.5.5 0 0 1 .252.434v3.995l3.498 2A.5.5 0 0 1 16 9.07v4.286a.5.5 0 0 1-.252.434l-3.75 2.143a.5.5 0 0 1-.496 0l-3.502-2-3.502 2.001a.5.5 0 0 1-.496 0l-3.75-2.143A.5.5 0 0 1 0 13.357V9.071a.5.5 0 0 1 .252-.434L3.75 6.638V2.643a.5.5 0 0 1 .252-.434zM4.25 7.504 1.508 9.071l2.742 1.567 2.742-1.567zM7.5 9.933l-2.75 1.571v3.134l2.75-1.571zm1 3.134 2.75 1.571v-3.134L8.5 9.933zm.508-3.996 2.742 1.567 2.742-1.567-2.742-1.567zm2.242-2.433V3.504L8.5 5.076V8.21zM7.5 8.21V5.076L4.75 3.504v3.134zM5.258 2.643 8 4.21l2.742-1.567L8 1.076zM15 9.933l-2.75 1.571v3.134L15 13.067zM3.75 14.638v-3.134L1 9.933v3.134z"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/ground.html" aria-label="Radar projects">
+      <span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span>
+      <span class="brand-copy"><strong>Radar</strong><small>control room</small></span>
+    </a>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <a class="nav-item active" href="/projects.html"><svg class="icon"><use href="#i-boxes"/></svg><span>Projects</span></a>
+      <div class="project-tree" id="projectTree" hidden>
+        <a class="project-tree-item" id="projectTreeCurrent" href="#"></a>
+        <a class="project-tree-item" id="projectTreeSettings" href="#"><svg class="icon"><use href="#i-save"/></svg><span>Settings</span></a>
+      </div>
+      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span></a>
+      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>
+      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-test-step"/></svg><span>Steps library</span></a>
+      <a class="nav-item" href="/chat-console.html"><svg class="icon"><use href="#i-chat"/></svg><span>AI console</span></a>
+      <a class="nav-item" href="/faq.html"><svg class="icon"><use href="#i-terminal"/></svg><span>F.A.Q.</span></a>
+      <a class="nav-item" href="/settings.html"><svg class="icon"><use href="#i-terminal"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/projects.html">Projects</a><span class="crumb-sep">/</span><strong id="projectCrumb">Project</strong></div>
+      <div class="topbar-actions">
+        <a class="btn btn-ghost editor-back" href="/projects.html" title="Back to projects" aria-label="Back to projects"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back</span></a>
+      </div>
+    </header>
+
+    <div class="content project-settings-page">
+      <section class="project-heading">
+        <div>
+          <div class="eyebrow accent">PROJECT <span class="eyebrow-divider">/</span> SETTINGS</div>
+          <h1 id="settingsName">Project settings</h1>
+          <p id="settingsMeta">—</p>
+        </div>
+        <div class="project-heading-meta"><span class="soft-pill" id="settingsType">integration</span></div>
+      </section>
+
+      <div id="settingsError" class="editor-error" hidden></div>
+      <div id="settingsSuccess" class="editor-success" hidden>Settings saved.</div>
+
+      <section class="panel project-settings-panel">
+        <div class="project-section-head"><div><div class="eyebrow">GENERAL</div><h2>Project</h2></div></div>
+        <div class="settings-grid">
+          <label class="settings-field"><span>Project name</span><input id="settingsProjectName" autocomplete="off"></label>
+        </div>
+      </section>
+
+      <section class="panel project-settings-panel" id="localSettings" hidden>
+        <div class="project-section-head"><div><div class="eyebrow">LOCAL</div><h2>Folder integration</h2></div></div>
+        <p class="settings-copy">This project is linked to a folder mounted into radar. Change the files through a draft; the original folder is never replaced by a checkout.</p>
+        <div class="settings-readonly"><span>Folder</span><code id="settingsFolder">—</code></div>
+      </section>
+
+      <section class="panel project-settings-panel" id="gitSettings" hidden>
+        <div class="project-section-head"><div><div class="eyebrow">GIT</div><h2>GitLab integration</h2></div></div>
+        <p class="settings-copy">Radar checks this repository out into a managed checkout. Drafts are copies of the radar folder; applying a draft pushes a branch and creates a merge request in GitLab. When GitLab runs in Docker, use <code>host.docker.internal</code> in the repository and webhook URLs instead of <code>localhost</code>.</p>
+        <div class="settings-grid">
+          <label class="settings-field settings-wide"><span>Repository URL</span><input id="settingsGitUrl" autocomplete="off" spellcheck="false" placeholder="http://host.docker.internal:8929/group/project.git"></label>
+          <label class="settings-field"><span>Access token</span><input id="settingsToken" type="password" autocomplete="new-password" placeholder="leave blank to keep saved token"></label>
+          <label class="settings-field"><span>Target branch</span><input id="settingsBranch" autocomplete="off" placeholder="main"></label>
+          <label class="settings-field"><span>Radar project path</span><input id="settingsRadarPath" autocomplete="off" placeholder="."></label>
+          <label class="settings-field settings-wide"><span>Webhook URL</span><input id="settingsWebhookUrl" readonly></label>
+          <label class="settings-field settings-wide"><span>Webhook secret</span><input id="settingsWebhookSecret" type="password" autocomplete="new-password" placeholder="leave blank to keep saved secret"></label>
+        </div>
+        <div class="settings-checkout">
+          <div><span class="eyebrow">CHECKOUT</span><strong id="settingsCheckoutState">Not checked out yet</strong><small id="settingsCheckoutError"></small></div>
+          <button class="btn btn-ghost" type="button" id="settingsCheckout">Checkout now</button>
+        </div>
+      </section>
+
+      <div class="settings-actions">
+        <a class="btn btn-ghost" id="settingsBack" href="/projects.html">Back to project</a>
+        <button class="btn btn-primary" type="button" id="settingsSave">Save settings</button>
+      </div>
+    </div>
+
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project settings</span><span class="footer-spacer"></span><span class="mono">settings</span></footer>
+  </main>
+</div>
+<script src="/project-settings.js?v=20261207-git3" defer></script>
+<script src="/auth.js?v=20261130-defaultproject2" defer></script>
+</body>
+</html>

@@ -73,9 +73,9 @@ public class ProjectDraftController {
     }
 
     @PostMapping("/{draftId}/apply")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void apply(@PathVariable UUID projectId, @PathVariable UUID draftId) {
-        service.apply(projectId, draftId);
+    public java.util.Map<String, String> apply(@PathVariable UUID projectId, @PathVariable UUID draftId) {
+        String mergeRequest = service.apply(projectId, draftId);
+        return mergeRequest == null ? java.util.Map.of() : java.util.Map.of("mergeRequestUrl", mergeRequest);
     }
 
     private ProjectDraftDto toDto(ProjectDraft model) {
