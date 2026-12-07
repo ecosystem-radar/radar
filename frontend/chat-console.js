@@ -501,6 +501,10 @@
     });
     $('newChatTop')?.addEventListener('click', resetChat);
     $('newChatSide')?.addEventListener('click', resetChat);
+    $('tokenCancel')?.addEventListener('click', () => {
+      $('tokenDialog')?.close();
+      window.location.href = '/projects.html';
+    });
   }
 
   bind();

@@ -55,7 +55,8 @@ Planned first public release; the date is still open.
 - The radar feature language: readable scenarios with a reusable step library,
   JSON/XML/SQL/Kafka assertions, aliases and plans.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
-  steps library, AI console and settings.
+  steps library, AI console and settings. The AI console asks for a provider
+  token before chat; Cancel returns to the Projects page.
 - Versioned scan steps: each step has its own package and version, and features
   import every step they use (`import radar.core.http.get@1.0.0`) after the
   license; missing, duplicate or unknown imports fail the feature before it runs.
