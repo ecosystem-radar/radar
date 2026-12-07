@@ -434,7 +434,7 @@
           const run = planRunFor(entry.path);
           const active = Boolean(run);
           const expanded = active && state.expandedPlanRuns.has(run.id);
-          const body = `<span class="project-badge">plan</span><code>${escapeHtml(label)}</code>`;
+          const body = `<span class="project-badge">plan</span><code class="project-plan-name">${escapeHtml(label)}</code>`;
           const runButton = active
             ? '<span class="project-run-active">Running</span>'
             : `<button class="project-run-btn project-run-play" type="button" data-plan-run="${escapeHtml(entry.path)}" data-plan-label="${escapeHtml(label)}" title="Run plan" aria-label="Run plan"><svg class="icon"><use href="#i-play"/></svg></button>`;
