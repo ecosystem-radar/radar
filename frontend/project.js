@@ -313,7 +313,7 @@
           const change = changeFor('feature', `tests/features/${entry.rel}`);
           const link = change?.status === 'DELETED' ? null : editorLink('feature', entry.path);
           const body = `<strong class="project-feature-name">${escapeHtml(entry.name)}</strong>`;
-          const path = `<code class="project-item-path">tests/features/${escapeHtml(entry.rel)}</code>`;
+          const path = `<code class="project-item-path">${escapeHtml(projectName)}/tests/features/${escapeHtml(entry.rel)}</code>`;
           return link
             ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></a>`
             : `<div class="project-item ${change ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></div>`;
@@ -328,7 +328,7 @@
           const status = ecosystemChange(ecosystem.name);
           const link = status === 'DELETED' ? null : editorLink('ecosystem', ecosystem.name);
           const body = `<strong class="project-feature-name">${escapeHtml(ecosystem.name)}</strong>`;
-          const path = `<code class="project-item-path">ecosystems/${escapeHtml(ecosystem.name)}/${escapeHtml(ecosystem.name)}.json</code>`;
+          const path = `<code class="project-item-path">${escapeHtml(projectName)}/ecosystems/${escapeHtml(ecosystem.name)}/${escapeHtml(ecosystem.name)}.json</code>`;
           return link
             ? `<a class="project-item ${status ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(status)}${path}</span></a>`
             : `<div class="project-item ${status ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(status)}${path}</span></div>`;
@@ -435,7 +435,7 @@
           const active = Boolean(run);
           const expanded = active && state.expandedPlanRuns.has(run.id);
           const body = `<span class="project-badge">plan</span><code class="project-plan-name">${escapeHtml(label)}</code>`;
-          const planPath = `<code class="project-item-path">tests/plans/${escapeHtml(entry.rel)}</code>`;
+          const planPath = `<code class="project-item-path">${escapeHtml(projectName)}/tests/plans/${escapeHtml(entry.rel)}</code>`;
           const runButton = active
             ? '<span class="project-run-active">Running</span>'
             : `<button class="project-run-btn project-run-play" type="button" data-plan-run="${escapeHtml(entry.path)}" data-plan-label="${escapeHtml(label)}" title="Run plan" aria-label="Run plan"><svg class="icon"><use href="#i-play"/></svg></button>`;
