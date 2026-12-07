@@ -140,6 +140,7 @@
     tree.hidden = false;
     const current = $('projectTreeCurrent');
     current.textContent = state.project.name || projectName;
+    current.classList.add('is-current');
     current.href = `/project.html?project=${encodeURIComponent(projectName)}`;
     $('projectTreeSettings').href = `/project-settings.html?project=${encodeURIComponent(projectName)}`;
   }

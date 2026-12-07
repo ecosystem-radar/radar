@@ -31,6 +31,7 @@
     current.textContent = state.project.name;
     current.href = `/project.html?project=${encodeURIComponent(state.project.name)}`;
     $('projectTreeSettings').href = `/project-settings.html?project=${encodeURIComponent(state.project.name)}`;
+    $('projectTreeSettings').classList.add('is-current');
     $('settingsBack').href = `/project.html?project=${encodeURIComponent(state.project.name)}`;
   }
 

@@ -23,7 +23,7 @@
   <title>Radar · Project settings</title>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
-  <link rel="stylesheet" href="/project.css?v=20261207-git1">
+  <link rel="stylesheet" href="/project.css?v=20261207-notion">
   <link rel="stylesheet" href="/control-panel.css?v=20261206-control13">
   <link rel="stylesheet" href="/draft.css?v=20261206-drafts7">
 </head>
@@ -59,8 +59,10 @@
     <nav class="nav">
       <a class="nav-item active" href="/projects.html"><svg class="icon"><use href="#i-boxes"/></svg><span>Projects</span></a>
       <div class="project-tree" id="projectTree" hidden>
-        <a class="project-tree-item" id="projectTreeCurrent" href="#"></a>
-        <a class="project-tree-item" id="projectTreeSettings" href="#"><svg class="icon"><use href="#i-save"/></svg><span>Settings</span></a>
+        <a class="project-tree-item project-tree-project" id="projectTreeCurrent" href="#"></a>
+        <div class="project-tree-branch">
+          <a class="project-tree-item project-tree-settings" id="projectTreeSettings" href="#"><span>settings</span></a>
+        </div>
       </div>
       <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span></a>
       <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>

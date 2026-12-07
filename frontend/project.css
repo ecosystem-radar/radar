@@ -123,10 +123,15 @@
 .draft-menu-item { width: 100%; padding: 7px 9px; border: 0; border-radius: 5px; color: var(--text-2); background: transparent; font-family: var(--mono); font-size: 8.5px; text-align: left; cursor: pointer; }
 .draft-menu-item:hover { color: #ffb0bc; background: rgba(255, 107, 129, .08); }
 
-.project-tree { margin: 2px 0 6px 15px; padding-left: 10px; border-left: 1px solid var(--line-soft); display: grid; gap: 2px; }
-.project-tree-item { display: flex; align-items: center; gap: 6px; min-height: 24px; padding: 3px 7px; border-radius: 5px; color: var(--muted); font-family: var(--mono); font-size: 8.5px; }
+.project-tree { margin: 1px 0 6px 15px; padding-left: 8px; display: grid; gap: 0; }
+.project-tree-item { position: relative; display: flex; align-items: center; gap: 6px; min-height: 24px; margin-left: 8px; padding: 3px 7px; border-radius: 5px; color: var(--muted); font-family: var(--mono); font-size: 10px; }
 .project-tree-item:hover { color: var(--text-2); background: rgba(76, 158, 255, .06); }
-.project-tree-item .icon { width: 11px; height: 11px; }
+.project-tree-project { color: var(--text); font-weight: 700; }
+.project-tree-item.is-current { color: var(--text-2); }
+.project-tree-branch { display: grid; gap: 0; margin-left: 14px; }
+.project-tree-branch .project-tree-item { margin-left: 0; }
+.project-tree-settings { color: var(--muted); }
+.project-tree-settings::before { content: "↳"; margin: 0 5px 0 -1px; color: var(--muted-2); font-size: 10px; }
 .project-checkout { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid rgba(76, 158, 255, .2); border-radius: 7px; background: rgba(76, 158, 255, .05); color: var(--text-2); font-family: var(--mono); font-size: 9px; }
 .project-checkout.is-failed { border-color: rgba(255, 107, 129, .3); background: rgba(255, 107, 129, .06); color: #ffb0bc; }
 .project-checkout-spinner { width: 12px; height: 12px; border: 1.5px solid rgba(76, 158, 255, .25); border-top-color: #7fb8ff; border-radius: 50%; animation: spin .8s linear infinite; }
@@ -156,3 +161,5 @@
 .add-local-copy { margin: 6px 0 10px; color: var(--muted); font-size: 10.5px; line-height: 1.55; }
 .add-local-command { display: block; padding: 9px 10px; border: 1px solid var(--line-soft); border-radius: 6px; color: #9fc8f5; background: rgba(76,158,255,.05); font-family: var(--mono); font-size: 9px; overflow-wrap: anywhere; }
 .btn.is-loading { opacity: .75; cursor: wait; }
+
+.project-checkout[hidden] { display: none; }
