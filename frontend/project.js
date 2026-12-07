@@ -327,10 +327,11 @@
       ? entries.map((ecosystem) => {
           const status = ecosystemChange(ecosystem.name);
           const link = status === 'DELETED' ? null : editorLink('ecosystem', ecosystem.name);
-          const body = `<span class="project-badge">ecosystem</span><code>${escapeHtml(ecosystem.name)}</code>`;
+          const body = `<strong class="project-feature-name">${escapeHtml(ecosystem.name)}</strong>`;
+          const path = `<code class="project-item-path">ecosystems/${escapeHtml(ecosystem.name)}/${escapeHtml(ecosystem.name)}.json</code>`;
           return link
-            ? `<a class="project-item ${status ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(status)}<span>${state.selected ? 'Edit ↗' : 'Open read-only ↗'}</span></span></a>`
-            : `<div class="project-item ${status ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(status)}<span>${status === 'DELETED' ? 'Deleted' : 'Create a draft to edit'}</span></span></div>`;
+            ? `<a class="project-item ${status ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(status)}${path}</span></a>`
+            : `<div class="project-item ${status ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(status)}${path}</span></div>`;
         }).join('')
       : '<div class="project-empty">No ecosystems in this project yet.</div>';
   }
