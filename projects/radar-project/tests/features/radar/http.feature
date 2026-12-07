@@ -32,18 +32,18 @@ Feature: HTTP REST server
     And Send HTTP GET request to '$http/users'
         with parameters 'radar/http/get-user/parameters.json'
     Then HTTP response status equals '200'
-    Then Response body has field 'name' equal to 'Ada'
+    Then Response body has field 'name' equal to 'Jessica'
     Then HTTP response header "X-Answer" equals "ok"
 
   Scenario: POST with a JSON body
     Given Send HTTP POST request to '$http/users' with body 'radar/http/create-user/body.json'
     Then HTTP response status equals '201'
-    Then Response body has field 'name' equal to 'Ada'
+    Then Response body has field 'name' equal to 'Jessica'
 
   Scenario: PUT with a JSON body
     Given Send HTTP PUT request to '$http/users/1' with body 'radar/http/update-user/body.json'
     Then HTTP response status equals '200'
-    Then Response body has field 'name' equal to 'Ada Lovelace'
+    Then Response body has field 'name' equal to 'Jessica SecondName'
 
   Scenario: DELETE with query parameters
     Given Send HTTP DELETE request to '$http/users/1'

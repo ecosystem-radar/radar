@@ -1,2 +1,2 @@
-SET user:1 Ada
+SET user:1 Jessica
 SET greeting "hello world"

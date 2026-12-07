@@ -28,7 +28,7 @@ parameters:
     description: "JSON filter or test resource path"
     required: true
   - name: "update"
-    description: 'JSON update document, for example {"$set": {"name": "Ada"}}'
+    description: 'JSON update document, for example {"$set": {"name": "Jessica"}}'
     required: true
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"

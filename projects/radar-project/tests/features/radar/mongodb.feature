@@ -19,21 +19,21 @@ Feature: Radar self-testing mongodb
   Scenario: Insert and query a document
     Given Clear MongoDB collection 'billing' in '$db'
     Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
-    Then MongoDB collection 'billing' has 1 documents matching '{"customer":"Ada"}' in '$db'
-    And MongoDB collection 'billing' has a document matching '{"customer":"Ada"}' in '$db'
-    And MongoDB document in 'billing' matching '{"customer":"Ada"}' has field 'amount' equal to '42' in '$db'
+    Then MongoDB collection 'billing' has 1 documents matching '{"customer":"Jessica"}' in '$db'
+    And MongoDB collection 'billing' has a document matching '{"customer":"Jessica"}' in '$db'
+    And MongoDB document in 'billing' matching '{"customer":"Jessica"}' has field 'amount' equal to '42' in '$db'
 
   Scenario: Update and delete a document
     Given Clear MongoDB collection 'billing' in '$db'
     Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
-    Given Update MongoDB documents in 'billing' matching '{"customer":"Ada"}' with '$update' in '$db'
-    Then MongoDB document in 'billing' matching '{"customer":"Ada"}' has field 'amount' equal to '99' in '$db'
-    And MongoDB document in 'billing' matching '{"customer":"Ada"}' has field 'active' equal to 'false' in '$db'
-    Given Delete MongoDB documents from 'billing' matching '{"customer":"Ada"}' in '$db'
-    Then MongoDB collection 'billing' has no document matching '{"customer":"Ada"}' in '$db'
+    Given Update MongoDB documents in 'billing' matching '{"customer":"Jessica"}' with '$update' in '$db'
+    Then MongoDB document in 'billing' matching '{"customer":"Jessica"}' has field 'amount' equal to '99' in '$db'
+    And MongoDB document in 'billing' matching '{"customer":"Jessica"}' has field 'active' equal to 'false' in '$db'
+    Given Delete MongoDB documents from 'billing' matching '{"customer":"Jessica"}' in '$db'
+    Then MongoDB collection 'billing' has no document matching '{"customer":"Jessica"}' in '$db'
     And MongoDB collection 'billing' has 0 documents matching '{}' in '$db'
 
   Scenario: Wait for a document
     Given Clear MongoDB collection 'billing' in '$db'
     Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
-    Then Wait up to 5 seconds for MongoDB document in 'billing' matching '{"customer":"Ada"}' in '$db'
+    Then Wait up to 5 seconds for MongoDB document in 'billing' matching '{"customer":"Jessica"}' in '$db'

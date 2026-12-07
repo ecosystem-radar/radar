@@ -20,7 +20,7 @@ Feature: Radar self-testing redis
     user-json: 'radar/redis/user.json'
 
   Scenario: Prefilled from text and json
-    Then Redis key 'user:1' equals 'Ada' in '$txt'
+    Then Redis key 'user:1' equals 'Jessica' in '$txt'
     And Redis key 'greeting' equals 'hello world' in '$txt'
     And Redis key 'user:2' equals 'Bob' in '$json'
     And Redis key 'json:greeting' equals 'hello json' in '$json'

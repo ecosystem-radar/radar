@@ -3,14 +3,14 @@
     "method": "PUT",
     "path": "/users/1",
     "body": {
-      "name": "Ada Lovelace"
+      "name": "Jessica SecondName"
     }
   },
   "response": {
     "status": 200,
     "body": {
       "id": "1",
-      "name": "Ada Lovelace"
+      "name": "Jessica SecondName"
     }
   }
 }

@@ -71,6 +71,9 @@ Planned first public release; the date is still open.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings. The AI console asks for a provider
   token before chat; Cancel returns to the Projects page.
+- Every shipped scan step now includes a README beside its `definition.yaml`,
+  with a plain-language description, parameters, a feature example and notes for
+  the optional resource files.
 - Versioned scan steps: each step has its own package and version, and features
   import every step they use (`import radar.core.http.get@1.0.0`) after the
   license; missing, duplicate or unknown imports fail the feature before it runs.
@@ -84,8 +87,10 @@ Planned first public release; the date is still open.
   a redis step family for CRUD, file values, polling and increment, covered by the
   radar self-testing plan.
 - MongoDB support: a MongoDB 7 unit and a mongodb step family for insert, count,
-  existence, field assertions, update, delete, clear and polling. The dedicated
-  `radar-mongodb-testing` plan and the full self-testing plan cover the unit.
+  existence, field assertions, update, delete, clear and polling. Each step ships
+  a README with parameters, feature examples and resource-file examples. The
+  dedicated `radar-mongodb-testing` plan and the full self-testing plan cover the
+  unit.
 - A dependency-free Python CLI for ecosystems, features, plans and projects.
 - The AI ecosystem factory and an MCP server, using a user-provided
   OpenAI-compatible provider.

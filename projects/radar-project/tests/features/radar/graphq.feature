@@ -30,7 +30,7 @@ Feature: GraphQL server and router
           and query 'radar/graphql/get-user/query.graphql'
     Then GraphQL response has no errors
     Then Response body has field 'data.user.name' not empty
-    Then Response body has field 'data.user.name' equal to 'Ada'
+    Then Response body has field 'data.user.name' equal to 'Jessica'
     Then Response body has field 'data.user.age' equal to number 37
     Then Response body has field 'data.user.id' equal to request field 'id'
 
@@ -39,7 +39,7 @@ Feature: GraphQL server and router
           'radar/graphql/create-user/variables.json'
           and query 'radar/graphql/create-user/query.graphql'
     Then GraphQL response has no errors
-    Then Response body has field 'data.createUser.name' equal to 'Ada'
+    Then Response body has field 'data.createUser.name' equal to 'Jessica'
     Then Response body has field 'data.createUser.age' equal to number 42
 
   Scenario: Poll query through the router
