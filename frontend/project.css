@@ -76,7 +76,7 @@
 }
 
 .project-item.is-changed { background: rgba(76, 158, 255, .045); }
-.project-item-end { display: flex; flex: none; align-items: center; gap: 7px; }
+.project-item-end { display: flex; flex: none; align-items: center; gap: 7px; margin-left: auto; }
 .change-pill { display: inline-flex; align-items: center; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 6.5px; letter-spacing: .06em; text-transform: uppercase; }
 .change-pill.is-modified { color: #ffb454; border-color: rgba(255, 180, 84, .28); background: rgba(255, 180, 84, .07); }
 .change-pill.is-added { color: #7fd49a; border-color: rgba(127, 212, 154, .28); background: rgba(127, 212, 154, .07); }
@@ -164,8 +164,8 @@
 
 .project-checkout[hidden] { display: none; }
 
-.project-feature-name { flex: 1; min-width: 0; overflow: hidden; color: var(--text-2); font-family: var(--mono); font-size: 9px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.project-feature-name { flex: none; min-width: 0; max-width: 62%; overflow: hidden; color: var(--text-2); font-family: var(--mono); font-size: 9px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 
 .project-item-path { flex: none; margin-left: auto; color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; text-align: right; }
 
-.project-item code.project-plan-name { color: var(--text-2); font-size: 9.5px; font-weight: 500; }
+.project-item code.project-plan-name { flex: none; max-width: 55%; color: var(--text-2); font-size: 9.5px; font-weight: 500; }
