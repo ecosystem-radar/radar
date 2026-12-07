@@ -312,10 +312,11 @@
       ? entries.map((entry) => {
           const change = changeFor('feature', `tests/features/${entry.rel}`);
           const link = change?.status === 'DELETED' ? null : editorLink('feature', entry.path);
-          const body = `<strong class="project-feature-name">${escapeHtml(entry.name)}</strong><code>${escapeHtml(entry.rel)}</code>`;
+          const body = `<strong class="project-feature-name">${escapeHtml(entry.name)}</strong>`;
+          const path = `<code class="project-item-path">${escapeHtml(entry.rel)}</code>`;
           return link
-            ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}<span>${state.selected ? 'Edit ↗' : 'Open read-only ↗'}</span></span></a>`
-            : `<div class="project-item ${change ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(change?.status)}<span>${change?.status === 'DELETED' ? 'Deleted' : 'Create a draft to edit'}</span></span></div>`;
+            ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></a>`
+            : `<div class="project-item ${change ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></div>`;
         }).join('')
       : '<div class="project-empty">No features in this project yet.</div>';
   }
