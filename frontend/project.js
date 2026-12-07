@@ -271,12 +271,14 @@
 
   function featureEntries() {
     const entries = new Map();
-    state.allFeatures.forEach((feature) => {
+    state.allFeatures.forEach((item) => {
+      const feature = item.feature;
       const owner = projectOf(feature);
       if (owner !== projectName && !(state.selected && owner === workspace())) return;
       const rel = relative(feature, owner);
       const current = entries.get(rel);
-      if (!current || owner === workspace()) entries.set(rel, { path: feature, owner, rel });
+      const name = item.name || basename(rel).replace(/\.[^.]+$/, '');
+      if (!current || owner === workspace()) entries.set(rel, { path: feature, owner, rel, name });
     });
     return [...entries.values()].sort((a, b) => a.rel.localeCompare(b.rel));
   }
@@ -310,7 +312,7 @@
       ? entries.map((entry) => {
           const change = changeFor('feature', `tests/features/${entry.rel}`);
           const link = change?.status === 'DELETED' ? null : editorLink('feature', entry.path);
-          const body = `<span class="project-badge">feature</span><code>${escapeHtml(entry.rel)}</code>`;
+          const body = `<strong class="project-feature-name">${escapeHtml(entry.name)}</strong><code>${escapeHtml(entry.rel)}</code>`;
           return link
             ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}<span>${state.selected ? 'Edit ↗' : 'Open read-only ↗'}</span></span></a>`
             : `<div class="project-item ${change ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(change?.status)}<span>${change?.status === 'DELETED' ? 'Deleted' : 'Create a draft to edit'}</span></span></div>`;
@@ -660,7 +662,7 @@
 
     const [projects, features, ecosystems, plans] = await Promise.allSettled([
       api('/api/projects'),
-      api('/tests-api/api/feature/features'),
+      api('/tests-api/api/feature/catalog'),
       api('/launcher-api/api/ecosystems'),
       api('/tests-api/api/feature/plan/plans'),
     ]);
@@ -669,7 +671,13 @@
       state.project = projects.value.find((project) => (project.projectId || project.name) === projectName) || null;
     }
     if (features.status === 'fulfilled' && Array.isArray(features.value)) {
-      state.allFeatures = features.value.map((feature) => typeof feature === 'string' ? feature : feature.feature).filter(Boolean);
+      state.allFeatures = features.value
+        .map((item) => {
+          const feature = typeof item === 'string' ? item : item.feature;
+          if (!feature) return null;
+          return { feature, name: typeof item === 'string' ? '' : (item.name || '') };
+        })
+        .filter(Boolean);
     }
     if (ecosystems.status === 'fulfilled' && Array.isArray(ecosystems.value)) {
       state.allEcosystems = ecosystems.value;
