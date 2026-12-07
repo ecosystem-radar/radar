@@ -22,7 +22,7 @@ import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.mapper.ProjectMapper;
 import com.ecosystem.radar.project.model.AttachLocalProjectRequest;
-import com.ecosystem.radar.project.model.AttachLocalProjectRequest;
+import com.ecosystem.radar.project.model.AttachRemoteGitProjectRequest;
 import com.ecosystem.radar.project.model.CreateLocalProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
@@ -96,9 +96,6 @@ public class ProjectService {
         if (name.isBlank() || !NAME.matcher(name).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
         }
-        if (repository.findFirstByOrganization_Id(organizationId).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This organization already has a project");
-        }
         Path source = attachedPath(request.getFolderPath());
         Path projectsRoot = Path.of(properties.getDirectory()).toAbsolutePath().normalize();
         Path link = projectsRoot.resolve(name).normalize();
@@ -162,12 +159,10 @@ public class ProjectService {
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot read project symlink", e);
         }
-        ProjectEntity entity = repository.findFirstByOrganization_Id(organizationId).orElse(null);
+        ProjectEntity entity = repository.findByOrganization_IdAndName(organizationId, name).orElse(null);
         if (entity == null) {
             Project project = mapper.fromAttachLocalRequestToModel(request);
             entity = mapper.fromModelToEntity(project);
-        } else if (!entity.getName().equals(name)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A different project is already attached");
         }
         entity.setName(name);
         entity.setOrganization(findOrganization(organizationId));
@@ -183,6 +178,69 @@ public class ProjectService {
         integration.setIntegrationParameters(parameters);
         integration.setProject(entity);
         integrationRepository.save(integration);
+        UserEntity user = userRepository.findById(userId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required"));
+        if (user.getDefaultProject() == null || user.getDefaultProject().isBlank()) {
+            user.setDefaultProject(name);
+            userRepository.save(user);
+        }
+        return withStats(entity);
+    }
+
+    public Project attachRemoteGitProject(AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
+        if ("radar-project".equals(request.getName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be attached");
+        }
+        if (!"git".equals(request.getIntegrationType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported integration type");
+        }
+        String name = request.getName() == null ? "" : request.getName().trim();
+        if (name.isBlank() || !NAME.matcher(name).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
+        }
+        String externalId = request.getId() == null ? "" : request.getId().trim();
+        if (externalId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project id is required");
+        }
+
+        ProjectEntity entity = repository.findByOrganization_IdAndName(organizationId, name).orElse(null);
+        if (entity == null) {
+            entity = new ProjectEntity();
+            entity.setName(name);
+            entity.setOrganization(findOrganization(organizationId));
+            entity = repository.save(entity);
+        }
+
+        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(entity.getId())
+                .orElseGet(ProjectIntegrationEntity::new);
+        if (integration.getId() != null && !"git".equals(integration.getType())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A local project is already attached");
+        }
+        JsonNode existingId = integration.getIntegrationParameters() == null
+                ? null : integration.getIntegrationParameters().get("id");
+        if (existingId != null && existingId.isTextual()
+                && !externalId.equals(existingId.asText())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project id does not match the attached project");
+        }
+        UUID currentProjectId = entity.getId();
+        boolean usedByAnotherProject = integrationRepository.findAll().stream()
+                .filter(item -> item.getProject() != null && !currentProjectId.equals(item.getProject().getId()))
+                .map(ProjectIntegrationEntity::getIntegrationParameters)
+                .filter(parameters -> parameters != null && parameters.hasNonNull("id"))
+                .anyMatch(parameters -> externalId.equals(parameters.get("id").asText()));
+        if (usedByAnotherProject) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project id is already attached");
+        }
+
+        JsonNode parameters = JsonNodeFactory.instance.objectNode()
+                .put("id", externalId)
+                .put("config", "radar-config.yaml");
+        integration.setName(name);
+        integration.setType(request.getIntegrationType());
+        integration.setIntegrationParameters(parameters);
+        integration.setProject(entity);
+        integrationRepository.save(integration);
+
         UserEntity user = userRepository.findById(userId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required"));
         if (user.getDefaultProject() == null || user.getDefaultProject().isBlank()) {

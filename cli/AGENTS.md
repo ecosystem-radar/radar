@@ -43,12 +43,31 @@ the frontend, and shells out to `docker compose` only for project mounts.
 
 ```text
 radar ecosystem ls | status <name> | start <name> | stop <name>
+radar attach [path]
 radar project ls | init [path] | attach <path> | detach <name>
 radar feature ls | run <feature>
 radar step ls
 radar plan ls | start <plan> | status <run-id> | run <plan>
 radar config
 ```
+
+## Attach from radar-config.yaml
+
+`radar attach [path]` reads `radar-config.yaml` (also accepts the `radar-condig`
+spelling) from the project root. It uses the configured email for login and
+requires `project.name`, `project.id` and `project.integration`:
+
+```yaml
+project:
+  name: billing-service
+  id: 88ad5fe3-146e-453f-9785-b59b4372176b
+  integration: git
+  email: user@example.com
+```
+
+`integration: local` dispatches to the existing local attach flow. `integration:
+git` calls `POST /api/projects/attachRemoteGitProject` with the name, id, type and
+email; it does not mount folders or create symlinks.
 
 ## Local project attach
 

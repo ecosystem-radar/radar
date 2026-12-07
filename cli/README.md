@@ -52,6 +52,7 @@ radar ecosystem status <name>      component status of one ground
 radar ecosystem start <name>       create the ground if needed and start it
 radar ecosystem stop <name>        stop a ground
 
+radar attach [path]                attach a project from radar-config.yaml
 radar project ls                   list projects (prompts for email if needed)
 radar project init [path]          create the example project structure
 radar project attach <path>        mount and attach a local project
@@ -92,6 +93,28 @@ README.md
 
 Existing files are skipped. Pass a path to create it elsewhere:
 `radar project init project-a`.
+
+## Attach from radar-config.yaml
+
+A project can describe itself in its root:
+
+```yaml
+project:
+  name: billing-service
+  id: 88ad5fe3-146e-453f-9785-b59b4372176b
+  integration: git
+  email: user@example.com
+```
+
+```bash
+radar attach ~/projects/billing-service
+```
+
+The CLI reads the config and logs in with the configured email, so it does not
+prompt. With `integration: local` it runs the same bind-mount and symlink flow as
+`radar project attach`; with `integration: git` it calls
+`POST /api/projects/attachRemoteGitProject` and does not create mounts or
+symlinks. The project name and unique id are required.
 
 ## Attach a local project
 

@@ -25,6 +25,13 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Organizations can own more than one project; the previous one-project limit
+  and its database uniqueness constraint are removed.
+- Projects can describe themselves in a root `radar-config.yaml` with their name,
+  unique id, integration type and email. `radar attach` reads it, logs in with
+  the configured email and attaches either a local project or a remote Git
+  project (`POST /api/projects/attachRemoteGitProject`) without mounts or
+  symlinks.
 - Projects now have named, server-side drafts: a draft is a physical copy of
   the project folder, every user can see, rename and delete it, and applying it
   reconciles the draft files back into the project. A created draft opens

@@ -22,7 +22,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectRepository extends JpaRepository<ProjectEntity, UUID> {
     java.util.List<ProjectEntity> findByOrganization_Id(UUID organizationId);
-    java.util.Optional<ProjectEntity> findFirstByOrganization_Id(UUID organizationId);
     java.util.Optional<ProjectEntity> findByName(String name);
     java.util.Optional<ProjectEntity> findByOrganization_IdAndName(UUID organizationId, String name);
 }

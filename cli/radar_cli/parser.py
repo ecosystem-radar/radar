@@ -37,6 +37,11 @@ def build_parser():
     stop.add_argument("name")
     stop.set_defaults(func=ecosystem.stop)
 
+    attach = groups.add_parser("attach", help="attach a project from radar-config.yaml")
+    attach.add_argument("path", nargs="?", default=".")
+    attach.add_argument("--email")
+    attach.set_defaults(func=project.attach_from_config)
+
     projects = groups.add_parser("project", help="local projects")
     project_commands = projects.add_subparsers(dest="command", required=True)
     ls = project_commands.add_parser("ls", help="list projects")

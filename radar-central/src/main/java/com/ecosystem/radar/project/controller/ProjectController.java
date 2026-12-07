@@ -20,6 +20,7 @@ import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.project.dto.ProjectDto;
 import com.ecosystem.radar.project.mapper.ProjectMapper;
 import com.ecosystem.radar.project.model.AttachLocalProjectRequest;
+import com.ecosystem.radar.project.model.AttachRemoteGitProjectRequest;
 import com.ecosystem.radar.project.model.CreateLocalProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
@@ -83,6 +84,15 @@ public class ProjectController {
         UUID organizationId = authService.organizationId(userId);
         UUID user = authService.userId(userId);
         return mapper.fromModelToDto(service.attachLocal(request, organizationId, user));
+    }
+
+    @PostMapping({"/attachRemoteGitProject", "/attach-remote-git"})
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProjectDto attachRemoteGitProject(@Valid @RequestBody AttachRemoteGitProjectRequest request,
+                                             @CookieValue(value = "radar_user", required = false) String userId) {
+        UUID organizationId = authService.organizationId(userId);
+        UUID user = authService.userId(userId);
+        return mapper.fromModelToDto(service.attachRemoteGitProject(request, organizationId, user));
     }
 
     @PutMapping("/{id}")
