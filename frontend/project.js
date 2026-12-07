@@ -312,7 +312,7 @@
       ? entries.map((entry) => {
           const change = changeFor('feature', `tests/features/${entry.rel}`);
           const link = change?.status === 'DELETED' ? null : editorLink('feature', entry.path);
-          const body = `<span class="project-badge">steps: ${entry.steps || 0}</span><strong class="project-feature-name">${escapeHtml(entry.name)}</strong>`;
+          const body = `<strong class="project-feature-name">${escapeHtml(entry.name)}</strong><span class="project-badge">steps: ${entry.steps || 0}</span>`;
           const path = `<code class="project-item-path">${escapeHtml(projectName)}/tests/features/${escapeHtml(entry.rel)}</code>`;
           return link
             ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></a>`
@@ -328,7 +328,7 @@
           const status = ecosystemChange(ecosystem.name);
           const link = status === 'DELETED' ? null : editorLink('ecosystem', ecosystem.name);
           const units = Object.values(ecosystem.tags || {}).reduce((total, value) => total + (Number(value) || 0), 0);
-          const body = `<span class="project-badge">units: ${units}</span><strong class="project-feature-name">${escapeHtml(ecosystem.name)}</strong>`;
+          const body = `<strong class="project-feature-name">${escapeHtml(ecosystem.name)}</strong><span class="project-badge">units: ${units}</span>`;
           const path = `<code class="project-item-path">${escapeHtml(projectName)}/ecosystems/${escapeHtml(ecosystem.name)}/${escapeHtml(ecosystem.name)}.json</code>`;
           return link
             ? `<a class="project-item ${status ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(status)}${path}</span></a>`
@@ -436,7 +436,7 @@
           const active = Boolean(run);
           const expanded = active && state.expandedPlanRuns.has(run.id);
           const features = Array.isArray(entry.plan.features) ? entry.plan.features.length : 0;
-          const body = `<span class="project-badge">features: ${features}</span><code class="project-plan-name">${escapeHtml(label)}</code>`;
+          const body = `<code class="project-plan-name">${escapeHtml(label)}</code><span class="project-badge">features: ${features}</span>`;
           const planPath = `<code class="project-item-path">${escapeHtml(projectName)}/tests/plans/${escapeHtml(entry.rel)}</code>`;
           const runButton = active
             ? '<span class="project-run-active">Running</span>'
