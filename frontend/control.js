@@ -538,7 +538,7 @@
     }
     const visible = visibleCatalog();
     if (!visible.length) {
-      list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('terminal')}</div><h3>No scenarios found</h3><p>Add a <code>.feature</code> under projects/radar-project/tests/features to populate the catalog.</p></div>`;
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('terminal')}</div><h3>No scenarios found</h3><p>Add a <code>.rfreature</code> under projects/radar-project/tests/features to populate the catalog.</p></div>`;
       return;
     }
 

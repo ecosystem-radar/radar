@@ -5,13 +5,13 @@ Status: published standard, version 1.0.
 This document defines the **radar plan**: a YAML document that selects feature files and
 the ecosystem each one runs against. It defines the plan format and its meaning; it
 does not define steps or scenarios. Those belong to
-[radar feature language](radar_language.md).
+[Radar Feature Language (RFL)](radar_language.md).
 
 ## 1. Scope
 
 A plan is an ordered list of feature entries. Each entry names:
 
-- a **feature**: a `.feature` file in the same project;
+- a **feature**: an RFL `.rfreature` file in the same project;
 - an **ecosystem**: the environment that feature runs against.
 
 A plan adds no steps, imports, aliases or resources of its own. It only composes
@@ -44,7 +44,7 @@ displayName: Radar HTTP self-testing
 description: Verifies the HTTP steps against the self-testing REST server.
 
 features:
-  - feature: radar/http.feature
+  - feature: radar/http.rfreature
     ecosystem: radar-http
 ```
 
@@ -61,7 +61,7 @@ Feature entry fields:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `feature` | yes | Feature path relative to `tests/features`, for example `radar/http.feature`. |
+| `feature` | yes | Feature path relative to `tests/features`, for example `radar/http.rfreature`. |
 | `ecosystem` | yes | Ecosystem name the feature runs against, for example `radar-http`. |
 
 YAML comments are allowed.
@@ -78,7 +78,7 @@ YAML comments are allowed.
   see §5.
 
 Feature results (`PASSED`, `FAILED`, `SKIPPED`) are defined by
-[radar feature language](radar_language.md).
+[Radar Feature Language (RFL)](radar_language.md).
 
 ## 5. Validation
 
@@ -98,7 +98,7 @@ on its own, including its step imports.
 
 ```text
 plan
-  └── feature: radar/http.feature   → feature language: imports, scenarios, steps
+  └── feature: radar/http.rfreature   → feature language: imports, scenarios, steps
       ecosystem: radar-http         → environment used for that run
 ```
 
@@ -106,7 +106,7 @@ plan
 - A plan references ecosystems by name; it does not define them.
 - The same feature may appear in several plans or several times in one plan.
 - Changing a feature file changes every plan that references it.
-- The plan format is not part of radar feature language and has no imports or
+- The plan format is not part of Radar Feature Language (RFL) and has no imports or
   versions of its own.
 
 ## 7. Complete example
@@ -117,9 +117,9 @@ displayName: Example REST project plan
 description: Starts the example REST environment and verifies the hello world endpoint.
 
 features:
-  - feature: example/hello.feature
+  - feature: example/hello.rfreature
     ecosystem: example
 ```
 
-A feature referenced by this plan lives at `tests/features/example/hello.feature` and
-is written in radar feature language, including its step imports.
+A feature referenced by this plan lives at `tests/features/example/hello.rfreature` and
+is written in Radar Feature Language (RFL), including its step imports.

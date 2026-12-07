@@ -595,7 +595,7 @@
     $('createItemError').hidden = true;
     try {
       if (state.createKind === 'feature') {
-        const featurePath = `${workspace}/${slug}.feature`;
+        const featurePath = `${workspace}/${slug}.rfreature`;
         const content = `Feature: ${displayName}\n\n  ${displayName} feature.\n`;
         await api('/tests-api/api/feature/source', {
           method: 'POST',

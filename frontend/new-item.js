@@ -133,7 +133,7 @@
     return text ? JSON.parse(text) : {};
   }
 
-  bindPreview('featureProjectSelect', 'featurePathInput', 'featureNameInput', 'featureCreatePreview', '.feature', 'tests/features', false);
+  bindPreview('featureProjectSelect', 'featurePathInput', 'featureNameInput', 'featureCreatePreview', '.rfreature', 'tests/features', false);
 
   bindDialog('newFeatureBtn', 'createFeatureDialog', 'featureCreateError', 'featureCancel', 'featureCreate', async () => {
     await projectsReady;
@@ -141,7 +141,7 @@
     const project = $('featureProjectSelect').value;
     if (!project) throw new Error('Project is required.');
     if (!name) throw new Error('Feature name is required.');
-    const file = joinPath(project, $('featurePathInput').value, `${slug(name)}.feature`);
+    const file = joinPath(project, $('featurePathInput').value, `${slug(name)}.rfreature`);
     const content = `Feature: ${name}\n  ${name}.\n\n  Scenario: Example\n`;
     await post('/tests-api/api/feature/source', { feature: file, content });
     window.location.href = `/feature-edit.html?feature=${encodeURIComponent(file)}`;

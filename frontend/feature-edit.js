@@ -64,7 +64,7 @@
   };
   const sourceName = (content) => {
     const match = content.match(/^\s*Feature:\s*(.+)$/m);
-    return match ? match[1].trim() : featurePath.split('/').pop().replace(/\.feature$/, '');
+    return match ? match[1].trim() : featurePath.split('/').pop().replace(/\.rfreature$/, '');
   };
 
   let stepDefinitions = [];

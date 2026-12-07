@@ -36,11 +36,11 @@ GET  /api/feature/resources
 GET  /api/resources?projectId=...            resource map (path, size, kind, editable)
 GET  /api/resources/file?projectId=&path=    one resource; content only when editable
 PUT  /api/resources/file                     save a resource (text, existing file only)
-GET  /api/feature/source?feature=radar/database.feature
+GET  /api/feature/source?feature=radar/database.rfreature
 POST /api/feature/source
 PUT  /api/feature/source
-DELETE /api/feature/source?feature=radar/database.feature
-POST /api/feature/run?feature=radar/database.feature
+DELETE /api/feature/source?feature=radar/database.rfreature
+POST /api/feature/run?feature=radar/database.rfreature
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
@@ -54,7 +54,7 @@ paths outside that root, and marks images, audio, other binaries and files above
 
 ## Feature parsing
 
-English keywords only — radar feature language, close to human language:
+English keywords only — Radar Feature Language (RFL), close to human language:
 
 ```text
 Feature / Scenario / Given / When / Then / And / But
@@ -70,7 +70,7 @@ quoted connection paths/resources/values over long one-line paths.
 Feature files live in:
 
 ```text
-projects/radar-project/tests/features/<area>/*.feature
+projects/radar-project/tests/features/<area>/*.rfreature
 ```
 Place an `Aliases:` block after the `Feature:` line and description:
 
@@ -100,9 +100,9 @@ name: radar-all-functionalities-testing
 displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, GraphQL and HTTP grounds.
 features:
-  - feature: radar/database.feature
+  - feature: radar/database.rfreature
     ecosystem: radar-database
-  - feature: radar/graphq.feature
+  - feature: radar/graphq.rfreature
     ecosystem: radar-graphql
 ```
 
@@ -133,7 +133,7 @@ plus the overall plan status.
 
 The published definitions are:
 
-- `documentation/standard/radar_language.md` — radar feature language;
+- `documentation/standard/radar_language.md` — Radar Feature Language (RFL);
 - `documentation/standard/radar_plan.md` — the plan format.
 
 ## Step architecture
@@ -291,9 +291,9 @@ There are no global DB/Kafka properties in radar `application.yml`.
 
 ```text
 Features:
-  projects/radar-project/tests/features/radar/database.feature
-  projects/radar-project/tests/features/radar/graphq.feature
-  projects/radar-project/tests/features/radar/http.feature
+  projects/radar-project/tests/features/radar/database.rfreature
+  projects/radar-project/tests/features/radar/graphq.rfreature
+  projects/radar-project/tests/features/radar/http.rfreature
 
 Database resources: projects/radar-project/tests/resources/radar/db/
 GraphQL resources:  projects/radar-project/tests/resources/radar/graphql/

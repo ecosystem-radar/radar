@@ -40,7 +40,7 @@ environment, with its own services, data and checks.*
   implementation plan); the ecosystems and scenarios are designed to run there unchanged.
 - **Simple to define.** One JSON ecosystem plus resource files. The UI offers autocompletion, and the
   built-in AI assistant can draft ecosystems and scenarios with you.
-- **Readable checks.** radar feature language — close to human language — with a reusable step library
+- **Readable checks.** Radar Feature Language (RFL) — close to human language — used in `.rfreature` files, with a reusable step library
   and assertions for HTTP, GraphQL, SQL, Kafka, JSON and XML.
 
 ![A ground: services in their own isolated network, with a scenario asserting every hop](docs/ground-flow.png)
@@ -93,8 +93,8 @@ my-project/
 │       └── resources/              # required — any folders; files used by the ecosystem (may be empty)
 │           └── http/hello.json
 ├── tests/                          # required — scenarios and their data
-│   ├── features/                   # required — any folders; *.feature files (may be empty)
-│   │   └── example/hello.feature
+│   ├── features/                   # required — any folders; *.rfreature files (may be empty)
+│   │   └── example/hello.rfreature
 │   ├── plans/                      # required — any folders; *.yaml files (may be empty)
 │   │   └── example/example.yaml
 │   └── resources/                  # required — any folders; files used by steps (may be empty)
@@ -108,15 +108,15 @@ my-project/
 | --- | --- |
 | `ecosystems/<name>/<name>.json` | nothing — the folder and file names must match |
 | `ecosystems/<name>/resources/` | any folders and files, e.g. `http/hello.json`, `config/app.yaml` |
-| `tests/features/` | any folders; each feature is one `.feature` file with any name, e.g. `payments/checkout.feature` |
+| `tests/features/` | any folders; each feature is one `.rfreature` file with any name, e.g. `payments/checkout.rfreature` |
 | `tests/plans/` | any folders; each plan is one `.yaml` file with any name, e.g. `payments/checkout.yaml` |
 | `tests/resources/` | any folders and files referenced by steps, e.g. `payments/http/create.json` |
 
 You cannot rename the fixed folders (`ecosystems`, `tests`, `features`, `plans`, `resources`) or break
 the `<name>/<name>.json` pairing. Everything below them is yours: split by domain, service or team.
 
-Feature and plan names are free: `tests/features/payments/checkout.feature` and
-`tests/features/users/profile.feature` are both valid — only the fixed folder, the extension and the
+Feature and plan names are free: `tests/features/payments/checkout.rfreature` and
+`tests/features/users/profile.rfreature` are both valid — only the fixed folder, the extension and the
 relative reference in a plan matter.
 
 References are relative to those roots: ecosystem `calls`/`mounts` to the ecosystem's `resources/`, a
@@ -159,8 +159,8 @@ version is a separate unit implementation:
 
 ## Feature
 
-A feature is a `.feature` file under `tests/features/` — any folder, any file name. For example
-`tests/features/example/hello.feature`.
+A feature is a `.rfreature` file under `tests/features/` — any folder, any file name. For example
+`tests/features/example/hello.rfreature`.
 
 A feature contains one or more **scenarios**; a scenario is a sequence of **steps** (`Given`, `When`,
 `Then`, `And`, `But`). Each step comes from the step library and receives its inputs as quoted
@@ -169,7 +169,7 @@ license header — imports pin the step version, so existing features keep worki
 version is added. radar's shipped steps use `radar.core.<family>.<step>@1.0.0`; the language places
 no restriction on package names, so your own steps can use a package such as `example.component`.
 
-The language is called **radar feature language**. Its definition is published in
+The language is called **Radar Feature Language (RFL)** and is used in `.rfreature` files. Its definition is published in
 [documentation/standard/radar_language.md](documentation/standard/radar_language.md) — covering
 imports, aliases, background, scenarios, steps and step matching.
 
@@ -207,7 +207,7 @@ name: example-project
 displayName: Example REST project plan
 description: Starts the example REST ground and verifies the hello world endpoint.
 features:
-  - feature: example/hello.feature
+  - feature: example/hello.rfreature
     ecosystem: example
 ```
 

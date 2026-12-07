@@ -23,7 +23,7 @@ A minimal radar project with a REST ecosystem and a plan.
 ```text
 ecosystems/example/example.json
 ecosystems/example/resources/http/hello.json
-tests/features/example/hello.feature
+tests/features/example/hello.rfreature
 tests/plans/example/example.yaml
 tests/resources/example/http/hello-parameters.json
 ```

@@ -381,7 +381,7 @@ public class GitProjectService {
                 "README.md",
                 "ecosystems/example/example.json",
                 "ecosystems/example/resources/http/hello.json",
-                "tests/features/example/hello.feature",
+                "tests/features/example/hello.rfreature",
                 "tests/plans/example/example.yaml",
                 "tests/resources/example/http/hello-parameters.json")) {
             Path destination = radar.resolve(relative);

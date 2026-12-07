@@ -56,7 +56,7 @@ Planned first public release; the date is still open.
   draft editing) and keeps a separate Run button. Topbar back actions were
   reduced to a compact Back button. The built-in `radar-project` is now a regular database
   record in a system organization.
-- Published the radar feature language and plan specifications in
+- Published the Radar Feature Language (RFL) and plan specifications in
   `documentation/standard/`, linked from the README.
 - The radar platform: a Spring Boot control plane (radar-central, ecosystem,
   execution-orchestrator, docker-compose-local-runner, radar) behind nginx,
@@ -66,7 +66,7 @@ Planned first public release; the date is still open.
   images.
 - Mocked services driven by resource files, so request matching and responses
   are defined in JSON.
-- The radar feature language: readable scenarios with a reusable step library,
+- The Radar Feature Language (RFL): readable scenarios with a reusable step library,
   JSON/XML/SQL/Kafka assertions, aliases and plans.
 - The web control room: grounds, projects, ecosystems, units, features, plans,
   steps library, AI console and settings. The AI console asks for a provider
@@ -100,6 +100,8 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Radar Feature Language files now use the `.rfreature` extension; the standard,
+  README, plans, templates, API paths, UI links, tests and examples were updated.
 - Renamed the control-plane module and Compose service from `core-facade`
   to `radar-central` / `radar_central`; the REST API, schema ownership and
   host port stay the same.
@@ -135,7 +137,7 @@ Planned first public release; the date is still open.
 
 - Step names now consistently start with their family prefix (`json-...`, `body-...`,
   `redis-...`), and shared step helpers live under `facility/<family>/`.
-- Named the language radar feature language (specification in progress) and rewrote
+- Named the language Radar Feature Language (RFL) (specification in progress) and rewrote
   the README around the product story — E2E scenarios, isolated grounds, quick start,
   project workflow — with a control-room screenshot, a ground diagram and an
   illustrated feature example.

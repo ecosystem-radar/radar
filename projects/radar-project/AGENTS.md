@@ -32,9 +32,9 @@ projects/radar-project/
 └── tests/
     ├── features/
     │   └── radar/
-    │       ├── database.feature
-    │       ├── graphq.feature
-    │       └── http.feature
+    │       ├── database.rfreature
+    │       ├── graphq.rfreature
+    │       └── http.rfreature
     ├── plans/
     │   └── radar/radar-full-testing.yaml
     └── resources/
@@ -84,7 +84,7 @@ browser unit for browser-rendering checks.
 
 ## Feature tests
 
-- English only (radar feature language); keep physical step lines ≤120 characters and split long
+- English only (Radar Feature Language (RFL)); keep physical step lines ≤120 characters and split long
   steps across deeper-indented continuation lines.
 - Every step used must be imported after the license header, before `Feature:`, with a
   mandatory version (for example `import radar.core.http.get@1.0.0`); only one
@@ -100,7 +100,7 @@ browser unit for browser-rendering checks.
 - The self-testing feature inserts a row and reads it back:
 
 ```text
-tests/features/radar/database.feature
+tests/features/radar/database.rfreature
 ```
 
 ## Ground generation
@@ -122,8 +122,8 @@ files here.
 
 ## Kafka and JSON/XML assertions
 
-`tests/features/radar/kafka.feature` uses the `radar-kafka` ground and the
+`tests/features/radar/kafka.rfreature` uses the `radar-kafka` ground and the
 `radar/kafka/message.json` resource. JSON and XML assertion steps live in the
-`json` and `xml` scan-step groups; `assertions.feature` exercises both with
+`json` and `xml` scan-step groups; `assertions.rfreature` exercises both with
 fixture resources, and the GraphQL feature uses the general JSON assertions over
 its response body.

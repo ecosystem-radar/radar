@@ -199,7 +199,7 @@ Scenario: Hello endpoint
             <pre class="faq-code">radar project init
 radar project attach .
 radar ecosystem start example
-radar feature run example/hello.feature
+radar feature run example/hello.rfreature
 radar plan start example/example.yaml</pre>
             <p>Then walk through the files in <a href="#ecosystem">1. Ecosystem anatomy</a>.</p>
           </article>
@@ -333,14 +333,14 @@ radar ecosystem status my-http</pre>
             <pre class="faq-tree-view">projects/radar-project/tests/
 ├── features/
 │   └── my/
-│       └── hello.feature
+│       └── hello.rfreature
 └── resources/
     └── my/
         └── http/
             └── hello-parameters.json</pre>
 
             <h3>The feature</h3>
-            <p><code>tests/features/my/hello.feature</code></p>
+            <p><code>tests/features/my/hello.rfreature</code></p>
             <pre class="faq-code">import radar.core.http.get@1.0.0
 import radar.core.http.status@1.0.0
 import radar.core.json.path-equals@1.0.0
@@ -372,7 +372,7 @@ Feature: My first REST service
 
             <h3>Run it</h3>
             <pre class="faq-code">radar feature ls
-radar feature run my/hello.feature</pre>
+radar feature run my/hello.rfreature</pre>
             <p>Feature paths are relative to <code>tests/features/</code>; use the path shown by
               <code>feature ls</code>. The command prints the overall status and each scenario with its
               duration.</p>
@@ -391,7 +391,7 @@ radar feature run my/hello.feature</pre>
 displayName: My first plan
 description: Start the example REST ground and verify the hello endpoint.
 features:
-  - feature: my/hello.feature
+  - feature: my/hello.rfreature
     ecosystem: my-http</pre>
 
             <table class="faq-table">
@@ -472,7 +472,7 @@ radar plan status &lt;run-id&gt;</pre>
           <article class="faq-page" id="feature-language" data-title="Radar feature language">
             <div class="faq-page-kicker">Language</div>
             <h2>Radar feature language</h2>
-            <p>Features are written in radar feature language — close to human language. Keywords are
+            <p>Features are written in Radar Feature Language (RFL) — close to human language. Keywords are
               English, every step is imported by version from the Steps library, and every input is a quoted
               resource, so a feature stays readable by a person and deterministic for the runner.</p>
 

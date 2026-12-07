@@ -16,19 +16,19 @@ name: radar-all-functionalities-testing
 displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, GraphQL, HTTP, Kafka, Redis, MongoDB and Chromium grounds, including general JSON and XML assertions.
 features:
-  - feature: radar/database.feature
+  - feature: radar/database.rfreature
     ecosystem: radar-database
-  - feature: radar/graphq.feature
+  - feature: radar/graphq.rfreature
     ecosystem: radar-graphql
-  - feature: radar/http.feature
+  - feature: radar/http.rfreature
     ecosystem: radar-http
-  - feature: radar/kafka.feature
+  - feature: radar/kafka.rfreature
     ecosystem: radar-kafka
-  - feature: radar/redis.feature
+  - feature: radar/redis.rfreature
     ecosystem: radar-redis
-  - feature: radar/mongodb.feature
+  - feature: radar/mongodb.rfreature
     ecosystem: radar-mongodb
-  - feature: radar/chromium.feature
+  - feature: radar/chromium.rfreature
     ecosystem: radar-chromium
-  - feature: radar/assertions.feature
+  - feature: radar/assertions.rfreature
     ecosystem: radar-database
