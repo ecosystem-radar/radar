@@ -27,12 +27,18 @@ Planned first public release; the date is still open.
 ### Added
 - Projects now have named, server-side drafts: a draft is a physical copy of
   the project folder, every user can see, rename and delete it, and applying it
-  reconciles the draft files back into the project. Changed, added and deleted
+  reconciles the draft files back into the project. A created draft opens
+  immediately; the open draft is marked with an eye icon, renamed with a pencil
+  beside its name, and removed with a cross icon right after the pencil. Clicking
+  the open-draft eye shows an Exit draft action. Physical draft folder names are
+  no longer shown. While a draft is open, Features, Ecosystems and Plans
+  each expose a compact + action; section counts are not shown. Changed, added and deleted
   files are marked in the feature, ecosystem and plan lists; the apply dialog
-  lists every changed file, including resources. Project items can be opened
+  lists every changed file, including resources, and Create MR is shown only for
+  the open draft. Project items can be opened
   read-only without a draft, Save is disabled with an “open a draft first”
   tooltip, editors return to the project workspace, and plans can be run directly
-  from the project page. A plan row opens the editor on click (read-only or
+  from the project page with a green play button. A plan row opens the editor on click (read-only or
   draft editing) and keeps a separate Run button. Topbar back actions were
   reduced to a compact Back button. The built-in `radar-project` is now a regular database
   record in a system organization.
@@ -78,7 +84,8 @@ Planned first public release; the date is still open.
   Ecosystems or Features tabs. Clicking anywhere on a project row opens its
   project workspace; Plans are listed before Features. The plan editor no longer
   shows the resource-files panel.
-- The Ground tab is now the Control panel with a radar icon; its active subtab
+- Projects uses the Bootstrap `boxes` icon in the navigation and on project rows. The Ground tab is
+  now the Control panel with a radar icon; its active subtab
   is called Monitoring. The Eco units library navigation label is now Units
   library, and Steps library uses a test-step icon. Removed the standalone
   Features, Ecosystems and Scan plans pages; the project workspace and Control

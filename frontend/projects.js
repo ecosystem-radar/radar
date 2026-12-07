@@ -45,7 +45,7 @@
     }
     $('projectsList').innerHTML = projects.map((project) => `
       <article class="project-row is-openable" data-project-id="${escapeHtml(project.projectId || project.name)}" tabindex="0" role="link">
-        <div class="project-main"><div class="project-icon"><svg class="icon"><use href="#i-grid"/></svg></div><div><strong><a class="project-link" href="/project.html?project=${encodeURIComponent(project.projectId || project.name)}">${escapeHtml(project.projectId || project.name)}</a></strong><small>${escapeHtml(project.builtIn ? 'built-in' : project.integrationType === 'local_simlink' ? 'attached · draft mode' : project.integrationType || 'not configured')}</small></div></div>
+        <div class="project-main"><div class="project-icon"><svg class="icon"><use href="#i-boxes"/></svg></div><div><strong><a class="project-link" href="/project.html?project=${encodeURIComponent(project.projectId || project.name)}">${escapeHtml(project.projectId || project.name)}</a></strong><small>${escapeHtml(project.builtIn ? 'built-in' : project.integrationType === 'local_simlink' ? 'attached · draft mode' : project.integrationType || 'not configured')}</small></div></div>
         <div class="project-stats"><span><b>${project.ecosystems ?? 0}</b> ecosystems</span><span><b>${project.plans ?? 0}</b> plans</span><span><b>${project.features ?? 0}</b> features</span></div>
         ${project.builtIn ? '<span class="project-builtin">built-in</span>' : `<button class="project-delete" type="button" data-project="${project.id}" data-name="${escapeHtml(project.name)}" title="Remove project"><svg class="icon"><use href="#i-minus"/></svg></button>`}
       </article>`).join('');

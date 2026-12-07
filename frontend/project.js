@@ -38,6 +38,9 @@
     expandedPlanScenarios: new Set(),
     seenPlanRuns: new Set(),
     planPollTimer: null,
+    createKind: null,
+    pointerX: 0,
+    pointerY: 0,
   };
   const $ = (id) => document.getElementById(id);
 
@@ -135,13 +138,14 @@
     $('projectName').textContent = name;
     $('projectCrumb').textContent = name;
     $('projectPath').textContent = state.selected
-      ? `Draft: ${state.selected.name} · ${state.selected.folder}`
+      ? `Draft: ${state.selected.name}`
       : state.project?.folderPath || projectName;
     $('projectType').textContent = state.selected ? 'draft copy' : projectKind(state.project);
     document.title = `Radar · ${name}`;
   }
 
   function renderDrafts() {
+    renderCreateButtons();
     const selected = state.selected;
     $('draftCount').textContent = `${state.drafts.length} draft${state.drafts.length === 1 ? '' : 's'}`;
     $('newDraft').disabled = !projectId();
@@ -156,23 +160,34 @@
       return;
     }
 
-    $('draftFiles').innerHTML = state.drafts.map((draft) => `
-      <div class="project-draft-file ${selected?.id === draft.id ? 'is-selected' : ''}" data-id="${escapeHtml(draft.id)}">
-        <span class="project-draft-kind">DRAFT</span>
+    $('draftFiles').innerHTML = state.drafts.map((draft) => {
+      const open = selected?.id === draft.id;
+      return `
+      <div class="project-draft-file ${open ? 'is-selected' : ''}" data-id="${escapeHtml(draft.id)}">
+        <span class="draft-open-slot">${open ? `<button class="draft-open-btn" type="button" data-action="open-menu" data-id="${escapeHtml(draft.id)}" title="Open draft" aria-label="Open draft" aria-haspopup="menu"><svg class="icon draft-open-icon"><use href="#i-eye"/></svg></button>` : ''}</span>
         <div class="project-draft-copy">
-          <strong>${escapeHtml(draft.name)}</strong>
-          <code>${escapeHtml(draft.folder)}</code>
+          <div class="draft-name-line">
+            <strong>${escapeHtml(draft.name)}</strong>
+            <button class="draft-icon-btn" type="button" data-action="rename" data-id="${escapeHtml(draft.id)}" title="Rename draft" aria-label="Rename draft"><svg class="icon"><use href="#i-pencil"/></svg></button>
+            <button class="draft-icon-btn draft-remove-btn" type="button" data-action="delete" data-id="${escapeHtml(draft.id)}" title="Remove draft" aria-label="Remove draft"><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
         </div>
         <div class="project-draft-row-actions">
-          <button class="btn btn-ghost" type="button" data-action="open" data-id="${escapeHtml(draft.id)}">Open</button>
-          <button class="btn btn-ghost" type="button" data-action="rename" data-id="${escapeHtml(draft.id)}">Rename</button>
-          <button class="btn btn-ghost" type="button" data-action="delete" data-id="${escapeHtml(draft.id)}">Delete</button>
-          <button class="btn btn-primary" type="button" data-action="apply" data-id="${escapeHtml(draft.id)}">Create MR</button>
+          ${open ? '' : `<button class="btn btn-ghost" type="button" data-action="open" data-id="${escapeHtml(draft.id)}">Open</button>`}
+          ${open ? `<button class="btn btn-primary" type="button" data-action="apply" data-id="${escapeHtml(draft.id)}">Create MR</button>` : ''}
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
 
     $('draftFiles').querySelectorAll('[data-action]').forEach((button) => {
+      if (button.dataset.action === 'open-menu') return;
       button.addEventListener('click', () => handleDraftAction(button.dataset.action, button.dataset.id));
+    });
+    $('draftFiles').querySelectorAll('[data-action="open-menu"]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openDraftMenu(button, event);
+      });
     });
   }
 
@@ -229,7 +244,6 @@
 
   function renderFeatures() {
     const entries = featureEntries();
-    $('featureCount').textContent = String(entries.length);
     $('projectFeatures').innerHTML = entries.length
       ? entries.map((entry) => {
           const change = changeFor('feature', `tests/features/${entry.rel}`);
@@ -244,7 +258,6 @@
 
   function renderEcosystems() {
     const entries = ecosystemEntries();
-    $('ecosystemCount').textContent = String(entries.length);
     $('projectEcosystems').innerHTML = entries.length
       ? entries.map((ecosystem) => {
           const status = ecosystemChange(ecosystem.name);
@@ -347,7 +360,6 @@
 
   function renderPlans() {
     const entries = planEntries();
-    $('planCount').textContent = String(entries.length);
     $('projectPlans').innerHTML = entries.length
       ? entries.map((entry) => {
           const change = changeFor('plan', `tests/plans/${entry.rel}`);
@@ -359,7 +371,7 @@
           const body = `<span class="project-badge">plan</span><code>${escapeHtml(label)}</code>`;
           const runButton = active
             ? '<span class="project-run-active">Running</span>'
-            : `<button class="btn btn-ghost project-run-btn" type="button" data-plan-run="${escapeHtml(entry.path)}" data-plan-label="${escapeHtml(label)}">Run</button>`;
+            : `<button class="project-run-btn project-run-play" type="button" data-plan-run="${escapeHtml(entry.path)}" data-plan-label="${escapeHtml(label)}" title="Run plan" aria-label="Run plan"><svg class="icon"><use href="#i-play"/></svg></button>`;
           const attrs = active
             ? ` data-plan-expand="${escapeHtml(run.id)}" role="link" tabindex="0"`
             : (link ? ` data-plan-open="${escapeHtml(link)}" role="link" tabindex="0"` : '');
@@ -449,6 +461,110 @@
       setRunStatus(`Running “${label}” · expand the plan row for progress.`, 'is-running');
     } catch (error) {
       setRunStatus(`Could not run plan: ${error.message}`, 'is-failed');
+    }
+  }
+
+  function openDraftMenu(button, event) {
+    const menu = $('draftContextMenu');
+    if (!menu) return;
+    if (!menu.hidden) {
+      menu.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    menu.hidden = false;
+    const rect = button.getBoundingClientRect();
+    const x = event && event.clientX !== 0 ? event.clientX : (state.pointerX || rect.left);
+    const y = event && event.clientY !== 0 ? event.clientY : (state.pointerY || rect.top);
+    // The app shell is scaled with CSS zoom; fixed coordinates are multiplied by it.
+    const zoom = Number.parseFloat(getComputedStyle(document.body).zoom) || 1;
+    const menuWidth = menu.offsetWidth * zoom;
+    const menuHeight = menu.offsetHeight * zoom;
+    const left = Math.max(8, Math.min(x, window.innerWidth - menuWidth - 8)) / zoom;
+    const top = Math.max(8, Math.min(y, window.innerHeight - menuHeight - 8)) / zoom;
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+    menu.style.right = 'auto';
+    menu.style.bottom = 'auto';
+    button.setAttribute('aria-expanded', 'true');
+  }
+
+  function renderCreateButtons() {
+    const visible = Boolean(state.selected);
+    ['createFeature', 'createEcosystem', 'createPlan'].forEach((id) => {
+      const button = $(id);
+      if (button) button.hidden = !visible;
+    });
+  }
+
+  function openCreateDialog(kind) {
+    if (!state.selected) return;
+    state.createKind = kind;
+    const config = {
+      feature: { title: 'Create feature', copy: 'Create a new feature file inside the selected draft.', placeholder: 'my-feature', value: 'new-feature' },
+      ecosystem: { title: 'Create ecosystem', copy: 'Create a new ecosystem inside the selected draft.', placeholder: 'my-ecosystem', value: 'new-ecosystem' },
+      plan: { title: 'Create plan', copy: 'Create a new plan file inside the selected draft.', placeholder: 'my-plan', value: 'new-plan' },
+    }[kind];
+    $('createItemEyebrow').textContent = 'DRAFT / CREATE';
+    $('createItemTitle').textContent = config.title;
+    $('createItemCopy').textContent = config.copy;
+    $('createItemName').placeholder = config.placeholder;
+    $('createItemName').value = config.value;
+    $('createItemError').hidden = true;
+    $('createItemDialog').showModal();
+  }
+
+  function slugify(value) {
+    return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  async function saveCreateItem() {
+    if (!state.selected || !state.createKind) return;
+    const rawName = $('createItemName').value.trim();
+    const slug = slugify(rawName);
+    if (!slug) {
+      $('createItemError').hidden = false;
+      $('createItemError').textContent = 'Name is required.';
+      return;
+    }
+    const displayName = rawName || slug;
+    const workspace = state.selected.folder;
+    const button = $('createItemSave');
+    button.disabled = true;
+    $('createItemError').hidden = true;
+    try {
+      if (state.createKind === 'feature') {
+        const featurePath = `${workspace}/${slug}.feature`;
+        const content = `Feature: ${displayName}\n\n  ${displayName} feature.\n`;
+        await api('/tests-api/api/feature/source', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ feature: featurePath, content }),
+        });
+        window.location.href = `/feature-edit.html?feature=${encodeURIComponent(featurePath)}&project=${encodeURIComponent(projectName)}&draft=${encodeURIComponent(state.selected.id)}`;
+      } else if (state.createKind === 'plan') {
+        const planPath = `${workspace}/${slug}.yaml`;
+        const content = `name: ${slug}\ndisplayName: ${displayName}\ndescription: New plan\nfeatures: []\n`;
+        await api('/tests-api/api/feature/plan/source', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan: planPath, content }),
+        });
+        window.location.href = `/plan-edit.html?plan=${encodeURIComponent(planPath)}&project=${encodeURIComponent(projectName)}&draft=${encodeURIComponent(state.selected.id)}`;
+      } else {
+        const content = JSON.stringify({ name: slug }, null, 2) + '\n';
+        await api('/launcher-api/api/ecosystems/source', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId: workspace, name: slug, content }),
+        });
+        window.location.href = `/ecosystem-edit.html?ecosystem=${encodeURIComponent(slug)}&workspace=${encodeURIComponent(workspace)}&project=${encodeURIComponent(projectName)}&draft=${encodeURIComponent(state.selected.id)}`;
+      }
+    } catch (error) {
+      $('createItemError').hidden = false;
+      $('createItemError').textContent = `Could not create ${state.createKind}: ${error.message}`;
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -622,6 +738,35 @@
     }
   }
 
+  $('createFeature').addEventListener('click', () => openCreateDialog('feature'));
+  $('createEcosystem').addEventListener('click', () => openCreateDialog('ecosystem'));
+  $('createPlan').addEventListener('click', () => openCreateDialog('plan'));
+  $('createItemClose').addEventListener('click', () => $('createItemDialog').close());
+  $('createItemCancel').addEventListener('click', () => $('createItemDialog').close());
+  $('createItemSave').addEventListener('click', saveCreateItem);
+  $('createItemDialog').addEventListener('click', (event) => {
+    if (event.target === $('createItemDialog')) $('createItemDialog').close();
+  });
+  document.addEventListener('pointermove', (event) => {
+    state.pointerX = event.clientX;
+    state.pointerY = event.clientY;
+  }, { passive: true });
+  $('exitDraftBtn').addEventListener('click', () => {
+    window.location.href = `/project.html?project=${encodeURIComponent(projectName)}`;
+  });
+  document.addEventListener('click', (event) => {
+    const menu = $('draftContextMenu');
+    if (!menu || menu.hidden) return;
+    if (!event.target.closest('.draft-context-menu') && !event.target.closest('[data-action="open-menu"]')) {
+      menu.hidden = true;
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      const menu = $('draftContextMenu');
+      if (menu) menu.hidden = true;
+    }
+  });
   $('newDraft').addEventListener('click', () => openNameDialog('create'));
   $('draftNameClose').addEventListener('click', () => $('draftNameDialog').close());
   $('draftNameCancel').addEventListener('click', () => $('draftNameDialog').close());

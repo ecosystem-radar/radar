@@ -23,7 +23,7 @@
   <title>Radar · Project</title>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
-  <link rel="stylesheet" href="/project.css?v=20261206-drafts11">
+  <link rel="stylesheet" href="/project.css?v=20261206-drafts25">
   <link rel="stylesheet" href="/control-panel.css?v=20261206-control13">
   <link rel="stylesheet" href="/draft.css?v=20261206-drafts7">
 </head>
@@ -42,8 +42,11 @@
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 5l4 4"/></symbol>
         <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12l6.3-6.3"/><path d="M12 3a9 9 0 0 1 9 9"/></symbol>
         <symbol id="i-test-step" viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6 7.2l4.3 3.3M13.7 13.2l4.3 3.3"/></symbol>
+        <symbol id="i-boxes" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M7.752.066a.5.5 0 0 1 .496 0l3.75 2.143a.5.5 0 0 1 .252.434v3.995l3.498 2A.5.5 0 0 1 16 9.07v4.286a.5.5 0 0 1-.252.434l-3.75 2.143a.5.5 0 0 1-.496 0l-3.502-2-3.502 2.001a.5.5 0 0 1-.496 0l-3.75-2.143A.5.5 0 0 1 0 13.357V9.071a.5.5 0 0 1 .252-.434L3.75 6.638V2.643a.5.5 0 0 1 .252-.434zM4.25 7.504 1.508 9.071l2.742 1.567 2.742-1.567zM7.5 9.933l-2.75 1.571v3.134l2.75-1.571zm1 3.134 2.75 1.571v-3.134L8.5 9.933zm.508-3.996 2.742 1.567 2.742-1.567-2.742-1.567zm2.242-2.433V3.504L8.5 5.076V8.21zM7.5 8.21V5.076L4.75 3.504v3.134zM5.258 2.643 8 4.21l2.742-1.567L8 1.076zM15 9.933l-2.75 1.571v3.134L15 13.067zM3.75 14.638v-3.134L1 9.933v3.134z"/></symbol>
 </svg>
 
 <div class="app-shell">
@@ -54,7 +57,7 @@
     </a>
     <div class="nav-label">Workspace</div>
     <nav class="nav">
-      <a class="nav-item active" href="/projects.html"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span></a>
+      <a class="nav-item active" href="/projects.html"><svg class="icon"><use href="#i-boxes"/></svg><span>Projects</span></a>
       <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span></a>
       <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>
       <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-test-step"/></svg><span>Steps library</span></a>
@@ -101,16 +104,16 @@
 
       <div class="project-sections">
         <section class="panel project-section">
-          <div class="project-section-head"><div><div class="eyebrow">RUNS</div><h2>Plans</h2></div><span class="soft-pill" id="planCount">0</span></div>
+          <div class="project-section-head"><div><div class="eyebrow">RUNS</div><h2>Plans</h2></div><div class="project-section-tools"><button class="project-create-btn" type="button" id="createPlan" title="Create plan" aria-label="Create plan" hidden>+</button></div></div>
           <div id="projectPlanRun" class="project-plan-run" hidden></div>
           <div id="projectPlans" class="project-item-list"></div>
         </section>
         <section class="panel project-section">
-          <div class="project-section-head"><div><div class="eyebrow">TESTS</div><h2>Features</h2></div><span class="soft-pill" id="featureCount">0</span></div>
+          <div class="project-section-head"><div><div class="eyebrow">TESTS</div><h2>Features</h2></div><div class="project-section-tools"><button class="project-create-btn" type="button" id="createFeature" title="Create feature" aria-label="Create feature" hidden>+</button></div></div>
           <div id="projectFeatures" class="project-item-list"></div>
         </section>
         <section class="panel project-section">
-          <div class="project-section-head"><div><div class="eyebrow">UNITS</div><h2>Ecosystems</h2></div><span class="soft-pill" id="ecosystemCount">0</span></div>
+          <div class="project-section-head"><div><div class="eyebrow">UNITS</div><h2>Ecosystems</h2></div><div class="project-section-tools"><button class="project-create-btn" type="button" id="createEcosystem" title="Create ecosystem" aria-label="Create ecosystem" hidden>+</button></div></div>
           <div id="projectEcosystems" class="project-item-list"></div>
         </section>
       </div>
@@ -118,6 +121,10 @@
 
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project draft</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
   </main>
+</div>
+
+<div class="draft-context-menu" id="draftContextMenu" role="menu" hidden style="position: fixed; right: auto; bottom: auto; z-index: 90; min-width: 126px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: #101b2b; box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .9)">
+  <button class="draft-menu-item" type="button" id="exitDraftBtn" role="menuitem">Exit draft</button>
 </div>
 
 <dialog class="create-dialog" id="draftNameDialog">
@@ -153,7 +160,23 @@
   </div>
 </dialog>
 
-<script src="/project.js?v=20261206-drafts13" defer></script>
+<dialog class="create-dialog" id="createItemDialog">
+  <div class="create-dialog-body">
+    <div class="create-dialog-head">
+      <div><div class="eyebrow accent" id="createItemEyebrow">DRAFT / CREATE</div><h2 id="createItemTitle">Create</h2></div>
+      <button class="icon-button" type="button" id="createItemClose" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="draft-mr-copy" id="createItemCopy">Create a new file in the project draft.</p>
+    <div class="create-field"><label for="createItemName">Name</label><input id="createItemName" autocomplete="off" maxlength="80" placeholder="my-feature"></div>
+    <div class="create-error" id="createItemError" hidden></div>
+    <div class="create-actions">
+      <button class="btn btn-ghost" type="button" id="createItemCancel">Cancel</button>
+      <button class="btn btn-primary" type="button" id="createItemSave">Create</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/project.js?v=20261206-drafts25" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>
 </html>
