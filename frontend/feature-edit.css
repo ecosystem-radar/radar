@@ -17,7 +17,7 @@
 /* CodeMirror needs a normal CSS zoom scale for accurate cursor/input coordinates. */
 body[data-page="feature-edit"] { zoom: 1; }
 
-.rfreature-editor-page { max-width: 1320px; }
+.rfl-editor-page { max-width: 1320px; }
 .editor-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 0 2px 20px; }
 .editor-head h1 { margin: 7px 0 5px; color: #f1f6ff; font-size: clamp(28px, 3vw, 38px); line-height: 1.08; letter-spacing: -.04em; }
 .editor-head p { margin: 0; color: var(--muted-2); font-family: var(--mono); font-size: 9.5px; }
@@ -41,7 +41,7 @@ body[data-page="feature-edit"] { zoom: 1; }
 .CodeMirror-hint { max-width: 100%; overflow: hidden; color: #cfe0f4; font-family: var(--mono); font-size: 10px; line-height: 1.5; padding: 5px 9px; text-overflow: ellipsis; white-space: nowrap; }
 li.CodeMirror-hint-active { background: rgba(76, 158, 255, .2); color: #fff; }
 .editor-error { margin: 12px 16px; padding: 10px 12px; border: 1px solid rgba(255, 107, 107, .3); border-radius: 7px; color: #ffb0b0; background: rgba(255, 107, 107, .07); font-size: 10px; }
-.rfreature-edit-btn { height: 30px; font-size: 9px; }
+.rfl-edit-btn { height: 30px; font-size: 9px; }
 @media (max-width: 700px) { .editor-toolbar { align-items: flex-start; flex-direction: column; } .editor-shell .CodeMirror { height: 58vh; } }
 
 .CodeMirror-hint.alias-completion { color: #f0c674; }

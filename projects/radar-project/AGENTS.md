@@ -32,9 +32,9 @@ projects/radar-project/
 └── tests/
     ├── features/
     │   └── radar/
-    │       ├── database.rfreature
-    │       ├── graphq.rfreature
-    │       └── http.rfreature
+    │       ├── database.rfl
+    │       ├── graphq.rfl
+    │       └── http.rfl
     ├── plans/
     │   └── radar/radar-full-testing.yaml
     └── resources/
@@ -100,7 +100,7 @@ browser unit for browser-rendering checks.
 - The self-testing feature inserts a row and reads it back:
 
 ```text
-tests/features/radar/database.rfreature
+tests/features/radar/database.rfl
 ```
 
 ## Ground generation
@@ -122,8 +122,8 @@ files here.
 
 ## Kafka and JSON/XML assertions
 
-`tests/features/radar/kafka.rfreature` uses the `radar-kafka` ground and the
+`tests/features/radar/kafka.rfl` uses the `radar-kafka` ground and the
 `radar/kafka/message.json` resource. JSON and XML assertion steps live in the
-`json` and `xml` scan-step groups; `assertions.rfreature` exercises both with
+`json` and `xml` scan-step groups; `assertions.rfl` exercises both with
 fixture resources, and the GraphQL feature uses the general JSON assertions over
 its response body.

@@ -2,5 +2,5 @@ name: radar-redis-testing
 displayName: Radar redis self-testing
 description: Starts the radar-redis ground and verifies the redis prefill and steps.
 features:
-  - feature: radar/redis.rfreature
+  - feature: radar/redis.rfl
     ecosystem: radar-redis

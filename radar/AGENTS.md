@@ -36,11 +36,11 @@ GET  /api/feature/resources
 GET  /api/resources?projectId=...            resource map (path, size, kind, editable)
 GET  /api/resources/file?projectId=&path=    one resource; content only when editable
 PUT  /api/resources/file                     save a resource (text, existing file only)
-GET  /api/feature/source?feature=radar/database.rfreature
+GET  /api/feature/source?feature=radar/database.rfl
 POST /api/feature/source
 PUT  /api/feature/source
-DELETE /api/feature/source?feature=radar/database.rfreature
-POST /api/feature/run?feature=radar/database.rfreature
+DELETE /api/feature/source?feature=radar/database.rfl
+POST /api/feature/run?feature=radar/database.rfl
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
@@ -70,7 +70,7 @@ quoted connection paths/resources/values over long one-line paths.
 Feature files live in:
 
 ```text
-projects/radar-project/tests/features/<area>/*.rfreature
+projects/radar-project/tests/features/<area>/*.rfl
 ```
 Place an `Aliases:` block after the `Feature:` line and description:
 
@@ -100,9 +100,9 @@ name: radar-all-functionalities-testing
 displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, GraphQL and HTTP grounds.
 features:
-  - feature: radar/database.rfreature
+  - feature: radar/database.rfl
     ecosystem: radar-database
-  - feature: radar/graphq.rfreature
+  - feature: radar/graphq.rfl
     ecosystem: radar-graphql
 ```
 
@@ -291,9 +291,9 @@ There are no global DB/Kafka properties in radar `application.yml`.
 
 ```text
 Features:
-  projects/radar-project/tests/features/radar/database.rfreature
-  projects/radar-project/tests/features/radar/graphq.rfreature
-  projects/radar-project/tests/features/radar/http.rfreature
+  projects/radar-project/tests/features/radar/database.rfl
+  projects/radar-project/tests/features/radar/graphq.rfl
+  projects/radar-project/tests/features/radar/http.rfl
 
 Database resources: projects/radar-project/tests/resources/radar/db/
 GraphQL resources:  projects/radar-project/tests/resources/radar/graphql/

@@ -217,9 +217,9 @@ files do not require an image rebuild.
 curl -X POST http://localhost:8093/api/ecosystems/radar-selftesting/createGround
 curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
 curl http://localhost:8095/api/grounds/radar-selftesting/status
-curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/database.rfreature'
-curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/graphq.rfreature'
-curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/http.rfreature'
+curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/database.rfl'
+curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/graphq.rfl'
+curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/http.rfl'
 curl -X POST 'http://localhost:8094/api/feature/plan/run?plan=radar/radar-full-testing.yaml'
 curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 ```
@@ -277,9 +277,9 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, plus the combined `radar-selftesting`.
-- Self-testing features: `projects/radar-project/tests/features/radar/database.rfreature`,
-  `graphq.rfreature`, `http.rfreature`, `kafka.rfreature`, `redis.rfreature`,
-  `mongodb.rfreature`, and `assertions.rfreature`.
+- Self-testing features: `projects/radar-project/tests/features/radar/database.rfl`,
+  `graphq.rfl`, `http.rfl`, `kafka.rfl`, `redis.rfl`,
+  `mongodb.rfl`, and `assertions.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/radar-project/tests/plans/radar/radar-full-testing.yaml`; it switches
   SQL, GraphQL, HTTP, Kafka and Redis ecosystems per feature, followed by general

@@ -73,7 +73,7 @@ public class TestFeatureService {
         Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
         Path file = root.resolve(resolved.getRelativePath()).normalize();
         if (!file.startsWith(root) || file.equals(root)
-                || !file.getFileName().toString().endsWith(".rfreature")) {
+                || !file.getFileName().toString().endsWith(".rfl")) {
             throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
         if (!Files.isRegularFile(file)) {
@@ -182,7 +182,7 @@ public class TestFeatureService {
 
     public List<FeatureSummary> catalog() {
         List<FeatureSummary> catalog = new ArrayList<>();
-        for (ProjectPathService.ResolvedPath resolved : paths.all("features", ".rfreature")) {
+        for (ProjectPathService.ResolvedPath resolved : paths.all("features", ".rfl")) {
             String featurePath = resolved.path();
             Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
             Feature feature = parser.parse(root.resolve(resolved.getRelativePath()).normalize());
@@ -268,7 +268,7 @@ public class TestFeatureService {
         Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
         Path file = root.resolve(resolved.getRelativePath()).normalize();
         if (!file.startsWith(root) || file.equals(root)
-                || !file.getFileName().toString().endsWith(".rfreature")) {
+                || !file.getFileName().toString().endsWith(".rfl")) {
             throw new FeatureNotFoundException("invalid feature path: " + resolved.path());
         }
         if (!allowCreate && !Files.isRegularFile(file)) {
@@ -281,7 +281,7 @@ public class TestFeatureService {
     }
 
     public List<String> listFeatures() {
-        return paths.all("features", ".rfreature").stream().map(ProjectPathService.ResolvedPath::path).toList();
+        return paths.all("features", ".rfl").stream().map(ProjectPathService.ResolvedPath::path).toList();
     }
 
 

@@ -330,7 +330,7 @@ public class ProjectService {
                 project.setFolderPath(root.toString());
                 project.setEcosystems(countDirectories(root.resolve("ecosystems")));
                 project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
-                project.setFeatures(countFiles(root.resolve("tests/features"), ".rfreature"));
+                project.setFeatures(countFiles(root.resolve("tests/features"), ".rfl"));
             }
         });
         return project;

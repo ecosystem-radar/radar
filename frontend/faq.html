@@ -199,7 +199,7 @@ Scenario: Hello endpoint
             <pre class="faq-code">radar project init
 radar project attach .
 radar ecosystem start example
-radar feature run example/hello.rfreature
+radar feature run example/hello.rfl
 radar plan start example/example.yaml</pre>
             <p>Then walk through the files in <a href="#ecosystem">1. Ecosystem anatomy</a>.</p>
           </article>
@@ -333,14 +333,14 @@ radar ecosystem status my-http</pre>
             <pre class="faq-tree-view">projects/radar-project/tests/
 ├── features/
 │   └── my/
-│       └── hello.rfreature
+│       └── hello.rfl
 └── resources/
     └── my/
         └── http/
             └── hello-parameters.json</pre>
 
             <h3>The feature</h3>
-            <p><code>tests/features/my/hello.rfreature</code></p>
+            <p><code>tests/features/my/hello.rfl</code></p>
             <pre class="faq-code">import radar.core.http.get@1.0.0
 import radar.core.http.status@1.0.0
 import radar.core.json.path-equals@1.0.0
@@ -372,7 +372,7 @@ Feature: My first REST service
 
             <h3>Run it</h3>
             <pre class="faq-code">radar feature ls
-radar feature run my/hello.rfreature</pre>
+radar feature run my/hello.rfl</pre>
             <p>Feature paths are relative to <code>tests/features/</code>; use the path shown by
               <code>feature ls</code>. The command prints the overall status and each scenario with its
               duration.</p>
@@ -391,7 +391,7 @@ radar feature run my/hello.rfreature</pre>
 displayName: My first plan
 description: Start the example REST ground and verify the hello endpoint.
 features:
-  - feature: my/hello.rfreature
+  - feature: my/hello.rfl
     ecosystem: my-http</pre>
 
             <table class="faq-table">

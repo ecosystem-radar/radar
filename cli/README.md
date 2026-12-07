@@ -85,7 +85,7 @@ creates:
 ```text
 ecosystems/example/example.json
 ecosystems/example/resources/http/hello.json
-tests/features/example/hello.rfreature
+tests/features/example/hello.rfl
 tests/plans/example/example.yaml
 tests/resources/example/http/hello-parameters.json
 README.md

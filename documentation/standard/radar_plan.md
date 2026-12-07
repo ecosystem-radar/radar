@@ -11,7 +11,7 @@ does not define steps or scenarios. Those belong to
 
 A plan is an ordered list of feature entries. Each entry names:
 
-- a **feature**: an RFL `.rfreature` file in the same project;
+- a **feature**: an RFL `.rfl` file in the same project;
 - an **ecosystem**: the environment that feature runs against.
 
 A plan adds no steps, imports, aliases or resources of its own. It only composes
@@ -44,7 +44,7 @@ displayName: Radar HTTP self-testing
 description: Verifies the HTTP steps against the self-testing REST server.
 
 features:
-  - feature: radar/http.rfreature
+  - feature: radar/http.rfl
     ecosystem: radar-http
 ```
 
@@ -61,7 +61,7 @@ Feature entry fields:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `feature` | yes | Feature path relative to `tests/features`, for example `radar/http.rfreature`. |
+| `feature` | yes | Feature path relative to `tests/features`, for example `radar/http.rfl`. |
 | `ecosystem` | yes | Ecosystem name the feature runs against, for example `radar-http`. |
 
 YAML comments are allowed.
@@ -98,7 +98,7 @@ on its own, including its step imports.
 
 ```text
 plan
-  └── feature: radar/http.rfreature   → feature language: imports, scenarios, steps
+  └── feature: radar/http.rfl   → feature language: imports, scenarios, steps
       ecosystem: radar-http         → environment used for that run
 ```
 
@@ -117,9 +117,9 @@ displayName: Example REST project plan
 description: Starts the example REST environment and verifies the hello world endpoint.
 
 features:
-  - feature: example/hello.rfreature
+  - feature: example/hello.rfl
     ecosystem: example
 ```
 
-A feature referenced by this plan lives at `tests/features/example/hello.rfreature` and
+A feature referenced by this plan lives at `tests/features/example/hello.rfl` and
 is written in Radar Feature Language (RFL), including its step imports.

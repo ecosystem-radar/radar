@@ -3,8 +3,8 @@
 Status: published standard, version 1.0.
 
 This document defines **Radar Feature Language (RFL)**: the syntax and semantics of
-`.rfreature` files, how steps are imported and matched, and how a feature is executed.
-RFL is the language used in `.rfreature` files.
+`.rfl` files, how steps are imported and matched, and how a feature is executed.
+RFL is the language used in `.rfl` files.
 It is the reference for writing features, step definitions and tooling.
 
 Radar Feature Language (RFL) is defined by this document. It uses familiar keywords, but
@@ -35,11 +35,11 @@ Ecosystems and resources are separate formats too.
 Feature files live under a project's test tree:
 
 ```text
-<project>/tests/features/**/*.rfreature
+<project>/tests/features/**/*.rfl
 ```
 
 Any folder and file name is allowed. Feature paths are relative to `tests/features`
-and are used by plans and the API (for example `radar/http.rfreature`).
+and are used by plans and the API (for example `radar/http.rfl`).
 
 Step resources are relative to the project's resource root:
 

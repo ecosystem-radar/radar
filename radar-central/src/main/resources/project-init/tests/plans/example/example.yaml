@@ -16,5 +16,5 @@ name: example-project
 displayName: Example REST project plan
 description: Starts the example REST ground and verifies the hello world endpoint.
 features:
-  - feature: example/hello.rfreature
+  - feature: example/hello.rfl
     ecosystem: example

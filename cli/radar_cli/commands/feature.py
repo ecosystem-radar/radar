@@ -30,9 +30,9 @@ def ls(_args):
 
 
 def run(args):
-    target = url(config.TESTS_URL, "/api/feature/run?feature=" + urllib.parse.quote(args.rfreature))
+    target = url(config.TESTS_URL, "/api/feature/run?feature=" + urllib.parse.quote(args.rfl))
     result = CLIENT.request("POST", target, timeout=1800)
-    print(f"Feature: {result.get('feature', args.rfreature)}")
+    print(f"Feature: {result.get('feature', args.rfl)}")
     print(f"Status:  {result.get('status', 'unknown')} ({result.get('durationMs', 0)} ms)")
     scenarios = result.get("scenarios") or []
     if scenarios:

@@ -100,7 +100,7 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
-- Radar Feature Language files now use the `.rfreature` extension; the standard,
+- Radar Feature Language files now use the `.rfl` extension; the standard,
   README, plans, templates, API paths, UI links, tests and examples were updated.
 - Renamed the control-plane module and Compose service from `core-facade`
   to `radar-central` / `radar_central`; the REST API, schema ownership and
