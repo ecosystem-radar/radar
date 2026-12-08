@@ -17,6 +17,7 @@
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.jar.JarEntry
+import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
 
 plugins {
@@ -34,6 +35,11 @@ java {
 
 repositories { mavenCentral() }
 
+val unitRuntime by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.core:jackson-databind")
@@ -43,6 +49,10 @@ dependencies {
     implementation("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
     annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
+
+    // Unit extension runtime: no Spring. These are unpacked into every unit jar.
+    unitRuntime("com.fasterxml.jackson.core:jackson-databind:2.19.0")
+    unitRuntime("org.yaml:snakeyaml:2.4")
 }
 
 tasks.test { enabled = false }
@@ -112,12 +122,28 @@ val packageUnitExtensions by tasks.registering {
         unitExtensions.forEach { unit ->
             val jar = output.resolve("${unit.name}-docker-${versionSuffix(unit.version)}.jar")
             JarOutputStream(Files.newOutputStream(jar.toPath())).use { stream ->
-                fun add(path: Path, entryName: String) {
-                    val entry = JarEntry(entryName.replace('\\', '/'))
+                val added = mutableSetOf<String>()
+                fun addBytes(entryName: String, bytes: ByteArray) {
+                    val normalized = entryName.replace('\\', '/')
+                    if (normalized.startsWith("META-INF/") || normalized == "module-info.class"
+                            || normalized.endsWith("/module-info.class") || !added.add(normalized)) return
+                    val entry = JarEntry(normalized)
                     entry.time = 0
                     stream.putNextEntry(entry)
-                    Files.copy(path, stream as java.io.OutputStream)
+                    stream.write(bytes)
                     stream.closeEntry()
+                }
+                fun add(path: Path, entryName: String) {
+                    addBytes(entryName, Files.readAllBytes(path))
+                }
+
+                // Runtime libraries required by unit classes, without Spring.
+                unitRuntime.resolve().forEach { dependency ->
+                    JarFile(dependency).use { library ->
+                        library.entries().asSequence()
+                            .filter { !it.isDirectory && !it.name.startsWith("META-INF/") }
+                            .forEach { entry -> addBytes(entry.name, library.getInputStream(entry).readAllBytes()) }
+                    }
                 }
 
                 val classRoot = classes.resolve(unit.javaPackage.replace('.', '/'))

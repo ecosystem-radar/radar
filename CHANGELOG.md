@@ -29,8 +29,9 @@ Planned first public release; the date is still open.
   extension jars and JSON catalogs under `/extensions`; catalog entries use
   `groundType` for the ground family. Each unit is packaged as
   a self-contained jar with its renderer classes, `description.yaml`, Dockerfile,
-  resources and `META-INF/unit.json`; the steps catalog lists every available
-  radar step. A Gradle build script regenerates all jars and catalogs.
+  required resources, bundled Jackson/SnakeYAML runtime libraries and
+  `META-INF/unit.json` (Spring and shared radar APIs stay in the runner); the
+  steps catalog lists every available radar step. A Gradle build script regenerates all jars and catalogs.
 - Organizations can own more than one project; the previous one-project limit
   and its database uniqueness constraint are removed.
 - Git projects can be checked out from the project dialog. Radar reads
