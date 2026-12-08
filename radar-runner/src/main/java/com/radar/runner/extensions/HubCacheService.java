@@ -1,0 +1,143 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.radar.runner.extensions;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.radar.runner.home.RunnerConfig;
+import com.radar.runner.home.RunnerHome;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/** Mirrors radar-hub catalogs and jars into the runner's local cache. */
+@Service
+@RequiredArgsConstructor
+public class HubCacheService {
+
+    private static final Logger log = LoggerFactory.getLogger(HubCacheService.class);
+    private static final Duration TIMEOUT = Duration.ofSeconds(60);
+
+    private final RunnerHome home;
+    private final ObjectMapper json;
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+
+    public synchronized CacheResult sync() {
+        RunnerConfig config = home.getConfig();
+        if (config == null) config = home.initialize();
+        Path root = config.getCacheDirectory();
+        try {
+            int unitFiles = syncCatalog(config.getHubUrl(), "units", root.resolve("units"));
+            int stepFiles = syncCatalog(config.getHubUrl(), "steps", root.resolve("steps"));
+            long bytes = size(root);
+            CacheResult result = new CacheResult(unitFiles, stepFiles, bytes);
+            log.info("cache ready: {} unit jars, {} step jars, {} total",
+                    unitFiles, stepFiles, human(bytes));
+            return result;
+        } catch (IOException | InterruptedException error) {
+            if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new IllegalStateException("cannot sync radar-hub cache: " + error.getMessage(), error);
+        }
+    }
+
+    public CacheResult status() {
+        Path root = home.getCacheDirectory();
+        return new CacheResult(countJars(root.resolve("units")), countJars(root.resolve("steps")), size(root));
+    }
+
+    private int syncCatalog(String hubUrl, String kind, Path directory) throws IOException, InterruptedException {
+        Path catalogPath = directory.resolve("catalog.json");
+        String remote = get(hubUrl + "/extensions/" + kind + "/catalog.json");
+        JsonNode catalog = json.readTree(remote);
+        List<JsonNode> entries = new ArrayList<>();
+        catalog.path(kind).forEach(entries::add);
+        int downloaded = 0;
+        long bytes = 0;
+        for (JsonNode entry : entries) {
+            String file = entry.path("file").asText("");
+            if (file.isBlank()) continue;
+            String relative = "steps".equals(kind) && file.startsWith("steps/") ? file.substring("steps/".length()) : file;
+            Path target = directory.resolve(relative).normalize();
+            if (!target.startsWith(directory)) {
+                throw new IllegalStateException("invalid extension path " + file);
+            }
+            if (Files.exists(target)) continue;
+            Files.createDirectories(target.getParent());
+            byte[] content = getBytes(hubUrl + "/extensions/" + kind + "/" + relative);
+            Files.write(target, content);
+            downloaded++;
+            bytes += content.length;
+            log.info("downloaded {} extension {} ({} / {})", kind, file, bytes, human(bytes));
+        }
+        Files.writeString(catalogPath, remote);
+        log.info("{} catalog synced: {} entries, {} downloaded, {}", kind, entries.size(), downloaded, human(bytes));
+        return countJars(directory);
+    }
+
+    private String get(String url) throws IOException, InterruptedException {
+        return new String(getBytes(url), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private byte[] getBytes(String url) throws IOException, InterruptedException {
+        HttpResponse<byte[]> response = http.send(HttpRequest.newBuilder(URI.create(url)).timeout(TIMEOUT).GET().build(),
+                HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode() != 200) {
+            throw new IOException(url + " returned " + response.statusCode());
+        }
+        return response.body();
+    }
+
+    private int countJars(Path directory) {
+        if (!Files.isDirectory(directory)) return 0;
+        try (var paths = Files.walk(directory)) {
+            return (int) paths.filter(path -> path.toString().endsWith(".jar")).count();
+        } catch (IOException error) {
+            return 0;
+        }
+    }
+
+    private long size(Path directory) {
+        if (!Files.isDirectory(directory)) return 0;
+        try (var paths = Files.walk(directory)) {
+            return paths.filter(Files::isRegularFile).mapToLong(path -> {
+                try { return Files.size(path); } catch (IOException ignored) { return 0; }
+            }).sum();
+        } catch (IOException error) {
+            return 0;
+        }
+    }
+
+    public static String human(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format("%.1f KB", bytes / 1024.0);
+        return String.format("%.1f MB", bytes / (1024.0 * 1024.0));
+    }
+
+    public record CacheResult(int unitJars, int stepJars, long bytes) {
+    }
+}

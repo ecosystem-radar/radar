@@ -20,7 +20,7 @@ COPY radar-central/build.gradle.kts radar-central/
 COPY ecosystem/build.gradle.kts ecosystem/
 COPY radar/build.gradle.kts radar/
 COPY execution-orchestrator/build.gradle.kts execution-orchestrator/
-COPY docker-compose-local-runner/build.gradle.kts docker-compose-local-runner/
+COPY radar-runner/build.gradle.kts radar-runner/
 RUN gradle --no-daemon :execution-orchestrator:dependencies > /dev/null
 COPY execution-orchestrator/src execution-orchestrator/src
 RUN gradle --no-daemon :execution-orchestrator:bootJar

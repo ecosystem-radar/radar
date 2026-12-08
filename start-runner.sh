@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+export RUNNER_PORT="${RUNNER_PORT:-8091}"
+export GROUND_DIRECTORY="${GROUND_DIRECTORY:-$ROOT/docker/ground}"
+export HOST_GROUND_DIRECTORY="${HOST_GROUND_DIRECTORY:-$ROOT/docker/ground}"
+export LOCAL_RUNNER_HOST_GROUND_DIRECTORY="${LOCAL_RUNNER_HOST_GROUND_DIRECTORY:-$HOST_GROUND_DIRECTORY}"
+export TEST_RUNNER_CONTAINER="${TEST_RUNNER_CONTAINER:-radar_tests}"
+export ECOSYSTEM_ECOSYSTEMS_DIRECTORY="${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:-$ROOT/projects}"
+export RADAR_CENTRAL_URL="${RADAR_CENTRAL_URL:-http://localhost:8090}"
+export RADAR_HUB_URL="${RADAR_HUB_URL:-http://localhost:8098}"
+
+if [ "$#" -gt 0 ]; then
+  exec ./gradlew --no-daemon :radar-runner:bootRun --args="$*"
+fi
+exec ./gradlew --no-daemon :radar-runner:bootRun
