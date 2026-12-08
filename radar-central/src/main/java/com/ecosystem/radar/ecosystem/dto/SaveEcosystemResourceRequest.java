@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ecosystem.dto;
+package com.ecosystem.radar.ecosystem.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,8 +23,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SaveEcosystemSourceRequest {
-    private String projectId;
-    private String name;
+public class SaveEcosystemResourceRequest {
+    private String path;
     private String content;
 }

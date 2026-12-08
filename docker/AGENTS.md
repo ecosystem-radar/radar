@@ -29,7 +29,6 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
 | `radar_central` | `../radar-central` | 8090 |
 | `radar_frontend` | nginx + mounted files | 8092 |
-| `radar_ecosystem` | `../ecosystem` | 8093 |
 | `radar_tests` | `../radar` | 8094 |
 | `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
 
@@ -59,7 +58,7 @@ a radar rebuild.
 cd docker
 docker compose up -d --build
 docker compose ps
-docker compose logs -f radar_ecosystem radar_execution_orchestrator radar_tests
+docker compose logs -f radar_execution_orchestrator radar_tests
 
 docker compose up -d --build --force-recreate radar_tests
 

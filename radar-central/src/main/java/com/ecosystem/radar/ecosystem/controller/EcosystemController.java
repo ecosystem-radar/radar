@@ -14,17 +14,21 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ecosystem.controller;
+package com.ecosystem.radar.ecosystem.controller;
 
-import com.ecosystems.ecosystem.dto.EcosystemDefinitionDto;
-import com.ecosystems.ecosystem.dto.ResourceEntryDto;
-import com.ecosystems.ecosystem.dto.ResourceFileDto;
-import com.ecosystems.ecosystem.dto.EcosystemSourceDto;
-import com.ecosystems.ecosystem.dto.EcosystemSummaryDto;
-import com.ecosystems.ecosystem.dto.SaveEcosystemResourceRequest;
-import com.ecosystems.ecosystem.dto.SaveEcosystemSourceRequest;
-import com.ecosystems.ecosystem.mapper.EcosystemMapper;
+import com.ecosystem.radar.ecosystem.dto.ResourceEntryDto;
+import com.ecosystem.radar.ecosystem.dto.ResourceFileDto;
+import com.ecosystem.radar.ecosystem.dto.EcosystemSourceDto;
+import com.ecosystem.radar.ecosystem.dto.EcosystemSummaryDto;
+import com.ecosystem.radar.ecosystem.dto.SaveEcosystemResourceRequest;
+import com.ecosystem.radar.ecosystem.dto.SaveEcosystemSourceRequest;
+import com.ecosystem.radar.ecosystem.mapper.EcosystemMapper;
+import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import com.ecosystems.ecosystem.service.EcosystemService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.LinkedHashMap;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,16 +48,33 @@ import java.util.Map;
 public class EcosystemController {
 
     private final EcosystemService ecosystemService;
+    private final EcosystemRepository ecosystemRepository;
     private final EcosystemMapper mapper;
+    private final ObjectMapper json;
 
     @GetMapping
     public List<EcosystemSummaryDto> list() {
-        return ecosystemService.list().stream().map(mapper::fromModelToSummaryDto).toList();
+        return ecosystemRepository.list().stream().map(item -> {
+            try {
+                JsonNode document = json.readTree(ecosystemRepository.source(item.getName(), item.getProjectId()));
+                Map<String, Long> tags = new LinkedHashMap<>();
+                document.fields().forEachRemaining(entry -> {
+                    if (entry.getValue().isArray()) tags.put(entry.getKey(), (long) entry.getValue().size());
+                });
+                return new EcosystemSummaryDto(item.getProjectId(), item.getName(), tags);
+            } catch (Exception error) {
+                throw new IllegalStateException("cannot read ecosystem " + item.getName(), error);
+            }
+        }).toList();
     }
 
     @GetMapping("/{ecosystem}/definition")
-    public EcosystemDefinitionDto definition(@PathVariable String ecosystem) {
-        return mapper.fromModelToDefinitionDto(ecosystemService.get(ecosystem));
+    public JsonNode definition(@PathVariable String ecosystem) {
+        try {
+            return json.readTree(ecosystemService.source(ecosystem));
+        } catch (Exception error) {
+            throw new IllegalStateException("cannot read ecosystem definition " + ecosystem, error);
+        }
     }
 
     @GetMapping("/{ecosystem}/source")
@@ -68,7 +89,7 @@ public class EcosystemController {
     public EcosystemSourceDto save(@PathVariable String ecosystem,
                                    @RequestBody SaveEcosystemSourceRequest request) {
         String owner = request.getProjectId() == null || request.getProjectId().isBlank()
-                ? ecosystemService.get(ecosystem).getProjectId() : request.getProjectId();
+                ? ecosystemService.projectId(ecosystem) : request.getProjectId();
         return new EcosystemSourceDto(owner, ecosystem,
                 ecosystemService.saveSource(ecosystem, request.getContent(), request.getProjectId()));
     }
@@ -112,7 +133,7 @@ public class EcosystemController {
     @PutMapping("/source")
     public EcosystemSourceDto saveQuery(@RequestBody SaveEcosystemSourceRequest request) {
         String owner = request.getProjectId() == null || request.getProjectId().isBlank()
-                ? ecosystemService.get(request.getName()).getProjectId() : request.getProjectId();
+                ? ecosystemService.projectId(request.getName()) : request.getProjectId();
         return new EcosystemSourceDto(owner, request.getName(),
                 ecosystemService.saveSource(request.getName(), request.getContent(), request.getProjectId()));
     }

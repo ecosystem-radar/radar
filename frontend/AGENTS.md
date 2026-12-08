@@ -83,7 +83,7 @@ other binaries and files over 1 MB are listed as locked and show
 
 ```text
 /api/           -> radar_central:8080
-/launcher-api/  -> radar_ecosystem:8080
+/launcher-api/  -> radar_central:8080
 /orchestrator-api/ -> radar-execution-orchestrator:8080
 /tests-api/     -> radar_tests:8080
 ```

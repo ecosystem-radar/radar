@@ -14,18 +14,20 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ground.dto;
+package com.ecosystem.radar.ecosystem.dto;
 
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Result of a ground rendering request. */
+/** Unit representation returned by the ecosystem API. */
 @Data
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-public class CreateGroundDto {
-    private String ecosystem;
-    private String groundDirectory;
-    private String composeFile;
-    private String network;
+public class UnitDto {
+    private String name;
+    private String type;
+    private boolean healthchecked;
+    private String description;
+    private List<String> tags;
 }

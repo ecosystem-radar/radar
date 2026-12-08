@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ecosystem.mapper;
+package com.ecosystem.radar.ecosystem.mapper;
 
-import com.ecosystems.ecosystem.dto.EcosystemDefinitionDto;
-import com.ecosystems.ecosystem.dto.EcosystemSummaryDto;
-import com.ecosystems.ecosystem.dto.ResourceEntryDto;
-import com.ecosystems.ecosystem.dto.ResourceFileDto;
-import com.ecosystems.ecosystem.dto.UnitDto;
+import com.ecosystem.radar.ecosystem.dto.EcosystemDefinitionDto;
+import com.ecosystem.radar.ecosystem.dto.EcosystemSummaryDto;
+import com.ecosystem.radar.ecosystem.dto.ResourceEntryDto;
+import com.ecosystem.radar.ecosystem.dto.ResourceFileDto;
+import com.ecosystem.radar.ecosystem.dto.UnitDto;
 import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ecosystem.model.ResourceEntry;
 import com.ecosystems.ecosystem.model.ResourceFile;

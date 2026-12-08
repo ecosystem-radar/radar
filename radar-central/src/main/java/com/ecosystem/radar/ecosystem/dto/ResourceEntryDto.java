@@ -14,20 +14,16 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ecosystem.dto;
+package com.ecosystem.radar.ecosystem.dto;
 
-import java.util.List;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Unit representation returned by the ecosystem API. */
 @Data
-@AllArgsConstructor(access = AccessLevel.PUBLIC)
-public class UnitDto {
-    private String name;
-    private String type;
-    private boolean healthchecked;
-    private String description;
-    private List<String> tags;
+@AllArgsConstructor
+public class ResourceEntryDto {
+    private String path;
+    private long size;
+    private String kind;
+    private boolean editable;
 }

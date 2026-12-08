@@ -14,18 +14,17 @@
  * limitations under the License.
  */
 
-package com.ecosystems.units.dto;
+package com.ecosystem.radar.ecosystem.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class EcosystemUnitDefinitionDto {
-    private String name;
-    private String type;
-    private String version;
-    private String description;
-    private boolean healthchecked;
-    private String example;
+public class ResourceFileDto {
+    private String path;
+    private long size;
+    private String kind;
+    private boolean editable;
+    private String content;
 }

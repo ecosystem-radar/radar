@@ -27,7 +27,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | --- | --- | --- |
 | `radar-central/` | Main REST API; owns the Postgres schema and Flyway | Spring Boot 3.5, Java 21, JPA, Flyway, `radar_central:local` |
 | `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
-| `ecosystem/` | Renders ecosystem JSON + unit templates into `docker/ground/<eco>` | Spring Boot 3.5 MVC, `radar_ecosystem:local` |
+| `ecosystem/` | Ecosystem models/services and rendering library used by radar-central and radar-runner | Java 21 library, no HTTP service |
 | `ecosystem-core-units/` | Unit implementations and unit resources packaged as extension jars | Java 21 library |
 | `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
 | `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
@@ -98,7 +98,6 @@ Compose project is `radar`; network is `radar_default`.
 | `radar_frontend` | 8092 | `http://localhost:8092/` |
 | `radar_hub` | 8098 | `http://localhost:8098/extensions/` |
 | `radar_central` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
-| `radar_ecosystem` | 8093 | `http://localhost:8093/` |
 | `radar_tests` | 8094 | `http://localhost:8094/` |
 | `radar_execution_orchestrator` | 8095 | `http://localhost:8095/` |
 | `radar-runner` | internal | `http://host.docker.internal:8091:8080/` |

@@ -25,6 +25,11 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Radar-central now serves the ecosystem source/resource API and the
+  hub-backed unit catalog; the ecosystem module is included as a library
+  dependency, not a separate HTTP service. The runner downloads ecosystem
+  sources/resources from radar-central, and the frontend `/launcher-api` proxy
+  points there.
 - radar-hub exposes a unit-source endpoint that extracts `description.yaml`
   directly from the indexed unit jar. The hub no longer duplicates the unit
   resource tree; nginx proxies only this endpoint to a small read-only API

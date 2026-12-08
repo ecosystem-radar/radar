@@ -27,7 +27,7 @@ server:
 
 ecosystem:
   ecosystems-directory: ${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:/ecosystems}
-  url: ${ECOSYSTEM_URL:http://localhost:8093}
+  url: ${ECOSYSTEM_URL:http://localhost:8090}
 
 radar:
   runner:

@@ -34,6 +34,7 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":ecosystem"))
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     implementation("org.mapstruct:mapstruct:1.6.3")

@@ -14,16 +14,18 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ground.dto;
+package com.ecosystem.radar.ecosystem.dto;
 
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** One generated ground found on disk. */
+/** Compact ecosystem row with dynamic tag counts. */
 @Data
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-public class GroundSummaryDto {
+public class EcosystemSummaryDto {
+    private String projectId;
     private String name;
-    private boolean hasCompose;
+    private Map<String, Long> tags;
 }

@@ -54,7 +54,7 @@ services:
       AGENT_SERVER_PORT: "8096"
       # LangGraph checkpoints (per chat session) live in the shared Postgres.
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
-      ECOSYSTEM_API_URL: http://radar-ecosystem:8080
+      ECOSYSTEM_API_URL: http://radar-central:8080
       ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: radar-project
     depends_on:
@@ -79,7 +79,7 @@ services:
       - ../ai/mcpserver:/app/mcpserver:ro
     environment:
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
-      ECOSYSTEM_API_URL: http://radar-ecosystem:8080
+      ECOSYSTEM_API_URL: http://radar-central:8080
       ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: radar-project
     ports:
@@ -95,16 +95,23 @@ services:
 
   radar_central:
     # Spring Boot service built from the sibling Gradle project.
-    build: ../radar-central
+    build:
+      context: ..
+      dockerfile: radar-central/Dockerfile
     image: radar_central:local
     container_name: radar_central
     restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - radar-central
     environment:
       # Inside the compose network Postgres is reachable as "radar_db".
       SPRING_DATASOURCE_URL: jdbc:postgresql://radar_db:5432/radar
       SPRING_DATASOURCE_USERNAME: radar
       SPRING_DATASOURCE_PASSWORD: radar
       PROJECTS_DIRECTORY: /projects
+      RADAR_HUB_URL: http://radar-hub:80
     volumes:
       - ../projects:/projects
     ports:
@@ -131,6 +138,10 @@ services:
     image: radar_hub:local
     container_name: radar_hub
     restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - radar-hub
     ports:
       - "8098:80"
     volumes:
@@ -151,27 +162,6 @@ services:
     depends_on:
       - radar_central
       - radar_hub
-
-  radar_ecosystem:
-    # Generates grounds from ecosystem JSON; no Docker access.
-    build: ../ecosystem
-    image: radar_ecosystem:local
-    container_name: radar_ecosystem
-    restart: unless-stopped
-    networks:
-      default:
-        aliases:
-          - radar-ecosystem
-    environment:
-      ECOSYSTEM_ECOSYSTEMS_DIRECTORY: /projects
-      ECOSYSTEM_GROUND_DIRECTORY: /ground
-      ECOSYSTEM_UNITS_DIRECTORY: /units
-    volumes:
-      - ../projects:/projects
-      - ./ground:/ground
-      - ../ecosystem/src/main/resources/ecosystems/units:/units:ro
-    ports:
-      - "8093:8080"
 
   radar_execution_orchestrator:
     networks:
@@ -206,7 +196,7 @@ services:
       GROUND_DIRECTORY: /ground
       GRAPHQL_URL: http://host.docker.internal:24000/
       RADAR_GRAPHQL_TIMEOUT_SECONDS: 30
-      ECOSYSTEM_URL: http://radar-ecosystem:8080
+      ECOSYSTEM_URL: http://radar-central:8080
       ORCHESTRATOR_URL: http://radar-execution-orchestrator:8080
       PLAN_START_TIMEOUT_SECONDS: 600
       JAVA_TOOL_OPTIONS: "-Dsun.net.inetaddr.ttl=0 -Dsun.net.inetaddr.negative.ttl=0"

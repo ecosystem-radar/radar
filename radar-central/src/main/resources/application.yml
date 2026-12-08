@@ -45,3 +45,10 @@ server:
 projects:
   directory: ${PROJECTS_DIRECTORY:./projects}
   attached-directory: ${ATTACHED_PROJECTS_DIRECTORY:/attached-projects}
+
+
+ecosystem:
+  ecosystems-directory: ${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:/projects}
+
+radar:
+  hub-url: ${RADAR_HUB_URL:http://localhost:8098}

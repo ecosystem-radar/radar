@@ -12,29 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Build stage: compile the Spring Boot fat jar with Gradle.
-# Uses the official Gradle image because the project has no wrapper jar checked in.
+# Build from the repository root: radar-central now depends on :ecosystem.
 FROM gradle:8.14-jdk21 AS build
-
 USER root
 WORKDIR /home/gradle/src
+COPY settings.gradle.kts ./
+COPY ecosystem/build.gradle.kts ecosystem/build.gradle.kts
+COPY radar-central/build.gradle.kts radar-central/build.gradle.kts
+COPY ecosystem-core-units/build.gradle.kts ecosystem-core-units/build.gradle.kts
+COPY execution-orchestrator/build.gradle.kts execution-orchestrator/build.gradle.kts
+COPY radar/build.gradle.kts radar/build.gradle.kts
+COPY radar-runner/build.gradle.kts radar-runner/build.gradle.kts
+RUN gradle --no-daemon :radar-central:dependencies > /dev/null
+COPY ecosystem/src ecosystem/src
+COPY radar-central/src radar-central/src
+RUN gradle --no-daemon :radar-central:bootJar
 
-# Build files first, so dependencies stay cached when only source code changes.
-COPY build.gradle.kts settings.gradle.kts ./
-RUN gradle --no-daemon dependencies > /dev/null
-
-COPY src ./src
-RUN gradle --no-daemon bootJar
-
-# Runtime stage: JRE only, no build tooling.
 FROM eclipse-temurin:21-jre-alpine
-
 RUN apk add --no-cache git
-
 WORKDIR /app
-
-COPY --from=build /home/gradle/src/build/libs/*-SNAPSHOT.jar /app/app.jar
-
+COPY --from=build /home/gradle/src/radar-central/build/libs/*-SNAPSHOT.jar /app/app.jar
 EXPOSE 8080
-
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
