@@ -32,7 +32,6 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_ecosystem` | `../ecosystem` | 8093 |
 | `radar_tests` | `../radar` | 8094 |
 | `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
-| `radar_local_runner` | root context + `docker-compose-local-runner/Dockerfile` | internal |
 
 `radar_frontend` depends on `radar_central`, which depends on `radar_db`.
 Starting the frontend therefore starts those dependencies.
@@ -60,7 +59,7 @@ a radar rebuild.
 cd docker
 docker compose up -d --build
 docker compose ps
-docker compose logs -f radar_ecosystem radar_local_runner radar_execution_orchestrator radar_tests
+docker compose logs -f radar_ecosystem radar_execution_orchestrator radar_tests
 
 docker compose up -d --build --force-recreate radar_tests
 

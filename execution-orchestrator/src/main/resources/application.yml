@@ -19,9 +19,9 @@ spring:
     max-in-memory-size: 16MB
 
 orchestrator:
-  runner-url: ${RUNNER_URL:http://radar-local-runner:8080}
+  runner-url: ${RUNNER_URL:http://host.docker.internal:8091}
   runner-id: ${RUNNER_ID:local-docker}
-  runner-type: ${RUNNER_TYPE:local-docker}
+  runner-type: ${RUNNER_TYPE:docker-mac}
 
 server:
   port: 8080

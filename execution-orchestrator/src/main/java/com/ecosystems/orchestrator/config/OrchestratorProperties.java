@@ -24,7 +24,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class OrchestratorProperties {
 
     /** Endpoint of the runner used for local Docker execution. */
-    private String runnerUrl = "http://radar-local-runner:8080";
+    private String runnerUrl = "http://host.docker.internal:8091";
     private String runnerId = "local-docker";
-    private String runnerType = "local-docker";
+    private String runnerType = "docker-mac";
 }

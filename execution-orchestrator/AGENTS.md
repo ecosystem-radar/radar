@@ -38,7 +38,7 @@ state and component status, and delegates execution to registered runners.
   runner at the same time.
 - `RunnerCommand` uses radar terminology: `ecosystem` and `ecosystemUnit`;
   container names are resolved inside the runner implementation.
-- `LocalDockerRunnerService` in `docker-compose-local-runner` implements the
+- `LocalDockerRunnerService` in `radar-runner` implements the
   `RunnerService` contract; future Kubernetes runners implement the same
   interfaces.
 
@@ -127,7 +127,7 @@ state and timings.
 Default runner registration comes from:
 
 ```text
-RUNNER_URL  (default http://radar-local-runner:8080)
+RUNNER_URL  (default http://host.docker.internal:8091:8080)
 RUNNER_ID   (default local-docker)
 RUNNER_TYPE (default local-docker)
 ```

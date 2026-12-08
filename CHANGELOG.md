@@ -25,6 +25,17 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- `radar-runner` replaces the in-Compose local runner. It runs as a standalone
+  Spring Boot web/console application on port 8091, creates
+  `~/.radar/ranner/config.yaml` and a local `~/.radar/ranner/cache`, attaches to
+  radar-central by a generated runner id, and syncs unit/step jars from
+  radar-hub with progress and cache size in its log. Docker/macOS is implemented
+  under `backend/dockermac`; Docker Windows and Kubernetes have backend stubs.
+- Projects have a CI/CD page where a runner is created with a type and a
+  generated id. The runner attaches by that id; the page shows its status and
+  the config id to copy. Unit extension jars are loaded through a disposable
+  classloader when the runner starts a ground; step jars are cached and indexed
+  for feature-scoped loading.
 - A static `radar-hub` nginx service on port 8098 publishes ecosystem unit
   extension jars and JSON catalogs under `/extensions`; catalog entries use
   `groundType` for the ground family. Each unit is packaged as
@@ -68,7 +79,7 @@ Planned first public release; the date is still open.
 - Published the Radar Feature Language (RFL) and plan specifications in
   `documentation/standard/`, linked from the README.
 - The radar platform: a Spring Boot control plane (radar-central, ecosystem,
-  execution-orchestrator, docker-compose-local-runner, radar) behind nginx,
+  execution-orchestrator, radar-runner, radar) behind nginx,
   backed by PostgreSQL and Flyway.
 - Declarative ecosystems rendered into isolated Docker grounds, with a unit
   library for PostgreSQL, Kafka, GraphQL, REST, Chromium and docker-service
@@ -132,7 +143,7 @@ Planned first public release; the date is still open.
   automatically expands its active plan with the same nested progress; completed
   plans are not retained as a second list of results.
 - Split the Docker console into a clean `execution-orchestrator` (ground state,
-  lifecycle, runner registry) and `docker-compose-local-runner` (the
+  lifecycle, runner registry) and `radar-runner` (the
   `LocalDockerRunner` execution implementation).
 - The execution-orchestrator keeps concrete runners in a repository with
   `RunnerDefinition`/`RunnerService`, executes through the cached runner and

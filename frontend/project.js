@@ -143,6 +143,7 @@
     current.classList.add('is-current');
     current.href = `/project.html?project=${encodeURIComponent(projectName)}`;
     $('projectTreeSettings').href = `/project-settings.html?project=${encodeURIComponent(projectName)}`;
+    if ($('projectTreeCicd')) $('projectTreeCicd').href = `/project-cicd.html?project=${encodeURIComponent(projectName || state.project?.name || '')}`;
   }
 
   function checkoutLabel(settings) {

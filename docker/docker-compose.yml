@@ -159,28 +159,6 @@ services:
     ports:
       - "8093:8080"
 
-  radar_local_runner:
-    networks:
-      default:
-        aliases:
-          - radar-local-runner
-    # Execution plane: owns Docker Compose and joins radar_tests to ground networks.
-    build:
-      context: ..
-      dockerfile: docker-compose-local-runner/Dockerfile
-    image: radar_local_runner:local
-    container_name: radar_local_runner
-    restart: unless-stopped
-    environment:
-      GROUND_DIRECTORY: /ground
-      TEST_RUNNER_CONTAINER: radar_tests
-      ECOSYSTEM_ECOSYSTEMS_DIRECTORY: /projects
-    volumes:
-      - ./ground:/ground
-      - ../projects:/projects
-      # Privileged: the runner runs docker compose against the host daemon.
-      - /var/run/docker.sock:/var/run/docker.sock
-
   radar_execution_orchestrator:
     networks:
       default:
@@ -194,13 +172,13 @@ services:
     container_name: radar_execution_orchestrator
     restart: unless-stopped
     environment:
-      RUNNER_URL: http://radar-local-runner:8080
+      RUNNER_URL: http://host.docker.internal:8091
       RUNNER_ID: local-docker
-      RUNNER_TYPE: local-docker
+      RUNNER_TYPE: docker-mac
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8095:8080"
-    depends_on:
-      - radar_local_runner
 
   radar_tests:
     # Cucumber-style GraphQL feature runner. WebFlux API on 8094.
