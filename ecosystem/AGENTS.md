@@ -61,18 +61,19 @@ Every unit is versioned. A unit is identified by `type` + `version`, and each
 version has its own classes and its own resources — the same unit type with two
 versions is two different units.
 
-Per-version code lives under:
+Shared render contracts live in `ecosystem`:
+
+```text
+src/main/java/com/ecosystems/units/unit/ground/
+```
+
+Unit implementations and resources live in `ecosystem-core-units`:
 
 ```text
 src/main/java/com/ecosystems/units/unit/<unit>/version_<x>/
   model/
   service/
   ground/docker/
-```
-
-Per-version descriptions/templates:
-
-```text
 src/main/resources/ecosystems/units/<type>/version_<x>/
 ```
 

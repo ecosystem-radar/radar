@@ -60,7 +60,7 @@ public class EcosystemController {
     public EcosystemSourceDto source(@PathVariable String ecosystem,
                                      @RequestParam(required = false) String projectId) {
         String owner = projectId == null || projectId.isBlank()
-                ? ecosystemService.get(ecosystem).getProjectId() : projectId;
+                ? ecosystemService.projectId(ecosystem) : projectId;
         return new EcosystemSourceDto(owner, ecosystem, ecosystemService.source(ecosystem, projectId));
     }
 
@@ -105,7 +105,7 @@ public class EcosystemController {
     public EcosystemSourceDto sourceQuery(@RequestParam String ecosystem,
                                           @RequestParam(required = false) String projectId) {
         String owner = projectId == null || projectId.isBlank()
-                ? ecosystemService.get(ecosystem).getProjectId() : projectId;
+                ? ecosystemService.projectId(ecosystem) : projectId;
         return new EcosystemSourceDto(owner, ecosystem, ecosystemService.source(ecosystem, projectId));
     }
 

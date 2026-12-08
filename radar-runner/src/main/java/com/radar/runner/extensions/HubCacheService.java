@@ -53,6 +53,7 @@ public class HubCacheService {
         Path root = config.getCacheDirectory();
         try {
             int unitFiles = syncCatalog(config.getHubUrl(), "units", root.resolve("units"));
+            extractUnitResources(root.resolve("units"));
             int stepFiles = syncCatalog(config.getHubUrl(), "steps", root.resolve("steps"));
             long bytes = size(root);
             CacheResult result = new CacheResult(unitFiles, stepFiles, bytes);
@@ -110,6 +111,32 @@ public class HubCacheService {
             throw new IOException(url + " returned " + response.statusCode());
         }
         return response.body();
+    }
+
+    private void extractUnitResources(Path units) throws IOException {
+        Path root = units.toAbsolutePath().normalize();
+        try (var jars = Files.list(root.resolve("docker"))) {
+            for (Path jar : jars.filter(path -> path.toString().endsWith(".jar")).toList()) {
+                try (var archive = new java.util.jar.JarFile(jar.toFile())) {
+                    archive.stream()
+                            .filter(entry -> !entry.isDirectory()
+                                    && entry.getName().startsWith("ecosystems/units/"))
+                            .forEach(entry -> {
+                                String relative = entry.getName().substring("ecosystems/units/".length());
+                                Path target = root.resolve(relative).normalize();
+                                if (!target.startsWith(root)) return;
+                                try {
+                                    Files.createDirectories(target.getParent());
+                                    try (var input = archive.getInputStream(entry)) {
+                                        Files.copy(input, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                                    }
+                                } catch (IOException error) {
+                                    throw new IllegalStateException("cannot extract " + entry.getName(), error);
+                                }
+                            });
+                }
+            }
+        }
     }
 
     private int countJars(Path directory) {

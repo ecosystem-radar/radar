@@ -77,12 +77,17 @@ public class GroundService {
         if (ecosystem == null) {
             throw new IllegalStateException("cannot load ecosystem " + name);
         }
+        Path resources = properties.getEcosystemsDirectory().toAbsolutePath().normalize()
+                .resolve(ecosystem.getProjectId()).resolve("ecosystems").resolve(name).resolve("resources");
+        return render(ecosystem, resources);
+    }
 
+    /** Renders a downloaded ecosystem using the unit services currently registered. */
+    public Ground render(Ecosystem ecosystem, Path resources) {
+        String name = ecosystem.getName();
         Path groundRoot = properties.getGroundDirectory().toAbsolutePath().normalize();
         Path target = groundRoot.resolve(name);
         Path rendering = groundRoot.resolve("." + name + ".rendering");
-        Path resources = properties.getEcosystemsDirectory().toAbsolutePath().normalize()
-                .resolve(ecosystem.getProjectId()).resolve("ecosystems").resolve(name).resolve("resources");
         UnitRenderContext context = new UnitRenderContext(
                 name, resources, target, properties.getUnitsDirectory().toAbsolutePath().normalize(),
                 ecosystem.getUnits());

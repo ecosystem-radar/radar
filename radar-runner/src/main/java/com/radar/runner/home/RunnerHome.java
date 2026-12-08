@@ -46,6 +46,8 @@ public class RunnerHome {
     @Getter
     private final Path cacheDirectory;
     @Getter
+    private final Path tempDirectory;
+    @Getter
     private RunnerConfig config;
 
     public RunnerHome(@Value("${radar.runner.central-url:http://localhost:8090}") String centralUrl,
@@ -61,12 +63,14 @@ public class RunnerHome {
         this.root = Path.of(System.getProperty("user.home"), ".radar", "ranner");
         this.configFile = root.resolve("config.yaml");
         this.cacheDirectory = root.resolve("cache");
+        this.tempDirectory = Path.of(System.getProperty("user.home"), ".radar", "runner", "tmp");
     }
 
     public synchronized RunnerConfig initialize() {
         try {
             Files.createDirectories(cacheDirectory.resolve("units").resolve("docker"));
             Files.createDirectories(cacheDirectory.resolve("steps"));
+            Files.createDirectories(tempDirectory.resolve("ecosystems"));
             emptyCatalog(cacheDirectory.resolve("units").resolve("catalog.json"), "units");
             emptyCatalog(cacheDirectory.resolve("steps").resolve("catalog.json"), "steps");
             if (!Files.exists(configFile)) {

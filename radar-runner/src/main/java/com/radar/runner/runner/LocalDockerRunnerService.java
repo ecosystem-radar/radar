@@ -22,7 +22,7 @@ import com.ecosystems.orchestrator.runners.model.RunnerCommandResult;
 import com.ecosystems.orchestrator.runners.model.RunnerHealth;
 import com.ecosystems.orchestrator.runners.service.RunnerService;
 import com.radar.runner.backend.dockermac.containerlogs.service.RunnerUnitLogsService;
-import com.radar.runner.extensions.ExtensionLoader;
+import com.radar.runner.render.GroundRenderer;
 import com.radar.runner.backend.dockermac.dockercompose.model.ComposeResult;
 import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
 import com.radar.runner.backend.dockermac.dockercompose.service.TestRunnerContainerNetworkLinker;
@@ -39,16 +39,16 @@ public class LocalDockerRunnerService implements RunnerService {
     private final TestRunnerContainerNetworkLinker linker;
     private final RunnerStatusService statuses;
     private final RunnerUnitLogsService logsService;
-    private final ExtensionLoader extensions;
+    private final GroundRenderer renderer;
     private final LocalDockerRunner runner;
 
     public LocalDockerRunnerService(DockerComposeService compose,
                                     TestRunnerContainerNetworkLinker linker,
                                     RunnerStatusService statuses,
                                     RunnerUnitLogsService logsService,
-                                    ExtensionLoader extensions) {
+                                    GroundRenderer renderer) {
         this.compose = compose;
-        this.extensions = extensions;
+        this.renderer = renderer;
         this.linker = linker;
         this.statuses = statuses;
         this.logsService = logsService;
@@ -79,10 +79,8 @@ public class LocalDockerRunnerService implements RunnerService {
     }
 
     private RunnerCommandResult start(String ecosystem) {
-        ComposeResult result;
-        try (ExtensionLoader.LoadedExtensions ignored = extensions.load("units")) {
-            result = compose.start(ecosystem);
-        }
+        renderer.render(ecosystem);
+        ComposeResult result = compose.start(ecosystem);
         if (result.getExitCode() == 0) {
             linker.attach(ecosystem);
         }

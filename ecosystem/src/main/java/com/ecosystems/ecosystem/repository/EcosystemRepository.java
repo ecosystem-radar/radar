@@ -74,7 +74,16 @@ public class EcosystemRepository {
             throw new RuntimeException("ecosystem not found: " + projectId + "/" + name);
         }
         try {
-            JsonNode document = mapper.readTree(Files.readString(file));
+            return fromSource(projectId, name, Files.readString(file));
+        } catch (IOException error) {
+            throw new RuntimeException("cannot read ecosystem " + name + ": " + error.getMessage(), error);
+        }
+    }
+
+    /** Builds an ecosystem from a REST source document and the registered unit services. */
+    public Ecosystem fromSource(String projectId, String name, String source) {
+        try {
+            JsonNode document = mapper.readTree(source);
             Set<EcosystemUnit> units = new LinkedHashSet<>();
             document.fields().forEachRemaining(entry -> {
                 if (!entry.getValue().isArray()) return;
@@ -99,8 +108,13 @@ public class EcosystemRepository {
             });
             return new Ecosystem(projectId, name, units);
         } catch (IOException error) {
-            throw new RuntimeException("cannot read ecosystem " + name + ": " + error.getMessage(), error);
+            throw new RuntimeException("cannot parse ecosystem " + name + ": " + error.getMessage(), error);
         }
+    }
+
+    /** Resolves the owning project without constructing the unit graph. */
+    public String projectIdFor(String name) {
+        return projectId(sourceFile(name));
     }
 
     public String source(String name) {

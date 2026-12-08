@@ -49,7 +49,7 @@ public class GroundLifecycleClient {
             stopQuietly(current);
         }
         stopQuietly(ecosystem);
-        createGround(ecosystem);
+        // The attached runner downloads the ecosystem and renders the ground.
         start(ecosystem);
         waitUntilUp(ecosystem);
         current = ecosystem;

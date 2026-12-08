@@ -28,6 +28,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-central/` | Main REST API; owns the Postgres schema and Flyway | Spring Boot 3.5, Java 21, JPA, Flyway, `radar_central:local` |
 | `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
 | `ecosystem/` | Renders ecosystem JSON + unit templates into `docker/ground/<eco>` | Spring Boot 3.5 MVC, `radar_ecosystem:local` |
+| `ecosystem-core-units/` | Unit implementations and unit resources packaged as extension jars | Java 21 library |
 | `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
 | `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
 | `radar/` | Feature/step runner and self-testing API | Spring Boot 3.5 MVC, `radar_tests:local` |

@@ -25,6 +25,7 @@ export TEST_RUNNER_CONTAINER="${TEST_RUNNER_CONTAINER:-radar_tests}"
 export ECOSYSTEM_ECOSYSTEMS_DIRECTORY="${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:-$ROOT/projects}"
 export RADAR_CENTRAL_URL="${RADAR_CENTRAL_URL:-http://localhost:8090}"
 export RADAR_HUB_URL="${RADAR_HUB_URL:-http://localhost:8098}"
+export ECOSYSTEM_URL="${ECOSYSTEM_URL:-http://localhost:8093}"
 
 if [ "$#" -gt 0 ]; then
   exec ./gradlew --no-daemon :radar-runner:bootRun --args="$*"

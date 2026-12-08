@@ -16,15 +16,9 @@
 
 package com.radar.runner.backend.dockermac.groundstatus.service;
 
-import com.ecosystems.ecosystem.model.Ecosystem;
-import com.ecosystems.ecosystem.service.EcosystemService;
-import com.ecosystems.ground.model.UnitDockerComposeDefinition;
 import com.ecosystems.orchestrator.runners.model.RunnerComponent;
 import com.ecosystems.orchestrator.runners.model.RunnerGroundStatus;
-import com.ecosystems.units.model.EcosystemUnit;
-import com.radar.runner.backend.dockermac.containerinspector.model.ContainerInfo;
 import com.radar.runner.backend.dockermac.containerinspector.service.DockerContainerInspectorService;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,28 +27,20 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RunnerStatusService {
 
-    private final EcosystemService ecosystemService;
     private final DockerContainerInspectorService inspector;
 
     public RunnerGroundStatus status(String ecosystem) {
-        Ecosystem ecosystemModel = ecosystemService.get(ecosystem);
-        List<EcosystemUnit> units = List.copyOf(ecosystemModel.getUnits());
-        List<RunnerComponent> components = new ArrayList<>();
-        for (EcosystemUnit unit : units) {
-            UnitDockerComposeDefinition definition = unit.getUnitDefinition()
-                    .getUnitDockerComposeDefinitionService()
-                    .getUnitDockerComposeDefinition(ecosystem, unit, units);
-            ContainerInfo info = inspector.inspect(definition.getContainer());
-            components.add(new RunnerComponent(
-                    definition.getName(),
-                    definition.getType(),
-                    definition.getContainer(),
-                    info == null ? "missing" : info.getState(),
-                    info == null ? "none" : info.getHealth(),
-                    info == null ? definition.getImage() : info.getImage(),
-                    info == null ? "unknown" : info.getArchitecture(),
-                    definition.isHealthchecked()));
-        }
-        return new RunnerGroundStatus(ecosystem, List.copyOf(components));
+        List<RunnerComponent> components = inspector.groundContainers(ecosystem).stream()
+                .map(container -> new RunnerComponent(
+                        container.name(),
+                        container.type(),
+                        container.name(),
+                        container.state(),
+                        container.health(),
+                        container.image(),
+                        container.architecture(),
+                        container.healthchecked()))
+                .toList();
+        return new RunnerGroundStatus(ecosystem, components);
     }
 }

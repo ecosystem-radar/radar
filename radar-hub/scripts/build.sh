@@ -16,4 +16,4 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
-./gradlew :ecosystem:packageUnitExtensions :radar:buildStepCatalog :radar:packageStepExtensions
+./gradlew :ecosystem-core-units:packageUnitExtensions :radar:buildStepCatalog :radar:packageStepExtensions

@@ -25,6 +25,14 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Unit implementations and resources live in `ecosystem-core-units`; `ecosystem`
+  keeps the unit contracts, description repository, ecosystem source APIs and
+  ground rendering wrapper. A runner downloads the ecosystem source/resources
+  over REST into `~/.radar/runner/tmp/ecosystems/<name>`, loads only the unit
+  jars named by that ecosystem in a child Spring context, renders the ground
+  through `GroundService`, then closes the context and classloader and removes
+  the temporary ecosystem. Radar's full self-testing plan passes through this
+  dynamic path.
 - `radar-runner` replaces the in-Compose local runner. It runs as a standalone
   Spring Boot web/console application on port 8091, creates
   `~/.radar/ranner/config.yaml` and a local `~/.radar/ranner/cache`, attaches to

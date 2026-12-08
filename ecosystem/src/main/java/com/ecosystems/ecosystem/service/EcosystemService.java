@@ -40,6 +40,10 @@ public class EcosystemService {
         return repository.load(ecosystem);
     }
 
+    public String projectId(String ecosystem) {
+        return repository.projectIdFor(ecosystem);
+    }
+
     public String source(String ecosystem) {
         return repository.source(ecosystem);
     }
