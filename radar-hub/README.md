@@ -10,6 +10,28 @@ http://localhost:8098/extensions/units/docker/
 http://localhost:8098/extensions/steps/catalog.json
 ```
 
+## Step extensions
+
+Each scan step is packaged as a jar under `extensions/steps/<group>/`:
+
+```text
+extensions/steps/kafka/kafka-produce-v_1_0_0.jar
+extensions/steps/redis/redis-set-v_1_0_0.jar
+```
+
+The jar contains the step classes, its `definition.yaml`, README and any other
+step resources. Maven dependencies are declared in `definition.yaml`:
+
+```yaml
+dependencies:
+  - "org.apache.kafka:kafka-clients:3.9.1"
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
+```
+
+They are downloaded from Maven Central and unpacked into the step jar. The
+shared step API and support classes stay in the runner. `extensions/steps/catalog.json`
+indexes every jar and its declared dependencies.
+
 ## Unit extensions
 
 Each ecosystem unit is packaged as a self-contained jar:

@@ -18,6 +18,7 @@ group: "http"
 description: "http-response-header step."
 package: "radar.core.http.response-header"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - 'HTTP response header "{name}" equals "{value}"'
 parameters:

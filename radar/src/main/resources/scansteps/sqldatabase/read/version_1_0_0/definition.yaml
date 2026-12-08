@@ -18,6 +18,8 @@ group: "database"
 description: "Read a row from a PostgreSQL table and assert a field value."
 package: "radar.core.sqldatabase.read"
 version: "1.0.0"
+dependencies:
+  - "org.postgresql:postgresql:42.7.5"
 stepDefinition:
   - "Find any sql row in database '{database}' table '{table}' with field '{field}' equals '{value}'"
 parameters:

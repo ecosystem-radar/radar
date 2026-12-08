@@ -18,6 +18,8 @@ group: "kafka"
 description: "Create a Kafka topic with a fixed partition count."
 package: "radar.core.kafka.create-topic"
 version: "1.0.0"
+dependencies:
+  - "org.apache.kafka:kafka-clients:3.9.1"
 stepDefinition:
   - "Create Kafka topic '{topic}' with '{partitions}' partitions"
 parameters:

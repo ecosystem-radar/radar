@@ -18,6 +18,7 @@ group: "http"
 description: "http-delete step."
 package: "radar.core.http.delete"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Send HTTP DELETE request to '{url}' with parameters '{parameters}'"
 parameters:

@@ -18,6 +18,8 @@ group: "json"
 description: "Assert that the response body array equals a JSON resource ignoring order."
 package: "radar.core.json.response-body-items-equal-resource-any-order"
 version: "1.0.0"
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Response body has items equal resource '{resource}' in any order"
 parameters:

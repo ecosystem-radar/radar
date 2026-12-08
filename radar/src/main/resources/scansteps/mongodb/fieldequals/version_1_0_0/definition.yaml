@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Assert a field of the first MongoDB document matching a filter."
 package: "radar.core.mongodb.field-equals"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "MongoDB document in '{collection}' matching '{filter}' has field '{field}' equal to '{value}' in '{connection}'"
 parameters:

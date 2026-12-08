@@ -18,6 +18,8 @@ group: "redis"
 description: "Delete a Redis key."
 package: "radar.core.redis.delete"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Delete Redis key '{key}' in '{connection}'"
 parameters:

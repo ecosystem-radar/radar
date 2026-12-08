@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Assert the number of MongoDB documents matching a JSON filter."
 package: "radar.core.mongodb.count"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "MongoDB collection '{collection}' has {count} documents matching '{filter}' in '{connection}'"
 parameters:

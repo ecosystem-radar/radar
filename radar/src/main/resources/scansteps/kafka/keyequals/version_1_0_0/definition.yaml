@@ -18,6 +18,8 @@ group: "kafka"
 description: "Assert the key of the last read Kafka message."
 package: "radar.core.kafka.key-equals"
 version: "1.0.0"
+dependencies:
+  - "org.apache.kafka:kafka-clients:3.9.1"
 stepDefinition:
   - "Kafka message key equals '{key}'"
 parameters:

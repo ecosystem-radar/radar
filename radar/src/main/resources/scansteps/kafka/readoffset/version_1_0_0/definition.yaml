@@ -18,6 +18,8 @@ group: "kafka"
 description: "Read a Kafka message from a specific partition and offset."
 package: "radar.core.kafka.read-offset"
 version: "1.0.0"
+dependencies:
+  - "org.apache.kafka:kafka-clients:3.9.1"
 stepDefinition:
   - "Read message from Kafka topic '{topic}' partition '{partition}' offset '{offset}'"
 parameters:

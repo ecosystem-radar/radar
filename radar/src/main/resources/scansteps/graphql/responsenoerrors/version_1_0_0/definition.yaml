@@ -18,6 +18,8 @@ group: "graphql"
 description: "Assert that the last GraphQL response has no errors."
 package: "radar.core.graphql.response-no-errors"
 version: "1.0.0"
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "GraphQL response has no errors"
 parameters: []

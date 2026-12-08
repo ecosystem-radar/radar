@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Wait until a MongoDB document matching a filter exists."
 package: "radar.core.mongodb.wait-for-document"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "Wait up to {seconds} seconds for MongoDB document in '{collection}' matching '{filter}' in '{connection}'"
 parameters:

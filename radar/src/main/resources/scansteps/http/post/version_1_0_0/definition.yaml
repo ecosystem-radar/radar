@@ -18,6 +18,7 @@ group: "http"
 description: "http-post step."
 package: "radar.core.http.post"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Send HTTP POST request to '{url}' with body '{body}'"
 parameters:

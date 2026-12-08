@@ -18,6 +18,7 @@ group: "chromium"
 description: "Open and render an HTML page in headless Chromium."
 package: "radar.core.chromium.open"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Open page '{url}' in Chromium browser '{browser}'"
 parameters:

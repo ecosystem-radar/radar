@@ -18,6 +18,8 @@ group: "graphql"
 description: "Execute a GraphQL mutation using a GraphQL document and a variables file."
 package: "radar.core.graphql.mutation"
 version: "1.0.0"
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Call graphql mutation with parameters '{graphql-parameters-filename}' and query '{graphql-query-filename}'"
 parameters:

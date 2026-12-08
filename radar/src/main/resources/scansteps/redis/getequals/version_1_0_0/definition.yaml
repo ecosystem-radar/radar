@@ -18,6 +18,8 @@ group: "redis"
 description: "Assert that a Redis key equals a text value."
 package: "radar.core.redis.get-equals"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Redis key '{key}' equals '{value}' in '{connection}'"
 parameters:

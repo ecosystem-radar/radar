@@ -18,6 +18,7 @@ group: "xml"
 description: "Assert that an XPath in the response body is present and non-empty."
 package: "radar.core.xml.path-not-empty"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Response body XML has path '{path}' not empty"
 parameters:

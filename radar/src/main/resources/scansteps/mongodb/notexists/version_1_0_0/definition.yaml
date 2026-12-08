@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Assert that no MongoDB document matches a JSON filter."
 package: "radar.core.mongodb.not-exists"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "MongoDB collection '{collection}' has no document matching '{filter}' in '{connection}'"
 parameters:

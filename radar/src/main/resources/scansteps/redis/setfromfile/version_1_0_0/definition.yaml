@@ -18,6 +18,8 @@ group: "redis"
 description: "Set a Redis key from a text or JSON resource file."
 package: "radar.core.redis.set-from-file"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Set Redis key '{key}' from file '{file}' in '{connection}'"
 parameters:

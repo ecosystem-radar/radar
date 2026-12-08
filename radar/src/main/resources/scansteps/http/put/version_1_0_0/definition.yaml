@@ -18,6 +18,7 @@ group: "http"
 description: "http-put step."
 package: "radar.core.http.put"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Send HTTP PUT request to '{url}' with body '{body}'"
 parameters:

@@ -18,6 +18,8 @@ group: "redis"
 description: "Increment an integer Redis key."
 package: "radar.core.redis.increment"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Increment Redis key '{key}' by {amount} in '{connection}'"
 parameters:

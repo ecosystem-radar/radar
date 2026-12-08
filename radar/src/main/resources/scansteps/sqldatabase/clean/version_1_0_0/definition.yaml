@@ -18,6 +18,8 @@ group: "database"
 description: "Truncate all public tables in a PostgreSQL database."
 package: "radar.core.sqldatabase.clean"
 version: "1.0.0"
+dependencies:
+  - "org.postgresql:postgresql:42.7.5"
 stepDefinition:
   - "Clean all sql tables in database '{database}'"
 parameters:

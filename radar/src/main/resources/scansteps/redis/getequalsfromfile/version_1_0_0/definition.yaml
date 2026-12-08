@@ -18,6 +18,8 @@ group: "redis"
 description: "Assert that a Redis key equals the content of a resource file."
 package: "radar.core.redis.get-equals-from-file"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Redis key '{key}' equals file '{file}' in '{connection}'"
 parameters:

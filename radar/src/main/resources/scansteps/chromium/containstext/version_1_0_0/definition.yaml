@@ -18,6 +18,7 @@ group: "chromium"
 description: "Assert that the rendered Chromium HTML contains text."
 package: "radar.core.chromium.contains-text"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Page HTML contains '{text}'"
 parameters:

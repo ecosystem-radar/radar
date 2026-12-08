@@ -18,6 +18,7 @@ group: "chromium"
 description: "Assert the rendered Chromium page title."
 package: "radar.core.chromium.title"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Page title equals '{title}'"
 parameters:

@@ -18,6 +18,8 @@ group: "json"
 description: "Assert that a response body field equals a number."
 package: "radar.core.json.path-equals-number"
 version: "1.0.0"
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Response body has field '{path}' equal to number {value}"
 parameters:

@@ -18,6 +18,8 @@ group: "kafka"
 description: "Publish a resource file to a Kafka topic with a key."
 package: "radar.core.kafka.produce-with-key"
 version: "1.0.0"
+dependencies:
+  - "org.apache.kafka:kafka-clients:3.9.1"
 stepDefinition:
   - "Publish message to Kafka topic '{topic}' with key '{key}' from resource '{resource}'"
 parameters:

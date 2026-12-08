@@ -30,7 +30,10 @@ Planned first public release; the date is still open.
   `groundType` for the ground family. Each unit is packaged as
   a self-contained jar with its renderer classes, `description.yaml`, Dockerfile,
   resources and `META-INF/unit.json`; the steps catalog lists every available
-  radar step. A Gradle build script regenerates all jars and catalogs.
+  radar step. Step extensions are packaged per step with their classes/resources
+  and the Maven dependencies declared in each `definition.yaml`; those
+  dependencies are downloaded and included in the jar. A Gradle build script
+  regenerates all jars and catalogs.
 - Organizations can own more than one project; the previous one-project limit
   and its database uniqueness constraint are removed.
 - Git projects can be checked out from the project dialog. Radar reads

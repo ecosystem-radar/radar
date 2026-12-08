@@ -18,6 +18,8 @@ group: "redis"
 description: "Assert that a Redis key exists."
 package: "radar.core.redis.exists"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Redis key '{key}' exists in '{connection}'"
 parameters:

@@ -71,6 +71,7 @@ catalogs under `/extensions`:
 /extensions/units/catalog.json
 /extensions/units/docker/kafka-docker-v_3_9_0.jar
 /extensions/steps/catalog.json
+/extensions/steps/kafka/kafka-produce-v_1_0_0.jar
 ```
 
 Rebuild the unit extensions and both catalogs with:

@@ -18,6 +18,7 @@ group: "http"
 description: "http-request-header step."
 package: "radar.core.http.request-header"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - 'Set HTTP request header "{name}" to "{value}"'
 parameters:

@@ -18,6 +18,8 @@ group: "redis"
 description: "Poll a Redis key until it equals a value or the timeout expires."
 package: "radar.core.redis.wait-for-value"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Wait up to {seconds} seconds for Redis key '{key}' to equal '{value}' in '{connection}'"
 parameters:

@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Delete MongoDB documents matching a filter."
 package: "radar.core.mongodb.delete"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "Delete MongoDB documents from '{collection}' matching '{filter}' in '{connection}'"
 parameters:

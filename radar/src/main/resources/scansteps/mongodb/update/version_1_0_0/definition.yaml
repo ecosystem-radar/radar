@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Update MongoDB documents matching a filter with a JSON update document."
 package: "radar.core.mongodb.update"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "Update MongoDB documents in '{collection}' matching '{filter}' with '{update}' in '{connection}'"
 parameters:

@@ -18,6 +18,8 @@ group: "redis"
 description: "Set a Redis key to a text value."
 package: "radar.core.redis.set"
 version: "1.0.0"
+dependencies:
+  - "redis.clients:jedis:5.2.0"
 stepDefinition:
   - "Set Redis key '{key}' to '{value}' in '{connection}'"
 parameters:

@@ -18,6 +18,7 @@ group: "xml"
 description: "Assert that an XPath in the response body equals a string value."
 package: "radar.core.xml.path-equals"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "Response body XML has path '{path}' equal to '{value}'"
 parameters:

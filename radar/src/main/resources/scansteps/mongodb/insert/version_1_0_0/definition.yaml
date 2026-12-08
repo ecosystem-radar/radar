@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Insert one JSON document into a MongoDB collection."
 package: "radar.core.mongodb.insert"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "Insert MongoDB document from '{document}' into collection '{collection}' in '{connection}'"
 parameters:

@@ -18,6 +18,7 @@ group: "http"
 description: "http-status step."
 package: "radar.core.http.status"
 version: "1.0.0"
+dependencies: []
 stepDefinition:
   - "HTTP response status equals '{status}'"
 parameters:

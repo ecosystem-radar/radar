@@ -18,6 +18,8 @@ group: "mongodb"
 description: "Delete every document in a MongoDB collection."
 package: "radar.core.mongodb.clear"
 version: "1.0.0"
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
 stepDefinition:
   - "Clear MongoDB collection '{collection}' in '{connection}'"
 parameters:

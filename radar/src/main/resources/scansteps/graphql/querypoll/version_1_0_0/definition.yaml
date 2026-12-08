@@ -18,6 +18,8 @@ group: "graphql"
 description: "Poll a GraphQL query every 5 seconds for up to 60 seconds until its data is non-empty."
 package: "radar.core.graphql.query-poll"
 version: "1.0.0"
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Poll graphql query with parameters '{graphql-parameters-filename}' and query '{graphql-query-filename}' until result is not empty"
 parameters:

@@ -18,6 +18,8 @@ group: "json"
 description: "Assert that a response body field is present and non-empty."
 package: "radar.core.json.path-not-empty"
 version: "1.0.0"
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Response body has field '{path}' not empty"
 parameters:

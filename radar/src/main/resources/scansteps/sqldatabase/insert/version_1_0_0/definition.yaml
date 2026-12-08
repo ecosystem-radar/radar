@@ -18,6 +18,8 @@ group: "database"
 description: "Insert one or more JSON rows into a PostgreSQL table."
 package: "radar.core.sqldatabase.insert"
 version: "1.0.0"
+dependencies:
+  - "org.postgresql:postgresql:42.7.5"
 stepDefinition:
   - "Insert into sql database '{database}' table '{table}' from resource '{resource}'"
 parameters:
