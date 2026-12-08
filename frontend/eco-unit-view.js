@@ -57,11 +57,15 @@
     pathEl.textContent = `eco unit · ${unit}`;
     document.title = `Radar · ${unit}`;
     try {
-      const response = await fetch(`/launcher-api/api/units/${encodeURIComponent(unit)}/source`, { cache: 'no-store' });
-      const body = await response.text();
-      if (!response.ok) throw new Error(body || `HTTP ${response.status}`);
-      const data = body ? JSON.parse(body) : {};
-      if (editor) editor.setValue(data.content || ''); else textarea.value = data.content || '';
+      const catalogResponse = await fetch('/hub-api/extensions/units/catalog.json', { cache: 'no-store' });
+      if (!catalogResponse.ok) throw new Error(`HTTP ${catalogResponse.status}`);
+      const catalog = await catalogResponse.json();
+      const entry = (catalog.units || []).find((item) => item.name === unit);
+      if (!entry?.source) throw new Error('unit source is not published');
+      const response = await fetch(`/hub-api/extensions/${entry.source}`, { cache: 'no-store' });
+      const content = await response.text();
+      if (!response.ok) throw new Error(content || `HTTP ${response.status}`);
+      if (editor) editor.setValue(content); else textarea.value = content;
       if (editor) editor.refresh();
     } catch (error) {
       showError(`Could not load eco unit definition: ${error.message}`);

@@ -43,8 +43,7 @@ public class RunnerHome {
     private final Path root;
     @Getter
     private final Path configFile;
-    @Getter
-    private final Path cacheDirectory;
+    private final Path defaultCacheDirectory;
     @Getter
     private final Path tempDirectory;
     @Getter
@@ -60,23 +59,26 @@ public class RunnerHome {
         this.defaultRunnerId = runnerId;
         this.defaultRunnerType = runnerType;
         this.defaultRunnerName = runnerName;
-        this.root = Path.of(System.getProperty("user.home"), ".radar", "ranner");
+        this.root = Path.of(System.getProperty("user.home"), ".radar", "runner");
         this.configFile = root.resolve("config.yaml");
-        this.cacheDirectory = root.resolve("cache");
-        this.tempDirectory = Path.of(System.getProperty("user.home"), ".radar", "runner", "tmp");
+        this.defaultCacheDirectory = root.resolve("cache");
+        this.tempDirectory = root.resolve("tmp");
     }
 
     public synchronized RunnerConfig initialize() {
         try {
-            Files.createDirectories(cacheDirectory.resolve("units").resolve("docker"));
-            Files.createDirectories(cacheDirectory.resolve("steps"));
             Files.createDirectories(tempDirectory.resolve("ecosystems"));
-            emptyCatalog(cacheDirectory.resolve("units").resolve("catalog.json"), "units");
-            emptyCatalog(cacheDirectory.resolve("steps").resolve("catalog.json"), "steps");
+            Files.createDirectories(root);
+            migrateLegacyConfig();
             if (!Files.exists(configFile)) {
                 writeDefault();
             }
             this.config = read();
+            Path cache = config.getCacheDirectory();
+            Files.createDirectories(cache.resolve("units").resolve("docker"));
+            Files.createDirectories(cache.resolve("steps"));
+            emptyCatalog(cache.resolve("units").resolve("catalog.json"), "units");
+            emptyCatalog(cache.resolve("steps").resolve("catalog.json"), "steps");
             log.info("runner home {}; central {}; hub {}; cache {}",
                     root, config.getCentralUrl(), config.getHubUrl(), config.getCacheDirectory());
             if (config.getRunnerId() == null || config.getRunnerId().isBlank()) {
@@ -86,6 +88,19 @@ public class RunnerHome {
             return config;
         } catch (IOException error) {
             throw new IllegalStateException("cannot initialize runner home " + root, error);
+        }
+    }
+
+    public Path getCacheDirectory() {
+        return config != null && config.getCacheDirectory() != null
+                ? config.getCacheDirectory() : defaultCacheDirectory;
+    }
+
+    private void migrateLegacyConfig() throws IOException {
+        Path legacy = Path.of(System.getProperty("user.home"), ".radar", "ranner", "config.yaml");
+        if (!Files.exists(configFile) && Files.isRegularFile(legacy)) {
+            Files.copy(legacy, configFile);
+            log.info("migrated runner config from {} to {}", legacy, configFile);
         }
     }
 
@@ -106,7 +121,7 @@ public class RunnerHome {
         config.setRunnerId(env("RADAR_RUNNER_ID", text(runner.get("id"), defaultRunnerId)));
         config.setRunnerType(env("RADAR_RUNNER_TYPE", text(runner.get("type"), defaultRunnerType)));
         config.setRunnerName(env("RADAR_RUNNER_NAME", text(runner.get("name"), defaultRunnerName)));
-        String cache = text(data.get("cache"), cacheDirectory.toString());
+        String cache = text(data.get("cache"), defaultCacheDirectory.toString());
         config.setCacheDirectory(Path.of(cache).toAbsolutePath().normalize());
         config.setServerPort(Integer.parseInt(text(server.get("port"), "8091")));
         return config;
@@ -121,7 +136,7 @@ public class RunnerHome {
         runner.put("type", defaultRunnerType);
         runner.put("name", defaultRunnerName);
         data.put("runner", runner);
-        data.put("cache", cacheDirectory.toString());
+        data.put("cache", defaultCacheDirectory.toString());
         data.put("server", Map.of("port", 8091));
         Files.createDirectories(root);
         Files.writeString(configFile, new Yaml().dump(data));

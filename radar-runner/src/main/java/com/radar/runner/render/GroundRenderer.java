@@ -16,12 +16,9 @@
 
 package com.radar.runner.render;
 
-import com.ecosystems.EcosystemProperties;
-import com.ecosystems.ecosystem.model.Ecosystem;
-import com.ecosystems.ecosystem.repository.EcosystemRepository;
-import com.ecosystems.ecosystem.service.EcosystemService;
-import com.ecosystems.ground.repository.GroundRepository;
-import com.ecosystems.ground.service.GroundService;
+import com.ecosystems.ground.factory.GroundRenderFactory;
+import com.ecosystems.ground.factory.GroundRenderRequest;
+import com.ecosystems.ground.model.Ground;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -83,17 +80,16 @@ public class GroundRenderer {
             log.info("ground {}: loaded {} unit jars / {} unit services in {} ms",
                     name, selected.size(), services.size(), elapsed(started));
 
-            EcosystemProperties properties = new EcosystemProperties();
-            properties.setGroundDirectory(runnerProperties.getGroundDirectory());
-            properties.setUnitsDirectory(home.getCacheDirectory().resolve("units"));
-            properties.setEcosystemsDirectory(home.getRoot().resolve("tmp").resolve("ecosystems"));
-            EcosystemRepository repository = new EcosystemRepository(json, properties, services);
-            GroundRepository grounds = new GroundRepository(properties);
-            GroundService groundService = new GroundService(new EcosystemService(repository), grounds, properties);
-            Ecosystem ecosystem = repository.fromSource(downloaded.projectId(), downloaded.name(), downloaded.source());
-            groundService.render(ecosystem, downloaded.resources());
-            log.info("ground {}: rendered {} units, unloaded in {} ms", name, ecosystem.getUnits().size(),
-                    elapsed(started));
+            Ground ground = new GroundRenderFactory(json).render(new GroundRenderRequest(
+                    downloaded.projectId(),
+                    downloaded.name(),
+                    downloaded.source(),
+                    downloaded.resources(),
+                    runnerProperties.getGroundDirectory(),
+                    home.getCacheDirectory().resolve("units"),
+                    services));
+            log.info("ground {}: rendered {} units at {}; classloader ready to close after {} ms",
+                    name, services.size(), ground.getDirectory(), elapsed(started));
         } catch (IOException | ClassNotFoundException error) {
             throw new IllegalStateException("cannot render ground " + name + ": " + error.getMessage(), error);
         } finally {

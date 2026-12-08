@@ -16,6 +16,7 @@
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
 
@@ -129,6 +130,16 @@ val packageUnitExtensions by tasks.registering {
                     }
                 }
 
+                val published = rootProject.file("radar-hub/extensions/units/${unit.resourceDirectory}/version_${unit.version.replace('.', '_')}")
+                published.mkdirs()
+                Files.walk(resourceRoot).use { paths ->
+                    paths.filter { Files.isRegularFile(it) }.forEach { source ->
+                        val target = published.resolve(resourceRoot.relativize(source).toString())
+                        target.parentFile.mkdirs()
+                        Files.copy(source, target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    }
+                }
+
                 val metadata = """{"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","service":"${unit.serviceClass}"}"""
                 val entry = JarEntry("META-INF/unit.json")
                 entry.time = 0
@@ -136,7 +147,8 @@ val packageUnitExtensions by tasks.registering {
                 stream.write(metadata.toByteArray(Charsets.UTF_8))
                 stream.closeEntry()
             }
-            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}"}"""
+            val resourceDir = "version_${unit.version.replace('.', '_')}"
+            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}","source":"units/${unit.resourceDirectory}/${resourceDir}/description.yaml"}"""
         }
 
         rootProject.file("radar-hub/extensions/units/catalog.json").writeText("""{

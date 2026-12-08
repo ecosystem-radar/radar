@@ -16,7 +16,7 @@
 
 (() => {
   'use strict';
-  const API = '/launcher-api/api/units';
+  const API = '/hub-api/extensions/units/catalog.json';
   const state = { units: [], query: '' };
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -26,7 +26,14 @@
     try {
       const response = await fetch(API, { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      state.units = await response.json();
+      const data = await response.json();
+      state.units = (data.units || []).map((unit) => ({
+        name: unit.name,
+        type: unit.type,
+        version: unit.version,
+        description: `${unit.groundType || 'docker'} unit extension`,
+        healthchecked: false,
+      }));
     } catch (error) {
       $('unitList').innerHTML = `<div class="step-empty">${escapeHtml(error.message)}</div>`;
       return;
