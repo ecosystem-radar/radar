@@ -47,7 +47,6 @@ at /attached-projects/<name>. The radar CLI manages these mounts.
 /var/run/docker.sock     -> local runner Docker Compose lifecycle
 ```
 
-`radar_ecosystem` also mounts `../ecosystem/src/main/resources/ecosystems/units`
 at `/units`; unit changes do not require an ecosystem image rebuild.
 `radar_tests` mounts tests and ground; feature/connection changes do not require
 a radar rebuild.
@@ -71,7 +70,7 @@ to guarantee container recreation. `--pull` updates base images.
 ## Ground flow
 
 ```bash
-curl -X POST http://localhost:8093/api/ecosystems/radar-selftesting/createGround
+curl -X POST http://localhost:8090/api/ecosystems/radar-selftesting/createGround
 curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
 curl http://localhost:8095/api/grounds/radar-selftesting/status
 curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
@@ -88,7 +87,7 @@ directory; deleting it is destructive.
 - Nginx resolves upstream service names dynamically through Docker DNS, so
   normal container recreation does not require a frontend restart.
 - `radar_tests` reaches the launcher through the hyphenated aliases
-  `radar-ecosystem` and `radar-execution-orchestrator` because Java `HttpClient` does
+  `radar-execution-orchestrator` because Java `HttpClient` does
   not accept underscore hosts.
 - Do not commit generated ground or data directories.
 

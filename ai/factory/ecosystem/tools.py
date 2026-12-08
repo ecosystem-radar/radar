@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 import httpx
 
-DEFAULT_ECOSYSTEM_API = "http://radar-ecosystem:8080"
+DEFAULT_ECOSYSTEM_API = "http://radar-central:8080"
 DEFAULT_ORCHESTRATOR_API = "http://radar-execution-orchestrator:8080"
 
 

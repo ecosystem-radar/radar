@@ -118,7 +118,7 @@ Frontend nginx routes:
 
 ### Create and run a ground
 
-1. `POST http://localhost:8093/api/ecosystems/{eco}/createGround`
+1. `POST http://localhost:8090/api/ecosystems/{eco}/createGround`
    — ecosystem reads `projects/radar-project/ecosystems/{eco}/{eco}.json`, copies unit
    templates, and writes `docker/ground/{eco}`.
 2. `POST http://localhost:8095/api/grounds/{eco}/start`
@@ -132,7 +132,7 @@ Frontend nginx routes:
    — container logs.
 5. `POST http://localhost:8095/api/grounds/{eco}/stop`.
 
-`GET http://localhost:8093/api/grounds` lists generated ground directories.
+`GET http://localhost:8095/api/grounds` lists runner ground status.
 
 ### Run a feature
 
@@ -180,7 +180,7 @@ docker compose up -d --build
 
 # ground/test UI stack (also starts radar-central because frontend depends on it)
 docker compose up -d --build --force-recreate \
-  radar_ecosystem radar-runner radar_execution_orchestrator radar_tests radar_frontend
+  radar-runner radar_execution_orchestrator radar_tests radar_frontend
 
 # rebuild one service
 docker compose up -d --build --force-recreate radar_tests
@@ -216,7 +216,7 @@ files do not require an image rebuild.
 ## Self-testing flow
 
 ```bash
-curl -X POST http://localhost:8093/api/ecosystems/radar-selftesting/createGround
+curl -X POST http://localhost:8090/api/ecosystems/radar-selftesting/createGround
 curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
 curl http://localhost:8095/api/grounds/radar-selftesting/status
 curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/database.rfl'

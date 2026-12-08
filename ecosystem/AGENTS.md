@@ -16,19 +16,21 @@
 
 # ecosystem — AGENTS.md
 
-Renders ecosystem JSON and unit templates into Docker Compose ground directories.
-It does **not** start or stop Docker; that belongs to radar-runner,
-invoked by execution-orchestrator.
+Ecosystem models and ground-rendering library. It is included by radar-central
+and radar-runner; it does **not** start or stop Docker and exposes no HTTP API.
 
 ## Role
 
-- Spring Boot 3.5 Spring MVC service (`radar_ecosystem`, host 8093).
+- Plain Java library; no HTTP service and no Spring Boot application class.
 - Reads ecosystem JSON from every `projects/<project>/ecosystems` directory and returns `projectId`.
-- Copies unit templates from `ecosystem/src/main/resources/ecosystems/units`.
+- Copies unit templates from `ecosystem-core-units/src/main/resources/ecosystems/units`.
 - Writes generated files to `docker/ground/<ecosystem>`.
 - No Docker socket, database or Redis.
 
-## Endpoints
+## HTTP API
+
+The ecosystem source/resource API lives in radar-central (`/api/ecosystems`).
+The unit catalog/source API is served by radar-central backed by radar-hub.
 
 ```text
 GET  /api/ecosystems
@@ -202,7 +204,7 @@ facility Dockerfile initializes the `self_testing` table.
 
 ```bash
 ./gradlew :ecosystem:compileJava
-docker build -t radar_ecosystem:local ecosystem
+./gradlew :ecosystem:build
 ```
 
 Root project dependency: radar-runner depends on this project.

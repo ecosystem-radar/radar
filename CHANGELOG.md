@@ -138,6 +138,10 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- `ecosystem` is a plain Java library now: its Spring Boot application class,
+  HTTP controllers/DTOs, exception handler, application config and Dockerfile
+  are gone. Ecosystem HTTP APIs and unit-catalog endpoints live in
+  `radar-central`; rendering stays behind `GroundRenderFactory` for the runner.
 - Radar Feature Language files now use the `.rfl` extension; the standard,
   README, plans, templates, API paths, UI links, tests and examples were updated.
 - Renamed the control-plane module and Compose service from `core-facade`

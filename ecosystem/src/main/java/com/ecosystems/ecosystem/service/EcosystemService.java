@@ -16,11 +16,10 @@
 
 package com.ecosystems.ecosystem.service;
 
-import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ecosystem.model.ResourceEntry;
 import com.ecosystems.ecosystem.model.ResourceFile;
-import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import java.util.List;
+import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,16 +28,6 @@ import org.springframework.stereotype.Service;
 public class EcosystemService {
 
     private final EcosystemRepository repository;
-
-    public List<Ecosystem> list() {
-        return repository.list().stream()
-                .map(item -> repository.load(item.getProjectId(), item.getName()))
-                .toList();
-    }
-
-    public Ecosystem get(String ecosystem) {
-        return repository.load(ecosystem);
-    }
 
     public String projectId(String ecosystem) {
         return repository.projectIdFor(ecosystem);

@@ -20,7 +20,6 @@ Small, dependency-free Python client for the radar APIs (stdlib only, no build).
 
 ```text
 radar_tests          http://localhost:8094
-radar_ecosystem      http://localhost:8093
 radar_execution_orchestrator http://localhost:8095
 radar_central    http://localhost:8090
 ```

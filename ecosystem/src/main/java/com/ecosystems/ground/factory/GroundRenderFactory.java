@@ -19,7 +19,6 @@ package com.ecosystems.ground.factory;
 import com.ecosystems.EcosystemProperties;
 import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ecosystem.repository.EcosystemRepository;
-import com.ecosystems.ecosystem.service.EcosystemService;
 import com.ecosystems.ground.model.Ground;
 import com.ecosystems.ground.repository.GroundRepository;
 import com.ecosystems.ground.service.GroundService;
@@ -47,8 +46,7 @@ public class GroundRenderFactory {
         Ecosystem ecosystem = repository.fromSource(
                 request.projectId(), request.ecosystemName(), request.source());
         GroundRepository grounds = new GroundRepository(properties);
-        GroundService service = new GroundService(
-                new EcosystemService(repository), grounds, properties);
+        GroundService service = new GroundService(grounds, properties);
         return service.render(ecosystem, request.resourcesDirectory());
     }
 }

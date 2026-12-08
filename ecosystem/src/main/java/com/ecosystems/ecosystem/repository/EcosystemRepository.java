@@ -62,24 +62,6 @@ public class EcosystemRepository {
     private final EcosystemProperties properties;
     private final List<EcosystemUnitService> unitServices;
 
-    public Ecosystem load(String name) {
-        Path file = sourceFile(name);
-        return load(projectId(file), name);
-    }
-
-    public Ecosystem load(String projectId, String name) {
-        Path file = properties.getEcosystemsDirectory().toAbsolutePath().normalize()
-                .resolve(projectId).resolve("ecosystems").resolve(name).resolve(name + ".json").normalize();
-        if (!Files.isRegularFile(file)) {
-            throw new RuntimeException("ecosystem not found: " + projectId + "/" + name);
-        }
-        try {
-            return fromSource(projectId, name, Files.readString(file));
-        } catch (IOException error) {
-            throw new RuntimeException("cannot read ecosystem " + name + ": " + error.getMessage(), error);
-        }
-    }
-
     /** Builds an ecosystem from a REST source document and the registered unit services. */
     public Ecosystem fromSource(String projectId, String name, String source) {
         try {

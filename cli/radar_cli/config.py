@@ -33,4 +33,4 @@ WORKSPACE = Path(os.getenv("RADAR_WORKSPACE", Path.cwd()))
 EMAIL = os.getenv("RADAR_USER_EMAIL", "")
 
 TEMPLATES = CLI_DIR / "templates" / "project-init"
-MOUNT_SERVICES = ["radar_central", "radar_ecosystem", "radar_tests"]
+MOUNT_SERVICES = ["radar_central", "radar_tests"]

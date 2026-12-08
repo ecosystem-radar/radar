@@ -14,15 +14,8 @@
  * limitations under the License.
  */
 
-import java.nio.file.Files
-import java.nio.file.Path
-import java.util.jar.JarEntry
-import java.util.jar.JarOutputStream
-
 plugins {
-    java
-    id("org.springframework.boot") version "3.5.0"
-    id("io.spring.dependency-management") version "1.1.7"
+    `java-library`
 }
 
 group = "com.ecosystems"
@@ -35,23 +28,17 @@ java {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.0"))
+    implementation("org.springframework.boot:spring-boot")
+    implementation("org.springframework:spring-context")
+    implementation("org.springframework:spring-web")
     implementation("com.fasterxml.jackson.core:jackson-databind")
     implementation("org.yaml:snakeyaml")
-    compileOnly("org.projectlombok:lombok")
-    annotationProcessor("org.projectlombok:lombok")
-    implementation("org.mapstruct:mapstruct:1.6.3")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
-    annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
-
+    implementation("org.slf4j:slf4j-api")
+    compileOnly("org.projectlombok:lombok:1.18.38")
+    annotationProcessor("org.projectlombok:lombok:1.18.38")
 }
-
-tasks.test { enabled = false }
 
 tasks.withType<org.gradle.api.tasks.compile.JavaCompile> {
     options.compilerArgs.add("-parameters")
-}
-
-tasks.jar {
-    enabled = true
 }

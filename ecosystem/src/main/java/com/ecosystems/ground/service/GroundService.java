@@ -18,7 +18,6 @@ package com.ecosystems.ground.service;
 
 import com.ecosystems.EcosystemProperties;
 import com.ecosystems.ecosystem.model.Ecosystem;
-import com.ecosystems.ecosystem.service.EcosystemService;
 import com.ecosystems.ground.model.Ground;
 import com.ecosystems.ground.repository.GroundRepository;
 import com.ecosystems.units.model.EcosystemUnit;
@@ -31,10 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -53,34 +49,8 @@ public class GroundService {
 
     private static final Logger log = LoggerFactory.getLogger(GroundService.class);
 
-    private final EcosystemService ecosystemService;
     private final GroundRepository groundRepository;
     private final EcosystemProperties properties;
-
-    public List<String> cleanup() {
-        Set<String> current = ecosystemService.list().stream()
-                .map(Ecosystem::getName)
-                .collect(Collectors.toSet());
-        List<String> removed = new java.util.ArrayList<>();
-        for (Path directory : groundRepository.listGrounds()) {
-            String name = directory.getFileName().toString();
-            if (!current.contains(name)) {
-                groundRepository.delete(name);
-                removed.add(name);
-            }
-        }
-        return List.copyOf(removed);
-    }
-
-    public Ground render(String name) {
-        Ecosystem ecosystem = ecosystemService.get(name);
-        if (ecosystem == null) {
-            throw new IllegalStateException("cannot load ecosystem " + name);
-        }
-        Path resources = properties.getEcosystemsDirectory().toAbsolutePath().normalize()
-                .resolve(ecosystem.getProjectId()).resolve("ecosystems").resolve(name).resolve("resources");
-        return render(ecosystem, resources);
-    }
 
     /** Renders a downloaded ecosystem using the unit services currently registered. */
     public Ground render(Ecosystem ecosystem, Path resources) {
