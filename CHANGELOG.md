@@ -26,7 +26,8 @@ Planned first public release; the date is still open.
 
 ### Added
 - A static `radar-hub` nginx service on port 8098 publishes ecosystem unit
-  extension jars and JSON catalogs under `/extensions`. Each unit is packaged as
+  extension jars and JSON catalogs under `/extensions`; catalog entries use
+  `groundType` for the ground family. Each unit is packaged as
   a self-contained jar with its renderer classes, `description.yaml`, Dockerfile,
   resources and `META-INF/unit.json`; the steps catalog lists every available
   radar step. A Gradle build script regenerates all jars and catalogs.

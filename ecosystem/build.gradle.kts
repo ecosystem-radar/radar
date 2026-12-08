@@ -140,14 +140,14 @@ val packageUnitExtensions by tasks.registering {
                     }
                 }
 
-                val metadata = """{"ground":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","service":"${unit.serviceClass}"}"""
+                val metadata = """{"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","service":"${unit.serviceClass}"}"""
                 val entry = JarEntry("META-INF/unit.json")
                 entry.time = 0
                 stream.putNextEntry(entry)
                 stream.write(metadata.toByteArray(Charsets.UTF_8))
                 stream.closeEntry()
             }
-            catalogEntries += """    {"ground":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}"}"""
+            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}"}"""
         }
 
         val catalog = """{
