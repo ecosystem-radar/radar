@@ -55,6 +55,7 @@ public class HubCacheService {
             int unitFiles = syncCatalog(config.getHubUrl(), "units", root.resolve("units"));
             extractUnitResources(root.resolve("units"));
             int stepFiles = syncCatalog(config.getHubUrl(), "steps", root.resolve("steps"));
+            extractStepResources(root.resolve("steps"));
             long bytes = size(root);
             CacheResult result = new CacheResult(unitFiles, stepFiles, bytes);
             log.info("cache ready: {} unit jars, {} step jars, {} total",
@@ -87,9 +88,11 @@ public class HubCacheService {
             if (!target.startsWith(directory)) {
                 throw new IllegalStateException("invalid extension path " + file);
             }
-            if (Files.exists(target)) continue;
+            String remoteUrl = hubUrl + "/extensions/" + kind + "/" + relative;
+            long remoteSize = remoteSize(remoteUrl);
+            if (Files.exists(target) && (remoteSize < 0 || Files.size(target) == remoteSize)) continue;
             Files.createDirectories(target.getParent());
-            byte[] content = getBytes(hubUrl + "/extensions/" + kind + "/" + relative);
+            byte[] content = getBytes(remoteUrl);
             Files.write(target, content);
             downloaded++;
             bytes += content.length;
@@ -104,6 +107,14 @@ public class HubCacheService {
         return new String(getBytes(url), java.nio.charset.StandardCharsets.UTF_8);
     }
 
+    private long remoteSize(String url) throws IOException, InterruptedException {
+        HttpResponse<Void> response = http.send(HttpRequest.newBuilder(URI.create(url))
+                .timeout(TIMEOUT).method("HEAD", HttpRequest.BodyPublishers.noBody()).build(),
+                HttpResponse.BodyHandlers.discarding());
+        if (response.statusCode() != 200) return -1;
+        return response.headers().firstValueAsLong("content-length").orElse(-1);
+    }
+
     private byte[] getBytes(String url) throws IOException, InterruptedException {
         HttpResponse<byte[]> response = http.send(HttpRequest.newBuilder(URI.create(url)).timeout(TIMEOUT).GET().build(),
                 HttpResponse.BodyHandlers.ofByteArray());
@@ -111,6 +122,31 @@ public class HubCacheService {
             throw new IOException(url + " returned " + response.statusCode());
         }
         return response.body();
+    }
+
+    private void extractStepResources(Path steps) throws IOException {
+        Path root = steps.toAbsolutePath().normalize();
+        try (var jars = Files.walk(root)) {
+            for (Path jar : jars.filter(path -> path.toString().endsWith(".jar")).toList()) {
+                try (var archive = new java.util.jar.JarFile(jar.toFile())) {
+                    archive.stream()
+                            .filter(entry -> !entry.isDirectory()
+                                    && entry.getName().startsWith("scansteps/"))
+                            .forEach(entry -> {
+                                Path target = root.resolve(entry.getName()).normalize();
+                                if (!target.startsWith(root)) return;
+                                try {
+                                    Files.createDirectories(target.getParent());
+                                    try (var input = archive.getInputStream(entry)) {
+                                        Files.copy(input, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                                    }
+                                } catch (IOException error) {
+                                    throw new IllegalStateException("cannot extract " + entry.getName(), error);
+                                }
+                            });
+                }
+            }
+        }
     }
 
     private void extractUnitResources(Path units) throws IOException {

@@ -32,6 +32,8 @@ lifecycle, this service only executes commands and reports runtime facts.
   `LocalDockerRunnerService` (`RunnerService`). The public entry point is
   `./start-runner.sh`, which also creates `~/.radar/ranner/config.yaml`.
 - The runner reads unit and step extensions from its local `~/.radar/ranner/cache`,
+  re-downloading jars whose remote size changed; step resources are extracted
+  under `cache/steps/scansteps`.
   synchronized from radar-hub. Docker/macOS is implemented under
   `backend/dockermac`; Docker Windows and Kubernetes are placeholders.
 - Uses the mounted Docker socket to inspect containers and run Compose.

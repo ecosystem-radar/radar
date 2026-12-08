@@ -138,6 +138,12 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Facility helpers now live in `radar-core-steps` and every step jar contains
+  the facility classes for its family, so step jars no longer depend on a
+  shared runtime facility folder. Step dependencies remain declared per step in
+  `definition.yaml`; HTTP and Chromium declare Jackson explicitly.
+- The runner now refreshes cached radar-hub jars when their remote size changes
+  and extracts step resources under `~/.radar/ranner/cache/steps/scansteps`.
 - Facility helpers now live in `radar-core-steps`. Every step jar includes the
   facility classes for its family, so a step can run from its jar without
   sharing facility logic with other steps. HTTP and Chromium definitions now
