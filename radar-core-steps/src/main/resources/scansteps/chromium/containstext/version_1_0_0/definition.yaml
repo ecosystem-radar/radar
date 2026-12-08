@@ -18,7 +18,8 @@ group: "chromium"
 description: "Assert that the rendered Chromium HTML contains text."
 package: "radar.core.chromium.contains-text"
 version: "1.0.0"
-dependencies: []
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Page HTML contains '{text}'"
 parameters:

@@ -154,7 +154,7 @@ Families are `sqldatabase`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xm
 
 Shared step helpers that talk to infrastructure — connections, clients, resource
 readers — live under `src/main/java/com/ecosystems/radar/facility/<family>/`
-(for example `facility/redis/RedisStepSupport`). Step packages contain only
+(for example `radar-core-steps/.../facility/redis/RedisStepSupport`). Step packages contain only
 `model`, `repository` and `service`; never put shared code inside a step.
 
 SQL steps share the `scansteps/scanstep/sqldatabase/` package and are split by
@@ -241,7 +241,7 @@ The redis unit runs Redis 7 and can be prefilled at start from an ecosystem reso
 - `.txt` — redis-cli commands, one per line (`SET key value`).
 - `.json` — an object of key/value pairs.
 
-Connections and file reads live in `facility/redis/RedisStepSupport`; steps use a connection YAML
+Connections and file reads live in `radar-core-steps/.../facility/redis/RedisStepSupport`; steps use a connection YAML
 under `tests/resources`:
 
 ```yaml

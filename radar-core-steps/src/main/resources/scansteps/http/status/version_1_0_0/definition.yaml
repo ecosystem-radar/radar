@@ -18,7 +18,8 @@ group: "http"
 description: "http-status step."
 package: "radar.core.http.status"
 version: "1.0.0"
-dependencies: []
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "HTTP response status equals '{status}'"
 parameters:

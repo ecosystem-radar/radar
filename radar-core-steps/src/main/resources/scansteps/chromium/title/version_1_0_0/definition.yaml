@@ -18,7 +18,8 @@ group: "chromium"
 description: "Assert the rendered Chromium page title."
 package: "radar.core.chromium.title"
 version: "1.0.0"
-dependencies: []
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Page title equals '{title}'"
 parameters:

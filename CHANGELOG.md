@@ -138,6 +138,11 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Facility helpers now live in `radar-core-steps`. Every step jar includes the
+  facility classes for its family, so a step can run from its jar without
+  sharing facility logic with other steps. HTTP and Chromium definitions now
+  declare Jackson explicitly; dependencies are already declared per step in
+  `definition.yaml`.
 - Feature, plan, resource and scan-step controllers/DTOs now live in
   `radar-central` (`com.ecosystem.radar.tests`). The `/tests-api` frontend
   proxy points to central, which uses the `radar` library and steps module to

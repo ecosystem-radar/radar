@@ -18,7 +18,8 @@ group: "http"
 description: "http-post step."
 package: "radar.core.http.post"
 version: "1.0.0"
-dependencies: []
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Send HTTP POST request to '{url}' with body '{body}'"
 parameters:

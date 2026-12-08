@@ -166,6 +166,28 @@ tasks.register("packageStepExtensions") {
                         }
                     }
 
+                    val facilityName = when (group) {
+                        "graphql" -> "graphql"
+                        "http" -> "http"
+                        "chromium" -> "chromium"
+                        "json" -> "json"
+                        "kafka" -> "kafka"
+                        "mongodb" -> "mongodb"
+                        "redis" -> "redis"
+                        "xml" -> "xml"
+                        else -> null
+                    }
+                    if (facilityName != null) {
+                        val facilityRoot = classes.resolve("com/ecosystems/radar/facility").resolve(facilityName)
+                        if (Files.isDirectory(facilityRoot)) {
+                            Files.walk(facilityRoot).use { facilityClasses ->
+                                facilityClasses.filter { Files.isRegularFile(it) }.forEach { file ->
+                                    addBytes(classes.relativize(file).toString(), Files.readAllBytes(file))
+                                }
+                            }
+                        }
+                    }
+
                     val resourceRoot = resources.resolve("scansteps").resolve(stepDir)
                     if (!Files.isDirectory(resourceRoot)) throw GradleException("step resources not found: $resourceRoot")
                     Files.walk(resourceRoot).use { stepResources ->

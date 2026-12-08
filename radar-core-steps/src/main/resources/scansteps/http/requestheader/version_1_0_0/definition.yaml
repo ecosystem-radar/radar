@@ -18,7 +18,8 @@ group: "http"
 description: "http-request-header step."
 package: "radar.core.http.request-header"
 version: "1.0.0"
-dependencies: []
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - 'Set HTTP request header "{name}" to "{value}"'
 parameters:

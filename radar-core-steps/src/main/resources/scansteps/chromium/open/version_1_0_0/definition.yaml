@@ -18,7 +18,8 @@ group: "chromium"
 description: "Open and render an HTML page in headless Chromium."
 package: "radar.core.chromium.open"
 version: "1.0.0"
-dependencies: []
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"
 stepDefinition:
   - "Open page '{url}' in Chromium browser '{browser}'"
 parameters:

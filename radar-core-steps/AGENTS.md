@@ -22,6 +22,7 @@ also packaged as a jar for radar-hub.
 
 ```text
 src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/
+src/main/java/com/ecosystems/radar/facility/<family>/
 src/main/resources/scansteps/<family>/<step>/version_<x>/
 ```
 
@@ -30,5 +31,5 @@ src/main/resources/scansteps/<family>/<step>/version_<x>/
 ./gradlew :radar-core-steps:packageStepExtensions
 ```
 
-Dependencies are declared per step in `definition.yaml`; packaging resolves
+Each step jar includes the facility classes for its family. Dependencies are declared per step in `definition.yaml`; packaging resolves
 them from Maven Central, including transitives, into the step jar.
