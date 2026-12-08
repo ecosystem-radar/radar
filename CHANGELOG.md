@@ -138,6 +138,10 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Scan step implementations and `definition.yaml` resources live in
+  `radar-core-steps`. The module packages each step with its declared Maven
+  dependencies; `radar` keeps the parser, executor, facilities, controllers and
+  test API, and includes the step module at runtime.
 - `ecosystem` is a plain Java library now: its Spring Boot application class,
   HTTP controllers/DTOs, exception handler, application config and Dockerfile
   are gone. Ecosystem HTTP APIs and unit-catalog endpoints live in

@@ -32,6 +32,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
 | `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
 | `radar/` | Feature/step runner and self-testing API | Spring Boot 3.5 MVC, `radar_tests:local` |
+| `radar-core-steps/` | Versioned scan step implementations and resources | Java 21 library |
 | `frontend/` | Static control-room UI served by nginx | Plain HTML/CSS/JS, `radar_frontend` |
 | `radar-hub/` | Static unit/step extension registry and packaged unit jars | nginx, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |

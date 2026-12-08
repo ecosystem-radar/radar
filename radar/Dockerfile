@@ -12,17 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Build stage: compile the Spring Boot fat jar with Gradle.
+# Build from the repository root: radar includes :radar-core-steps at runtime.
 FROM gradle:8.14-jdk21 AS build
 USER root
 WORKDIR /home/gradle/src
-COPY build.gradle.kts settings.gradle.kts ./
-RUN gradle --no-daemon dependencies > /dev/null
-COPY src ./src
-RUN gradle --no-daemon bootJar
+COPY settings.gradle.kts ./
+COPY radar/build.gradle.kts radar/build.gradle.kts
+COPY radar-core-steps/build.gradle.kts radar-core-steps/build.gradle.kts
+COPY ecosystem/build.gradle.kts ecosystem/build.gradle.kts
+COPY ecosystem-core-units/build.gradle.kts ecosystem-core-units/build.gradle.kts
+COPY radar-central/build.gradle.kts radar-central/build.gradle.kts
+COPY execution-orchestrator/build.gradle.kts execution-orchestrator/build.gradle.kts
+COPY radar-runner/build.gradle.kts radar-runner/build.gradle.kts
+RUN gradle --no-daemon :radar:dependencies > /dev/null
+COPY radar/src radar/src
+COPY radar-core-steps/src radar-core-steps/src
+RUN gradle --no-daemon :radar:bootJar
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=build /home/gradle/src/build/libs/*-SNAPSHOT.jar /app/app.jar
+COPY --from=build /home/gradle/src/radar/build/libs/*-SNAPSHOT.jar /app/app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

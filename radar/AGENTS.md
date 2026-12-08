@@ -141,7 +141,7 @@ The published definitions are:
 Each step version is a package under:
 
 ```text
-src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/version_<x>/
+radar-core-steps/src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/version_<x>/
   model/       # StepDefinition + executable service references
   repository/  # loads definition.yaml
   service/     # implements ScanStep: getStepDefinition() and execute()
@@ -164,10 +164,10 @@ step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
 Definitions/resources are grouped by family and version:
 
 ```text
-src/main/resources/scansteps/http/get/version_1_0_0/definition.yaml
-src/main/resources/scansteps/graphql/query/version_1_0_0/definition.yaml
-src/main/resources/scansteps/kafka/produce/version_1_0_0/definition.yaml
-src/main/resources/scansteps/kafka/produce/version_1_0_0/facility.yaml
+radar-core-steps/src/main/resources/scansteps/http/get/version_1_0_0/definition.yaml
+radar-core-steps/src/main/resources/scansteps/graphql/query/version_1_0_0/definition.yaml
+radar-core-steps/src/main/resources/scansteps/kafka/produce/version_1_0_0/definition.yaml
+radar-core-steps/src/main/resources/scansteps/kafka/produce/version_1_0_0/facility.yaml
 ```
 
 Each `definition.yaml` declares its import identity:

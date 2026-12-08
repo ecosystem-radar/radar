@@ -186,7 +186,9 @@ services:
 
   radar_tests:
     # Cucumber-style GraphQL feature runner. WebFlux API on 8094.
-    build: ../radar
+    build:
+      context: ..
+      dockerfile: radar/Dockerfile
     image: radar_tests:local
     container_name: radar_tests
     restart: unless-stopped

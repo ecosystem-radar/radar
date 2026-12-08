@@ -60,7 +60,7 @@ unit name and version.
 Build the unit jars and catalogs from the repository root:
 
 ```bash
-./gradlew :ecosystem-core-units:packageUnitExtensions :radar:buildStepCatalog
+./gradlew :ecosystem-core-units:packageUnitExtensions :radar-core-steps:buildStepCatalog
 ```
 
 The generated jars are mounted into the nginx container by Docker Compose.
