@@ -31,7 +31,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `ecosystem-core-units/` | Unit implementations and unit resources packaged as extension jars | Java 21 library |
 | `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
 | `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
-| `radar/` | Feature/step runner and self-testing API | Spring Boot 3.5 MVC, `radar_tests:local` |
+| `radar/` | Feature/plan engine and test contracts used by radar-central | Java 21 library |
 | `radar-core-steps/` | Versioned scan step implementations and resources | Java 21 library |
 | `frontend/` | Static control-room UI served by nginx | Plain HTML/CSS/JS, `radar_frontend` |
 | `radar-hub/` | Static unit/step extension registry and packaged unit jars | nginx, `radar_hub` |

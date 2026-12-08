@@ -112,6 +112,9 @@ services:
       SPRING_DATASOURCE_PASSWORD: radar
       PROJECTS_DIRECTORY: /projects
       RADAR_HUB_URL: http://radar-hub:80
+      RADAR_GRAPHQL_URL: http://host.docker.internal:24000/
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ../projects:/projects
     ports:
@@ -183,29 +186,3 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "8095:8080"
-
-  radar_tests:
-    # Cucumber-style GraphQL feature runner. WebFlux API on 8094.
-    build:
-      context: ..
-      dockerfile: radar/Dockerfile
-    image: radar_tests:local
-    container_name: radar_tests
-    restart: unless-stopped
-    environment:
-      TESTS_DIRECTORY: /tests
-      PROJECTS_DIRECTORY: /projects
-      GROUND_DIRECTORY: /ground
-      GRAPHQL_URL: http://host.docker.internal:24000/
-      RADAR_GRAPHQL_TIMEOUT_SECONDS: 30
-      ECOSYSTEM_URL: http://radar-central:8080
-      ORCHESTRATOR_URL: http://radar-execution-orchestrator:8080
-      PLAN_START_TIMEOUT_SECONDS: 600
-      JAVA_TOOL_OPTIONS: "-Dsun.net.inetaddr.ttl=0 -Dsun.net.inetaddr.negative.ttl=0"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - ../projects:/projects
-      - ./ground:/ground:ro
-    ports:
-      - "8094:8080"

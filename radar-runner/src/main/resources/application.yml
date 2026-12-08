@@ -20,7 +20,7 @@ spring:
 
 local-runner:
   ground-directory: ${GROUND_DIRECTORY:/ground}
-  test-runner-container: ${TEST_RUNNER_CONTAINER:radar_tests}
+  test-runner-container: ${TEST_RUNNER_CONTAINER:radar_central}
 
 server:
   port: ${RUNNER_PORT:8091}

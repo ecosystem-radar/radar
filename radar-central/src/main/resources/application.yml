@@ -52,3 +52,10 @@ ecosystem:
 
 radar:
   hub-url: ${RADAR_HUB_URL:http://localhost:8098}
+  tests-directory: ${RADAR_TESTS_DIRECTORY:/projects/radar-project/tests}
+  projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}
+  ground-directory: ${RADAR_GROUND_DIRECTORY:/ground}
+  graphql-url: ${RADAR_GRAPHQL_URL:http://localhost:24000/}
+  timeout-seconds: ${RADAR_TIMEOUT_SECONDS:30}
+  ecosystem-url: ${RADAR_ECOSYSTEM_URL:http://radar-central:8080}
+  orchestrator-url: ${RADAR_ORCHESTRATOR_URL:http://radar-execution-orchestrator:8080}

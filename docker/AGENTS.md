@@ -29,7 +29,6 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
 | `radar_central` | `../radar-central` | 8090 |
 | `radar_frontend` | nginx + mounted files | 8092 |
-| `radar_tests` | `../radar` | 8094 |
 | `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
 
 `radar_frontend` depends on `radar_central`, which depends on `radar_db`.

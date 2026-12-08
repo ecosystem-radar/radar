@@ -138,6 +138,10 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Feature, plan, resource and scan-step controllers/DTOs now live in
+  `radar-central` (`com.ecosystem.radar.tests`). The `/tests-api` frontend
+  proxy points to central, which uses the `radar` library and steps module to
+  execute tests; `radar_tests` is no longer a Compose service.
 - The Steps library now reads its catalog and definition source from
   radar-hub (`extensions/steps/catalog.json` and the jar-backed step source
   endpoint) instead of the radar tests API.

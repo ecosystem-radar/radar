@@ -35,6 +35,8 @@ repositories {
 
 dependencies {
     implementation(project(":ecosystem"))
+    implementation(project(":radar"))
+    runtimeOnly(project(":radar-core-steps"))
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     implementation("org.mapstruct:mapstruct:1.6.3")

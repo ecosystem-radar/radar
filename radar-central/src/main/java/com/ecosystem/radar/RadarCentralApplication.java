@@ -18,15 +18,17 @@ package com.ecosystem.radar;
 
 import org.springframework.boot.SpringApplication;
 import com.ecosystems.EcosystemProperties;
+import com.ecosystems.radar.RadarProperties;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
-@EnableConfigurationProperties(EcosystemProperties.class)
+@EnableConfigurationProperties({EcosystemProperties.class, RadarProperties.class})
 @SpringBootApplication(scanBasePackages = {
         "com.ecosystem.radar",
         "com.ecosystems.ecosystem.repository",
         "com.ecosystems.ecosystem.service",
-        "com.ecosystems.units.repository"
+        "com.ecosystems.units.repository",
+        "com.ecosystems.radar"
 })
 public class RadarCentralApplication {
 
