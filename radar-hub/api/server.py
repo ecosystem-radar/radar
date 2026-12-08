@@ -30,11 +30,24 @@ import zipfile
 ROOT = os.environ.get("HUB_ROOT", "/usr/share/nginx/html/extensions")
 CATALOG = os.path.join(ROOT, "units", "catalog.json")
 SOURCE_PATH = re.compile(r"^/extensions/units/([^/]+)/([^/]+)/source$")
+STEP_SOURCE_PATH = re.compile(r"^/extensions/steps/([^/]+)/([^/]+)/source$")
 
 
 def catalog_units():
     with open(CATALOG, encoding="utf-8") as handle:
         return json.load(handle).get("units", [])
+
+
+def step_catalog():
+    with open(os.path.join(ROOT, "steps", "catalog.json"), encoding="utf-8") as handle:
+        return json.load(handle).get("steps", [])
+
+
+def find_step(group, name):
+    for entry in step_catalog():
+        if entry.get("group") == group and entry.get("name") == name:
+            return entry
+    return None
 
 
 def find_unit(unit_type, version):
@@ -60,6 +73,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         match = SOURCE_PATH.match(self.path)
         if not match:
+            step_match = STEP_SOURCE_PATH.match(self.path)
+            if step_match:
+                self.step_source(step_match.group(1), step_match.group(2))
+                return
             self.respond(404, {"error": "not found"})
             return
         unit_type, version = match.group(1), match.group(2)
@@ -74,6 +91,27 @@ class Handler(BaseHTTPRequestHandler):
                 "version": version,
                 "source": entry.get("source"),
                 "content": read_source(entry),
+            })
+        except Exception as error:
+            self.respond(500, {"error": str(error)})
+
+    def step_source(self, group, name):
+        entry = find_step(group, name)
+        if entry is None:
+            self.respond(404, {"error": "step not found"})
+            return
+        try:
+            file = entry.get("file", "")
+            if file.startswith("steps/"):
+                file = file[len("steps/"):]
+            jar = os.path.join(ROOT, "steps", file)
+            with zipfile.ZipFile(jar) as archive:
+                content = archive.read(entry.get("source")).decode("utf-8")
+            self.respond(200, {
+                "name": entry.get("name"),
+                "group": group,
+                "source": entry.get("source"),
+                "content": content,
             })
         except Exception as error:
             self.respond(500, {"error": str(error)})

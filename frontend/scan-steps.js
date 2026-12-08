@@ -17,7 +17,7 @@
 (() => {
   'use strict';
 
-  const API = '/tests-api/api/scansteps/steps';
+  const API = '/hub-api/extensions/steps/catalog.json';
   const state = { steps: [], query: '', group: 'all', online: false };
 
   const GROUPS = {
@@ -93,8 +93,8 @@
   }
   async function loadSteps() {
     try {
-      const steps = await api(API);
-      state.steps = Array.isArray(steps) ? steps : [];
+      const data = await api(API);
+      state.steps = Array.isArray(data?.steps) ? data.steps : [];
       state.online = true;
     } catch (error) {
       state.steps = [];
@@ -190,7 +190,7 @@
     }).join('');
     target.querySelectorAll('.step-card[data-step]').forEach((card) => {
       const openPreview = () => {
-        window.location.href = `/step-view.html?step=${encodeURIComponent(card.dataset.step)}`;
+        window.location.href = `/step-view.html?step=${encodeURIComponent(card.dataset.step)}&group=${encodeURIComponent(card.dataset.group)}`;
       };
       card.addEventListener('click', openPreview);
       card.addEventListener('keydown', (event) => {
@@ -204,7 +204,7 @@
   function renderStep(step) {
     const type = step.type || 'step';
     return `
-      <article class="step-card" data-step="${escapeHtml(step.name)}" tabindex="0" role="link" aria-label="Preview ${escapeHtml(step.name)}">
+      <article class="step-card" data-step="${escapeHtml(step.name)}" data-group="${escapeHtml(step.group)}" tabindex="0" role="link" aria-label="Preview ${escapeHtml(step.name)}">
         <div class="step-card-head">
           <span class="step-caret" aria-hidden="true"></span>
           <div class="step-head-copy">

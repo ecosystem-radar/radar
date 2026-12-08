@@ -19,6 +19,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const step = params.get('step') || '';
+  const group = params.get('group') || '';
   const textarea = document.getElementById('stepEditor');
   const nameEl = document.getElementById('stepName');
   const pathEl = document.getElementById('stepPath');
@@ -57,7 +58,8 @@
     pathEl.textContent = `step definition · ${step}`;
     document.title = `Radar · ${step}`;
     try {
-      const response = await fetch(`/tests-api/api/scansteps/steps/${encodeURIComponent(step)}/source`, { cache: 'no-store' });
+      if (!group) throw new Error('step group is missing');
+      const response = await fetch(`/hub-api/extensions/steps/${encodeURIComponent(group)}/${encodeURIComponent(step)}/source`, { cache: 'no-store' });
       const body = await response.text();
       if (!response.ok) throw new Error(body || `HTTP ${response.status}`);
       const data = body ? JSON.parse(body) : {};

@@ -32,6 +32,15 @@ They are downloaded from Maven Central and unpacked into the step jar. The
 shared step API and support classes stay in the runner. `extensions/steps/catalog.json`
 indexes every jar and its declared dependencies.
 
+## Step source API
+
+The step catalog is served from `extensions/steps/catalog.json`. The step
+source is read from the indexed jar on demand:
+
+```text
+GET /extensions/steps/{group}/{name}/source
+```
+
 ## Unit source API
 
 The unit source is read from the jar on demand; no resource tree is duplicated

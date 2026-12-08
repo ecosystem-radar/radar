@@ -138,6 +138,9 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- The Steps library now reads its catalog and definition source from
+  radar-hub (`extensions/steps/catalog.json` and the jar-backed step source
+  endpoint) instead of the radar tests API.
 - Scan step implementations and `definition.yaml` resources live in
   `radar-core-steps`. The module packages each step with its declared Maven
   dependencies; `radar` keeps the parser, executor, facilities, controllers and

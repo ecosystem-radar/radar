@@ -75,7 +75,16 @@ tasks.register("buildStepCatalog") {
                 val name = text("name")
                 val version = text("version").replace('.', '_')
                 val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
-                entries += """    {"name":"$name","type":"${text("type")}","group":"$group","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","path":"scansteps/$relative","file":"steps/$group/$name-v_$version.jar","dependencies":[$deps]}"""
+                val templates = (data["stepDefinition"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+                @Suppress("UNCHECKED_CAST")
+                val parameters = (data["parameters"] as? List<*>)?.mapNotNull { item ->
+                    val param = item as? Map<*, *> ?: return@mapNotNull null
+                    val paramName = (param["name"] ?: "").toString().replace("\"", "\\\"")
+                    val description = (param["description"] ?: "").toString().replace("\"", "\\\"")
+                    val required = param["required"] == true
+                    """{"name":"$paramName","description":"$description","required":$required}"""
+                }?.joinToString(",") ?: ""
+                entries += """    {"name":"$name","type":"${text("type")}","group":"$group","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/$relative","source":"scansteps/$relative","file":"steps/$group/$name-v_$version.jar","dependencies":[$deps]}"""
             }
         }
         rootProject.file("radar-hub/extensions/steps/catalog.json").writeText("""{
