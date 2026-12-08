@@ -25,6 +25,11 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- A static `radar-hub` nginx service on port 8098 publishes ecosystem unit
+  extension jars and JSON catalogs under `/extensions`. Each unit is packaged as
+  a self-contained jar with its renderer classes, `description.yaml`, Dockerfile,
+  resources and `META-INF/unit.json`; the steps catalog lists every available
+  radar step. A Gradle build script regenerates all jars and catalogs.
 - Organizations can own more than one project; the previous one-project limit
   and its database uniqueness constraint are removed.
 - Git projects can be checked out from the project dialog. Radar reads

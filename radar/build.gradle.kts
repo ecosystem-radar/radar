@@ -14,6 +14,13 @@
  * limitations under the License.
  */
 
+import java.nio.file.Files
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath("org.yaml:snakeyaml:2.4") }
+}
+
 plugins {
     java
     id("org.springframework.boot") version "3.5.0"
@@ -49,4 +56,32 @@ dependencies {
 }
 
 tasks.withType<Test> {
+}
+
+// Build the step catalog consumed by radar-hub.
+tasks.register("buildStepCatalog") {
+    group = "distribution"
+    description = "Write the radar-hub step catalog from scanstep definitions."
+    doLast {
+        val root = rootProject.file("radar/src/main/resources/scansteps").toPath()
+        val yaml = org.yaml.snakeyaml.Yaml()
+        val entries = mutableListOf<String>()
+        Files.walk(root).use { paths ->
+            paths.filter { it.fileName.toString() == "definition.yaml" }.sorted().forEach { path ->
+                @Suppress("UNCHECKED_CAST")
+                val data = yaml.load<Map<String, Any?>>(Files.readString(path)) ?: emptyMap()
+                fun text(key: String) = (data[key] ?: "").toString().replace("\\", "\\\\").replace("\"", "\\\"")
+                val relative = root.relativize(path).toString().replace('\\', '/')
+                entries += """    {"name":"${text("name")}","type":"${text("type")}","group":"${text("group")}","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","path":"scansteps/$relative"}"""
+            }
+        }
+        val catalog = """{
+  "steps": [
+${entries.joinToString(",\n")}
+  ]
+}
+"""
+        rootProject.file("radar-hub/extensions/steps/catalog.json").writeText(catalog)
+        println("Wrote ${entries.size} steps to radar-hub/extensions/steps/catalog.json")
+    }
 }

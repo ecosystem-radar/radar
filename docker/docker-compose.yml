@@ -114,6 +114,17 @@ services:
       radar_db:
         condition: service_healthy
 
+  radar_hub:
+    # Static extension registry: catalogs and packaged unit jars.
+    build: ../radar-hub
+    image: radar_hub:local
+    container_name: radar_hub
+    restart: unless-stopped
+    ports:
+      - "8098:80"
+    volumes:
+      - ../radar-hub/extensions:/usr/share/nginx/html/extensions:ro
+
   radar_frontend:
     # Static chat UI. /api is proxied to radar-central so the browser stays same-origin.
     image: nginx:1.27-alpine

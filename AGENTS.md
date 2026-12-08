@@ -32,6 +32,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `docker-compose-local-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar_local_runner:local` |
 | `radar/` | Feature/step runner and self-testing API | Spring Boot 3.5 MVC, `radar_tests:local` |
 | `frontend/` | Static control-room UI served by nginx | Plain HTML/CSS/JS, `radar_frontend` |
+| `radar-hub/` | Static unit/step extension registry and packaged unit jars | nginx, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, mounted data, generated grounds, nginx config | Docker Compose |
 | `projects/radar-project/` | Ecosystem definitions and test features/resources | Data files |
@@ -94,6 +95,7 @@ Compose project is `radar`; network is `radar_default`.
 | Service | Host port | URL |
 | --- | --- | --- |
 | `radar_frontend` | 8092 | `http://localhost:8092/` |
+| `radar_hub` | 8098 | `http://localhost:8098/extensions/` |
 | `radar_central` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
 | `radar_ecosystem` | 8093 | `http://localhost:8093/` |
 | `radar_tests` | 8094 | `http://localhost:8094/` |

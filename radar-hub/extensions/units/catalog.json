@@ -1,0 +1,13 @@
+{
+  "units": [
+    {"ground":"docker","name":"chromium-browser","type":"chromium-browser","version":"1.0.0","file":"docker/chromium-browser-docker-v_1_0_0.jar","service":"com.ecosystems.units.unit.chromiumbrowser.version_1_0_0.service.ChromiumBrowserUnitService"},
+    {"ground":"docker","name":"docker-service","type":"docker-service","version":"1.0.0","file":"docker/docker-service-docker-v_1_0_0.jar","service":"com.ecosystems.units.unit.dockerservice.version_1_0_0.service.DockerServiceUnitService"},
+    {"ground":"docker","name":"graphql-server","type":"graphql-server","version":"1.0.0","file":"docker/graphql-server-docker-v_1_0_0.jar","service":"com.ecosystems.units.unit.graphqlserver.version_1_0_0.service.GraphqlServerUnitService"},
+    {"ground":"docker","name":"http-rest-server","type":"http-rest-server","version":"1.0.0","file":"docker/http-rest-server-docker-v_1_0_0.jar","service":"com.ecosystems.units.unit.httprestserver.version_1_0_0.service.HttpRestServerUnitService"},
+    {"ground":"docker","name":"kafka","type":"kafka","version":"3.9.0","file":"docker/kafka-docker-v_3_9_0.jar","service":"com.ecosystems.units.unit.kafka.version_3_9_0.service.KafkaUnitService"},
+    {"ground":"docker","name":"mongodb","type":"mongodb","version":"7","file":"docker/mongodb-docker-v_7.jar","service":"com.ecosystems.units.unit.mongodb.version_7.service.MongoUnitService"},
+    {"ground":"docker","name":"postgresql-database","type":"postgresql-database","version":"17","file":"docker/postgresql-database-docker-v_17.jar","service":"com.ecosystems.units.unit.postgresqldatabase.version_17.service.PostgresUnitService"},
+    {"ground":"docker","name":"redis","type":"redis","version":"7","file":"docker/redis-docker-v_7.jar","service":"com.ecosystems.units.unit.redis.version_7.service.RedisUnitService"},
+    {"ground":"docker","name":"runtime-graphql-federation-router","type":"runtime-graphql-federation-router","version":"1.30.1","file":"docker/runtime-graphql-federation-router-docker-v_1_30_1.jar","service":"com.ecosystems.units.unit.router.version_1_30_1.service.RouterUnitService"}
+  ]
+}
