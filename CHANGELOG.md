@@ -25,6 +25,10 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- radar-hub exposes a unit-source endpoint that extracts `description.yaml`
+  directly from the indexed unit jar. The hub no longer duplicates the unit
+  resource tree; nginx proxies only this endpoint to a small read-only API
+  sidecar, and the Units library uses it for the definition preview.
 - Unit implementations and resources live in `ecosystem-core-units`; `ecosystem`
   keeps the unit contracts, description repository, ecosystem source APIs and
   ground rendering wrapper. A runner downloads the ecosystem source/resources

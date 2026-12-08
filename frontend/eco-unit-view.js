@@ -19,6 +19,8 @@
 
   const params = new URLSearchParams(window.location.search);
   const unit = params.get('unit') || '';
+  const unitType = params.get('type') || '';
+  const unitVersion = params.get('version') || '';
   const textarea = document.getElementById('unitEditor');
   const nameEl = document.getElementById('unitName');
   const pathEl = document.getElementById('unitPath');
@@ -57,14 +59,11 @@
     pathEl.textContent = `eco unit · ${unit}`;
     document.title = `Radar · ${unit}`;
     try {
-      const catalogResponse = await fetch('/hub-api/extensions/units/catalog.json', { cache: 'no-store' });
-      if (!catalogResponse.ok) throw new Error(`HTTP ${catalogResponse.status}`);
-      const catalog = await catalogResponse.json();
-      const entry = (catalog.units || []).find((item) => item.name === unit);
-      if (!entry?.source) throw new Error('unit source is not published');
-      const response = await fetch(`/hub-api/extensions/${entry.source}`, { cache: 'no-store' });
-      const content = await response.text();
-      if (!response.ok) throw new Error(content || `HTTP ${response.status}`);
+      if (!unitType || !unitVersion) throw new Error('unit type or version is missing');
+      const response = await fetch(`/hub-api/extensions/units/${encodeURIComponent(unitType)}/${encodeURIComponent(unitVersion)}/source`, { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      const content = data.content || '';
       if (editor) editor.setValue(content); else textarea.value = content;
       if (editor) editor.refresh();
     } catch (error) {

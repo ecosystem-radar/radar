@@ -114,6 +114,17 @@ services:
       radar_db:
         condition: service_healthy
 
+  radar_hub_api:
+    # Read-only jar-source API; nginx proxies only /source endpoints to it.
+    build: ../radar-hub/api
+    image: radar_hub_api:local
+    container_name: radar_hub_api
+    restart: unless-stopped
+    environment:
+      HUB_ROOT: /usr/share/nginx/html/extensions
+    volumes:
+      - ../radar-hub/extensions:/usr/share/nginx/html/extensions:ro
+
   radar_hub:
     # Static extension registry: catalogs and packaged unit jars.
     build: ../radar-hub
@@ -124,6 +135,8 @@ services:
       - "8098:80"
     volumes:
       - ../radar-hub/extensions:/usr/share/nginx/html/extensions:ro
+    depends_on:
+      - radar_hub_api
 
   radar_frontend:
     # Static chat UI. /api is proxied to radar-central so the browser stays same-origin.

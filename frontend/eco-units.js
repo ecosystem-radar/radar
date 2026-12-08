@@ -55,13 +55,13 @@
       return;
     }
     $('unitList').innerHTML = `<section class="step-group"><div class="group-head"><span class="group-icon other">${icon('cube')}</span><div class="group-copy"><h2>Available units</h2><p>Ecosystem facility types available to project ecosystems.</p></div><span class="group-count">${units.length}</span></div><div class="step-grid">${units.map((unit) => `
-      <article class="step-card" data-unit="${escapeHtml(unit.name)}" tabindex="0" role="link">
+      <article class="step-card" data-unit="${escapeHtml(unit.name)}" data-type="${escapeHtml(unit.type)}" data-version="${escapeHtml(unit.version)}" tabindex="0" role="link">
         <div class="step-card-head"><span class="type-icon database">${icon('cube')}</span><div class="step-head-copy"><h3>${escapeHtml(unit.type)} <small>v${escapeHtml(unit.version)}</small></h3></div><span class="type-pill">${unit.healthchecked ? 'healthchecked' : 'unit'}</span></div>
         <p class="step-description">${escapeHtml(unit.description || 'No description')}</p>
         <div class="step-foot"><span class="step-code">${escapeHtml(unit.name)} / description.yaml</span><span class="copy-btn">${icon('arrow')} Open</span></div>
       </article>`).join('')}</div></section>`;
     document.querySelectorAll('.step-card[data-unit]').forEach((card) => {
-      const go = () => { window.location.href = `/eco-unit-view.html?unit=${encodeURIComponent(card.dataset.unit)}`; };
+      const go = () => { window.location.href = `/eco-unit-view.html?unit=${encodeURIComponent(card.dataset.unit)}&type=${encodeURIComponent(card.dataset.type)}&version=${encodeURIComponent(card.dataset.version)}`; };
       card.addEventListener('click', go);
       card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); go(); } });
     });

@@ -12,12 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM python:3.12-slim
-
+FROM python:3.12-alpine
 WORKDIR /app
-COPY server.py .
-
-EXPOSE 80
-HEALTHCHECK --interval=2s --timeout=2s --retries=30 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health', timeout=2)"
-CMD ["python", "server.py"]
+COPY server.py /app/server.py
+EXPOSE 8080
+ENTRYPOINT ["python", "/app/server.py"]

@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Small read-only API for unit sources stored inside extension jars.
+
+The nginx front serves catalogs, jars and the autoindex.  This sidecar exists
+only because nginx cannot read an entry from a jar.  It reads the catalog,
+opens the matching jar and returns the requested resource without extracting
+anything to disk.
+"""
+
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+import re
+import zipfile
+
+ROOT = os.environ.get("HUB_ROOT", "/usr/share/nginx/html/extensions")
+CATALOG = os.path.join(ROOT, "units", "catalog.json")
+SOURCE_PATH = re.compile(r"^/extensions/units/([^/]+)/([^/]+)/source$")
+
+
+def catalog_units():
+    with open(CATALOG, encoding="utf-8") as handle:
+        return json.load(handle).get("units", [])
+
+
+def find_unit(unit_type, version):
+    for entry in catalog_units():
+        if entry.get("type") == unit_type and entry.get("version") == version:
+            return entry
+    return None
+
+
+def read_source(entry):
+    source = entry.get("source")
+    if not source:
+        raise KeyError("unit has no source")
+    jar = os.path.join(ROOT, "units", entry.get("file", ""))
+    with zipfile.ZipFile(jar) as archive:
+        return archive.read(source).decode("utf-8")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/health":
+            self.respond(200, {"status": "UP"})
+            return
+        match = SOURCE_PATH.match(self.path)
+        if not match:
+            self.respond(404, {"error": "not found"})
+            return
+        unit_type, version = match.group(1), match.group(2)
+        entry = find_unit(unit_type, version)
+        if entry is None:
+            self.respond(404, {"error": "unit not found"})
+            return
+        try:
+            self.respond(200, {
+                "name": entry.get("name"),
+                "type": unit_type,
+                "version": version,
+                "source": entry.get("source"),
+                "content": read_source(entry),
+            })
+        except Exception as error:
+            self.respond(500, {"error": str(error)})
+
+    def respond(self, status, body):
+        payload = json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, format, *args):
+        # Keep the sidecar quiet; nginx/frontend logs remain useful.
+        return
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()

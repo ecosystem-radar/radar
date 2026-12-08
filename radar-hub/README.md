@@ -32,6 +32,19 @@ They are downloaded from Maven Central and unpacked into the step jar. The
 shared step API and support classes stay in the runner. `extensions/steps/catalog.json`
 indexes every jar and its declared dependencies.
 
+## Unit source API
+
+The unit source is read from the jar on demand; no resource tree is duplicated
+in the hub:
+
+```text
+GET /extensions/units/{type}/{version}/source
+```
+
+Nginx proxies only this path to the small `radar_hub_api` Python sidecar. The
+sidecar reads `catalog.json`, opens the indexed jar and returns its
+`description.yaml` as JSON.
+
 ## Unit extensions
 
 Each ecosystem unit is packaged as a self-contained jar:
