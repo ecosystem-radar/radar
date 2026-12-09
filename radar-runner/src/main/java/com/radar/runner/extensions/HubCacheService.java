@@ -56,10 +56,11 @@ public class HubCacheService {
             extractUnitResources(root.resolve("units"));
             int stepFiles = syncCatalog(config.getHubUrl(), "steps", root.resolve("steps"));
             extractStepResources(root.resolve("steps"));
+            int libraryFiles = syncCatalog(config.getHubUrl(), "libraries", root.resolve("libraries"));
             long bytes = size(root);
-            CacheResult result = new CacheResult(unitFiles, stepFiles, bytes);
-            log.info("cache ready: {} unit jars, {} step jars, {} total",
-                    unitFiles, stepFiles, human(bytes));
+            CacheResult result = new CacheResult(unitFiles, stepFiles, libraryFiles, bytes);
+            log.info("cache ready: {} unit jars, {} step jars, {} library jars, {} total",
+                    unitFiles, stepFiles, libraryFiles, human(bytes));
             return result;
         } catch (IOException | InterruptedException error) {
             if (error instanceof InterruptedException) Thread.currentThread().interrupt();
@@ -69,7 +70,8 @@ public class HubCacheService {
 
     public CacheResult status() {
         Path root = home.getCacheDirectory();
-        return new CacheResult(countJars(root.resolve("units")), countJars(root.resolve("steps")), size(root));
+        return new CacheResult(countJars(root.resolve("units")), countJars(root.resolve("steps")),
+                countJars(root.resolve("libraries")), size(root));
     }
 
     private int syncCatalog(String hubUrl, String kind, Path directory) throws IOException, InterruptedException {
@@ -201,6 +203,6 @@ public class HubCacheService {
         return String.format("%.1f MB", bytes / (1024.0 * 1024.0));
     }
 
-    public record CacheResult(int unitJars, int stepJars, long bytes) {
+    public record CacheResult(int unitJars, int stepJars, int libraryJars, long bytes) {
     }
 }

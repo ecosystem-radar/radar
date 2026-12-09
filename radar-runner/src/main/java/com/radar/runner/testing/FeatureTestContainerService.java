@@ -74,7 +74,11 @@ public class FeatureTestContainerService {
                     "--network", ground.network(),
                     "-v", work.toAbsolutePath() + ":/work",
                     "-v", result.toAbsolutePath() + ":/result",
+                    "-v", home.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
+                    "-v", home.getCacheDirectory().resolve("libraries").toAbsolutePath() + ":/libraries:ro",
                     "-e", "FEATURE=" + feature,
+                    "-e", "STEPS=/steps",
+                    "-e", "LIBRARIES=/libraries",
                     "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/",
                     "radar-feature-executor:local"));
             log.info("starting feature container for {} on {}: {}", feature, ground.network(), container);

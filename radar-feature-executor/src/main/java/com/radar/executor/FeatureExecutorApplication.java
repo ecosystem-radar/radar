@@ -18,12 +18,10 @@ package com.radar.executor;
 
 import com.ecosystems.radar.RadarProperties;
 import com.ecosystems.radar.feature.model.FeatureResult;
-import com.ecosystems.radar.feature.service.TestFeatureService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -32,7 +30,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootApplication(scanBasePackages = "com.ecosystems.radar")
 @EnableConfigurationProperties(RadarProperties.class)
-public class FeatureExecutorApplication implements ApplicationRunner {
+public class FeatureExecutorApplication {
 
     public static void main(String[] args) {
         Path work = Path.of(env("WORK", "/work"));
@@ -40,19 +38,21 @@ public class FeatureExecutorApplication implements ApplicationRunner {
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
                 work.resolve("projects/radar-project/tests").toString());
-        System.setProperty("radar.graphql-url", env("GRAPHQL_URL", "http://graphql:24000/"));
+        System.setProperty("radar.graphql-url", env("GRAPHQL_URL", "http://radar-graphql-router:4000/"));
         System.setProperty("radar.orchestrator-url", "http://unused");
         System.setProperty("radar.ecosystem-url", "http://unused");
+        int exit = 0;
         try (ConfigurableApplicationContext context = new SpringApplicationBuilder(FeatureExecutorApplication.class)
                 .web(WebApplicationType.NONE).run(args)) {
-            FeatureResult featureResult = context.getBean(FeatureExecutorApplication.class)
-                    .execute(context.getBean(TestFeatureService.class));
-            Path parent = result.toAbsolutePath().getParent();
-            Files.createDirectories(parent);
-            Path tmp = parent.resolve("result.json.tmp");
-            new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), featureResult);
-            Files.move(tmp, result, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            FeatureExecutorService executor = new FeatureExecutorService(context, context.getBean(ObjectMapper.class));
+            try {
+                FeatureResult featureResult = executor.run(env("FEATURE", "radar-project/radar/http.rfl"));
+                write(result, featureResult);
+            } finally {
+                executor.close();
+            }
         } catch (Exception error) {
+            exit = 2;
             try {
                 Files.createDirectories(result.toAbsolutePath().getParent());
                 new ObjectMapper().writeValue(result.toFile(), Map.of(
@@ -60,17 +60,15 @@ public class FeatureExecutorApplication implements ApplicationRunner {
             } catch (Exception ignored) {
                 // best effort
             }
-            System.exit(2);
         }
+        if (exit != 0) System.exit(exit);
     }
 
-    private FeatureResult execute(TestFeatureService service) {
-        return service.run(env("FEATURE", "radar-project/radar/http.rfl"));
-    }
-
-    @Override
-    public void run(org.springframework.boot.ApplicationArguments args) {
-        // Main writes the result after the context is ready.
+    private static void write(Path result, FeatureResult value) throws Exception {
+        Files.createDirectories(result.toAbsolutePath().getParent());
+        Path tmp = result.getParent().resolve("result.json.tmp");
+        new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), value);
+        Files.move(tmp, result, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
 
     private static String env(String key, String fallback) {

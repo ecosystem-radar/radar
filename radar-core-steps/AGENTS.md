@@ -21,10 +21,10 @@ against the `radar` contracts and is included by the radar runtime; each step is
 also packaged as a jar for radar-hub.
 
 ```text
-src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/
+src/scansteps/<group>/<step>/version_<version>/java/
+src/scansteps/<group>/<step>/version_<version>/resources/
 src/libraries/<library>/version_<version>/java/com/ecosystems/radar/library/<family>/
-src/main/resources/scansteps/<family>/<step>/version_<x>/
-src/libraries/<library>/version_<x>/resources/
+src/libraries/<library>/version_<version>/resources/
 ```
 
 ```bash
@@ -32,5 +32,7 @@ src/libraries/<library>/version_<x>/resources/
 ./gradlew :radar-core-steps:packageStepExtensions
 ```
 
-Each step jar includes the library classes for its family. Library dependencies are read from `src/libraries/<name>/version_<version>/resources/definition.yaml`;
-them from Maven Central, including transitives, into the step jar.
+Step jars contain only step classes and resources. Libraries are compiled
+first, then each step is compiled against the libraries listed in its
+`definition.yaml`. The runner loads each step jar with its libraries in an
+isolated classloader.

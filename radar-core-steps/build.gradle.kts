@@ -120,6 +120,56 @@ defaultLibrarySourceSets.values.forEach { library ->
     }
 }
 
+data class StepSpec(
+    val group: String,
+    val name: String,
+    val version: String,
+    val directory: File,
+    val libraries: List<String>,
+    val sourceGroup: String,
+    val pathName: String,
+    val sourceSetName: String,
+)
+
+val stepRoot = file("src/scansteps")
+val stepSpecs = stepRoot.listFiles()
+    ?.filter { it.isDirectory }
+    ?.flatMap { group ->
+        group.listFiles()?.filter { it.isDirectory }?.flatMap { step ->
+            step.listFiles()?.filter { it.isDirectory && it.name.startsWith("version_") }?.map { versionDir ->
+                @Suppress("UNCHECKED_CAST")
+                val data = yamlLoader.load<Map<String, Any?>>(versionDir.resolve("resources/definition.yaml").readText()) ?: emptyMap()
+                @Suppress("UNCHECKED_CAST")
+                val libraries = (data["libraries"] as? List<*>)?.map { it.toString() } ?: emptyList()
+                val version = (data["version"] ?: versionDir.name.removePrefix("version_").replace('_', '.')).toString()
+                StepSpec((data["group"] ?: group.name).toString(), (data["name"] ?: step.name).toString(), version,
+                        versionDir, libraries, group.name, step.name,
+                        "step_${safeName(group.name)}_${safeName(step.name)}_${safeName(version)}")
+            } ?: emptyList()
+        } ?: emptyList()
+    }
+    ?.sortedWith(compareBy({ it.group }, { it.name }, { it.version }))
+    ?: emptyList()
+
+val stepSourceSets = stepSpecs.associateWith { spec ->
+    val sourceSet = sourceSets.create(spec.sourceSetName) {
+        java.srcDir(spec.directory.resolve("java"))
+        resources.srcDir(spec.directory.resolve("resources"))
+        resources.exclude("definition.yaml", "README.md")
+    }
+    sourceSet.compileClasspath += configurations.compileClasspath.get()
+    spec.libraries.forEach { coordinate ->
+        val (libraryName, libraryVersion) = coordinate.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+        val library = librarySpecs.find { it.name == libraryName && it.version == libraryVersion }
+            ?: throw GradleException("unknown library $coordinate for ${spec.group}/${spec.name}")
+        sourceSet.compileClasspath += librarySourceSets.getValue(library).output
+        sourceSet.runtimeClasspath += librarySourceSets.getValue(library).output
+    }
+    dependencies.add(sourceSet.compileOnlyConfigurationName, "org.projectlombok:lombok:1.18.38")
+    dependencies.add(sourceSet.annotationProcessorConfigurationName, "org.projectlombok:lombok:1.18.38")
+    sourceSet
+}
+
 tasks.named<Jar>("jar") {
     from(defaultLibrarySourceSets.values.map { it.output })
 }
@@ -157,6 +207,15 @@ val packageLibraries by tasks.registering {
                     Files.walk(root.toPath()).use { paths ->
                         paths.filter { Files.isRegularFile(it) }.forEach { file ->
                             addBytes(root.toPath().relativize(file).toString(), Files.readAllBytes(file))
+                        }
+                    }
+                }
+                sourceSet.output.resourcesDir?.let { resources ->
+                    if (resources.isDirectory) {
+                        Files.walk(resources.toPath()).use { paths ->
+                            paths.filter { Files.isRegularFile(it) }.forEach { file ->
+                                addBytes("library/${spec.name}/" + resources.toPath().relativize(file), Files.readAllBytes(file))
+                            }
                         }
                     }
                 }
@@ -200,31 +259,26 @@ tasks.register("buildStepCatalog") {
     group = "distribution"
     description = "Write the radar-hub step catalog from scanstep definitions."
     doLast {
-        val root = rootProject.file("radar-core-steps/src/main/resources/scansteps").toPath()
+        val root = rootProject.file("radar-core-steps/src/scansteps").toPath()
         val yaml = org.yaml.snakeyaml.Yaml()
         val entries = mutableListOf<String>()
-        Files.walk(root).use { paths ->
-            paths.filter { it.fileName.toString() == "definition.yaml" }.sorted().forEach { path ->
-                @Suppress("UNCHECKED_CAST")
-                val data = yaml.load<Map<String, Any?>>(Files.readString(path)) ?: emptyMap()
-                fun text(key: String) = (data[key] ?: "").toString().replace("\\", "\\\\").replace("\"", "\\\"")
-                val relative = root.relativize(path).toString().replace('\\', '/')
-                val group = text("group")
-                val name = text("name")
-                val version = text("version").replace('.', '_')
-                val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
-                val libraries = (data["libraries"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
-                val templates = (data["stepDefinition"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
-                @Suppress("UNCHECKED_CAST")
-                val parameters = (data["parameters"] as? List<*>)?.mapNotNull { item ->
-                    val param = item as? Map<*, *> ?: return@mapNotNull null
-                    val paramName = (param["name"] ?: "").toString().replace("\"", "\\\"")
-                    val description = (param["description"] ?: "").toString().replace("\"", "\\\"")
-                    val required = param["required"] == true
-                    """{"name":"$paramName","description":"$description","required":$required}"""
-                }?.joinToString(",") ?: ""
-                entries += """    {"name":"$name","type":"${text("type")}","group":"$group","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/$relative","source":"scansteps/$relative","file":"steps/$group/$name-v_$version.jar","dependencies":[$deps],"libraries":[$libraries]}"""
-            }
+        stepSpecs.forEach { spec ->
+            val definition = spec.directory.resolve("resources/definition.yaml")
+            @Suppress("UNCHECKED_CAST")
+            val data = yaml.load<Map<String, Any?>>(Files.readString(definition.toPath())) ?: emptyMap()
+            fun text(key: String) = (data[key] ?: "").toString().replace("\\", "\\\\").replace("\"", "\\\"")
+            val libraries = (data["libraries"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+            val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+            val templates = (data["stepDefinition"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+            @Suppress("UNCHECKED_CAST")
+            val parameters = (data["parameters"] as? List<*>)?.mapNotNull { item ->
+                val param = item as? Map<*, *> ?: return@mapNotNull null
+                val paramName = (param["name"] ?: "").toString().replace("\"", "\\\"")
+                val description = (param["description"] ?: "").toString().replace("\"", "\\\"")
+                val required = param["required"] == true
+                """{"name":"$paramName","description":"$description","required":$required}"""
+            }?.joinToString(",") ?: ""
+            entries += """    {"name":"${text("name")}","type":"${text("type")}","group":"${text("group")}","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","source":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","file":"steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar","dependencies":[$deps],"libraries":[$libraries]}"""
         }
         rootProject.file("radar-hub/extensions/steps/catalog.json").writeText("""{
   "steps": [
@@ -236,111 +290,53 @@ ${entries.joinToString(",\n")}
     }
 }
 
-// Package every step as a radar-hub extension jar, including the Maven
-// dependencies declared in its definition.yaml.
+// Package every step as a radar-hub extension jar. Step jars contain only the
+// step classes and resources; libraries and drivers are loaded separately.
 tasks.register("packageStepExtensions") {
     group = "distribution"
-    description = "Package scan steps as radar-hub extension jars with declared dependencies."
-    dependsOn(tasks.named("classes"))
+    description = "Package scan steps as radar-hub extension jars."
     dependsOn(librarySourceSets.values.map { it.classesTaskName })
+    dependsOn(stepSourceSets.values.map { it.classesTaskName })
 
     doLast {
-        val root = rootProject.file("radar-core-steps/src/main/resources/scansteps").toPath()
-        val classes = layout.buildDirectory.dir("classes/java/main").get().asFile.toPath()
-        val resources = layout.buildDirectory.dir("resources/main").get().asFile.toPath()
         val output = rootProject.file("radar-hub/extensions/steps")
-        val yaml = org.yaml.snakeyaml.Yaml()
-        val dependencyCache = mutableMapOf<String, List<java.io.File>>()
-
-        fun safe(value: String) = value.replace(Regex("[^A-Za-z0-9._-]+"), "-")
-
-        Files.walk(root).use { paths ->
-            paths.filter { it.fileName.toString() == "definition.yaml" }.sorted().forEach { path ->
-                @Suppress("UNCHECKED_CAST")
-                val data = yaml.load<Map<String, Any?>>(Files.readString(path)) ?: emptyMap()
-                val relative = root.relativize(path)
-                val stepDir = relative.parent
-                val name = data["name"].toString()
-                val group = data["group"].toString()
-                val version = data["version"].toString()
-                val jarFile = output.resolve(safe(group)).resolve("${safe(name)}-v_${version.replace('.', '_')}.jar")
-                jarFile.parentFile.mkdirs()
-
-                JarOutputStream(Files.newOutputStream(jarFile.toPath())).use { stream ->
-                    val added = mutableSetOf<String>()
-                    fun addBytes(entryName: String, bytes: ByteArray, allowMeta: Boolean = false) {
-                        val normalized = entryName.replace('\\', '/')
-                        if ((!allowMeta && normalized.startsWith("META-INF/")) || normalized == "module-info.class"
-                                || normalized.endsWith("/module-info.class") || !added.add(normalized)) return
-                        val entry = JarEntry(normalized)
-                        entry.time = 0
-                        stream.putNextEntry(entry)
-                        stream.write(bytes)
-                        stream.closeEntry()
-                    }
-
-                    @Suppress("UNCHECKED_CAST")
-                    val declared = data["dependencies"] as? List<*> ?: emptyList<Any>()
-                    declared.forEach { coordinate ->
-                        val files = dependencyCache.getOrPut(coordinate.toString()) {
-                            val detached = project.configurations.detachedConfiguration(
-                                project.dependencies.create(coordinate.toString()))
-                            detached.resolve().toList()
-                        }
-                        files.forEach { dependency ->
-                            JarFile(dependency).use { library ->
-                                library.entries().asSequence()
-                                    .filter { !it.isDirectory }
-                                    .forEach { entry -> addBytes(entry.name, library.getInputStream(entry).readAllBytes(), true) }
-                            }
-                        }
-                    }
-
-                    val stepClassRoot = classes.resolve("com/ecosystems/radar/scansteps/scanstep")
-                    val versionedClassRoot = stepClassRoot.resolve(stepDir)
-                    val classRoot = if (Files.isDirectory(versionedClassRoot)) versionedClassRoot else stepClassRoot.resolve(stepDir.parent)
-                    if (!Files.isDirectory(classRoot)) throw GradleException("step classes not found: $classRoot")
-                    Files.walk(classRoot).use { stepClasses ->
-                        stepClasses.filter { Files.isRegularFile(it) }.forEach { file ->
-                            addBytes(classes.relativize(file).toString(), Files.readAllBytes(file))
-                        }
-                    }
-
-                    @Suppress("UNCHECKED_CAST")
-                    val selectedLibraries = (data["libraries"] as? List<*>)?.map { it.toString() } ?: emptyList()
-                    val selectedSpec = selectedLibraries.firstNotNullOfOrNull { coordinate ->
-                        val (libraryName, libraryVersion) = coordinate.split(":", limit = 2).let {
-                            it[0] to it.getOrElse(1) { "" }
-                        }
-                        librarySpecs.find { it.name == libraryName && it.version == libraryVersion }
-                    } ?: defaultLibraries[group]
-                    if (selectedSpec != null) {
-                        val libraryRoot = librarySourceSets.getValue(selectedSpec).output.classesDirs.files
-                            .map { it.toPath() }.firstOrNull { Files.isDirectory(it) }
-                        val facilityRoot = libraryRoot?.resolve("com/ecosystems/radar/library")?.resolve(selectedSpec.name)
-                        if (facilityRoot != null && Files.isDirectory(facilityRoot)) {
-                            val root = facilityRoot
-                            Files.walk(root).use { libraryClasses ->
-                                libraryClasses.filter { Files.isRegularFile(it) }.forEach { file ->
-                                    addBytes("com/ecosystems/radar/library/${selectedSpec.name}/" + root.relativize(file), Files.readAllBytes(file))
-                                }
-                            }
-                        }
-                    }
-
-                    val resourceRoot = resources.resolve("scansteps").resolve(stepDir)
-                    if (!Files.isDirectory(resourceRoot)) throw GradleException("step resources not found: $resourceRoot")
-                    Files.walk(resourceRoot).use { stepResources ->
-                        stepResources.filter { Files.isRegularFile(it) }.forEach { file ->
-                            addBytes("scansteps/" + stepDir + "/" + resourceRoot.relativize(file), Files.readAllBytes(file))
-                        }
-                    }
-
-                    val metadata = """{"name":"$name","type":"${data["type"]}","group":"$group","package":"${data["package"]}","version":"$version","dependencies":[${declared.joinToString(",") { "\"" + it.toString() + "\"" }}],"libraries":[${selectedLibraries.joinToString(",") { "\"" + it + "\"" }}]}"""
-                    addBytes("META-INF/step.json", metadata.toByteArray(Charsets.UTF_8), true)
+        stepSpecs.forEach { spec ->
+            val sourceSet = stepSourceSets.getValue(spec)
+            val jarFile = output.resolve(spec.group).resolve("${spec.name}-v_${spec.version.replace('.', '_')}.jar")
+            jarFile.parentFile.mkdirs()
+            JarOutputStream(Files.newOutputStream(jarFile.toPath())).use { stream ->
+                val added = mutableSetOf<String>()
+                fun addBytes(entryName: String, bytes: ByteArray, allowMeta: Boolean = false) {
+                    val normalized = entryName.replace('\\', '/')
+                    if ((!allowMeta && normalized.startsWith("META-INF/")) || normalized == "module-info.class"
+                            || normalized.endsWith("/module-info.class") || !added.add(normalized)) return
+                    val entry = JarEntry(normalized)
+                    entry.time = 0
+                    stream.putNextEntry(entry)
+                    stream.write(bytes)
+                    stream.closeEntry()
                 }
+                sourceSet.output.classesDirs.files.forEach { root ->
+                    if (!root.isDirectory) return@forEach
+                    Files.walk(root.toPath()).use { paths ->
+                        paths.filter { Files.isRegularFile(it) }.forEach { file ->
+                            addBytes(root.toPath().relativize(file).toString(), Files.readAllBytes(file))
+                        }
+                    }
+                }
+                val resourceRoot = spec.directory.resolve("resources").toPath()
+                Files.walk(resourceRoot).use { paths ->
+                    paths.filter { Files.isRegularFile(it) }.forEach { file ->
+                        addBytes("scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}/"
+                                + resourceRoot.relativize(file), Files.readAllBytes(file))
+                    }
+                }
+                @Suppress("UNCHECKED_CAST")
+                val data = yamlLoader.load<Map<String, Any?>>(Files.readString(resourceRoot.resolve("definition.yaml"))) ?: emptyMap()
+                val metadata = """{"name":"${spec.name}","type":"${data["type"]}","group":"${spec.group}","package":"${data["package"]}","version":"${spec.version}","libraries":[${spec.libraries.joinToString(",") { "\"" + it + "\"" }}]}"""
+                addBytes("META-INF/step.json", metadata.toByteArray(Charsets.UTF_8), true)
             }
         }
-        println("Packaged scan step extensions into radar-hub/extensions/steps")
+        println("Packaged ${stepSpecs.size} scan steps into radar-hub/extensions/steps")
     }
 }

@@ -19,7 +19,6 @@ package com.ecosystems.radar.scansteps.repository;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Repository;
 import org.yaml.snakeyaml.Yaml;
 
@@ -31,20 +30,28 @@ public class StepDefinitionYamlRepository {
     private final Yaml yaml = new Yaml();
 
     public Map<String, Object> load(String step) {
-        return loadResource("scansteps/" + step + "/definition.yaml");
+        return loadResourceFile("scansteps/" + step + "/definition.yaml");
     }
 
     public Map<String, Object> loadFacility(String step) {
-        return loadResource("scansteps/" + step + "/facility.yaml");
+        return loadResourceFile("scansteps/" + step + "/facility.yaml");
     }
 
-    private Map<String, Object> loadResource(String path) {
-        ClassPathResource resource = new ClassPathResource(path);
-        if (!resource.exists()) {
+    public Map<String, Object> loadResource(String path) {
+        return loadResourceFile(path);
+    }
+
+    private Map<String, Object> loadResourceFile(String path) {
+        ClassLoader loader = Thread.currentThread().getContextClassLoader();
+        InputStream input = loader == null ? null : loader.getResourceAsStream(path);
+        if (input == null) {
+            input = StepDefinitionYamlRepository.class.getClassLoader().getResourceAsStream(path);
+        }
+        if (input == null) {
             return Map.of();
         }
-        try (InputStream input = resource.getInputStream()) {
-            Object value = yaml.load(input);
+        try (InputStream stream = input) {
+            Object value = yaml.load(stream);
             if (!(value instanceof Map<?, ?>)) {
                 throw new IllegalStateException(path + " must contain a mapping");
             }

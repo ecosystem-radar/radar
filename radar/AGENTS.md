@@ -164,10 +164,10 @@ step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
 Definitions/resources are grouped by family and version:
 
 ```text
-radar-core-steps/src/main/resources/scansteps/http/get/version_1_0_0/definition.yaml
-radar-core-steps/src/main/resources/scansteps/graphql/query/version_1_0_0/definition.yaml
-radar-core-steps/src/main/resources/scansteps/kafka/produce/version_1_0_0/definition.yaml
-radar-core-steps/src/main/resources/scansteps/kafka/produce/version_1_0_0/facility.yaml
+radar-core-steps/src/scansteps/http/get/version_1_0_0/resources/definition.yaml
+radar-core-steps/src/scansteps/graphql/query/version_1_0_0/resources/definition.yaml
+radar-core-steps/src/scansteps/kafka/produce/version_1_0_0/resources/definition.yaml
+radar-core-steps/src/libraries/kafka/version_3_9_1/resources/facility.yaml
 ```
 
 Each `definition.yaml` declares its import identity:

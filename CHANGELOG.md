@@ -25,6 +25,12 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Steps now live under `radar-core-steps/src/scansteps/<group>/<step>/version_<version>`
+  with separate `java` and `resources` folders. Gradle discovers every step and
+  version, compiles each step against the libraries declared in its
+  `definition.yaml`, and packages only step classes/resources. The runner caches
+  library jars, and the feature executor loads every step together with its
+  libraries in an isolated classloader.
 - Facility libraries now live under `radar-core-steps/src/libraries/<name>/version_<version>`
   with their sources and `definition.yaml` resources together. Gradle discovers
   every version, creates a source set, reads Maven dependencies from the

@@ -34,6 +34,6 @@ public class CacheController {
     public Map<String, Object> cache() {
         HubCacheService.CacheResult result = cache.status();
         return Map.of("config", home.getConfigFile().toString(), "directory", home.getCacheDirectory().toString(),
-                "unitJars", result.unitJars(), "stepJars", result.stepJars(), "bytes", result.bytes());
+                "unitJars", result.unitJars(), "stepJars", result.stepJars(), "libraryJars", result.libraryJars(), "bytes", result.bytes());
     }
 }
