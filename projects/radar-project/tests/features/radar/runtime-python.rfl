@@ -12,11 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import radar.core.runtime.python@1.0.0
-runtime: python-selenium-runtime.radar.com:1.2.3
+import radar.core.json.path-equals-number@1.0.0
+import radar.core.runtime.python@3.12.16
+runtime: bare-python-runtime.radar.com:3.12.16
 
 Feature: Radar runtime Python
   Execute a Python test script in a feature runtime image.
 
   Scenario: Execute a script with a helper module
     Then Run Python script 'main.py' from 'runtime/python'
+    Then Response body has field 'answer' equal to number 42

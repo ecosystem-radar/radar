@@ -205,8 +205,8 @@ imports, aliases, background, scenarios, steps and step matching.
 A feature can start its own test runtime image next to the ground:
 
 ```text
-import radar.core.runtime.python@1.0.0
-runtime: python-selenium-runtime.radar.com:1.2.3
+import radar.core.runtime.python@3.12.16
+runtime: bare-python-runtime.radar.com:3.12.16
 ```
 
 The runner starts the image in the ground network; the step sends the selected

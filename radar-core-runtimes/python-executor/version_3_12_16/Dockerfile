@@ -12,10 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: python-executor
-version: "1.0.0"
-image: "python-selenium-runtime.radar.com:1.2.3"
-port: 8000
-healthPath: "/health"
-executePath: "/execute"
-description: "Python script executor with a small HTTP API."
+FROM python:3.12.16-slim
+
+RUN groupadd --gid 1000 radar \
+    && useradd --uid 1000 --gid radar --create-home radar
+
+WORKDIR /app
+COPY server.py /app/server.py
+RUN chmod 0444 /app/server.py
+
+USER 1000
+EXPOSE 8000
+HEALTHCHECK --interval=2s --timeout=3s --retries=30 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+ENTRYPOINT ["python", "-u", "/app/server.py"]

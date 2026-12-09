@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.scansteps.scanstep.runtime.python.version_1_0_0.model;
+package com.ecosystems.radar.scansteps.scanstep.runtime.python.version_3_12_16.model;
 
 import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.model.StepParameterDefinition;

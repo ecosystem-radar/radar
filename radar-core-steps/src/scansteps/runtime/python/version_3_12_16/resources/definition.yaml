@@ -17,7 +17,7 @@ type: "runtime"
 group: "runtime"
 description: "Execute a Python script directory in the feature runtime."
 package: "radar.core.runtime.python"
-version: "1.0.0"
+version: "3.12.16"
 stepDefinition:
   - "Run Python script '{entrypoint}' from '{scripts}'"
 parameters:

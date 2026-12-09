@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.scansteps.scanstep.runtime.python.version_1_0_0.repository;
+package com.ecosystems.radar.scansteps.scanstep.runtime.python.version_3_12_16.repository;
 
 import com.ecosystems.radar.scansteps.repository.StepDefinitionYamlRepository;
 import java.util.Map;
@@ -24,7 +24,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 public class RuntimePythonStepDefinitionRepository {
-    private static final String STEP = "runtime/python/version_1_0_0";
+    private static final String STEP = "runtime/python/version_3_12_16";
 
     private final StepDefinitionYamlRepository repository;
 

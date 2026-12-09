@@ -14,15 +14,15 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.scansteps.scanstep.runtime.python.version_1_0_0.service;
+package com.ecosystems.radar.scansteps.scanstep.runtime.python.version_3_12_16.service;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
-import com.ecosystems.radar.scansteps.scanstep.runtime.python.version_1_0_0.model.RuntimePythonStepDefinition;
-import com.ecosystems.radar.scansteps.scanstep.runtime.python.version_1_0_0.repository.RuntimePythonStepDefinitionRepository;
+import com.ecosystems.radar.scansteps.scanstep.runtime.python.version_3_12_16.model.RuntimePythonStepDefinition;
+import com.ecosystems.radar.scansteps.scanstep.runtime.python.version_3_12_16.repository.RuntimePythonStepDefinitionRepository;
 import com.ecosystems.radar.scansteps.service.StepDefinitionYamlValuesService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
