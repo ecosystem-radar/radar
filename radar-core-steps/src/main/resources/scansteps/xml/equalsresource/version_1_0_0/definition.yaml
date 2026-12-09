@@ -25,3 +25,5 @@ parameters:
   - name: "resource"
     description: "XML resource under tests/resources"
     required: true
+libraries:
+  - "xml:1.0.0"

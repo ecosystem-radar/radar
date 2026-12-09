@@ -26,3 +26,5 @@ parameters:
   - name: "title"
     description: "Expected document title"
     required: true
+libraries:
+  - "chromium:1.0.0"

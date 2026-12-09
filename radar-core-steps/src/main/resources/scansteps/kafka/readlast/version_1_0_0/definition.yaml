@@ -26,3 +26,5 @@ parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+libraries:
+  - "kafka:3.9.1"

@@ -29,3 +29,5 @@ parameters:
   - name: "parameters"
     description: "Query parameters JSON under tests/resources"
     required: true
+libraries:
+  - "http:1.0.0"

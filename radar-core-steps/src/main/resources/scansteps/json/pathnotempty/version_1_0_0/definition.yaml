@@ -26,3 +26,5 @@ parameters:
   - name: "path"
     description: "Dot/array path in the JSON body"
     required: true
+libraries:
+  - "json:1.0.0"

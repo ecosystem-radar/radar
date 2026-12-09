@@ -25,6 +25,12 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Facility libraries now live under `radar-core-steps/src/libraries/<name>/version_<version>`
+  with their sources and `definition.yaml` resources together. Gradle discovers
+  every version, creates a source set, reads Maven dependencies from the
+  definition, and publishes a dependency-complete library jar to
+  `radar-hub/extensions/libraries`. Step definitions declare the library
+  version they use.
 - radar-hub now publishes versioned facility libraries under
   `extensions/libraries`: each library has a `definition.yaml` with its Maven
   dependencies, a README, and a jar containing the library classes plus its

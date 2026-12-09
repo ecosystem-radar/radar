@@ -32,3 +32,4 @@ parameters:
   - name: "resource"
     description: "JSON file under tests/resources"
     required: true
+libraries: []

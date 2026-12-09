@@ -44,7 +44,7 @@ extensions/libraries/redis/redis-v_5_2_0.jar
 
 Each jar contains the library classes and its declared Maven dependencies,
 without Spring. Library metadata and dependencies live in
-`radar-core-steps/src/main/resources/libraries/<name>/version_<version>/`.
+`radar-core-steps/src/libraries/<name>/version_<version>/resources/`.
 
 ## Step source API
 

@@ -29,3 +29,5 @@ parameters:
   - name: "field"
     description: "Field under the recorded request variables"
     required: true
+libraries:
+  - "json:1.0.0"

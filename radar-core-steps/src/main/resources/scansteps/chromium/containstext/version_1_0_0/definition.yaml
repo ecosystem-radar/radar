@@ -26,3 +26,5 @@ parameters:
   - name: "text"
     description: "Text expected in the rendered HTML"
     required: true
+libraries:
+  - "chromium:1.0.0"

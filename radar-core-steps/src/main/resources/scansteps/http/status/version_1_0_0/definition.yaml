@@ -26,3 +26,5 @@ parameters:
   - name: "status"
     description: "Expected HTTP status code"
     required: true
+libraries:
+  - "http:1.0.0"

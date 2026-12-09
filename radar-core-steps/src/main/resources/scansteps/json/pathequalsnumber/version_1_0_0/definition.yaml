@@ -29,3 +29,5 @@ parameters:
   - name: "value"
     description: "Expected number"
     required: true
+libraries:
+  - "json:1.0.0"

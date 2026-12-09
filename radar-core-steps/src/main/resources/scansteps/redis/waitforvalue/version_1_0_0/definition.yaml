@@ -35,3 +35,5 @@ parameters:
   - name: "connection"
     description: "Redis connection YAML under tests/resources"
     required: true
+libraries:
+  - "redis:5.2.0"

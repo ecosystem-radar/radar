@@ -25,3 +25,5 @@ parameters:
   - name: "path"
     description: "XPath in the XML body"
     required: true
+libraries:
+  - "xml:1.0.0"

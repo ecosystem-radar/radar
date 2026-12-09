@@ -26,3 +26,5 @@ parameters:
   - name: "count"
     description: "Expected item count"
     required: true
+libraries:
+  - "json:1.0.0"

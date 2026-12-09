@@ -29,3 +29,5 @@ parameters:
   - name: "duration"
     description: "Wait duration, for example 20s or 1m"
     required: true
+libraries:
+  - "kafka:3.9.1"

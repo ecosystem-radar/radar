@@ -29,3 +29,5 @@ parameters:
   - name: "browser"
     description: "Chromium CDP base URL"
     required: true
+libraries:
+  - "chromium:1.0.0"

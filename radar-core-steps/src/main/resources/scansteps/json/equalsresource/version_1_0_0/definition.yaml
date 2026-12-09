@@ -26,3 +26,5 @@ parameters:
   - name: "resource"
     description: "JSON resource under tests/resources"
     required: true
+libraries:
+  - "json:1.0.0"

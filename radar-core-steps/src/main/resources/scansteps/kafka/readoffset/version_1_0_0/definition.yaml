@@ -32,3 +32,5 @@ parameters:
   - name: "offset"
     description: "Message offset"
     required: true
+libraries:
+  - "kafka:3.9.1"

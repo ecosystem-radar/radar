@@ -29,3 +29,5 @@ parameters:
   - name: "value"
     description: "Expected header value"
     required: true
+libraries:
+  - "http:1.0.0"

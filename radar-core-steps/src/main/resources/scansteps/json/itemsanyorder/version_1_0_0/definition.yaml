@@ -26,3 +26,5 @@ parameters:
   - name: "resource"
     description: "Expected JSON array resource"
     required: true
+libraries:
+  - "json:1.0.0"

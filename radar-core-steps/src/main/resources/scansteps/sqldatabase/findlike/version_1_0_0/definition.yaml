@@ -35,3 +35,4 @@ parameters:
   - name: "value"
     description: "SQL LIKE pattern"
     required: true
+libraries: []

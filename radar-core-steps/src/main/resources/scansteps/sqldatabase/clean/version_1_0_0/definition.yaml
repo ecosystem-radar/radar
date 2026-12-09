@@ -26,3 +26,4 @@ parameters:
   - name: "database"
     description: "Path to a database connection YAML under tests/resources"
     required: true
+libraries: []

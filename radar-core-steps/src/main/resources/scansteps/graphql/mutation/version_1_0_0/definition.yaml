@@ -29,3 +29,5 @@ parameters:
   - name: "graphql-parameters-filename"
     description: "Variables/parameters file under tests/resources"
     required: true
+libraries:
+  - "graphql:1.0.0"

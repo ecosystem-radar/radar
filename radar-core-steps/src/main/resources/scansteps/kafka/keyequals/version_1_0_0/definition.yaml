@@ -26,3 +26,5 @@ parameters:
   - name: "key"
     description: "Expected Kafka key"
     required: true
+libraries:
+  - "kafka:3.9.1"

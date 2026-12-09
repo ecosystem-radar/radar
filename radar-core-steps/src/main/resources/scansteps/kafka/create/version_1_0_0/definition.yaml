@@ -29,3 +29,5 @@ parameters:
   - name: "partitions"
     description: "Partition count"
     required: true
+libraries:
+  - "kafka:3.9.1"

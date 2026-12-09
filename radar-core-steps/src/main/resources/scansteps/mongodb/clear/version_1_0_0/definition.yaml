@@ -29,3 +29,5 @@ parameters:
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+libraries:
+  - "mongodb:5.4.0"
