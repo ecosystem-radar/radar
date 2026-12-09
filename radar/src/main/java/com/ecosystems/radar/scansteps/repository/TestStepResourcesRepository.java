@@ -64,6 +64,33 @@ public class TestStepResourcesRepository {
     }
 
     @SuppressWarnings("unchecked")
+    public Map<String, String> readTree(String relative) {
+        Path directory = resolveDirectory(relative);
+        java.util.Map<String, String> files = new java.util.LinkedHashMap<>();
+        try (java.util.stream.Stream<Path> paths = Files.walk(directory)) {
+            for (Path path : paths.filter(Files::isRegularFile).sorted().toList()) {
+                files.put(directory.relativize(path).toString().replace('\\', '/'),
+                        Files.readString(path, StandardCharsets.UTF_8));
+            }
+        } catch (IOException error) {
+            throw new TestFailureException("cannot read test resource directory " + relative + ": "
+                    + error.getMessage());
+        }
+        return files;
+    }
+
+    private Path resolveDirectory(String relative) {
+        if (relative == null || relative.isBlank()) {
+            throw new TestFailureException("test resource directory is blank");
+        }
+        Path root = root();
+        Path path = root.resolve(relative).normalize();
+        if (!path.startsWith(root) || path.equals(root) || !Files.isDirectory(path)) {
+            throw new TestFailureException("test resource directory not found: " + relative);
+        }
+        return path;
+    }
+
     public Map<String, Object> variables(String relative) {
         String text = readFile(relative);
         if (relative.endsWith(".json")) {

@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -62,13 +63,19 @@ public class FeatureTestContainerService {
         String container = "radar-feature-" + runId;
         Path work = runRoot.resolve("work");
         Path result = runRoot.resolve("result");
+        RuntimeHandle runtime = null;
         try {
-            Path featureFile = work.resolve("projects/" + projectId + "/tests/features");
+            Path featureRoot = work.resolve("projects/" + projectId + "/tests/features");
             Path resourceDir = work.resolve("projects/" + projectId + "/tests/resources");
-            Files.createDirectories(featureFile);
+            Files.createDirectories(featureRoot);
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
-            downloadFeature(projectId, feature, featureFile, resourceDir);
+            downloadFeature(projectId, feature, featureRoot, resourceDir);
+
+            String relativeFeature = feature.startsWith(projectId + "/")
+                    ? feature.substring(projectId.length() + 1) : feature;
+            runtime = startRuntime(featureRoot.resolve(relativeFeature).normalize(), ground.network(), runId);
+
             List<String> command = new ArrayList<>(List.of(
                     "docker", "run", "--rm", "--name", container,
                     "--network", ground.network(),
@@ -79,8 +86,12 @@ public class FeatureTestContainerService {
                     "-e", "FEATURE=" + feature,
                     "-e", "STEPS=/steps",
                     "-e", "LIBRARIES=/libraries",
-                    "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/",
-                    "radar-feature-executor:local"));
+                    "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/"));
+            if (runtime != null) {
+                command.add("-e");
+                command.add("RADAR_RUNTIME_URL=" + runtime.url());
+            }
+            command.add("radar-feature-executor:local");
             log.info("starting feature container for {} on {}: {}", feature, ground.network(), container);
             Path containerLog = result.resolve("container.log");
             Process process = new ProcessBuilder(command)
@@ -104,8 +115,69 @@ public class FeatureTestContainerService {
             throw new IllegalStateException("feature container failed: " + error.getMessage(), error);
         } finally {
             running.remove(runId);
+            if (runtime != null) stopRuntime(runtime);
             try { delete(runRoot); } catch (IOException ignored) { }
         }
+    }
+
+    private RuntimeHandle startRuntime(Path featureFile, String network, String runId)
+            throws IOException, InterruptedException {
+        if (!Files.isRegularFile(featureFile)) return null;
+        String image = null;
+        for (String line : Files.readAllLines(featureFile)) {
+            String trimmed = line.trim();
+            if (trimmed.toLowerCase().startsWith("runtime:")) {
+                image = trimmed.substring(trimmed.indexOf(':') + 1).trim();
+                break;
+            }
+        }
+        if (image == null || image.isBlank()) return null;
+
+        JsonNode catalog = json.readTree(Files.readString(
+                home.getCacheDirectory().resolve("runtimes").resolve("catalog.json")));
+        JsonNode entry = null;
+        for (JsonNode candidate : catalog.path("runtimes")) {
+            if (image.equals(candidate.path("image").asText())) {
+                entry = candidate;
+                break;
+            }
+        }
+        if (entry == null) throw new IllegalStateException("unknown runtime image: " + image);
+        int port = entry.path("port").asInt(8000);
+        String health = entry.path("healthPath").asText("/health");
+        String name = "radar-runtime-" + runId;
+        String alias = "radar-runtime";
+        Process start = new ProcessBuilder("docker", "run", "-d", "--rm", "--name", name,
+                "--network", network, "--network-alias", alias, image)
+                .redirectErrorStream(true).start();
+        String output = new String(start.getInputStream().readAllBytes());
+        if (start.waitFor() != 0) throw new IllegalStateException("cannot start runtime " + image + ": " + output);
+        waitHealthy(name, port, health);
+        log.info("runtime {} started as {} ({})", image, name, alias);
+        return new RuntimeHandle(name, "http://" + alias + ":" + port);
+    }
+
+    private void waitHealthy(String container, int port, String health) throws IOException, InterruptedException {
+        for (int attempt = 0; attempt < 60; attempt++) {
+            Process inspect = new ProcessBuilder("docker", "inspect", "--format",
+                    "{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", container)
+                    .redirectErrorStream(true).start();
+            String status = new String(inspect.getInputStream().readAllBytes()).trim();
+            inspect.waitFor();
+            if ("healthy".equals(status) || "none".equals(status)) return;
+            Thread.sleep(1000);
+        }
+        throw new IllegalStateException("runtime did not become healthy: " + container);
+    }
+
+    private void stopRuntime(RuntimeHandle runtime) {
+        try {
+            new ProcessBuilder("docker", "rm", "-f", runtime.name()).redirectErrorStream(true).start().waitFor();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private record RuntimeHandle(String name, String url) {
     }
 
     private void downloadFeature(String projectId, String feature, Path featureRoot, Path resourceRoot)

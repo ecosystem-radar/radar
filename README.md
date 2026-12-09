@@ -200,6 +200,26 @@ imports, aliases, background, scenarios, steps and step matching.
 
 ![A feature file: keywords in orange, scenario and steps](docs/scenario-example.png)
 
+## Test runtimes
+
+A feature can start its own test runtime image next to the ground:
+
+```text
+import radar.core.runtime.python@1.0.0
+runtime: python-selenium-runtime.radar.com:1.2.3
+```
+
+The runner starts the image in the ground network; the step sends the selected
+`tests/resources` directory as a zip to the runtime. Runtime images live in
+`radar-core-runtimes/<name>/version_<version>/`; build them with:
+
+```bash
+./gradlew :radar-core-runtimes:buildRuntimeImages
+```
+
+Each runtime exposes `GET /health` and `POST /execute`; its port and paths are
+declared in `description.yaml`.
+
 ## Step library
 
 Scenarios are built from reusable steps — you pick steps instead of writing code. The library covers

@@ -59,11 +59,22 @@ public class FeatureParserService {
         List<StepImport> imports = new ArrayList<>();
         boolean seenFeature = false;
         int aliasIndent = -1;
+        String runtime = null;
         for (String raw : rawLines) {
             int indent = raw.length() - raw.stripLeading().length();
             String line = raw.trim();
             if (line.startsWith("Feature:")) {
                 seenFeature = true;
+            }
+            if (line.startsWith("runtime:") || line.startsWith("Runtime:")) {
+                if (seenFeature) {
+                    throw new TestFailureException("runtime must appear before Feature in " + file);
+                }
+                runtime = unquote(line.substring(line.indexOf(':') + 1).trim());
+                if (runtime.isBlank()) {
+                    throw new TestFailureException("runtime image is empty in " + file);
+                }
+                continue;
             }
             if (line.startsWith("import ") || line.equals("import")) {
                 if (seenFeature) {
@@ -205,7 +216,7 @@ public class FeatureParserService {
             throw new TestFailureException("feature has no scenarios: " + file);
         }
         return new Feature(featureName, String.join(" ", featureDescription).trim(), List.copyOf(scenarios),
-                List.copyOf(imports));
+                List.copyOf(imports), runtime);
     }
     private static String unquote(String value) {
         if (value.length() >= 2

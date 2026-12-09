@@ -59,6 +59,7 @@ public class HubCacheService {
             int stepFiles = syncCatalog(config.getHubUrl(), "steps", root.resolve("steps"));
             extractStepResources(root.resolve("steps"));
             int libraryFiles = syncCatalog(config.getHubUrl(), "libraries", root.resolve("libraries"));
+            syncCatalog(config.getHubUrl(), "runtimes", root.resolve("runtimes"));
             long bytes = size(root);
             CacheResult result = new CacheResult(unitFiles, stepFiles, libraryFiles, bytes);
             log.info("cache ready: {} unit jars, {} step jars, {} library jars, {} total",
@@ -77,6 +78,7 @@ public class HubCacheService {
     }
 
     private int syncCatalog(String hubUrl, String kind, Path directory) throws IOException, InterruptedException {
+        Files.createDirectories(directory);
         Path catalogPath = directory.resolve("catalog.json");
         String remote = get(hubUrl + "/extensions/" + kind + "/catalog.json");
         JsonNode catalog = json.readTree(remote);
