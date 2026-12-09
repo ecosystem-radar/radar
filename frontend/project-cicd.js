@@ -43,6 +43,11 @@
     return { PENDING: 'waiting for runner', ATTACHED: 'attached', OFFLINE: 'offline' }[status] || status;
   }
 
+  function runnerCommand(runner) {
+    const central = `${window.location.protocol}//${window.location.hostname}:8090`;
+    return `start-runner.sh --runner-id="${runner.id}" --central-url="${central}" --runner-name="${runner.name}" --runner-type="${runner.type}"`;
+  }
+
   function renderRunners() {
     $('runnerCount').textContent = `${state.runners.length} runner${state.runners.length === 1 ? '' : 's'}`;
     if (!state.runners.length) {
@@ -54,12 +59,13 @@
         <div class="cicd-runner-main">
           <div class="cicd-runner-name"><strong>${escapeHtml(runner.name)}</strong><span class="cicd-type">${escapeHtml(runner.type)}</span><span class="cicd-status ${runner.status === 'ATTACHED' ? 'is-on' : ''}">${statusLabel(runner.status)}</span></div>
           <div class="cicd-runner-id"><span>id</span><code>${escapeHtml(runner.id)}</code><button class="cicd-copy" type="button" data-copy="${escapeHtml(runner.id)}">copy</button></div>
+          <div class="cicd-runner-command"><span>start</span><code>${escapeHtml(runnerCommand(runner))}</code><button class="cicd-copy" type="button" data-command="${escapeHtml(runnerCommand(runner))}">copy</button></div>
           <div class="cicd-runner-meta">${runner.lastSeenAt ? `last seen ${escapeHtml(new Date(runner.lastSeenAt).toLocaleString())}` : 'not seen yet'}</div>
         </div>
         <button class="btn btn-ghost cicd-remove" type="button" data-remove="${escapeHtml(runner.id)}">remove</button>
       </div>`).join('');
-    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'copied'; setTimeout(() => button.textContent = 'copy', 1200); } catch (ignored) {}
+    document.querySelectorAll('[data-copy], [data-command]').forEach((button) => button.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(button.dataset.command || button.dataset.copy); button.textContent = 'copied'; setTimeout(() => button.textContent = 'copy', 1200); } catch (ignored) {}
     }));
     document.querySelectorAll('[data-remove]').forEach((button) => button.addEventListener('click', () => removeRunner(button.dataset.remove)));
   }

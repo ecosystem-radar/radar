@@ -25,8 +25,7 @@ it as an isolated **ground** with its own Docker network, and verifies it with h
 
 ![The radar control room](docs/control-room.png)
 
-*The control room: each row is an ecosystem definition — launch one and it becomes its own isolated
-environment, with its own services, data and checks.*
+*A project in the control room: drafts, plans and features, ready to run against an isolated ground.*
 
 ## Why radar
 
@@ -50,7 +49,8 @@ not just the final response.*
 
 ## Quick start
 
-**Docker is mandatory.** radar runs entirely in Docker Compose.
+Docker starts the control room, central and the extension hub. **Tests do not run until a runner is
+started on the Mac** — the runner creates the isolated grounds and executes the features.
 
 ```bash
 git clone https://github.com/rikard-berg/ecosystem-radar.git
@@ -58,9 +58,16 @@ cd ecosystem-radar/docker
 docker compose up -d --build
 ```
 
-The first build takes a few minutes. When it finishes, open **http://localhost:8092** — the control
-room. On a fresh install it asks you to create your account (organization, name, email) the first
-time you open it.
+Open **http://localhost:8092**, create your account, then open **Projects → radar-project → CI/CD**,
+add a runner and copy the command shown under it. Run that command from the repository root, for
+example:
+
+```bash
+./start-runner.sh --runner-id="<id>" --central-url="http://localhost:8090" \
+  --runner-name="my-mac" --runner-type="docker-mac"
+```
+
+The runner needs Docker Desktop and Java 21. Keep it running while you use the control room.
 
 ## Extension hub
 
@@ -212,7 +219,7 @@ The Docker services a ground runs — PostgreSQL, MongoDB, Kafka, Redis, Chromiu
 ecosystem; the steps talk to them by name. The full list is in the UI under **Steps library**.
 
 Step names are prefixed by family — `http-get`, `json-path-equals`, `kafka-produce`,
-`sql-database-insert` — so scenarios and the library stay predictable.
+`postgresql-insert` — so scenarios and the library stay predictable.
 
 ## Plan
 
@@ -234,6 +241,15 @@ Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed w
 ```bash
 ./start-cli.sh plan run my-project/example/example.yaml
 ```
+
+## Roadmap
+
+- GitLab integration — merge requests, pipelines and test results in one flow.
+- Plain Git integration — run radar from any Git remote without GitLab.
+- Windows runner — the same runner workflow on Windows.
+- Kubernetes runner — run grounds and features inside a Kubernetes cluster.
+- AI-assisted test plans and steps — generate them from the ecosystem and its resources.
+- Code editor improvements — better navigation, completion and validation for RFL, plans and ecosystems.
 
 ## License
 

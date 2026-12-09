@@ -25,6 +25,10 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- `start-runner.sh` accepts `--runner-id`, `--central-url`, `--hub-url`,
+  `--runner-name`, `--runner-type`, `--cache` and `--port`, saves them to
+  `~/.radar/runner/config.yaml`, and starts the runner. The project CI/CD page
+  shows a copyable start command, including runner name and type, under every runner.
 - Unit, step, library and feature catalogs now include a SHA-256 `hash` of the
   artifact/source. The runner compares the local cache hash with the hub catalog
   and re-downloads a jar when its content changed even if the version did not.
@@ -170,6 +174,10 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- README now documents the Mac runner requirement in Quick start and lists the
+  GitLab, plain Git, Windows/Kubernetes runner, AI authoring and editor roadmap.
+- Quick start now explains that the Docker stack only starts the control room;
+  a runner on the Mac is required to create grounds and execute features.
 - Facility helpers now live in `radar-core-steps` and every step jar contains
   the facility classes for its family, so step jars no longer depend on a
   shared runtime facility folder. Step dependencies remain declared per step in

@@ -46,6 +46,9 @@ lifecycle, this service only executes commands and reports runtime facts.
 ```text
 POST /internal/runner/commands   # RunnerCommand -> RunnerCommandResult
 GET  /internal/runner/health    # RunnerHealth
+
+`./start-runner.sh --runner-id=... --central-url=...` saves the runner
+configuration and starts the process.
 POST /internal/runner/grounds/start
 POST /internal/runner/features/run
 POST /internal/runner/grounds/stop

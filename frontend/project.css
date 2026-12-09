@@ -184,5 +184,7 @@
 .cicd-runner-id code { color: var(--text-2); }
 .cicd-copy { padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--muted); font-family: var(--mono); font-size: 7px; cursor: pointer; }
 .cicd-copy:hover { color: var(--text-2); border-color: var(--line-strong); }
+.cicd-runner-command { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 7px; min-width: 0; color: var(--muted); font-family: var(--mono); font-size: 8px; }
+.cicd-runner-command code { min-width: 0; color: var(--text-2); overflow-wrap: anywhere; white-space: normal; }
 .cicd-runner-meta { color: var(--muted-2); font-family: var(--mono); font-size: 7px; }
 .cicd-remove { flex: none; font-size: 8px; }

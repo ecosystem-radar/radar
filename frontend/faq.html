@@ -885,6 +885,11 @@ docker compose down</pre>
             <p>Project mounts are written by the CLI to
               <code>docker/docker-compose.override.yml</code>. Do not edit that file by hand;
               <code>radar project attach</code> / <code>detach</code> manage it.</p>
+            <div class="faq-callout">
+              The Docker stack alone does not execute tests. Start a runner on the Mac, create it
+              under <strong>Project CI/CD</strong>, and run the command shown under it. Without a
+              runner the grounds cannot be created.
+            </div>
           </article>
 
           <nav class="faq-pager" aria-label="Documentation pages">
