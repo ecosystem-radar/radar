@@ -1,14 +1,14 @@
 {
   "libraries": [
-    {"name":"chromium","version":"1.0.0","file":"chromium/chromium-v_1_0_0.jar","description":"Chromium DevTools helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"graphql","version":"1.0.0","file":"graphql/graphql-v_1_0_0.jar","description":"GraphQL client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"http","version":"1.0.0","file":"http/http-v_1_0_0.jar","description":"HTTP client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"json","version":"1.0.0","file":"json/json-v_1_0_0.jar","description":"JSON assertion helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"kafka","version":"3.9.1","file":"kafka/kafka-v_3_9_1.jar","description":"Kafka actions and support helpers.","dependencies":["org.apache.kafka:kafka-clients:3.9.1","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"mongodb","version":"5.4.0","file":"mongodb/mongodb-v_5_4_0.jar","description":"MongoDB connection and document helpers.","dependencies":["org.mongodb:mongodb-driver-sync:5.4.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"postgresql","version":"12","file":"postgresql/postgresql-v_12.jar","description":"PostgreSQL 12 driver and connection helpers.","dependencies":["org.postgresql:postgresql:42.2.20"]},
-    {"name":"postgresql","version":"17","file":"postgresql/postgresql-v_17.jar","description":"PostgreSQL 17 driver and connection helpers.","dependencies":["org.postgresql:postgresql:42.7.7"]},
-    {"name":"redis","version":"5.2.0","file":"redis/redis-v_5_2_0.jar","description":"Redis connection and command helpers.","dependencies":["redis.clients:jedis:5.2.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
-    {"name":"xml","version":"1.0.0","file":"xml/xml-v_1_0_0.jar","description":"XML assertion helpers.","dependencies":[]}
+    {"name":"chromium","version":"1.0.0","file":"chromium/chromium-v_1_0_0.jar","description":"Chromium DevTools helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"fab1ee1f0f87f2ac86cf4c8df367795d35dc94543948263abef61dbbf356ba6a"},
+    {"name":"graphql","version":"1.0.0","file":"graphql/graphql-v_1_0_0.jar","description":"GraphQL client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"5017b8c08ab070e36a7eee712e258fe5c5a080fe0eb9478d94ba7a129ab1b4d5"},
+    {"name":"http","version":"1.0.0","file":"http/http-v_1_0_0.jar","description":"HTTP client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"c95e3745aa40ca90882780d642071bf61e0b8bd9be929e0eef6bb4efdf4a446a"},
+    {"name":"json","version":"1.0.0","file":"json/json-v_1_0_0.jar","description":"JSON assertion helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"22a4b1d55e21bed0b3a693a02b35b7e55e9d8edb58a47f7ddf601168b16ecb53"},
+    {"name":"kafka","version":"3.9.1","file":"kafka/kafka-v_3_9_1.jar","description":"Kafka actions and support helpers.","dependencies":["org.apache.kafka:kafka-clients:3.9.1","com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"41312cc609ea13a25f40d911e843e9322ef881a1be41bece37eb100a48620d40"},
+    {"name":"mongodb","version":"5.4.0","file":"mongodb/mongodb-v_5_4_0.jar","description":"MongoDB connection and document helpers.","dependencies":["org.mongodb:mongodb-driver-sync:5.4.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"c3f110ba4f1b558b43ab712a208484f276eb390c4142b6cf66ab80e06fb3d150"},
+    {"name":"postgresql","version":"12","file":"postgresql/postgresql-v_12.jar","description":"PostgreSQL 12 driver and connection helpers.","dependencies":["org.postgresql:postgresql:42.2.20"],"hash":"dcfbdb3932193d77dfef6930bffb16c4b9a5531923c0131767d777d77093e302"},
+    {"name":"postgresql","version":"17","file":"postgresql/postgresql-v_17.jar","description":"PostgreSQL 17 driver and connection helpers.","dependencies":["org.postgresql:postgresql:42.7.7"],"hash":"2e0df085fa523725e16d2b22dc9b30f20af309eaf2b9eeef1584cb6cdef24b77"},
+    {"name":"redis","version":"5.2.0","file":"redis/redis-v_5_2_0.jar","description":"Redis connection and command helpers.","dependencies":["redis.clients:jedis:5.2.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"cef6a75d7400971eaf95af3777367ec31c783dcb7137ec409e6ab7e81084b75a"},
+    {"name":"xml","version":"1.0.0","file":"xml/xml-v_1_0_0.jar","description":"XML assertion helpers.","dependencies":[],"hash":"d2c2adcf684c922b5789aa8324ef324d5e6bb3d798d7e3d0c0f2011e18d6e1fb"}
   ]
 }

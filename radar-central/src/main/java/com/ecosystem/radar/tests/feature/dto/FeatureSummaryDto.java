@@ -26,4 +26,5 @@ public class FeatureSummaryDto {
     private String name;
     private String description;
     private List<ScenarioSummaryDto> scenarios;
+    private String hash;
 }

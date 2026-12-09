@@ -32,6 +32,11 @@ They are downloaded from Maven Central and unpacked into the step jar. The
 shared step API and support classes stay in the runner. `extensions/steps/catalog.json`
 indexes every jar and its declared dependencies.
 
+## Catalogs
+
+Each catalog entry contains a SHA-256 `hash` of its jar or feature source.
+The runner uses it to refresh cached artefacts whose version did not change.
+
 ## Libraries
 
 Facility libraries are versioned and published separately:

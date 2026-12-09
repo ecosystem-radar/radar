@@ -29,4 +29,5 @@ public class FeatureSummary {
     private String name;
     private String description;
     private List<ScenarioSummary> scenarios;
+    private String hash;
 }

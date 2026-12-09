@@ -27,6 +27,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,8 +93,17 @@ public class HubCacheService {
                 throw new IllegalStateException("invalid extension path " + file);
             }
             String remoteUrl = hubUrl + "/extensions/" + kind + "/" + relative;
-            long remoteSize = remoteSize(remoteUrl);
-            if (Files.exists(target) && (remoteSize < 0 || Files.size(target) == remoteSize)) continue;
+            String remoteHash = entry.path("hash").asText("");
+            boolean current;
+            if (!Files.exists(target)) {
+                current = false;
+            } else if (!remoteHash.isBlank()) {
+                current = remoteHash.equals(sha256(target));
+            } else {
+                long remoteSize = remoteSize(remoteUrl);
+                current = remoteSize < 0 || Files.size(target) == remoteSize;
+            }
+            if (current) continue;
             Files.createDirectories(target.getParent());
             byte[] content = getBytes(remoteUrl);
             Files.write(target, content);
@@ -103,6 +114,15 @@ public class HubCacheService {
         Files.writeString(catalogPath, remote);
         log.info("{} catalog synced: {} entries, {} downloaded, {}", kind, entries.size(), downloaded, human(bytes));
         return countJars(directory);
+    }
+
+    private static String sha256(Path path) throws IOException {
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path)));
+        } catch (java.security.NoSuchAlgorithmException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     private String get(String url) throws IOException, InterruptedException {

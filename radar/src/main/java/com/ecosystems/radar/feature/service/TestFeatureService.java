@@ -40,6 +40,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -194,10 +196,20 @@ public class TestFeatureService {
                                     .map(step -> new StepSummary(step.getKeyword(), step.getText()))
                                     .toList()))
                     .toList();
+            Path featureFile = root.resolve(resolved.getRelativePath()).normalize();
             catalog.add(new FeatureSummary(resolved.getProjectId(), resolved.path(),
-                    feature.getName(), feature.getDescription(), scenarios));
+                    feature.getName(), feature.getDescription(), scenarios, sha256(featureFile)));
         }
         return List.copyOf(catalog);
+    }
+
+    private static String sha256(Path path) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(Files.readAllBytes(path)));
+        } catch (IOException | java.security.NoSuchAlgorithmException error) {
+            return "";
+        }
     }
 
     public List<String> listResources() {

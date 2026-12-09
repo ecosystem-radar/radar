@@ -25,6 +25,9 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- Unit, step, library and feature catalogs now include a SHA-256 `hash` of the
+  artifact/source. The runner compares the local cache hash with the hub catalog
+  and re-downloads a jar when its content changed even if the version did not.
 - PostgreSQL steps and libraries are versioned with PostgreSQL itself: steps
   live under `src/scansteps/postgresql/<step>/version_<17|12>`, the matching
   `postgresql` libraries contain driver 42.7.7 for 17 and 42.2.20 for 12, and

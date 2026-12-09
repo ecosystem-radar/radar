@@ -16,6 +16,7 @@
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.MessageDigest
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
@@ -237,6 +238,7 @@ val packageLibraries by tasks.registering {
 tasks.register("buildLibraryCatalog") {
     group = "distribution"
     description = "Write the radar-hub library catalog."
+    dependsOn(packageLibraries)
     doLast {
         val root = rootProject.file("radar-core-steps/src/libraries").toPath()
         val yaml = org.yaml.snakeyaml.Yaml()
@@ -247,7 +249,10 @@ tasks.register("buildLibraryCatalog") {
             val data = yaml.load<Map<String, Any?>>(Files.readString(root.resolve(relative).resolve("definition.yaml"))) ?: emptyMap()
             val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val description = (data["description"] ?: "").toString().replace("\"", "\\\"")
-            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"dependencies\":[$deps]}"
+            val jar = rootProject.file("radar-hub/extensions/libraries/${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar")
+            val hash = MessageDigest.getInstance("SHA-256")
+                    .digest(jar.readBytes()).joinToString("") { "%02x".format(it) }
+            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"dependencies\":[$deps],\"hash\":\"$hash\"}"
         }
         rootProject.file("radar-hub/extensions/libraries/catalog.json").writeText("{\n  \"libraries\": [\n" + entries.joinToString(",\n") + "\n  ]\n}\n")
         println("Wrote ${entries.size} libraries to radar-hub/extensions/libraries/catalog.json")
@@ -278,7 +283,10 @@ tasks.register("buildStepCatalog") {
                 val required = param["required"] == true
                 """{"name":"$paramName","description":"$description","required":$required}"""
             }?.joinToString(",") ?: ""
-            entries += """    {"name":"${text("name")}","type":"${text("type")}","group":"${text("group")}","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","source":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","file":"steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar","dependencies":[$deps],"libraries":[$libraries]}"""
+            val jar = rootProject.file("radar-hub/extensions/steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar")
+            val hash = MessageDigest.getInstance("SHA-256")
+                    .digest(jar.readBytes()).joinToString("") { "%02x".format(it) }
+            entries += """    {"name":"${text("name")}","type":"${text("type")}","group":"${text("group")}","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","source":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","file":"steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar","dependencies":[$deps],"libraries":[$libraries],"hash":"$hash"}"""
         }
         rootProject.file("radar-hub/extensions/steps/catalog.json").writeText("""{
   "steps": [
@@ -339,4 +347,9 @@ tasks.register("packageStepExtensions") {
         }
         println("Packaged ${stepSpecs.size} scan steps into radar-hub/extensions/steps")
     }
+}
+
+
+tasks.named("buildStepCatalog") {
+    dependsOn(tasks.named("packageStepExtensions"))
 }

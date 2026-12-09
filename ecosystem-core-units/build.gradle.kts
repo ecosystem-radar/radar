@@ -16,6 +16,7 @@
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.MessageDigest
 import java.nio.file.StandardCopyOption
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
@@ -138,7 +139,10 @@ val packageUnitExtensions by tasks.registering {
                 stream.closeEntry()
             }
             val resourceDir = "version_${unit.version.replace('.', '_')}"
-            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}","source":"ecosystems/units/${unit.resourceDirectory}/${resourceDir}/description.yaml"}"""
+            val hash = MessageDigest.getInstance("SHA-256")
+                    .digest(Files.readAllBytes(jar.toPath()))
+                    .joinToString("") { "%02x".format(it) }
+            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}","source":"ecosystems/units/${unit.resourceDirectory}/${resourceDir}/description.yaml","hash":"$hash"}"""
         }
 
         rootProject.file("radar-hub/extensions/units/catalog.json").writeText("""{
