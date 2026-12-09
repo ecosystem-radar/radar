@@ -16,7 +16,7 @@
 
 package com.ecosystems.radar.scansteps.scanstep.json.itemcount.version_1_0_0.service;
 
-import com.ecosystems.radar.facility.json.JsonAssertionsService;
+import com.ecosystems.radar.library.json.JsonAssertionsService;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;

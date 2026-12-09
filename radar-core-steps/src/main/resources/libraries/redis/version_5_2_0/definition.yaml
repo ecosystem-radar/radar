@@ -1,0 +1,6 @@
+name: "redis"
+version: "5.2.0"
+description: "Redis connection and command helpers."
+dependencies:
+  - "redis.clients:jedis:5.2.0"
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

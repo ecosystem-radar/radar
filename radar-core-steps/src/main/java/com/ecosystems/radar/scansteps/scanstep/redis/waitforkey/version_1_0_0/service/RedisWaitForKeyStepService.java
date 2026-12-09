@@ -22,7 +22,7 @@ import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.scanstep.redis.waitforkey.version_1_0_0.model.RedisWaitForKeyStepDefinition;
 import com.ecosystems.radar.scansteps.scanstep.redis.waitforkey.version_1_0_0.repository.RedisWaitForKeyStepDefinitionRepository;
-import com.ecosystems.radar.facility.redis.RedisStepSupport;
+import com.ecosystems.radar.library.redis.RedisStepSupport;
 import com.ecosystems.radar.scansteps.service.StepDefinitionYamlValuesService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

@@ -16,8 +16,8 @@
 
 package com.ecosystems.radar.scansteps.scanstep.chromium.open.version_1_0_0.service;
 
-import com.ecosystems.radar.facility.chromium.ChromiumClientService;
-import com.ecosystems.radar.facility.chromium.ChromiumPage;
+import com.ecosystems.radar.library.chromium.ChromiumClientService;
+import com.ecosystems.radar.library.chromium.ChromiumPage;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;

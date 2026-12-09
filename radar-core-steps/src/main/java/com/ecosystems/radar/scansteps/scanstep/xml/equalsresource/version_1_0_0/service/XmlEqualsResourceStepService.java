@@ -22,7 +22,7 @@ import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.service.StepDefinitionYamlValuesService;
 import com.ecosystems.radar.scansteps.scanstep.xml.equalsresource.version_1_0_0.model.XmlEqualsResourceStepDefinition;
 import com.ecosystems.radar.scansteps.scanstep.xml.equalsresource.version_1_0_0.repository.XmlEqualsResourceStepDefinitionRepository;
-import com.ecosystems.radar.facility.xml.XmlAssertionsService;
+import com.ecosystems.radar.library.xml.XmlAssertionsService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

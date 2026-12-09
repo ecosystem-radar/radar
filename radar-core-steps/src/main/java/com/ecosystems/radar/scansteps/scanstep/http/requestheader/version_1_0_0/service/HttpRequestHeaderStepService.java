@@ -16,7 +16,7 @@
 
 package com.ecosystems.radar.scansteps.scanstep.http.requestheader.version_1_0_0.service;
 
-import com.ecosystems.radar.facility.http.HttpAssertionsService;
+import com.ecosystems.radar.library.http.HttpAssertionsService;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;

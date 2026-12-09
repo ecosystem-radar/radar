@@ -16,7 +16,7 @@
 
 package com.ecosystems.radar.scansteps.scanstep.mongodb.insert;
 
-import com.ecosystems.radar.facility.mongodb.MongoStepSupport;
+import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 import com.ecosystems.radar.scansteps.repository.StepDefinitionYamlRepository;

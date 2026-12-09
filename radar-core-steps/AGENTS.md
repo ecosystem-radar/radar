@@ -22,8 +22,9 @@ also packaged as a jar for radar-hub.
 
 ```text
 src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/
-src/main/java/com/ecosystems/radar/facility/<family>/
+src/<library>-library/java/com/ecosystems/radar/library/<family>/
 src/main/resources/scansteps/<family>/<step>/version_<x>/
+src/main/resources/libraries/<library>/version_<x>/
 ```
 
 ```bash

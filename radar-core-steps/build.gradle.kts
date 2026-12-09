@@ -53,8 +53,121 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.38")
 }
 
+data class LibrarySpec(
+    val name: String,
+    val version: String,
+    val dependencies: List<String>,
+)
+
+val librarySpecs = listOf(
+    LibrarySpec("kafka", "3.9.1", listOf("org.apache.kafka:kafka-clients:3.9.1", "com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("redis", "5.2.0", listOf("redis.clients:jedis:5.2.0", "com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("mongodb", "5.4.0", listOf("org.mongodb:mongodb-driver-sync:5.4.0", "com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("graphql", "1.0.0", listOf("com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("http", "1.0.0", listOf("com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("json", "1.0.0", listOf("com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("chromium", "1.0.0", listOf("com.fasterxml.jackson.core:jackson-databind:2.19.0")),
+    LibrarySpec("xml", "1.0.0", emptyList()),
+)
+
+val librarySourceSets = librarySpecs.associate { spec ->
+    val configuration = configurations.create("${spec.name}LibraryDeps") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+    spec.dependencies.forEach { dependencies.add(configuration.name, it) }
+    dependencies.add(configuration.name, "org.springframework:spring-context:6.2.7")
+    val sourceSet = sourceSets.create("${spec.name}Library") {
+        java.srcDir("src/${spec.name}-library/java")
+    }
+    dependencies.add(sourceSet.compileOnlyConfigurationName, "org.projectlombok:lombok:1.18.38")
+    dependencies.add(sourceSet.annotationProcessorConfigurationName, "org.projectlombok:lombok:1.18.38")
+    sourceSet.compileClasspath += configurations.compileClasspath.get()
+    sourceSet.compileClasspath += configuration
+    sourceSet.runtimeClasspath += configuration
+    spec.name to sourceSet
+}
+
+librarySourceSets.values.forEach { library ->
+    sourceSets.main {
+        compileClasspath += library.output
+        runtimeClasspath += library.output
+    }
+}
+
+tasks.named<Jar>("jar") {
+    from(librarySourceSets.values.map { it.output })
+}
+
 tasks.withType<org.gradle.api.tasks.compile.JavaCompile> {
     options.compilerArgs.add("-parameters")
+}
+
+// Package every facility library with its declared Maven dependencies.
+val packageLibraries by tasks.registering {
+    group = "distribution"
+    description = "Package facility libraries as radar-hub library jars."
+    dependsOn(librarySourceSets.values.map { it.classesTaskName })
+
+    doLast {
+        val output = rootProject.file("radar-hub/extensions/libraries")
+        librarySpecs.forEach { spec ->
+            val sourceSet = librarySourceSets.getValue(spec.name)
+            val target = output.resolve(spec.name).resolve("${spec.name}-v_${spec.version.replace('.', '_')}.jar")
+            target.parentFile.mkdirs()
+            JarOutputStream(Files.newOutputStream(target.toPath())).use { stream ->
+                val added = mutableSetOf<String>()
+                fun addBytes(entryName: String, bytes: ByteArray) {
+                    val normalized = entryName.replace('\\', '/')
+                    if (normalized.startsWith("META-INF/") || normalized == "module-info.class"
+                            || normalized.endsWith("/module-info.class") || !added.add(normalized)) return
+                    val entry = JarEntry(normalized)
+                    entry.time = 0
+                    stream.putNextEntry(entry)
+                    stream.write(bytes)
+                    stream.closeEntry()
+                }
+                sourceSet.output.classesDirs.files.forEach { root ->
+                    if (!root.isDirectory) return@forEach
+                    Files.walk(root.toPath()).use { paths ->
+                        paths.filter { Files.isRegularFile(it) }.forEach { file ->
+                            addBytes(root.toPath().relativize(file).toString(), Files.readAllBytes(file))
+                        }
+                    }
+                }
+                val configuration = configurations["${spec.name}LibraryDeps"]
+                configuration.resolve().forEach { dependency ->
+                    JarFile(dependency).use { library ->
+                        library.entries().asSequence()
+                            .filter { !it.isDirectory && !it.name.startsWith("META-INF/")
+                                    && !it.name.startsWith("org/springframework/") }
+                            .forEach { entry -> addBytes(entry.name, library.getInputStream(entry).readAllBytes()) }
+                    }
+                }
+            }
+        }
+        println("Packaged ${librarySpecs.size} facility libraries into radar-hub/extensions/libraries")
+    }
+}
+
+tasks.register("buildLibraryCatalog") {
+    group = "distribution"
+    description = "Write the radar-hub library catalog."
+    doLast {
+        val root = rootProject.file("radar-core-steps/src/main/resources/libraries").toPath()
+        val yaml = org.yaml.snakeyaml.Yaml()
+        val entries = mutableListOf<String>()
+        librarySpecs.forEach { spec ->
+            val relative = "${spec.name}/version_${spec.version.replace('.', '_')}"
+            @Suppress("UNCHECKED_CAST")
+            val data = yaml.load<Map<String, Any?>>(Files.readString(root.resolve(relative).resolve("definition.yaml"))) ?: emptyMap()
+            val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+            val description = (data["description"] ?: "").toString().replace("\"", "\\\"")
+            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"dependencies\":[$deps]}"
+        }
+        rootProject.file("radar-hub/extensions/libraries/catalog.json").writeText("{\n  \"libraries\": [\n" + entries.joinToString(",\n") + "\n  ]\n}\n")
+        println("Wrote ${entries.size} libraries to radar-hub/extensions/libraries/catalog.json")
+    }
 }
 
 // Build the step catalog consumed by radar-hub.
@@ -177,12 +290,15 @@ tasks.register("packageStepExtensions") {
                         "xml" -> "xml"
                         else -> null
                     }
-                    if (facilityName != null) {
-                        val facilityRoot = classes.resolve("com/ecosystems/radar/facility").resolve(facilityName)
-                        if (Files.isDirectory(facilityRoot)) {
-                            Files.walk(facilityRoot).use { facilityClasses ->
-                                facilityClasses.filter { Files.isRegularFile(it) }.forEach { file ->
-                                    addBytes(classes.relativize(file).toString(), Files.readAllBytes(file))
+                    if (facilityName != null && librarySourceSets.containsKey(facilityName)) {
+                        val libraryRoot = librarySourceSets.getValue(facilityName).output.classesDirs.files
+                            .map { it.toPath() }.firstOrNull { Files.isDirectory(it) }
+                        val facilityRoot = libraryRoot?.resolve("com/ecosystems/radar/library")?.resolve(facilityName)
+                        if (facilityRoot != null && Files.isDirectory(facilityRoot)) {
+                            val root = facilityRoot
+                            Files.walk(root).use { libraryClasses ->
+                                libraryClasses.filter { Files.isRegularFile(it) }.forEach { file ->
+                                    addBytes("com/ecosystems/radar/library/$facilityName/" + root.relativize(file), Files.readAllBytes(file))
                                 }
                             }
                         }

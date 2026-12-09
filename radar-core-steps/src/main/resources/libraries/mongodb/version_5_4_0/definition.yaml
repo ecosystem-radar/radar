@@ -1,0 +1,6 @@
+name: "mongodb"
+version: "5.4.0"
+description: "MongoDB connection and document helpers."
+dependencies:
+  - "org.mongodb:mongodb-driver-sync:5.4.0"
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

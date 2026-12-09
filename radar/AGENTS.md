@@ -153,7 +153,7 @@ A step with another version is a separate step: its own classes, resources and
 Families are `sqldatabase`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xml` and `body`.
 
 Shared step helpers that talk to infrastructure — connections, clients, resource
-readers — live under `src/main/java/com/ecosystems/radar/facility/<family>/`
+readers — live under `src/<library>-library/java/com/ecosystems/radar/library/<family>/`
 (for example `radar-core-steps/.../facility/redis/RedisStepSupport`). Step packages contain only
 `model`, `repository` and `service`; never put shared code inside a step.
 

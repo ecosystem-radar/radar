@@ -1,0 +1,12 @@
+{
+  "libraries": [
+    {"name":"kafka","version":"3.9.1","file":"kafka/kafka-v_3_9_1.jar","description":"Kafka actions and support helpers.","dependencies":["org.apache.kafka:kafka-clients:3.9.1","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"redis","version":"5.2.0","file":"redis/redis-v_5_2_0.jar","description":"Redis connection and command helpers.","dependencies":["redis.clients:jedis:5.2.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"mongodb","version":"5.4.0","file":"mongodb/mongodb-v_5_4_0.jar","description":"MongoDB connection and document helpers.","dependencies":["org.mongodb:mongodb-driver-sync:5.4.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"graphql","version":"1.0.0","file":"graphql/graphql-v_1_0_0.jar","description":"GraphQL client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"http","version":"1.0.0","file":"http/http-v_1_0_0.jar","description":"HTTP client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"json","version":"1.0.0","file":"json/json-v_1_0_0.jar","description":"JSON assertion helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"chromium","version":"1.0.0","file":"chromium/chromium-v_1_0_0.jar","description":"Chromium DevTools helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"xml","version":"1.0.0","file":"xml/xml-v_1_0_0.jar","description":"XML assertion helpers.","dependencies":[]}
+  ]
+}

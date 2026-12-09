@@ -25,6 +25,11 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- radar-hub now publishes versioned facility libraries under
+  `extensions/libraries`: each library has a `definition.yaml` with its Maven
+  dependencies, a README, and a jar containing the library classes plus its
+  dependencies (without Spring). `radar-core-steps` compiles each library in
+  its own Gradle source set and includes the library classes in step jars.
 - radar-runner now owns reusable ground sessions: `POST /internal/runner/grounds/start`
   always stops older grounds, `POST /internal/runner/features/run` executes a
   feature on the active ground, and `POST /internal/runner/grounds/stop` tears

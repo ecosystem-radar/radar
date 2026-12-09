@@ -22,7 +22,7 @@ import com.ecosystems.radar.scansteps.scanstep.graphql.responsenoerrors.version_
 import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.model.ScanContext;
-import com.ecosystems.radar.facility.graphql.GraphqlAssertionsService;
+import com.ecosystems.radar.library.graphql.GraphqlAssertionsService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -22,7 +22,7 @@ import com.ecosystems.radar.scansteps.model.ScanStep;
 import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.model.ScanContext;
 
-import com.ecosystems.radar.facility.graphql.GraphqlClientService;
+import com.ecosystems.radar.library.graphql.GraphqlClientService;
 import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;

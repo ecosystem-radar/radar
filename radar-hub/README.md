@@ -32,6 +32,20 @@ They are downloaded from Maven Central and unpacked into the step jar. The
 shared step API and support classes stay in the runner. `extensions/steps/catalog.json`
 indexes every jar and its declared dependencies.
 
+## Libraries
+
+Facility libraries are versioned and published separately:
+
+```text
+extensions/libraries/catalog.json
+extensions/libraries/kafka/kafka-v_3_9_1.jar
+extensions/libraries/redis/redis-v_5_2_0.jar
+```
+
+Each jar contains the library classes and its declared Maven dependencies,
+without Spring. Library metadata and dependencies live in
+`radar-core-steps/src/main/resources/libraries/<name>/version_<version>/`.
+
 ## Step source API
 
 The step catalog is served from `extensions/steps/catalog.json`. The step
@@ -69,7 +83,7 @@ unit name and version.
 Build the unit jars and catalogs from the repository root:
 
 ```bash
-./gradlew :ecosystem-core-units:packageUnitExtensions :radar-core-steps:buildStepCatalog
+./gradlew :ecosystem-core-units:packageUnitExtensions :radar-core-steps:buildStepCatalog :radar-core-steps:packageStepExtensions :radar-core-steps:packageLibraries :radar-core-steps:buildLibraryCatalog
 ```
 
 The generated jars are mounted into the nginx container by Docker Compose.

@@ -22,7 +22,7 @@ import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.service.StepDefinitionYamlValuesService;
 import com.ecosystems.radar.scansteps.scanstep.kafka.keyequals.version_1_0_0.model.KafkaKeyEqualsStepDefinition;
 import com.ecosystems.radar.scansteps.scanstep.kafka.keyequals.version_1_0_0.repository.KafkaKeyEqualsStepDefinitionRepository;
-import com.ecosystems.radar.facility.kafka.KafkaActions;
+import com.ecosystems.radar.library.kafka.KafkaActions;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
