@@ -1,0 +1,80 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.radar.executor;
+
+import com.ecosystems.radar.RadarProperties;
+import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.service.TestFeatureService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.ConfigurableApplicationContext;
+
+@SpringBootApplication(scanBasePackages = "com.ecosystems.radar")
+@EnableConfigurationProperties(RadarProperties.class)
+public class FeatureExecutorApplication implements ApplicationRunner {
+
+    public static void main(String[] args) {
+        Path work = Path.of(env("WORK", "/work"));
+        Path result = Path.of(env("RESULT", "/result/result.json"));
+        System.setProperty("radar.projects-directory", work.resolve("projects").toString());
+        System.setProperty("radar.tests-directory",
+                work.resolve("projects/radar-project/tests").toString());
+        System.setProperty("radar.graphql-url", env("GRAPHQL_URL", "http://graphql:24000/"));
+        System.setProperty("radar.orchestrator-url", "http://unused");
+        System.setProperty("radar.ecosystem-url", "http://unused");
+        try (ConfigurableApplicationContext context = new SpringApplicationBuilder(FeatureExecutorApplication.class)
+                .web(WebApplicationType.NONE).run(args)) {
+            FeatureResult featureResult = context.getBean(FeatureExecutorApplication.class)
+                    .execute(context.getBean(TestFeatureService.class));
+            Path parent = result.toAbsolutePath().getParent();
+            Files.createDirectories(parent);
+            Path tmp = parent.resolve("result.json.tmp");
+            new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), featureResult);
+            Files.move(tmp, result, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception error) {
+            try {
+                Files.createDirectories(result.toAbsolutePath().getParent());
+                new ObjectMapper().writeValue(result.toFile(), Map.of(
+                        "status", "ERROR", "error", String.valueOf(error.getMessage())));
+            } catch (Exception ignored) {
+                // best effort
+            }
+            System.exit(2);
+        }
+    }
+
+    private FeatureResult execute(TestFeatureService service) {
+        return service.run(env("FEATURE", "radar-project/radar/http.rfl"));
+    }
+
+    @Override
+    public void run(org.springframework.boot.ApplicationArguments args) {
+        // Main writes the result after the context is ready.
+    }
+
+    private static String env(String key, String fallback) {
+        String value = System.getenv(key);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+}

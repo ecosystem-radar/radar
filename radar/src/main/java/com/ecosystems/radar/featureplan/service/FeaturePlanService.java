@@ -28,6 +28,7 @@ import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -37,6 +38,9 @@ public class FeaturePlanService {
     private final FeaturePlanRepository repository;
     private final TestFeatureService features;
     private final GroundLifecycleClient grounds;
+
+    @Autowired(required = false)
+    private PlanFeatureExecutor remoteExecutor;
 
     public FeaturePlanResult run(String planPath) {
         return run(planPath, new FeaturePlanListener() {
@@ -59,8 +63,13 @@ public class FeaturePlanService {
                 String error = null;
                 FeatureResult featureResult = null;
                 try {
-                    grounds.prepare(item.getEcosystem());
-                    featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
+                    if (remoteExecutor != null) {
+                        featureResult = remoteExecutor.run(plan.getProjectId(), item.getEcosystem(),
+                                plan.getProjectId() + "/" + item.getFeature());
+                    } else {
+                        grounds.prepare(item.getEcosystem());
+                        featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
+                    }
                     status = featureResult.getStatus();
                     if (TestStatus.FAILED.equals(status)) {
                         anyFailed = true;
@@ -69,7 +78,7 @@ public class FeaturePlanService {
                     status = TestStatus.FAILED;
                     error = e.getMessage();
                     anyFailed = true;
-                    grounds.reset();
+                    if (remoteExecutor != null) remoteExecutor.reset(); else grounds.reset();
                 }
                 FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
                         item.getFeature(),
@@ -89,7 +98,7 @@ public class FeaturePlanService {
                     elapsedMillis(planStart),
                     List.copyOf(results));
         } finally {
-            grounds.stopCurrent();
+            if (remoteExecutor != null) remoteExecutor.reset(); else grounds.stopCurrent();
         }
     }
 

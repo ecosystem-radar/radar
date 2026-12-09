@@ -25,6 +25,13 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- radar-runner now owns reusable ground sessions: `POST /internal/runner/grounds/start`
+  always stops older grounds, `POST /internal/runner/features/run` executes a
+  feature on the active ground, and `POST /internal/runner/grounds/stop` tears
+  it down. A disposable `radar-feature-executor` container joins the ground
+  network, writes `result.json`, and the runner returns the feature result.
+  radar-central plan execution now calls these runner endpoints and keeps the
+  plan sequence/status.
 - Radar-central now serves the ecosystem source/resource API and the
   hub-backed unit catalog; the ecosystem module is included as a library
   dependency, not a separate HTTP service. The runner downloads ecosystem

@@ -1,0 +1,166 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.radar.runner.testing;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.radar.runner.home.RunnerHome;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/** Runs one feature in a disposable container attached to a ground network. */
+@Service
+@RequiredArgsConstructor
+public class FeatureTestContainerService {
+
+    private static final Logger log = LoggerFactory.getLogger(FeatureTestContainerService.class);
+    private static final Duration TIMEOUT = Duration.ofMinutes(5);
+
+    private final RunnerHome home;
+    private final ObjectMapper json;
+    private final ConcurrentHashMap<String, Process> running = new ConcurrentHashMap<>();
+    private final HttpClient http = HttpClient.newHttpClient();
+
+    @org.springframework.beans.factory.annotation.Value("${ecosystem.url:http://localhost:8090}")
+    private String centralUrl;
+
+    public JsonNode run(GroundSessionService.GroundSession ground, String projectId,
+                        String feature, Path runRoot) {
+        String runId = UUID.randomUUID().toString();
+        String container = "radar-feature-" + runId;
+        Path work = runRoot.resolve("work");
+        Path result = runRoot.resolve("result");
+        try {
+            Path featureFile = work.resolve("projects/" + projectId + "/tests/features");
+            Path resourceDir = work.resolve("projects/" + projectId + "/tests/resources");
+            Files.createDirectories(featureFile);
+            Files.createDirectories(resourceDir);
+            Files.createDirectories(result);
+            downloadFeature(projectId, feature, featureFile, resourceDir);
+            List<String> command = new ArrayList<>(List.of(
+                    "docker", "run", "--rm", "--name", container,
+                    "--network", ground.network(),
+                    "-v", work.toAbsolutePath() + ":/work",
+                    "-v", result.toAbsolutePath() + ":/result",
+                    "-e", "FEATURE=" + feature,
+                    "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/",
+                    "radar-feature-executor:local"));
+            log.info("starting feature container for {} on {}: {}", feature, ground.network(), container);
+            Path containerLog = result.resolve("container.log");
+            Process process = new ProcessBuilder(command)
+                    .redirectErrorStream(true)
+                    .redirectOutput(containerLog.toFile())
+                    .start();
+            running.put(runId, process);
+            boolean finished = process.waitFor(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            if (!finished) {
+                process.destroyForcibly();
+                new ProcessBuilder("docker", "rm", "-f", container).redirectErrorStream(true).start();
+                throw new IllegalStateException("feature execution timed out; log: " + tail(containerLog));
+            }
+            Path resultFile = result.resolve("result.json");
+            if (!Files.isRegularFile(resultFile)) {
+                throw new IllegalStateException("feature executor did not write result.json");
+            }
+            return json.readTree(Files.readString(resultFile));
+        } catch (IOException | InterruptedException error) {
+            if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new IllegalStateException("feature container failed: " + error.getMessage(), error);
+        } finally {
+            running.remove(runId);
+            try { delete(runRoot); } catch (IOException ignored) { }
+        }
+    }
+
+    private void downloadFeature(String projectId, String feature, Path featureRoot, Path resourceRoot)
+            throws IOException, InterruptedException {
+        String source = get(centralUrl + "/api/feature/source?feature=" + encode(feature));
+        JsonNode sourceJson = json.readTree(source);
+        String relative = feature;
+        if (relative.startsWith(projectId + "/")) relative = relative.substring(projectId.length() + 1);
+        Path target = featureRoot.resolve(relative).normalize();
+        if (!target.startsWith(featureRoot)) throw new IllegalStateException("invalid feature path");
+        Files.createDirectories(target.getParent());
+        Files.writeString(target, sourceJson.path("content").asText(""));
+
+        String resources = get(centralUrl + "/api/resources?projectId=" + encode(projectId));
+        for (JsonNode entry : json.readTree(resources)) {
+            if (!entry.path("editable").asBoolean(false)) continue;
+            String path = entry.path("path").asText("");
+            if (path.isBlank()) continue;
+            Path file = resourceRoot.resolve(path).normalize();
+            if (!file.startsWith(resourceRoot)) continue;
+            String content = json.readTree(get(centralUrl + "/api/resources/file?projectId="
+                    + encode(projectId) + "&path=" + encode(path))).path("content").asText("");
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, content);
+        }
+        log.info("downloaded feature {} and resources for {}", feature, projectId);
+    }
+
+    private String get(String url) throws IOException, InterruptedException {
+        HttpResponse<String> response = http.send(HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) throw new IOException(url + " returned " + response.statusCode());
+        return response.body();
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private static String tail(Path path) {
+        try {
+            var lines = Files.readAllLines(path);
+            return String.join("\n", lines.subList(Math.max(0, lines.size() - 20), lines.size()));
+        } catch (IOException error) {
+            return error.getMessage();
+        }
+    }
+
+    public void abortAll() {
+        running.values().forEach(Process::destroyForcibly);
+        running.clear();
+    }
+
+    private static void delete(Path root) throws IOException {
+        if (!Files.exists(root)) return;
+        try (var paths = Files.walk(root)) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+                Files.deleteIfExists(path);
+            }
+        }
+    }
+}
