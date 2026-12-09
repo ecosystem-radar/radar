@@ -71,7 +71,7 @@ public class FeaturePlanService {
                         featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
                     }
                     status = featureResult.getStatus();
-                    if (TestStatus.FAILED.equals(status)) {
+                    if (!TestStatus.PASSED.equals(status)) {
                         anyFailed = true;
                     }
                 } catch (RuntimeException e) {

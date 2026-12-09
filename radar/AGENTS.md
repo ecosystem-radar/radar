@@ -150,14 +150,14 @@ radar-core-steps/src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/
 A step with another version is a separate step: its own classes, resources and
 `package`/`version` in `definition.yaml`.
 
-Families are `sqldatabase`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xml` and `body`.
+Families are `postgresql`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xml` and `body`.
 
 Shared step helpers that talk to infrastructure — connections, clients, resource
 readers — live under `src/libraries/<library>/version_<version>/java/com/ecosystems/radar/library/<family>/`
 (for example `radar-core-steps/src/libraries/redis/version_5_2_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`). Step packages contain only
 `model`, `repository` and `service`; never put shared code inside a step.
 
-SQL steps share the `scansteps/scanstep/sqldatabase/` package and are split by
+PostgreSQL steps share the `scansteps/scanstep/postgresql/` package and are split by
 step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
 `queryequals` and `queryequalsordered`.
 
@@ -218,9 +218,9 @@ Chromium steps communicate directly with Chromium through CDP using Java
 Current step packages include:
 
 ```text
-sqldatabase.clean, sqldatabase.insert, sqldatabase.read,
-sqldatabase.findlike, sqldatabase.query, sqldatabase.querycount,
-sqldatabase.queryequals, sqldatabase.queryequalsordered,
+postgresql.clean, postgresql.insert, postgresql.read,
+postgresql.findlike, postgresql.query, postgresql.querycount,
+postgresql.queryequals, postgresql.queryequalsordered,
 graphql.mutation, graphql.query, graphql.querypoll,
 graphql.responsenoerrors, graphql.fieldnotempty,
 graphql.fieldequalsvalue, graphql.fieldequalsnumber,

@@ -15,11 +15,11 @@
 import radar.core.json.equals-resource@1.0.0
 import radar.core.json.response-body-has-items@1.0.0
 import radar.core.json.response-body-items-equal-resource-any-order@1.0.0
-import radar.core.sqldatabase.clean@1.0.0
-import radar.core.sqldatabase.find-like@1.0.0
-import radar.core.sqldatabase.insert@1.0.0
-import radar.core.sqldatabase.query@1.0.0
-import radar.core.sqldatabase.read@1.0.0
+import radar.core.postgresql.clean@17
+import radar.core.postgresql.find-like@17
+import radar.core.postgresql.insert@17
+import radar.core.postgresql.query@17
+import radar.core.postgresql.read@17
 
 Feature: Radar self-testing database
   Verify radar database test steps against the self-testing ground.
@@ -40,7 +40,7 @@ Feature: Radar self-testing database
 
   Scenario: Insert and read a database row
     Given Insert into sql database '$db' table 'self_testing' from resource '$insert-row'
-    Then Find any sql row in database '$db' table 'self_testing' with field 'name' equals 'radar'
+    Then Find any sql row in database '$db' table 'self_testing' with field 'name' equals 'radar' using PostgreSQL 17
 
   Scenario: Find rows with LIKE
     Given Insert into sql database '$db' table 'self_testing' from resource '$like-row'

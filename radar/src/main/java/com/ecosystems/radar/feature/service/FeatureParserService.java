@@ -77,9 +77,10 @@ public class FeatureParserService {
                 String packageName = importMatcher.group(1);
                 String version = importMatcher.group(2);
                 for (StepImport existing : imports) {
-                    if (existing.getPackageName().equals(packageName)) {
+                    if (existing.getPackageName().equals(packageName)
+                            && existing.getVersion().equals(version)) {
                         throw new TestFailureException("duplicate step import in " + file + ": " + packageName
-                                + " (only one version per step is allowed)");
+                                + "@" + version);
                     }
                 }
                 imports.add(new StepImport(packageName, version));

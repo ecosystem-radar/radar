@@ -25,6 +25,11 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
+- PostgreSQL steps and libraries are versioned with PostgreSQL itself: steps
+  live under `src/scansteps/postgresql/<step>/version_<17|12>`, the matching
+  `postgresql` libraries contain driver 42.7.7 for 17 and 42.2.20 for 12, and
+  the PostgreSQL driver is loaded per step. Added PostgreSQL 17, PostgreSQL 12
+  and mixed-driver read features plus `radar-postgresql-testing`.
 - Steps now live under `radar-core-steps/src/scansteps/<group>/<step>/version_<version>`
   with separate `java` and `resources` folders. Gradle discovers every step and
   version, compiles each step against the libraries declared in its

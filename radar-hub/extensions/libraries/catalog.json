@@ -6,6 +6,8 @@
     {"name":"json","version":"1.0.0","file":"json/json-v_1_0_0.jar","description":"JSON assertion helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
     {"name":"kafka","version":"3.9.1","file":"kafka/kafka-v_3_9_1.jar","description":"Kafka actions and support helpers.","dependencies":["org.apache.kafka:kafka-clients:3.9.1","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
     {"name":"mongodb","version":"5.4.0","file":"mongodb/mongodb-v_5_4_0.jar","description":"MongoDB connection and document helpers.","dependencies":["org.mongodb:mongodb-driver-sync:5.4.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
+    {"name":"postgresql","version":"12","file":"postgresql/postgresql-v_12.jar","description":"PostgreSQL 12 driver and connection helpers.","dependencies":["org.postgresql:postgresql:42.2.20"]},
+    {"name":"postgresql","version":"17","file":"postgresql/postgresql-v_17.jar","description":"PostgreSQL 17 driver and connection helpers.","dependencies":["org.postgresql:postgresql:42.7.7"]},
     {"name":"redis","version":"5.2.0","file":"redis/redis-v_5_2_0.jar","description":"Redis connection and command helpers.","dependencies":["redis.clients:jedis:5.2.0","com.fasterxml.jackson.core:jackson-databind:2.19.0"]},
     {"name":"xml","version":"1.0.0","file":"xml/xml-v_1_0_0.jar","description":"XML assertion helpers.","dependencies":[]}
   ]
