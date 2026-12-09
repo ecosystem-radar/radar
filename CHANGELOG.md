@@ -25,12 +25,14 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
-- Features can declare `runtime: <image>` after imports. The runner resolves the
-  image from the runtime catalog, starts it in the active ground network, waits
-  for its healthcheck, and passes `RADAR_RUNTIME_URL` to the feature executor.
-  Added `radar-core-runtimes` with a `bare-python-runtime` 3.12.16 executor,
-  a REST step that sends a `tests/resources` directory as zip, and a runtime
-  test plan that validates the returned JSON body with the JSON step.
+- Features can declare `runtime: <name>@<version>` after imports. The runner
+  resolves the name in the built-in/custom runtime catalog, starts the image in
+  the active ground network, waits for its healthcheck, and passes
+  `RADAR_RUNTIME_URL` to the feature executor. Added `radar-core-runtimes` with
+  a `bare-python-runtime` 3.12.16 executor, a REST step that sends a
+  `tests/resources` directory as zip, a runtime test plan that validates the
+  returned JSON body with the JSON step, and a **Runtimes** tab for custom
+  database-backed runtimes.
 - `start-runner.sh` accepts `--runner-id`, `--central-url`, `--hub-url`,
   `--runner-name`, `--runner-type`, `--cache` and `--port`, saves them to
   `~/.radar/runner/config.yaml`, and starts the runner. The project CI/CD page

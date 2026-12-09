@@ -136,13 +136,23 @@ public class FeatureTestContainerService {
         JsonNode catalog = json.readTree(Files.readString(
                 home.getCacheDirectory().resolve("runtimes").resolve("catalog.json")));
         JsonNode entry = null;
+        String runtimeName = image;
+        String runtimeVersion = null;
+        int at = image.indexOf('@');
+        if (at > 0) {
+            runtimeName = image.substring(0, at);
+            runtimeVersion = image.substring(at + 1);
+        }
         for (JsonNode candidate : catalog.path("runtimes")) {
-            if (image.equals(candidate.path("image").asText())) {
+            boolean nameMatches = runtimeName.equals(candidate.path("name").asText());
+            boolean versionMatches = runtimeVersion == null || runtimeVersion.equals(candidate.path("version").asText());
+            if (nameMatches && versionMatches) {
                 entry = candidate;
+                image = candidate.path("image").asText();
                 break;
             }
         }
-        if (entry == null) throw new IllegalStateException("unknown runtime image: " + image);
+        if (entry == null) throw new IllegalStateException("unknown runtime: " + image);
         int port = entry.path("port").asInt(8000);
         String health = entry.path("healthPath").asText("/health");
         String name = "radar-runtime-" + runId;

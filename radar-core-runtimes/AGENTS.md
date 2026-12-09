@@ -17,3 +17,5 @@ Build every runtime image with:
 ```
 
 The runtime contract is `GET /health` and `POST /execute` with a zip body.
+Features reference a runtime as `runtime: <name>@<version>`; custom runtimes can
+be added from the control room **Runtimes** tab.

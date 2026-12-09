@@ -37,7 +37,7 @@ tasks.register("buildRuntimeCatalog") {
                 @Suppress("UNCHECKED_CAST")
                 val data = yaml.load<Map<String, Any?>>(Files.readString(path)) ?: emptyMap()
                 fun text(key: String) = (data[key] ?: "").toString().replace("\"", "\\\"")
-                entries += """    {"name":"${text("name")}","version":"${text("version")}","image":"${text("image")}","port":${data["port"] ?: 8000},"healthPath":"${text("healthPath")}","executePath":"${text("executePath")}"}"""
+                entries += """    {"name":"${text("name")}","version":"${text("version")}","image":"${text("image")}","port":${data["port"] ?: 8000},"healthPath":"${text("healthPath")}","executePath":"${text("executePath")}","description":"${text("description")}"}"""
             }
         }
         rootProject.file("radar-hub/extensions/runtimes").mkdirs()

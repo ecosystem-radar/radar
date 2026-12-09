@@ -1,5 +1,5 @@
 {
   "runtimes": [
-    {"name":"python-executor","version":"3.12.16","image":"bare-python-runtime.radar.com:3.12.16","port":8000,"healthPath":"/health","executePath":"/execute"}
+    {"name":"python-executor","version":"3.12.16","image":"bare-python-runtime.radar.com:3.12.16","port":8000,"healthPath":"/health","executePath":"/execute","description":"Python script executor with a small HTTP API."}
   ]
 }

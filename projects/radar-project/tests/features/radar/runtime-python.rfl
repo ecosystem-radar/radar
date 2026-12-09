@@ -14,7 +14,7 @@
 
 import radar.core.json.path-equals-number@1.0.0
 import radar.core.runtime.python@3.12.16
-runtime: bare-python-runtime.radar.com:3.12.16
+runtime: python-executor@3.12.16
 
 Feature: Radar runtime Python
   Execute a Python test script in a feature runtime image.

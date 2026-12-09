@@ -60,6 +60,7 @@ public class HubCacheService {
             extractStepResources(root.resolve("steps"));
             int libraryFiles = syncCatalog(config.getHubUrl(), "libraries", root.resolve("libraries"));
             syncCatalog(config.getHubUrl(), "runtimes", root.resolve("runtimes"));
+            syncCentralRuntimes(config, root.resolve("runtimes"));
             long bytes = size(root);
             CacheResult result = new CacheResult(unitFiles, stepFiles, libraryFiles, bytes);
             log.info("cache ready: {} unit jars, {} step jars, {} library jars, {} total",
@@ -75,6 +76,18 @@ public class HubCacheService {
         Path root = home.getCacheDirectory();
         return new CacheResult(countJars(root.resolve("units")), countJars(root.resolve("steps")),
                 countJars(root.resolve("libraries")), size(root));
+    }
+
+    private void syncCentralRuntimes(RunnerConfig config, Path directory) throws IOException, InterruptedException {
+        try {
+            String remote = get(config.getCentralUrl() + "/api/runtimes");
+            JsonNode entries = json.readTree(remote);
+            Files.createDirectories(directory);
+            Files.writeString(directory.resolve("catalog.json"),
+                    "{\n  \"runtimes\": " + json.writeValueAsString(entries) + "\n}\n");
+        } catch (Exception error) {
+            log.warn("cannot read runtimes from central; keeping hub catalog: {}", error.getMessage());
+        }
     }
 
     private int syncCatalog(String hubUrl, String kind, Path directory) throws IOException, InterruptedException {

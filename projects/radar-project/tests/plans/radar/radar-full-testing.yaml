@@ -32,3 +32,5 @@ features:
     ecosystem: radar-chromium
   - feature: radar/assertions.rfl
     ecosystem: radar-database
+  - feature: radar/runtime-python.rfl
+    ecosystem: radar-database

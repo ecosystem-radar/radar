@@ -206,11 +206,12 @@ A feature can start its own test runtime image next to the ground:
 
 ```text
 import radar.core.runtime.python@3.12.16
-runtime: bare-python-runtime.radar.com:3.12.16
+runtime: python-executor@3.12.16
 ```
 
-The runner starts the image in the ground network; the step sends the selected
-`tests/resources` directory as a zip to the runtime. Runtime images live in
+The runner resolves the runtime name in the built-in or custom catalog, starts
+the image in the ground network, and the step sends the selected
+`tests/resources` directory as a zip to it. Built-in runtime images live in
 `radar-core-runtimes/<name>/version_<version>/`; build them with:
 
 ```bash
@@ -218,7 +219,8 @@ The runner starts the image in the ground network; the step sends the selected
 ```
 
 Each runtime exposes `GET /health` and `POST /execute`; its port and paths are
-declared in `description.yaml`.
+declared in `description.yaml`. Custom runtimes can be added from the
+**Runtimes** tab in the control room.
 
 ## Step library
 
