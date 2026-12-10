@@ -5,7 +5,8 @@
 <template>
   <div class="content">
     <section class="hero scan-hero"><div class="hero-copy"><h1>Steps library</h1></div></section>
-    <section class="panel scan-toolbar"><div class="scan-toolbar-row"><label class="scan-search"><AppIcon name="search" :size="13" /><input v-model="query" type="search" placeholder="Search steps, templates, parameters…" autocomplete="off"></label><div class="filter-tabs"><button v-for="tag in tags" :key="tag.name" class="filter-tab" :class="{ active: selectedTag === tag.name }" type="button" @click="selectedTag = tag.name">{{ tag.label }}<b>{{ tag.count }}</b></button></div><span class="soft-pill">{{ visible.length }} steps</span></div></section>
+    <section class="panel scan-toolbar"><div class="scan-toolbar-row"><label class="scan-search"><AppIcon name="search" :size="13" /><input v-model="query" type="search" placeholder="Search steps, templates, parameters…" autocomplete="off"></label><span class="soft-pill">{{ visible.length }} steps</span></div></section>
+    <div class="step-tags"><span class="step-tags-label">TAGS</span><div class="filter-tabs"><button v-for="tag in tags" :key="tag.name" class="filter-tab" :class="{ active: selectedTag === tag.name }" type="button" @click="selectedTag = tag.name">{{ tag.label }} <b>{{ tag.count }}</b></button></div></div>
     <div v-if="error" class="page-error">{{ error }}</div>
     <div class="step-groups">
       <div v-if="!visible.length" class="step-empty">No steps match the current filter.</div>
@@ -39,3 +40,8 @@ onMounted(async () => {
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 })
 </script>
+<style scoped>
+.step-tags { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; padding: 0 2px; flex-wrap: wrap; }
+.step-tags-label { color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .12em; }
+.step-tags .filter-tabs { flex-wrap: wrap; }
+</style>
