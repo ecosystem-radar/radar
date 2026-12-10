@@ -45,3 +45,5 @@ __pycache__/
 docker/docker-compose.override.yml
 .venv/
 .pytest_cache/
+frontend-vue/node_modules/
+frontend-vue/dist/

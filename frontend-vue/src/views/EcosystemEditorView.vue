@@ -1,0 +1,49 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="JSON" hint="Ecosystem source · edit and save" footer="ecosystem source" @update:content="content = $event" @save="save">
+    <div v-if="message" class="page-error">{{ message }}</div>
+  </SourceEditor>
+  <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
+</template>
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import SourceEditor from '../components/SourceEditor.vue'
+import { getEcosystemSource, saveEcosystemSource } from '../api/catalog'
+const route = useRoute()
+const ecosystem = computed(() => String(route.query.ecosystem || ''))
+const project = computed(() => String(route.query.project || route.query.workspace || ''))
+const content = ref('')
+const status = ref('loading…')
+const busy = ref(false)
+const message = ref('')
+const loadError = ref('')
+const title = computed(() => ecosystem.value || 'Ecosystem')
+const displayPath = computed(() => `${project.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
+async function load() {
+  try { const data = await getEcosystemSource(ecosystem.value, project.value); content.value = data.content || ''; status.value = 'saved' }
+  catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
+}
+async function save() {
+  busy.value = true; message.value = ''
+  try { await saveEcosystemSource(ecosystem.value, project.value, content.value); status.value = 'saved' }
+  catch (e) { message.value = `Could not save ecosystem: ${e instanceof Error ? e.message : e}` }
+  finally { busy.value = false }
+}
+onMounted(load)
+</script>

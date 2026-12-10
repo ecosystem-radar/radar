@@ -1,0 +1,71 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="content resource-editor-page">
+    <section class="resource-head"><h1>{{ name }}</h1><p>{{ displayPath }}</p></section>
+    <section v-if="!error" class="panel resource-file-panel">
+      <div class="resource-file-toolbar"><div class="resource-file-toolbar-left"><span class="resource-file-kind">{{ kind || 'FILE' }}</span><span class="resource-file-status">{{ status }}</span></div><div class="resource-file-toolbar-right"><span class="resource-meta">{{ size }}</span><button class="btn btn-primary" type="button" :disabled="busy || !editable" @click="save"><AppIcon name="save" :size="12" /><span>Save</span></button></div></div>
+      <div class="resource-file-body"><textarea v-model="content" class="resource-file-text" spellcheck="false" :disabled="!editable" :placeholder="editable ? '' : 'Preview is not available for this file.'"></textarea></div>
+      <div class="resource-file-note" :class="{ 'is-warn': !editable }">{{ note }}</div>
+    </section>
+    <div v-if="error" class="page-error">{{ error }}</div>
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project resource</span><span class="footer-spacer"></span><span class="mono">resource editor</span></footer>
+  </div>
+</template>
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import AppIcon from '../components/AppIcon.vue'
+import { api, formatSize } from '../api/client'
+import { getEcosystemResource, getTestResource, saveEcosystemResource, saveTestResource } from '../api/catalog'
+import type { ResourceFile } from '../api/types'
+const route = useRoute()
+const project = computed(() => String(route.query.project || ''))
+const scope = computed(() => String(route.query.scope || 'test') === 'ecosystem' ? 'ecosystem' : 'test')
+const ecosystem = computed(() => String(route.query.ecosystem || ''))
+const resourcePath = computed(() => String(route.query.path || ''))
+const name = computed(() => resourcePath.value.split('/').pop() || 'Resource')
+const displayPath = computed(() => scope.value === 'ecosystem' ? `${project.value}/ecosystems/${ecosystem.value}/resources/${resourcePath.value}` : `${project.value}/tests/resources/${resourcePath.value}`)
+const content = ref('')
+const file = ref<ResourceFile | null>(null)
+const status = ref('loading…')
+const note = ref('Loading file…')
+const error = ref('')
+const busy = ref(false)
+const kind = computed(() => file.value?.kind || '')
+const size = computed(() => formatSize(file.value?.size))
+const editable = computed(() => Boolean(file.value?.editable))
+async function load() {
+  try {
+    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value) : await getTestResource(project.value, resourcePath.value)
+    content.value = file.value.content || ''
+    status.value = file.value.editable ? 'editable' : 'read-only'
+    note.value = file.value.editable ? `${file.value.kind} · ${formatSize(file.value.size)} · edit and save` : `Preview is not available for ${file.value.kind || 'this file'}.`
+  } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+}
+async function save() {
+  busy.value = true; note.value = 'saving…'
+  try {
+    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value) : await getTestResource(project.value, resourcePath.value)
+    if (scope.value === 'ecosystem') await saveEcosystemResource(ecosystem.value, resourcePath.value, content.value)
+    else await saveTestResource(project.value, resourcePath.value, content.value)
+    await load(); note.value = 'Saved.'
+  } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+  finally { busy.value = false }
+}
+onMounted(load)
+</script>

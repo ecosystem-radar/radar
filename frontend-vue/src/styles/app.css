@@ -1,0 +1,74 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import '/fonts/fonts.css';
+@import './scenarios.css';
+@import './project.css';
+@import './editor-tree.css';
+@import './runtimes.css';
+@import './scan-steps.css';
+@import './step-view.css';
+@import './faq.css';
+@import './resource-edit.css';
+
+/* Vue app additions kept small; page-specific visual language comes from the
+   existing design tokens and shared panel styles. */
+.page-loading { padding: 40px 0; color: var(--muted); font-family: var(--mono); font-size: 10px; }
+.page-error { margin: 16px 0; padding: 10px 12px; border: 1px solid rgba(255,107,129,.3); border-radius: 7px; color: #ffb0b0; background: rgba(255,107,129,.07); font-family: var(--mono); font-size: 10px; }
+.vue-empty { padding: 18px; color: var(--muted); font-size: 10px; }
+.vue-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vue-stack { display: grid; gap: 14px; }
+.vue-grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vue-mono { font-family: var(--mono); }
+.vue-muted { color: var(--muted); }
+.vue-meta { color: var(--muted-2); font-family: var(--mono); font-size: 9px; }
+.vue-table { width: 100%; border-collapse: collapse; }
+.vue-table th { padding: 8px 12px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-align: left; text-transform: uppercase; border-bottom: 1px solid var(--line-soft); }
+.vue-table td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); color: var(--text-2); font-size: 10px; vertical-align: top; }
+.vue-table tr:last-child td { border-bottom: 0; }
+.vue-form { display: grid; gap: 12px; padding: 16px 18px; }
+.vue-form label { display: grid; gap: 5px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+.vue-form input, .vue-form select, .vue-form textarea { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: rgba(4, 9, 16, .3); font-family: var(--mono); font-size: 10px; }
+.vue-form textarea { height: auto; min-height: 220px; padding: 12px; line-height: 1.7; resize: vertical; }
+.vue-form input:focus, .vue-form select:focus, .vue-form textarea:focus { outline: 0; border-color: rgba(76,158,255,.5); }
+.vue-dialog { width: min(640px, calc(100vw - 40px)); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); }
+.vue-dialog::backdrop { background: rgba(3, 7, 13, .72); backdrop-filter: blur(4px); }
+.vue-dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 16px 18px 8px; }
+.vue-dialog-head h2 { margin: 4px 0 0; font-size: 17px; }
+.vue-dialog-body { padding: 0 18px 18px; }
+.vue-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; }
+.vue-tree-page .content { max-width: 1450px; }
+
+
+.editor-tree-children.collapsed { grid-template-rows: 0fr; }
+.editor-tree-project-node > .editor-tree-children.collapsed { grid-template-rows: 0fr; }
+.vue-source-body { background: #101820; }
+.vue-source-body textarea { display: block; width: 100%; min-height: min(62vh, 680px); padding: 16px 18px; border: 0; outline: 0; resize: vertical; color: #dbe7f7; background: #101820; font-family: var(--mono); font-size: 14px; line-height: 1.75; tab-size: 2; }
+.editor-save[disabled] { opacity: .5; cursor: default; }
+
+/* Shared source-editor layout. */
+.editor-head { padding: 0 2px 20px; }
+.editor-head h1 { margin: 0 0 5px; color: #f1f6ff; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -.045em; }
+.editor-head p { margin: 0; color: var(--muted-2); font-family: var(--mono); font-size: 10px; }
+.editor-panel { overflow: hidden; }
+.editor-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 16px; border-bottom: 1px solid var(--line-soft); }
+.editor-toolbar-left, .editor-toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.editor-mode { padding: 4px 7px; border: 1px solid rgba(76, 158, 255, .25); border-radius: 5px; color: var(--blue); background: rgba(76, 158, 255, .07); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
+.editor-hint { color: var(--muted-2); font-size: 9px; }
+.editor-status { color: var(--muted); font-family: var(--mono); font-size: 9px; }
+.editor-save { height: 32px; font-size: 10px; }
+body[data-page="faq"] .main { margin-left: var(--sidebar-w); }
+body[data-page="faq"] .sidebar { display: flex; }

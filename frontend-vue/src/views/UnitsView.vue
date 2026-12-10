@@ -1,0 +1,43 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="content">
+    <section class="hero"><div class="hero-copy"><h1>Units library</h1><p>Ecosystem facility types available to project ecosystems.</p></div></section>
+    <div class="step-toolbar"><input v-model="query" class="step-search" placeholder="Search units…"><span class="soft-pill">{{ filtered.length }} units</span></div>
+    <div v-if="error" class="page-error">{{ error }}</div>
+    <section class="step-group"><div class="group-head"><span class="group-icon other"><AppIcon name="cube" /></span><div class="group-copy"><h2>Available units</h2><p>Ecosystem facility types available to project ecosystems.</p></div><span class="group-count">{{ filtered.length }}</span></div>
+      <div v-if="!filtered.length" class="step-empty">No ecosystem units match.</div>
+      <div class="step-grid"><RouterLink v-for="unit in filtered" :key="unit.name" class="step-card" :to="{ path: '/eco-unit-view', query: { unit: unit.name, type: unit.type, version: unit.version } }"><div class="step-card-head"><span class="type-icon database"><AppIcon name="cube" /></span><div class="step-head-copy"><h3>{{ unit.type }} <small>v{{ unit.version }}</small></h3></div><span class="type-pill">unit</span></div><p class="step-description">{{ unit.description || 'No description' }}</p><div class="step-foot"><span class="step-code">{{ unit.name }} / description.yaml</span><span class="copy-btn">Open <AppIcon name="arrow" :size="10" /></span></div></RouterLink></div>
+    </section>
+  </div>
+</template>
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import AppIcon from '../components/AppIcon.vue'
+import { api } from '../api/client'
+interface Unit { name: string; type: string; version: string; description?: string }
+const units = ref<Unit[]>([])
+const query = ref('')
+const error = ref('')
+const filtered = computed(() => { const q = query.value.trim().toLowerCase(); return units.value.filter((unit) => !q || `${unit.name} ${unit.type} ${unit.version}`.toLowerCase().includes(q)) })
+onMounted(async () => {
+  try {
+    const data = await api<{ units?: Array<{ name: string; type: string; version: string; groundType?: string }> }>('/hub-api/extensions/units/catalog.json')
+    units.value = (data.units || []).map((unit) => ({ name: unit.name, type: unit.type, version: unit.version, description: `${unit.groundType || 'docker'} unit extension` }))
+  } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+})
+</script>

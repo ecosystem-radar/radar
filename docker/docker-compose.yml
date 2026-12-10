@@ -167,6 +167,19 @@ services:
       - radar_central
       - radar_hub
 
+  radar_frontend_vue:
+    # Vue/Vite SPA. Kept alongside the classic static frontend during migration.
+    build: ../frontend-vue
+    image: radar_frontend_vue:local
+    container_name: radar_frontend_vue
+    restart: unless-stopped
+    ports:
+      - "8094:80"
+    depends_on:
+      - radar_central
+      - radar_hub
+      - radar_execution_orchestrator
+
   radar_execution_orchestrator:
     networks:
       default:

@@ -1,0 +1,35 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="content vue-tree-page">
+    <section class="editor-head"><div><h1>{{ title }}</h1><p>{{ path }}</p></div></section>
+    <section class="panel editor-panel">
+      <div class="editor-toolbar"><div class="editor-toolbar-left"><span class="editor-mode">{{ mode }}</span><span class="editor-hint">{{ hint }}</span></div><div class="editor-toolbar-right"><span class="editor-status">{{ status }}</span><button class="btn btn-ghost editor-save" type="button" :disabled="busy || readonly" @click="$emit('save')"><AppIcon name="save" :size="12" /><span>{{ busy ? 'Saving…' : 'Save' }}</span></button></div></div>
+      <div class="vue-source-body"><textarea v-model="model" spellcheck="false" :readonly="readonly" :aria-label="title"></textarea></div>
+      <div v-if="error" class="editor-error">{{ error }}</div>
+    </section>
+    <slot />
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>{{ footer }}</span><span class="footer-spacer"></span><span class="mono">editor</span></footer>
+  </div>
+</template>
+<script setup lang="ts">
+import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
+const props = withDefaults(defineProps<{ title: string; path: string; content: string; mode?: string; hint?: string; status?: string; footer?: string; busy?: boolean; readonly?: boolean; error?: string }>(), { mode: 'SOURCE', hint: '', status: '', footer: 'source editor', busy: false, readonly: false, error: '' })
+const emit = defineEmits<{ 'update:content': [value: string]; save: [] }>()
+const model = computed({ get: () => props.content, set: (value: string) => emit('update:content', value) })
+</script>

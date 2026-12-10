@@ -58,7 +58,7 @@ cd ecosystem-radar/docker
 docker compose up -d --build
 ```
 
-Open **http://localhost:8092**, create your account, then open **Projects → radar-project → CI/CD**,
+Open **http://localhost:8092** (classic frontend) or **http://localhost:8094** (Vue frontend), create your account, then open **Projects → radar-project → CI/CD**,
 add a runner and copy the command shown under it. Run that command from the repository root, for
 example:
 
