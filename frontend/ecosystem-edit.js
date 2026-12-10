@@ -40,10 +40,10 @@
       const label = back.querySelector('span');
       if (label) label.textContent = 'Back';
     }
-    const crumb = document.querySelector('.crumbs a');
+    const crumb = document.getElementById('projectCrumb');
     if (crumb) {
       crumb.href = href;
-      crumb.textContent = project || 'Projects';
+      crumb.textContent = project || 'Project';
     }
   }
 

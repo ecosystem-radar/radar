@@ -182,6 +182,9 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Navigation icons, breadcrumbs and shell typography are now consistent across
+  all pages; the Radar logo returns to Projects and the editor pages use the same
+  readability scale as the rest of the control room.
 - The project CI/CD page now lists available runners first, adds runners in a
   dialog, shows engine/type badges, and keeps the start command in a copyable
   terminal block (collapsed for attached runners).
