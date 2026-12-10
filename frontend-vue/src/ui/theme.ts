@@ -15,6 +15,8 @@
  */
 
 import { ref } from 'vue'
+import { api, jsonRequest } from '../api/client'
+import { refreshEditorTheme, type EditorTheme } from '../editor/theme'
 
 export type UiTheme = 'dark' | 'light'
 const STORAGE_KEY = 'radar.vue.ui.theme'
@@ -34,10 +36,29 @@ export function applyUiTheme(theme: UiTheme) {
   document.documentElement.style.colorScheme = theme
 }
 
+/**
+ * Keeps the syntax editor in the same light/dark mode as the interface.
+ * Custom themes with the matching appearance are preserved.
+ */
+export async function syncEditorTheme(theme: UiTheme) {
+  try {
+    const active = await api<EditorTheme>('/api/editor-themes/active')
+    if (active.appearance === theme) return
+    const themes = await api<EditorTheme[]>('/api/editor-themes')
+    const target = themes.find((item) => item.builtin && item.appearance === theme)
+    if (!target) return
+    await api('/api/editor-themes/active', jsonRequest({ themeId: target.id }, 'PUT'))
+    await refreshEditorTheme()
+  } catch {
+    // The editor keeps its current theme when the API is unavailable.
+  }
+}
+
 export function setUiTheme(theme: UiTheme) {
   uiTheme.value = theme
   applyUiTheme(theme)
   try { localStorage.setItem(STORAGE_KEY, theme) } catch { /* storage unavailable */ }
+  void syncEditorTheme(theme)
 }
 
 applyUiTheme(uiTheme.value)

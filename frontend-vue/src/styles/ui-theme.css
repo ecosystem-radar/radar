@@ -14,158 +14,97 @@
  * limitations under the License.
  */
 
+/* Light admin palette: slate neutrals, white surfaces and a strong blue accent. */
 html[data-ui-theme="light"] {
-  --bg: #f2f6fb;
-  --bg-soft: #eaf1f8;
-  --sidebar: #e8eff7;
+  --bg: #f0f4f8;
+  --bg-soft: #f8fafc;
+  --sidebar: #ffffff;
   --panel: #ffffff;
-  --panel-2: #f7fafd;
-  --panel-3: #edf3f9;
-  --line: #c9d7e6;
-  --line-soft: rgba(37, 63, 92, 0.13);
-  --text: #142336;
-  --text-2: #3a4d64;
-  --muted: #61788f;
-  --muted-2: #899bb0;
-  --blue: #1769aa;
-  --blue-2: #5b5bd6;
-  --green: #087f5b;
-  --green-soft: rgba(8, 127, 91, 0.1);
-  --red: #c0394b;
-  --red-soft: rgba(192, 57, 75, 0.1);
-  --amber: #9a6700;
-  --amber-soft: rgba(154, 103, 0, 0.1);
-  --violet: #7048b6;
-  --violet-soft: rgba(112, 72, 182, 0.1);
-  --shadow: 0 24px 70px -35px rgba(29, 54, 86, 0.25);
+  --panel-2: #f8fafc;
+  --panel-3: #f1f5f9;
+  --line: #e4e8ef;
+  --line-soft: #eef1f5;
+  --text: #1e293b;
+  --text-2: #334155;
+  --muted: #64748b;
+  --muted-2: #94a3b8;
+  --blue: #2563eb;
+  --blue-2: #3b82f6;
+  --green: #10b981;
+  --green-soft: #ecfdf5;
+  --red: #ef4444;
+  --red-soft: #fef2f2;
+  --amber: #f59e0b;
+  --amber-soft: #fffbeb;
+  --violet: #8b5cf6;
+  --violet-soft: #f5f3ff;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 3px 0 rgba(15, 23, 42, .06), 0 1px 2px -1px rgba(15, 23, 42, .04);
   color-scheme: light;
 }
 
 html[data-ui-theme="light"] body {
-  background:
-    radial-gradient(900px 500px at 78% -10%, rgba(76, 158, 255, 0.12), transparent 62%),
-    radial-gradient(720px 520px at 10% 108%, rgba(123, 124, 255, 0.08), transparent 58%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
 }
 
-html[data-ui-theme="light"] body::before {
-  opacity: 0.55;
-  background-image:
-    linear-gradient(rgba(37, 63, 92, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 63, 92, 0.06) 1px, transparent 1px);
-}
+html[data-ui-theme="light"] body::before { display: none; }
 
 html[data-ui-theme="light"] .topbar {
-  background: rgba(242, 246, 251, 0.88);
-  border-bottom-color: var(--line-soft);
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--line);
 }
 
 html[data-ui-theme="light"] .sidebar {
-  border-right-color: var(--line-soft);
   background: var(--sidebar);
+  border-right: 1px solid var(--line);
 }
 
-html[data-ui-theme="light"] .nav-item:hover,
-html[data-ui-theme="light"] .nav-item.active {
-  background: rgba(23, 105, 170, 0.09);
+html[data-ui-theme="light"] .brand-copy strong { color: var(--text); }
+html[data-ui-theme="light"] .brand-copy small { color: var(--muted-2); }
+html[data-ui-theme="light"] .nav-label { color: var(--muted-2); }
+
+html[data-ui-theme="light"] .nav-item {
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+
+html[data-ui-theme="light"] .nav-item:hover {
   color: var(--blue);
+  background: var(--panel-2);
 }
 
 html[data-ui-theme="light"] .nav-item.active {
-  border-color: rgba(23, 105, 170, 0.25);
+  color: var(--blue);
+  background: #eff6ff;
+  border-color: #dbeafe;
 }
 
-html[data-ui-theme="light"] .panel,
+html[data-ui-theme="light"] .nav-item.active::before { background: var(--blue); }
+
+html[data-ui-theme="light"] .panel {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
 html[data-ui-theme="light"] .stat-card,
 html[data-ui-theme="light"] .settings-card,
 html[data-ui-theme="light"] .create-dialog,
 html[data-ui-theme="light"] .vue-dialog {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.3)), var(--panel);
+  background: var(--panel);
   border-color: var(--line);
+  box-shadow: var(--shadow);
 }
 
 html[data-ui-theme="light"] .create-dialog,
-html[data-ui-theme="light"] .vue-dialog {
-  background: var(--panel);
-}
+html[data-ui-theme="light"] .vue-dialog { box-shadow: 0 10px 15px -3px rgba(15, 23, 42, .08), 0 4px 6px -4px rgba(15, 23, 42, .05); }
 
 html[data-ui-theme="light"] .create-dialog::backdrop,
 html[data-ui-theme="light"] .vue-dialog::backdrop {
-  background: rgba(18, 34, 52, 0.35);
-}
-
-html[data-ui-theme="light"] .editor-tree-project-node {
-  background: var(--sidebar);
-}
-
-html[data-ui-theme="light"] .project-tree-item:hover,
-html[data-ui-theme="light"] .editor-tree-file:hover {
-  background: rgba(23, 105, 170, 0.07);
-}
-
-html[data-ui-theme="light"] .editor-tree-file.is-current,
-html[data-ui-theme="light"] .project-tree-item.is-current {
-  background: rgba(23, 105, 170, 0.11);
-  border-color: rgba(23, 105, 170, 0.2);
-}
-
-html[data-ui-theme="light"] .editor-tree-folder-row:hover,
-html[data-ui-theme="light"] .editor-tree-folder-row.is-current {
-  background: rgba(23, 105, 170, 0.07);
-}
-
-html[data-ui-theme="light"] .btn-ghost {
-  border-color: var(--line);
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--text-2);
-}
-
-html[data-ui-theme="light"] .btn-ghost:hover {
-  border-color: #9fb5ca;
-  background: #fff;
-  color: var(--text);
-}
-
-html[data-ui-theme="light"] .vue-form input,
-html[data-ui-theme="light"] .vue-form select,
-html[data-ui-theme="light"] .vue-form textarea,
-html[data-ui-theme="light"] .settings-field input,
-html[data-ui-theme="light"] .create-field input,
-html[data-ui-theme="light"] .create-field select,
-html[data-ui-theme="light"] .auth-field input,
-html[data-ui-theme="light"] .auth-field select {
-  background: #fff;
-  color: var(--text);
-  border-color: var(--line);
-}
-
-html[data-ui-theme="light"] .ground-table-wrap,
-html[data-ui-theme="light"] .runtime-table-wrap {
-  background: var(--panel);
-}
-
-html[data-ui-theme="light"] .settings-tab.active {
-  color: var(--blue);
-}
-
-html[data-ui-theme="light"] .eyebrow.accent {
-  color: var(--blue);
-}
-
-html[data-ui-theme="light"] .editor-toolbar,
-html[data-ui-theme="light"] .project-section-head,
-html[data-ui-theme="light"] .panel-head {
-  border-bottom-color: var(--line-soft);
-}
-
-html[data-ui-theme="light"] .vue-source-body,
-html[data-ui-theme="light"] .radar-code-editor {
-  background: var(--editor-background, #101820);
-}
-
-html[data-ui-theme="light"] .faq-standalone {
-  background: var(--bg);
+  background: rgba(240, 244, 248, 0.72);
+  backdrop-filter: blur(3px);
 }
 
 html[data-ui-theme="light"] .hero h1,
@@ -177,72 +116,344 @@ html[data-ui-theme="light"] .resource-head h1,
 html[data-ui-theme="light"] .step-view-head h1,
 html[data-ui-theme="light"] .ground-list-head h1,
 html[data-ui-theme="light"] .create-dialog-head h2,
-html[data-ui-theme="light"] .vue-dialog-head h2 {
+html[data-ui-theme="light"] .vue-dialog-head h2,
+html[data-ui-theme="light"] .panel-head h2 {
   color: var(--text);
+}
+
+html[data-ui-theme="light"] .hero p,
+html[data-ui-theme="light"] .settings-copy,
+html[data-ui-theme="light"] .page-footer,
+html[data-ui-theme="light"] .settings-note {
+  color: var(--muted);
+}
+
+html[data-ui-theme="light"] .eyebrow { color: var(--muted-2); }
+html[data-ui-theme="light"] .eyebrow.accent { color: var(--blue); }
+
+html[data-ui-theme="light"] .btn-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+html[data-ui-theme="light"] .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+html[data-ui-theme="light"] .btn-ghost {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text-2);
+}
+
+html[data-ui-theme="light"] .btn-ghost:hover {
+  border-color: #cbd5e1;
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+html[data-ui-theme="light"] .icon-button {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+
+html[data-ui-theme="light"] .icon-button:hover {
+  color: var(--blue);
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+html[data-ui-theme="light"] .soft-pill {
+  color: var(--muted);
+  background: var(--panel-3);
+  border-color: var(--line);
+}
+
+html[data-ui-theme="light"] .settings-tab { color: var(--muted); }
+html[data-ui-theme="light"] .settings-tab:hover { color: var(--text); }
+html[data-ui-theme="light"] .settings-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+html[data-ui-theme="light"] .settings-tabs { border-bottom-color: var(--line); }
+
+html[data-ui-theme="light"] .settings-card { background: var(--panel); }
+html[data-ui-theme="light"] .settings-card span { color: var(--muted); }
+html[data-ui-theme="light"] .settings-card strong,
+html[data-ui-theme="light"] .settings-card code { color: var(--text-2); }
+
+html[data-ui-theme="light"] .vue-form input,
+html[data-ui-theme="light"] .vue-form select,
+html[data-ui-theme="light"] .vue-form textarea,
+html[data-ui-theme="light"] .settings-field input,
+html[data-ui-theme="light"] .create-field input,
+html[data-ui-theme="light"] .create-field select,
+html[data-ui-theme="light"] .auth-field input,
+html[data-ui-theme="light"] .auth-field select,
+html[data-ui-theme="light"] .editor-theme-color input[type="text"],
+html[data-ui-theme="light"] .editor-theme-json textarea {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+html[data-ui-theme="light"] .vue-form input:focus,
+html[data-ui-theme="light"] .vue-form select:focus,
+html[data-ui-theme="light"] .vue-form textarea:focus,
+html[data-ui-theme="light"] .settings-field input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .13);
 }
 
 html[data-ui-theme="light"] .scan-search,
 html[data-ui-theme="light"] .filter-tabs,
 html[data-ui-theme="light"] .ground-search,
 html[data-ui-theme="light"] .ground-chip,
-html[data-ui-theme="light"] .soft-pill,
 html[data-ui-theme="light"] .editor-mode {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+html[data-ui-theme="light"] .scan-search input,
+html[data-ui-theme="light"] .ground-search input { color: var(--text); }
+html[data-ui-theme="light"] .scan-search input::placeholder { color: var(--muted-2); }
+
+html[data-ui-theme="light"] .filter-tab { color: var(--muted); }
+html[data-ui-theme="light"] .filter-tab:hover { color: var(--text); }
+html[data-ui-theme="light"] .filter-tab.active { color: var(--blue); background: #eff6ff; border-color: #dbeafe; }
+html[data-ui-theme="light"] .filter-tab.active b { color: var(--blue); }
+
+html[data-ui-theme="light"] .editor-language-chip { background: var(--panel); border-color: var(--line); color: var(--muted); }
+html[data-ui-theme="light"] .editor-language-chip:hover { color: var(--text); border-color: #cbd5e1; }
+html[data-ui-theme="light"] .editor-language-chip.is-active { color: var(--blue); border-color: #bfdbfe; background: #eff6ff; }
+
+html[data-ui-theme="light"] .ground-table-wrap,
+html[data-ui-theme="light"] .runtime-table-wrap,
+html[data-ui-theme="light"] .component-table-wrap {
+  background: var(--panel);
   border-color: var(--line);
 }
 
 html[data-ui-theme="light"] .ground-table th,
 html[data-ui-theme="light"] .runtime-table th,
-html[data-ui-theme="light"] .vue-table th {
+html[data-ui-theme="light"] .vue-table th,
+html[data-ui-theme="light"] .component-table th {
   color: var(--muted);
+  background: var(--panel-2);
+  border-color: var(--line);
 }
 
 html[data-ui-theme="light"] .ground-table td,
 html[data-ui-theme="light"] .runtime-table td,
-html[data-ui-theme="light"] .vue-table td {
+html[data-ui-theme="light"] .vue-table td,
+html[data-ui-theme="light"] .component-table td {
   color: var(--text-2);
   border-color: var(--line-soft);
 }
 
+html[data-ui-theme="light"] .ground-table tbody tr:hover,
+html[data-ui-theme="light"] .runtime-table tbody tr:hover { background: var(--panel-2); }
+
 html[data-ui-theme="light"] .project-tree-project,
-html[data-ui-theme="light"] .editor-tree-project-name {
-  color: var(--text);
-}
+html[data-ui-theme="light"] .editor-tree-project-name { color: var(--text); }
 
 html[data-ui-theme="light"] .project-tree-item,
 html[data-ui-theme="light"] .editor-tree-folder-name,
-html[data-ui-theme="light"] .editor-tree-file-name {
-  color: var(--text-2);
+html[data-ui-theme="light"] .editor-tree-file-name { color: var(--text-2); }
+
+html[data-ui-theme="light"] .project-tree-item:hover,
+html[data-ui-theme="light"] .editor-tree-file:hover,
+html[data-ui-theme="light"] .editor-tree-folder-row:hover { background: var(--panel-2); }
+
+html[data-ui-theme="light"] .editor-tree-file.is-current,
+html[data-ui-theme="light"] .project-tree-item.is-current,
+html[data-ui-theme="light"] .editor-tree-folder-row.is-current {
+  background: #eff6ff;
+  border-color: #dbeafe;
 }
 
-html[data-ui-theme="light"] .editor-tree-folder-row .editor-tree-icon {
-  color: #3b78b5;
+html[data-ui-theme="light"] .editor-tree-project-node { background: var(--sidebar); }
+html[data-ui-theme="light"] .editor-tree-folder-row .editor-tree-icon { color: #3b82f6; }
+html[data-ui-theme="light"] .editor-tree-chevron { color: var(--muted-2); }
+html[data-ui-theme="light"] .editor-tree-section { color: var(--muted-2); }
+
+html[data-ui-theme="light"] .editor-tree-menu {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
 }
 
-html[data-ui-theme="light"] .editor-tree-chevron {
-  color: var(--muted);
-}
+html[data-ui-theme="light"] .editor-tree-menu button { color: var(--text-2); }
+html[data-ui-theme="light"] .editor-tree-menu button:hover { background: var(--panel-2); }
 
-html[data-ui-theme="light"] .page-footer {
-  color: var(--muted-2);
-}
+html[data-ui-theme="light"] .create-dialog,
+html[data-ui-theme="light"] .runner-dialog { background: var(--panel); color: var(--text-2); }
 
-html[data-ui-theme="light"] .settings-card code,
-html[data-ui-theme="light"] .settings-card strong {
-  color: var(--text-2);
-}
+html[data-ui-theme="light"] .create-dialog-head h2,
+html[data-ui-theme="light"] .runner-dialog h2 { color: var(--text); }
+
+html[data-ui-theme="light"] .auth-copy,
+html[data-ui-theme="light"] .create-field span,
+html[data-ui-theme="light"] .auth-field label { color: var(--muted); }
+
+html[data-ui-theme="light"] .cicd-console { background: #0f172a; border-color: #1e293b; }
+html[data-ui-theme="light"] .cicd-console pre { color: #dbeafe; }
+html[data-ui-theme="light"] .cicd-console-bar { color: #94a3b8; border-color: #1e293b; }
+
+html[data-ui-theme="light"] .ground-tab { color: var(--muted); }
+html[data-ui-theme="light"] .ground-tab.active { color: var(--text); border-bottom-color: var(--blue); }
+
+html[data-ui-theme="light"] .page-footer { color: var(--muted-2); }
 
 html[data-ui-theme="light"] .faq-content,
-html[data-ui-theme="light"] .faq-standalone {
+html[data-ui-theme="light"] .faq-standalone { background: var(--bg); color: var(--text-2); }
+html[data-ui-theme="light"] .faq-tree,
+html[data-ui-theme="light"] .faq-doc { background: transparent; }
+html[data-ui-theme="light"] .faq-tree a { color: var(--text-2); }
+html[data-ui-theme="light"] .faq-tree a.active,
+html[data-ui-theme="light"] .faq-tree a:hover { color: var(--blue); }
+html[data-ui-theme="light"] .faq-back { background: var(--panel); border-color: var(--line); color: var(--text-2); }
+
+html[data-ui-theme="light"] .toast { background: var(--panel); border-color: var(--line); color: var(--text-2); box-shadow: var(--shadow); }
+
+/* Units and steps library cards. */
+html[data-ui-theme="light"] .step-group {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+html[data-ui-theme="light"] .group-head {
+  background: var(--panel);
+  border-bottom-color: var(--line);
+}
+
+html[data-ui-theme="light"] .group-copy h2 { color: var(--text); }
+html[data-ui-theme="light"] .group-copy p { color: var(--muted); }
+html[data-ui-theme="light"] .group-count { background: var(--panel-2); border-color: var(--line); color: var(--muted); }
+html[data-ui-theme="light"] .group-icon.other { background: #eff6ff; border-color: #dbeafe; color: var(--blue); }
+
+html[data-ui-theme="light"] .step-card {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+html[data-ui-theme="light"] .step-card:hover {
+  background: var(--panel-2);
+  border-color: #bfdbfe;
+}
+
+html[data-ui-theme="light"] .step-head-copy h3 { color: var(--text); }
+html[data-ui-theme="light"] .step-description { color: var(--muted); }
+html[data-ui-theme="light"] .step-code { color: var(--muted-2); }
+html[data-ui-theme="light"] .copy-btn { background: var(--panel); border-color: var(--line); color: var(--text-2); }
+html[data-ui-theme="light"] .copy-btn:hover { background: #eff6ff; border-color: #bfdbfe; color: var(--blue); }
+html[data-ui-theme="light"] .type-icon { background: #eff6ff; border-color: #dbeafe; color: var(--blue); }
+html[data-ui-theme="light"] .type-pill { background: var(--panel-3); border-color: var(--line); color: var(--muted); }
+
+/* Chat and composer surfaces. */
+html[data-ui-theme="light"] .chat-composer {
+  background: var(--panel);
+  border-top-color: var(--line);
+}
+html[data-ui-theme="light"] .composer-form textarea {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+html[data-ui-theme="light"] .composer-form textarea:focus { border-color: var(--blue); }
+html[data-ui-theme="light"] .chat-welcome h2 { color: var(--text); }
+html[data-ui-theme="light"] .suggestion {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text-2);
+}
+html[data-ui-theme="light"] .suggestion:hover { background: var(--panel-2); border-color: #bfdbfe; color: var(--blue); }
+html[data-ui-theme="light"] .msg-bubble {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--text-2);
+}
+html[data-ui-theme="light"] .chat-msg.user .msg-bubble {
+  background: #eff6ff;
+  border-color: #dbeafe;
+  color: var(--text);
+}
+html[data-ui-theme="light"] .session-line,
+html[data-ui-theme="light"] .side-select {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text-2);
+}
+html[data-ui-theme="light"] .work-type { background: var(--panel); border-color: var(--line); color: var(--muted); }
+html[data-ui-theme="light"] .work-type.active { background: #eff6ff; border-color: #bfdbfe; color: var(--blue); }
+html[data-ui-theme="light"] .side-links a:hover { background: var(--panel-2); }
+
+/* Other translucent dark panels. */
+html[data-ui-theme="light"] .meta-item,
+html[data-ui-theme="light"] .scenario-result,
+html[data-ui-theme="light"] .scenario-result-head,
+html[data-ui-theme="light"] .step-flow,
+html[data-ui-theme="light"] .create-path-preview,
+html[data-ui-theme="light"] .rfls-search,
+html[data-ui-theme="light"] .project-dropdown,
+html[data-ui-theme="light"] .project-filter,
+html[data-ui-theme="light"] .step-template,
+html[data-ui-theme="light"] .draft-panel,
+html[data-ui-theme="light"] .draft-row,
+html[data-ui-theme="light"] .project-item {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+html[data-ui-theme="light"] .meta-item strong,
+html[data-ui-theme="light"] .result-title h3,
+html[data-ui-theme="light"] .ground-running-head h2,
+html[data-ui-theme="light"] .project-item strong,
+html[data-ui-theme="light"] .draft-panel h2,
+html[data-ui-theme="light"] .draft-panel h3 {
+  color: var(--text);
+}
+
+html[data-ui-theme="light"] .step-template code,
+html[data-ui-theme="light"] .flow-text,
+html[data-ui-theme="light"] .meta-item strong { color: var(--text-2); }
+html[data-ui-theme="light"] .component-table thead { background: var(--panel-2); }
+html[data-ui-theme="light"] .component-table tbody tr:hover { background: var(--panel-2); }
+html[data-ui-theme="light"] .progress-track { background: var(--panel-3); }
+html[data-ui-theme="light"] .ground-table tbody tr:hover { background: var(--panel-2); }
+
+/* FAQ gets its own light palette instead of the fixed dark documentation palette. */
+html[data-ui-theme="light"] body[data-page="faq"] {
+  --bg: #f0f4f8;
+  --bg-soft: #f8fafc;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --panel-3: #f1f5f9;
+  --line: #e4e8ef;
+  --line-soft: #eef1f5;
+  --text: #1e293b;
+  --text-2: #334155;
+  --muted: #64748b;
+  --muted-2: #94a3b8;
+  --blue: #2563eb;
+  --violet: #8b5cf6;
   background: var(--bg);
   color: var(--text-2);
 }
-
-html[data-ui-theme="light"] .faq-tree,
-html[data-ui-theme="light"] .faq-doc {
-  background: transparent;
+html[data-ui-theme="light"] body[data-page="faq"] .topbar {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: var(--line);
 }
-
-html[data-ui-theme="light"] .faq-tree a {
+html[data-ui-theme="light"] body[data-page="faq"] .faq-code,
+html[data-ui-theme="light"] body[data-page="faq"] .faq-tree-view {
+  background: var(--panel);
+  border-color: var(--line);
   color: var(--text-2);
 }
+html[data-ui-theme="light"] body[data-page="faq"] .faq-hero .faq-lead,
+html[data-ui-theme="light"] body[data-page="faq"] .faq-page p,
+html[data-ui-theme="light"] body[data-page="faq"] .faq-page li { color: var(--text-2); }
+html[data-ui-theme="light"] body[data-page="faq"] .faq-page h2,
+html[data-ui-theme="light"] body[data-page="faq"] .faq-page h3,
+html[data-ui-theme="light"] body[data-page="faq"] .faq-page h4 { color: var(--text); }
+html[data-ui-theme="light"] body[data-page="faq"] .faq-tree-items a { color: var(--text-2); }
+html[data-ui-theme="light"] body[data-page="faq"] .faq-tree-items a.active { color: var(--blue); }
