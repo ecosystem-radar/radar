@@ -34,14 +34,14 @@ const routes = [
   { path: '/runtimes', alias: '/runtimes.html', name: 'runtimes', component: () => import('../views/RuntimesView.vue'), meta: { title: 'Runtimes', crumbs: ['Runtimes'], page: 'runtimes' } },
   { path: '/ground', alias: '/ground.html', name: 'ground', component: () => import('../views/GroundView.vue'), meta: { title: 'Control panel', crumbs: ['Control panel'], page: 'ground' } },
   { path: '/chat-console', alias: '/chat-console.html', name: 'chat-console', component: () => import('../views/ChatConsoleView.vue'), meta: { title: 'AI console', crumbs: ['AI console'], page: 'chat-console' } },
-  { path: '/faq', alias: '/faq.html', name: 'faq', component: () => import('../views/FaqView.vue'), meta: { title: 'F.A.Q.', crumbs: ['F.A.Q.'], page: 'faq' } },
+  { path: '/faq', alias: '/faq.html', name: 'faq', component: () => import('../views/FaqView.vue'), meta: { title: 'F.A.Q.', crumbs: ['F.A.Q.'], page: 'faq', bare: true } },
   { path: '/settings', alias: '/settings.html', name: 'settings', component: () => import('../views/SettingsView.vue'), meta: { title: 'Settings', crumbs: ['Settings'], page: 'settings' } },
   { path: '/:pathMatch(.*)*', redirect: '/projects' },
 ]
 const router = createRouter({ history: createWebHistory(), routes })
 router.afterEach((to) => {
   document.title = `Radar · ${String(to.meta.title || 'Control room')}`
-  document.body.dataset.page = 'vue'
+  document.body.dataset.page = to.meta.bare ? 'faq' : 'vue'
   document.body.dataset.editor = ['feature-edit', 'plan-edit', 'ecosystem-edit', 'resource-edit'].includes(String(to.name)) ? 'true' : 'false'
 })
 export default router
