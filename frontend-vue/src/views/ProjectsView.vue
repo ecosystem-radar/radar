@@ -116,3 +116,14 @@ async function removeProject() {
 }
 onMounted(load)
 </script>
+
+<style scoped>
+.project-hero { max-width: 1000px; }
+.project-hero .hero-actions { margin-left: auto; padding-bottom: 0; }
+.project-hero .hero-actions .btn { height: 32px; padding: 0 10px; gap: 6px; font-size: 9.5px; }
+.project-hero .hero-actions .btn .icon { width: 11px; height: 11px; }
+@media (max-width: 760px) {
+  .project-hero { max-width: none; }
+  .project-hero .hero-actions { width: 100%; margin-left: 0; }
+}
+</style>
