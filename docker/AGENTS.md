@@ -28,10 +28,10 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_agent_server` | `../ai` | internal 8096 |
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
 | `radar_central` | `../radar-central` | 8090 |
-| `radar_frontend` | nginx + mounted files | 8092 |
+| `radar_frontend_vue` | `../frontend-vue` | 8092 |
 | `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
 
-`radar_frontend` depends on `radar_central`, which depends on `radar_db`.
+`radar_frontend_vue` depends on `radar_central`, which depends on `radar_db`.
 Starting the frontend therefore starts those dependencies.
 
 ## Volumes and mounts
@@ -42,7 +42,6 @@ Starting the frontend therefore starts those dependencies.
 Per-project host folders are bind-mounted through docker/docker-compose.override.yml
 at /attached-projects/<name>. The radar CLI manages these mounts.
 ./ground                 -> generated grounds, compose and logs
-./frontend-nginx.conf    -> nginx routes
 /var/run/docker.sock     -> local runner Docker Compose lifecycle
 ```
 

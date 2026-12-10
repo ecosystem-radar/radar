@@ -1,8 +1,7 @@
 # Radar frontend (Vue)
 
 Vue 3 + Vite + TypeScript + Vue Router implementation of the Radar control room.
-The classic static frontend stays in `../frontend` and is served separately while
-the Vue application is migrated page by page.
+This is the only control-room frontend; the former static UI has been removed.
 
 ## Development
 
@@ -30,8 +29,7 @@ docker compose build radar_frontend_vue
 docker compose up -d radar_frontend_vue
 ```
 
-The Vue frontend is available at http://localhost:8094, the classic frontend
-remains at http://localhost:8092.
+The Vue frontend is available at http://localhost:8092.
 
 ## Structure
 

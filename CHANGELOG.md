@@ -25,10 +25,9 @@ All notable changes to radar are documented in this file. The format follows
 Planned first public release; the date is still open.
 
 ### Added
-- Added a Vue 3 + Vite + TypeScript frontend in `frontend-vue`, served on port
-  8094 alongside the untouched classic frontend on 8092. It reuses one shell,
-  navigation, project tree and source editor across its routes and proxies the
-  same backend APIs.
+- Replaced the classic static UI with the Vue 3 + Vite + TypeScript frontend in
+  `frontend-vue`, served on port 8092. It reuses one shell, navigation, project
+  tree and source editor across its routes and proxies the same backend APIs.
 - Added an **Appearance** settings tab with a light or dark theme for the Radar
   control room. The choice is stored in the browser and is independent from the
   editor syntax theme.

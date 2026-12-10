@@ -33,7 +33,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
 | `radar/` | Feature/plan engine and test contracts used by radar-central | Java 21 library |
 | `radar-core-steps/` | Versioned scan step implementations and resources | Java 21 library |
-| `frontend/` | Static control-room UI served by nginx | Plain HTML/CSS/JS, `radar_frontend` |
+| `frontend-vue/` | Vue control-room UI served by nginx | Vue 3, Vite, TypeScript, `radar_frontend_vue` |
 | `radar-hub/` | Static unit/step extension registry and packaged unit jars | nginx, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, mounted data, generated grounds, nginx config | Docker Compose |
@@ -85,7 +85,7 @@ runner.
 | Docker Compose execution, container inspection/logs, test-runner network link | `radar-runner/AGENTS.md` |
 | Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
-| Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend/AGENTS.md` |
+| Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend-vue` source |
 | CLI commands, project scaffolding, `start-cli.sh` | `cli/README.md` |
 | Compose services, ports, volumes, startup order | `docker/AGENTS.md` |
 | Curl smoke scripts | `test/AGENTS.md` |
@@ -96,7 +96,7 @@ Compose project is `radar`; network is `radar_default`.
 
 | Service | Host port | URL |
 | --- | --- | --- |
-| `radar_frontend` | 8092 | `http://localhost:8092/` |
+| `radar_frontend_vue` | 8092 | `http://localhost:8092/` |
 | `radar_hub` | 8098 | `http://localhost:8098/extensions/` |
 | `radar_central` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
 | `radar_tests` | 8094 | `http://localhost:8094/` |
@@ -181,7 +181,7 @@ docker compose up -d --build
 
 # ground/test UI stack (also starts radar-central because frontend depends on it)
 docker compose up -d --build --force-recreate \
-  radar-runner radar_execution_orchestrator radar_tests radar_frontend
+  radar-runner radar_execution_orchestrator radar_tests radar_frontend_vue
 
 # rebuild one service
 docker compose up -d --build --force-recreate radar_tests
@@ -250,7 +250,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Database step connections are explicit YAML paths under `projects/radar-project/tests/resources`.
 - Nginx resolves backend service names dynamically through Docker DNS. If proxy
   routes still look stale after unusual container changes, recreate
-  `radar_frontend`.
+  `radar_frontend_vue`.
 - If `radar_tests` is recreated while a ground is already running, restart it and call
   `POST /api/grounds/<ground>/attachTests` (or restart the ground). A Java process
   can retain a failed DNS/connection result from before the network attachment.

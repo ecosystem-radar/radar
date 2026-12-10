@@ -114,5 +114,5 @@ python3 cli/radar.py ecosystem ls
 - Keep argparse wiring in `parser.py`; one module per group in `commands/`.
 - Handlers receive the argparse namespace and print their own output.
 - Raise `RadarError` for user-facing failures; `app.main()` prints `Error: ...`.
-- UI documentation lives at `frontend/faq.html`; keep it in sync with this
+- UI documentation lives in `frontend-vue/src/assets/faq-pages.json`; keep it in sync with this
   README and the parser.
