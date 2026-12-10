@@ -1,34 +1,17 @@
 <!--
   Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
+  Licensed under the Apache License, Version 2.0
 -->
-
 <template>
   <div class="content project-settings-page">
-    <section class="project-heading"><div><h1>{{ projectName }}</h1><p>{{ settings?.folderPath || 'Project settings' }}</p></div><span class="soft-pill">{{ settings?.integrationType || 'project' }}</span></section>
-    <div v-if="error" class="page-error">{{ error }}</div>
-    <section v-if="settings" class="panel project-settings-panel">
-      <div class="settings-grid">
-        <label class="settings-field"><span>Project name</span><input v-model="form.name"></label>
-        <label v-if="settings.integrationType === 'git'" class="settings-field"><span>Repository URL</span><input v-model="form.gitUrl"></label>
-        <label v-if="settings.integrationType === 'git'" class="settings-field"><span>Access token</span><input v-model="form.token" type="password" :placeholder="settings.hasToken ? 'saved — leave blank to keep' : 'GitLab access token'"></label>
-        <label v-if="settings.integrationType === 'git'" class="settings-field"><span>Branch</span><input v-model="form.branch"></label>
-        <label v-if="settings.integrationType === 'git'" class="settings-field"><span>Radar path</span><input v-model="form.radarPath"></label>
-        <label v-if="settings.integrationType === 'git'" class="settings-field settings-wide"><span>Webhook secret</span><input v-model="form.webhookSecret" :placeholder="settings.hasWebhookSecret ? 'saved — leave blank to keep' : 'optional webhook secret'"></label>
-      </div>
-      <div class="settings-foot"><span class="vue-meta">{{ settings.checkoutState || 'not checked out' }} {{ settings.checkoutError || '' }}</span><div class="vue-actions"><button class="btn btn-ghost" type="button" @click="checkout">Checkout</button><button class="btn btn-primary" type="button" :disabled="busy" @click="save">{{ busy ? 'Saving…' : 'Save' }}</button></div></div>
-    </section>
+    <section class="project-heading"><div><h1>{{ settings?.name || projectName }}</h1><p>{{ settings?.folderPath || '—' }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ settings?.integrationType || 'integration' }}</span></div></section>
+    <div v-if="error" class="editor-error">{{ error }}</div>
+    <div v-if="saved" class="editor-success">Settings saved.</div>
+    <section v-if="settings" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">GENERAL</div><h2>Project</h2></div></div><div class="settings-grid"><label class="settings-field"><span>Project name</span><input v-model="form.name" autocomplete="off"></label></div></section>
+    <section v-if="settings?.integrationType !== 'git'" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">LOCAL</div><h2>Folder integration</h2></div></div><p class="settings-copy">This project is linked to a folder mounted into radar. Change the files through a draft; the original folder is never replaced by a checkout.</p><div class="settings-readonly"><span>Folder</span><code>{{ settings?.folderPath || '—' }}</code></div></section>
+    <section v-if="settings?.integrationType === 'git'" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">GIT</div><h2>GitLab integration</h2></div></div><p class="settings-copy">Radar checks this repository out into a managed checkout. Drafts are copies of the radar folder; applying a draft pushes a branch and creates a merge request in GitLab. When GitLab runs in Docker, use <code>host.docker.internal</code> instead of <code>localhost</code>.</p><div class="settings-grid"><label class="settings-field settings-wide"><span>Repository URL</span><input v-model="form.gitUrl" autocomplete="off" placeholder="http://host.docker.internal:8929/group/project.git"></label><label class="settings-field"><span>Access token</span><input v-model="form.token" type="password" :placeholder="settings?.hasToken ? 'saved — leave blank to keep' : 'GitLab access token'"></label><label class="settings-field"><span>Target branch</span><input v-model="form.branch" autocomplete="off" placeholder="main"></label><label class="settings-field"><span>Radar project path</span><input v-model="form.radarPath" autocomplete="off" placeholder="."></label><label class="settings-field settings-wide"><span>Webhook URL</span><input :value="webhookUrl" readonly></label><label class="settings-field settings-wide"><span>Webhook secret</span><input v-model="form.webhookSecret" type="password" :placeholder="settings?.hasWebhookSecret ? 'saved — leave blank to keep' : 'leave blank to keep saved secret'"></label></div><div class="settings-checkout"><div><span class="eyebrow">CHECKOUT</span><strong>{{ settings?.checkoutState || 'Not checked out yet' }}</strong><small>{{ settings?.checkoutError || '' }}</small></div><button class="btn btn-ghost" type="button" @click="checkout">Checkout now</button></div></section>
+    <div class="settings-actions"><RouterLink class="btn btn-ghost" :to="{ path: '/project', query: { project: projectName } }">Back to project</RouterLink><button class="btn btn-primary" type="button" :disabled="busy" @click="save">{{ busy ? 'Saving…' : 'Save settings' }}</button></div>
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project settings</span><span class="footer-spacer"></span><span class="mono">settings</span></footer>
   </div>
 </template>
 <script setup lang="ts">
@@ -36,20 +19,21 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, jsonRequest } from '../api/client'
 import type { Project } from '../api/types'
-interface Settings { name: string; folderPath?: string; integrationType?: string; gitUrl?: string; branch?: string; radarPath?: string; hasToken?: boolean; hasWebhookSecret?: boolean; checkoutState?: string; checkoutError?: string }
+interface Settings { name: string; folderPath?: string; integrationType?: string; gitUrl?: string; branch?: string; radarPath?: string; hasToken?: boolean; hasWebhookSecret?: boolean; webhookUrl?: string; checkoutState?: string; checkoutError?: string }
 const route = useRoute()
 const projectName = computed(() => String(route.query.project || ''))
-const project = ref<Project | null>(null)
 const settings = ref<Settings | null>(null)
 const error = ref('')
+const saved = ref(false)
 const busy = ref(false)
 const form = reactive({ name: '', gitUrl: '', token: '', branch: 'main', radarPath: '.', webhookSecret: '' })
+const webhookUrl = computed(() => settings.value?.webhookUrl ? `${window.location.origin}${settings.value.webhookUrl}` : '—')
 async function load() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    project.value = projects.find((item) => item.name === projectName.value) || null
-    if (!project.value) throw new Error('Project not found')
-    settings.value = await api<Settings>(`/api/projects/${project.value.id}/settings`)
+    const project = projects.find((item) => item.name === projectName.value)
+    if (!project) throw new Error('Project not found')
+    settings.value = await api<Settings>(`/api/projects/${project.id}/settings`)
     form.name = settings.value.name || ''
     form.gitUrl = settings.value.gitUrl || ''
     form.branch = settings.value.branch || 'main'
@@ -57,15 +41,26 @@ async function load() {
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (!project.value) return
-  busy.value = true; error.value = ''
   try {
+    const projects = await api<Project[]>('/api/projects')
+    const project = projects.find((item) => item.name === projectName.value)
+    if (!project) throw new Error('Project not found')
     const body: Record<string, string> = { name: form.name }
     if (settings.value?.integrationType === 'git') Object.assign(body, { gitUrl: form.gitUrl, token: form.token, branch: form.branch, radarPath: form.radarPath, webhookSecret: form.webhookSecret })
-    settings.value = await api<Settings>(`/api/projects/${project.value.id}/settings`, jsonRequest(body, 'PUT'))
+    busy.value = true; error.value = ''; saved.value = false
+    settings.value = await api<Settings>(`/api/projects/${project.id}/settings`, jsonRequest(body, 'PUT'))
+    saved.value = true
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }
-async function checkout() { if (!project.value) return; try { await api(`/api/projects/${project.value.id}/checkout`, { method: 'POST' }); await load() } catch (e) { error.value = e instanceof Error ? e.message : String(e) } }
+async function checkout() {
+  try {
+    const projects = await api<Project[]>('/api/projects')
+    const project = projects.find((item) => item.name === projectName.value)
+    if (!project) return
+    await api(`/api/projects/${project.id}/checkout`, { method: 'POST' })
+    await load()
+  } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+}
 onMounted(load)
 </script>

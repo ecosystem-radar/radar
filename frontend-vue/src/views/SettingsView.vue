@@ -1,45 +1,35 @@
 <!--
   Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
+  Licensed under the Apache License, Version 2.0
 -->
-
 <template>
-  <div class="content">
-    <section class="settings-panel"><h1>Settings</h1><p class="vue-muted">Account, default project and AI provider token.</p>
-      <div class="vue-grid-two">
-        <section class="panel" style="padding:16px 18px"><div class="eyebrow">ACCOUNT</div><h2>{{ session?.userName || 'Not logged in' }}</h2><p class="vue-meta">{{ session?.email || '—' }}</p><p class="vue-meta">{{ session?.organizationName || '—' }}</p><p class="vue-meta">Default: {{ session?.defaultProject || 'All projects' }}</p><button v-if="session?.authenticated" class="btn btn-ghost" type="button" @click="logout">Logout</button></section>
-        <section class="panel" style="padding:16px 18px"><div class="eyebrow">GENERAL</div><h2>Control room</h2><p class="vue-meta">Radar account and project defaults are shared between the classic and Vue frontends.</p></section>
-      </div>
-      <section class="panel" style="margin-top:14px;padding:16px 18px"><div class="eyebrow">TOKENS</div><h2>OpenAI-compatible provider</h2><div class="vue-form" style="padding:12px 0 0"><label>Base URL<input v-model="tokenForm.baseUrl" placeholder="https://api.example/v1"></label><label>Token<input v-model="tokenForm.token" type="password"></label><label>Provider<select v-model="tokenForm.providerType"><option value="openai">OpenAI compatible</option></select></label><label>Model<input v-model="tokenForm.model" placeholder="gpt-4o-mini"></label><label>Temperature<input v-model.number="tokenForm.temperature" type="number" step="0.1"></label><div class="vue-actions"><button class="btn btn-primary" type="button" @click="saveToken">Save token</button><button class="btn btn-ghost" type="button" @click="deleteToken">Remove</button></div></div></section>
-    </section>
+  <div class="content settings-content">
+    <div class="settings-tabs" role="tablist"><button class="settings-tab" :class="{ active: tab === 'general' }" type="button" @click="tab = 'general'">General</button><button class="settings-tab" :class="{ active: tab === 'account' }" type="button" @click="tab = 'account'">Account</button><button class="settings-tab" :class="{ active: tab === 'tokens' }" type="button" @click="tab = 'tokens'">Tokens</button></div>
+    <section v-show="tab === 'general'" class="settings-panel"><div class="eyebrow accent">GENERAL SETTINGS</div><h1>Radar workspace</h1><p class="settings-copy">Connection targets used by the control room and CLI.</p><div class="settings-grid"><div class="settings-card"><span>Core facade</span><code>http://localhost:8090</code></div><div class="settings-card"><span>Tests API</span><code>http://localhost:8094</code></div><div class="settings-card"><span>Ecosystem API</span><code>http://localhost:8093</code></div><div class="settings-card"><span>Execution orchestrator</span><code>http://localhost:8095</code></div><div class="settings-card wide"><span>Project directory</span><code>&lt;repo&gt;/projects</code></div></div><p class="settings-note">Local projects are attached with the CLI. Open <RouterLink to="/project-create">Add project</RouterLink> for the commands.</p></section>
+    <section v-show="tab === 'account'" class="settings-panel"><div class="eyebrow accent">ACCOUNT SETTINGS</div><h1>Profile</h1><p class="settings-copy">Organization and user information for the active session.</p><div class="settings-grid"><div class="settings-card"><span>User</span><strong>{{ session?.userName || '—' }}</strong></div><div class="settings-card"><span>Email</span><code>{{ session?.email || '—' }}</code></div><div class="settings-card"><span>Organization</span><strong>{{ session?.organizationName || '—' }}</strong></div><div class="settings-card"><span>Organization ID</span><code>{{ session?.organizationId || '—' }}</code></div><div class="settings-card wide"><span>Default project</span><code>{{ session?.defaultProject || 'All projects' }}</code></div></div><div class="settings-account-actions"><button v-if="session?.authenticated" class="btn btn-ghost" type="button" @click="logout">Log out</button></div></section>
+    <section v-show="tab === 'tokens'" class="settings-panel"><div class="eyebrow accent">TOKENS</div><h1>AI provider</h1><p class="settings-copy">Your provider type, URL, model, temperature and token are used by the AI console for chat and ecosystem generation.</p><div class="auth-field"><label>Provider type</label><select v-model="tokenForm.providerType"><option value="openai">openai</option></select></div><div class="auth-field"><label>Provider URL</label><input v-model="tokenForm.baseUrl" placeholder="https://api.deepseek.com/v1"></div><div class="auth-field"><label>Model</label><input v-model="tokenForm.model" placeholder="deepseek-chat"></div><div class="auth-field"><label>Temperature</label><input v-model.number="tokenForm.temperature" type="number" min="0" max="2" step="0.1"></div><div class="auth-field"><label>OpenAPI token</label><input v-model="tokenForm.token" :type="reveal ? 'text' : 'password'" placeholder="sk-…"></div><div v-if="tokenError" class="page-error">{{ tokenError }}</div><div class="settings-account-actions"><button class="btn btn-primary" type="button" @click="saveToken">Save token</button><button class="btn btn-ghost" type="button" @click="reveal = !reveal">{{ reveal ? 'Hide' : 'Show' }}</button><button class="btn btn-ghost" type="button" @click="deleteToken">Remove</button></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>settings</span><span class="footer-spacer"></span><span class="mono">profile</span></footer>
   </div>
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { api, jsonRequest } from '../api/client'
-import { auth, loadAuth, logout as signOut } from '../api/auth'
-const session = ref<Record<string, string> | null>(null)
+import { loadAuth, logout as signOut } from '../api/auth'
+interface Session { userName?: string; email?: string; organizationName?: string; organizationId?: string; defaultProject?: string; authenticated?: boolean }
+const tab = ref<'general' | 'account' | 'tokens'>('general')
+const session = ref<Session | null>(null)
 const error = ref('')
+const tokenError = ref('')
+const reveal = ref(false)
 const tokenForm = reactive({ token: '', baseUrl: '', providerType: 'openai', model: '', temperature: 0 })
 async function load() {
   await loadAuth()
-  try { session.value = await api<Record<string, string>>('/api/auth/status') } catch { session.value = null }
+  try { session.value = await api<Session>('/api/auth/status') } catch { session.value = null }
   try { const token = await api<typeof tokenForm | null>('/api/openapi-token'); if (token) Object.assign(tokenForm, token) } catch { /* no token */ }
 }
-async function saveToken() { try { await api('/api/openapi-token', jsonRequest({ ...tokenForm }, 'PUT')) } catch (e) { error.value = e instanceof Error ? e.message : String(e) } }
-async function deleteToken() { try { await api('/api/openapi-token', { method: 'DELETE' }); tokenForm.token = '' } catch (e) { error.value = e instanceof Error ? e.message : String(e) } }
+async function saveToken() { tokenError.value = ''; try { await api('/api/openapi-token', jsonRequest({ ...tokenForm }, 'PUT')) } catch (e) { tokenError.value = e instanceof Error ? e.message : String(e) } }
+async function deleteToken() { try { await api('/api/openapi-token', { method: 'DELETE' }); tokenForm.token = '' } catch (e) { tokenError.value = e instanceof Error ? e.message : String(e) } }
 async function logout() { await signOut(); await load() }
-onMounted(() => { void load(); void auth })
+onMounted(load)
 </script>
