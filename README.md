@@ -98,7 +98,7 @@ scenarios and copy it as an example.
 ./start-cli.sh project attach ~/code/my-project
 ```
 
-`gitlab-init` asks for the project name, email, Git branch and radar folder, writes
+`gitlab-init` asks for the project name, email, Git branch and radar folder (`radar` by default), writes
 `radar-config.yaml` at the repository root and scaffolds one REST ecosystem, one plan and one
 feature. Commit and push it, then import the repository in Radar with only its URL and token.
 `project attach` mounts the folder into the running stack, registers the project and shows it in the
@@ -121,11 +121,11 @@ my-project/
 │           └── http/hello.json
 ├── tests/                          # required — scenarios and their data
 │   ├── features/                   # required — any folders; *.rfl files (may be empty)
-│   │   └── example/hello.rfl
+│   │   └── example/rest-api-answers-feature.rfl
 │   ├── plans/                      # required — any folders; *.yaml files (may be empty)
-│   │   └── example/example.yaml
+│   │   └── example/example-full-cover-check.yaml
 │   └── resources/                  # required — any folders; files used by steps (may be empty)
-│       └── example/http/hello-parameters.json
+│       └── example/http/http-get-request-params.json
 └── README.md                       # optional
 ```
 
@@ -187,7 +187,7 @@ version is a separate unit implementation:
 ## Feature
 
 A feature is a `.rfl` file under `tests/features/` — any folder, any file name. For example
-`tests/features/example/hello.rfl`.
+`tests/features/example/rest-api-answers-feature.rfl`.
 
 A feature contains one or more **scenarios**; a scenario is a sequence of **steps** (`Given`, `When`,
 `Then`, `And`, `But`). Each step comes from the step library and receives its inputs as quoted
@@ -256,14 +256,14 @@ name: example-project
 displayName: Example REST project plan
 description: Starts the example REST ground and verifies the hello world endpoint.
 features:
-  - feature: example/hello.rfl
+  - feature: example/rest-api-answers-feature.rfl
     ecosystem: example
 ```
 
 Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):
 
 ```bash
-./start-cli.sh plan run my-project/example/example.yaml
+./start-cli.sh plan run my-project/example/example-full-cover-check.yaml
 ```
 
 ## Roadmap

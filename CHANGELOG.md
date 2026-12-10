@@ -188,7 +188,11 @@ Planned first public release; the date is still open.
   repository URL, token and branch; project name and radar path come from the
   config. `radar gitlab-init` is interactive, validates lowercase hyphenated
   project names, and writes the config at the repository root plus one
-  ecosystem, one plan and one feature named after the project.
+  ecosystem, one plan and one feature named after the project. The generated
+  feature is `rest-api-answers-feature.rfl`, the plan is
+  `<project>-full-cover-check.yaml`, and its parameters file is
+  `http-get-request-params.json`. The radar folder defaults to `radar/`, keeping
+  tests and ecosystems out of the repository root.
 - Navigation icons, breadcrumbs and shell typography are now consistent across
   all pages; the Radar logo returns to Projects and the editor pages use the same
   readability scale as the rest of the control room.

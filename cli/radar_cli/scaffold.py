@@ -29,7 +29,7 @@ def resolve_workspace(path):
 
 def create_project(path, name, email, branch, radar_path):
     target = resolve_workspace(path)
-    radar_root = (target / (radar_path or ".")).resolve()
+    radar_root = (target / (radar_path or "radar")).resolve()
     if not radar_root.is_relative_to(target):
         raise RadarError("radar folder must stay inside the project")
     config_file = target / "radar-config.yaml"
@@ -62,7 +62,7 @@ def create_project(path, name, email, branch, radar_path):
         "  integration: git\n"
         f"  email: {email}\n"
         f"  branch: {branch}\n"
-        f"  radarPath: {radar_path or '.'}\n",
+        f"  radarPath: {radar_path or 'radar'}\n",
         encoding="utf-8",
     )
     created.insert(0, "radar-config.yaml")

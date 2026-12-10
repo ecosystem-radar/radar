@@ -190,7 +190,7 @@ import radar.core.json.path-equals@1.0.0
 
 Scenario: Hello endpoint
   Given Send HTTP GET request to '$api/hello'
-      with parameters 'my/http/hello-parameters.json'
+      with parameters 'my/http/http-get-request-params.json'
   Then HTTP response status equals '200'
   Then Response body has field 'message' equal to 'hello world'</pre>
 
@@ -199,8 +199,8 @@ Scenario: Hello endpoint
             <pre class="faq-code">radar gitlab-init
 radar project attach .
 radar ecosystem start example
-radar feature run example/hello.rfl
-radar plan start example/example.yaml</pre>
+radar feature run example/rest-api-answers-feature.rfl
+radar plan start example/example-full-cover-check.yaml</pre>
             <p>Then walk through the files in <a href="#ecosystem">1. Ecosystem anatomy</a>.</p>
           </article>
 
@@ -337,7 +337,7 @@ radar ecosystem status my-http</pre>
 └── resources/
     └── my/
         └── http/
-            └── hello-parameters.json</pre>
+            └── http-get-request-params.json</pre>
 
             <h3>The feature</h3>
             <p><code>tests/features/my/hello.rfl</code></p>
@@ -351,12 +351,12 @@ Feature: My first REST service
 
   Scenario: Hello endpoint
     Given Send HTTP GET request to '$rest/hello'
-        with parameters 'my/http/hello-parameters.json'
+        with parameters 'my/http/http-get-request-params.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'</pre>
 
             <h3>The parameters file</h3>
-            <p><code>tests/resources/my/http/hello-parameters.json</code> — empty when the call needs
+            <p><code>tests/resources/my/http/http-get-request-params.json</code> — empty when the call needs
               no query parameters. Step parameter paths are relative to <code>tests/resources/</code>.</p>
             <pre class="faq-code">{}</pre>
 
@@ -493,7 +493,7 @@ Feature: HTTP service smoke test
 
   Scenario: Hello endpoint
     Given Send HTTP GET request to '$api/hello'
-        with parameters 'my/http/hello-parameters.json'
+        with parameters 'my/http/http-get-request-params.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'</pre>
 
@@ -528,7 +528,7 @@ parameters:
 
             <h3>Resources and aliases</h3>
             <ul class="faq-list">
-              <li>Parameter paths such as <code>my/http/hello-parameters.json</code> are relative to <code>tests/resources/</code>.</li>
+              <li>Parameter paths such as <code>my/http/http-get-request-params.json</code> are relative to <code>tests/resources/</code>.</li>
               <li>Resource files hold query parameters, headers, request bodies or expected payloads.</li>
               <li>Aliases map a short name to a unit URL: <code>api: 'http://my-rest'</code> → <code>$api/hello</code>.</li>
               <li>The same feature works against any ground whose unit carries that alias name.</li>

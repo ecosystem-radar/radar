@@ -23,9 +23,9 @@ A minimal radar project with a REST ecosystem and a plan.
 ```text
 ecosystems/example/example.json
 ecosystems/example/resources/http/hello.json
-tests/features/example/hello.rfl
-tests/plans/example/example.yaml
-tests/resources/example/http/hello-parameters.json
+tests/features/example/rest-api-answers-feature.rfl
+tests/plans/example/example-full-cover-check.yaml
+tests/resources/example/http/http-get-request-params.json
 ```
 
 The REST server exposes:
@@ -41,7 +41,7 @@ Run the Python CLI from the radar repository (one command per run):
 ```bash
 ./start-cli.sh project attach .
 ./start-cli.sh plan ls
-./start-cli.sh plan start example/example.yaml
+./start-cli.sh plan start example/example-full-cover-check.yaml
 ```
 
 After attaching, the project appears in the Radar Projects page and the

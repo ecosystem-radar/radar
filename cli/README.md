@@ -80,16 +80,16 @@ radar gitlab-init
 ```
 
 It asks for the project name, account email, Git branch and the radar folder
-inside the repository (`.` by default), then creates:
+inside the repository (`radar` by default), then creates:
 
 ```text
 radar-config.yaml
-<radar folder>/ecosystems/example/example.json
-<radar folder>/ecosystems/example/resources/http/hello.json
-<radar folder>/tests/features/example/hello.rfl
-<radar folder>/tests/plans/example/example.yaml
-<radar folder>/tests/resources/example/http/hello-parameters.json
 <radar folder>/README.md
+<radar folder>/ecosystems/<project>/<project>.json
+<radar folder>/ecosystems/<project>/resources/http/hello.json
+<radar folder>/tests/features/<project>/rest-api-answers-feature.rfl
+<radar folder>/tests/plans/<project>/<project>-full-cover-check.yaml
+<radar folder>/tests/resources/<project>/http/http-get-request-params.json
 ```
 
 Commit and push these files. The Radar Git import reads the project name,
