@@ -18,7 +18,7 @@
   <div class="editor-tree-project-node">
     <div class="editor-tree-project-row">
       <button class="editor-tree-toggle" type="button" :aria-expanded="!actionsCollapsed" @click="actionsCollapsed = !actionsCollapsed"><svg class="editor-tree-chevron" viewBox="0 0 16 16"><path d="M3.5 5.8 8 10.3l4.5-4.5" /></svg></button>
-      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { project } }" :title="project"><AppIcon name="folder" :size="13" /><span class="editor-tree-project-name">{{ project }}</span></RouterLink>
+      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { project } }" :title="project"><AppIcon name="folder" :size="13" tree /><span class="editor-tree-project-name">{{ project }}</span></RouterLink>
     </div>
     <div class="editor-tree-children" :class="{ collapsed: actionsCollapsed }"><div class="editor-tree-children-inner"><div class="editor-tree-actions">
       <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-settings', query: { project } }">Settings</RouterLink>

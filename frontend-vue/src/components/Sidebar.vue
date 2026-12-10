@@ -21,17 +21,35 @@
     <nav v-else class="nav">
       <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
     </nav>
+    <div class="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize navigation" @pointerdown="startResize" @dblclick="resetWidth"></div>
     <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
   </aside>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import ProjectTree from './ProjectTree.vue'
 const route = useRoute()
 const project = computed(() => String(route.query.project || ''))
 const draft = computed(() => String(route.query.draft || ''))
+
+const MIN_WIDTH = 200
+const getShell = () => document.querySelector('.app-shell') as HTMLElement | null
+const currentWidth = () => Number.parseFloat(getComputedStyle(getShell() || document.body).getPropertyValue('--sidebar-w')) || 236
+const scale = () => (Number.parseFloat(getComputedStyle(document.body).zoom) || 1) * (Number.parseFloat(getComputedStyle(document.querySelector('.sidebar') || document.body).zoom) || 1)
+function applyWidth(value: number) {
+  const shell = getShell(); if (!shell) return
+  shell.style.setProperty('--sidebar-w', `${Math.max(200, Math.min(460, Math.round(value)))}px`)
+}
+function resetWidth() { applyWidth(document.body.dataset.editor === 'true' ? 300 : 236); localStorage.setItem('radar.vue.sidebar.width', String(document.body.dataset.editor === 'true' ? 300 : 236)) }
+function startResize(event: PointerEvent) {
+  event.preventDefault(); const startX = event.clientX; const startWidth = currentWidth(); const factor = scale();
+  const move = (next: PointerEvent) => applyWidth(startWidth + (next.clientX - startX) / factor)
+  const finish = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', finish); localStorage.setItem('radar.vue.sidebar.width', String(Math.round(currentWidth()))) }
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', finish)
+}
+onMounted(() => { const stored = Number.parseFloat(localStorage.getItem('radar.vue.sidebar.width') ?? ''); if (Number.isFinite(stored)) applyWidth(stored) })
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
 const navigation = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },

@@ -15,6 +15,7 @@
  */
 
 .app-shell { --sidebar-w: 236px; }
+body[data-editor="true"] .app-shell { --sidebar-w: 300px; }
 
 .sidebar-resizer {
   position: absolute;

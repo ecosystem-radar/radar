@@ -42,5 +42,6 @@ const router = createRouter({ history: createWebHistory(), routes })
 router.afterEach((to) => {
   document.title = `Radar · ${String(to.meta.title || 'Control room')}`
   document.body.dataset.page = 'vue'
+  document.body.dataset.editor = ['feature-edit', 'plan-edit', 'ecosystem-edit', 'resource-edit'].includes(String(to.name)) ? 'true' : 'false'
 })
 export default router

@@ -3,13 +3,13 @@
   Licensed under the Apache License, Version 2.0
 -->
 <template>
-  <svg class="icon" :viewBox="viewBox" aria-hidden="true" :style="{ width: size + 'px', height: size + 'px' }" v-html="markup" />
+  <svg :class="['icon', { 'editor-tree-icon': tree }]" :viewBox="viewBox" aria-hidden="true" :style="{ width: size + 'px', height: size + 'px' }" v-html="markup" />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { navIcons } from './navIcons'
-const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 16 })
+const props = withDefaults(defineProps<{ name: string; size?: number; tree?: boolean }>(), { size: 16, tree: false })
 const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string }> = {
   plus: { paths: ['M12 5v14M5 12h14'] },
   minus: { paths: ['M5 12h14'] },
