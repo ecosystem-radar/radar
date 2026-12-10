@@ -4,20 +4,25 @@
 -->
 <template>
   <div class="content settings-content">
-    <div class="settings-tabs" role="tablist"><button class="settings-tab" :class="{ active: tab === 'general' }" type="button" @click="tab = 'general'">General</button><button class="settings-tab" :class="{ active: tab === 'account' }" type="button" @click="tab = 'account'">Account</button><button class="settings-tab" :class="{ active: tab === 'tokens' }" type="button" @click="tab = 'tokens'">Tokens</button></div>
+    <div class="settings-tabs" role="tablist"><button class="settings-tab" :class="{ active: tab === 'general' }" type="button" @click="tab = 'general'">General</button><button class="settings-tab" :class="{ active: tab === 'account' }" type="button" @click="tab = 'account'">Account</button><button class="settings-tab" :class="{ active: tab === 'tokens' }" type="button" @click="tab = 'tokens'">Tokens</button><button class="settings-tab" :class="{ active: tab === 'editor' }" type="button" @click="tab = 'editor'">Editor themes</button></div>
     <section v-show="tab === 'general'" class="settings-panel"><div class="eyebrow accent">GENERAL SETTINGS</div><h1>Radar workspace</h1><p class="settings-copy">Connection targets used by the control room and CLI.</p><div class="settings-grid"><div class="settings-card"><span>Core facade</span><code>http://localhost:8090</code></div><div class="settings-card"><span>Tests API</span><code>http://localhost:8094</code></div><div class="settings-card"><span>Ecosystem API</span><code>http://localhost:8093</code></div><div class="settings-card"><span>Execution orchestrator</span><code>http://localhost:8095</code></div><div class="settings-card wide"><span>Project directory</span><code>&lt;repo&gt;/projects</code></div></div><p class="settings-note">Local projects are attached with the CLI. Open <RouterLink to="/project-create">Add project</RouterLink> for the commands.</p></section>
     <section v-show="tab === 'account'" class="settings-panel"><div class="eyebrow accent">ACCOUNT SETTINGS</div><h1>Profile</h1><p class="settings-copy">Organization and user information for the active session.</p><div class="settings-grid"><div class="settings-card"><span>User</span><strong>{{ session?.userName || '—' }}</strong></div><div class="settings-card"><span>Email</span><code>{{ session?.email || '—' }}</code></div><div class="settings-card"><span>Organization</span><strong>{{ session?.organizationName || '—' }}</strong></div><div class="settings-card"><span>Organization ID</span><code>{{ session?.organizationId || '—' }}</code></div><div class="settings-card wide"><span>Default project</span><code>{{ session?.defaultProject || 'All projects' }}</code></div></div><div class="settings-account-actions"><button v-if="session?.authenticated" class="btn btn-ghost" type="button" @click="logout">Log out</button></div></section>
     <section v-show="tab === 'tokens'" class="settings-panel"><div class="eyebrow accent">TOKENS</div><h1>AI provider</h1><p class="settings-copy">Your provider type, URL, model, temperature and token are used by the AI console for chat and ecosystem generation.</p><div class="auth-field"><label>Provider type</label><select v-model="tokenForm.providerType"><option value="openai">openai</option></select></div><div class="auth-field"><label>Provider URL</label><input v-model="tokenForm.baseUrl" placeholder="https://api.deepseek.com/v1"></div><div class="auth-field"><label>Model</label><input v-model="tokenForm.model" placeholder="deepseek-chat"></div><div class="auth-field"><label>Temperature</label><input v-model.number="tokenForm.temperature" type="number" min="0" max="2" step="0.1"></div><div class="auth-field"><label>OpenAPI token</label><input v-model="tokenForm.token" :type="reveal ? 'text' : 'password'" placeholder="sk-…"></div><div v-if="tokenError" class="page-error">{{ tokenError }}</div><div class="settings-account-actions"><button class="btn btn-primary" type="button" @click="saveToken">Save token</button><button class="btn btn-ghost" type="button" @click="reveal = !reveal">{{ reveal ? 'Hide' : 'Show' }}</button><button class="btn btn-ghost" type="button" @click="deleteToken">Remove</button></div></section>
+    <section v-show="tab === 'editor'"><EditorThemesPanel /></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>settings</span><span class="footer-spacer"></span><span class="mono">profile</span></footer>
   </div>
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { api, jsonRequest } from '../api/client'
 import { loadAuth, logout as signOut } from '../api/auth'
+import EditorThemesPanel from '../components/EditorThemesPanel.vue'
 interface Session { userName?: string; email?: string; organizationName?: string; organizationId?: string; defaultProject?: string; authenticated?: boolean }
-const tab = ref<'general' | 'account' | 'tokens'>('general')
+const route = useRoute()
+const initialTab = String(route.query.tab || '')
+const tab = ref<'general' | 'account' | 'tokens' | 'editor'>(initialTab === 'editor' || initialTab === 'tokens' || initialTab === 'account' ? initialTab : 'general')
 const session = ref<Session | null>(null)
 const error = ref('')
 const tokenError = ref('')
