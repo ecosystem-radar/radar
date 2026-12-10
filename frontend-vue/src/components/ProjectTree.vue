@@ -48,12 +48,13 @@ import { addFile, ensureDir, makeNode, markResourceRoot, sortTree, type TreeNode
 import { api } from '../api/client'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, ResourceEntry } from '../api/types'
 
-const props = defineProps<{ project: string }>()
+const props = defineProps<{ project: string; draft?: string }>()
 const route = useRoute()
 const tree = ref<TreeNode>(makeNode('', props.project))
 const loading = ref(true)
 const error = ref('')
 const actionsCollapsed = ref(false)
+const activeRoot = () => props.draft || props.project
 const current = ref('')
 const menu = ref<{ x: number; y: number; node: TreeNode } | null>(null)
 
@@ -67,8 +68,8 @@ function refreshCurrent() {
 }
 
 function currentPath() {
-  if (route.name === 'feature-edit') return `tests/features/${String(route.query.feature || '').split('/').slice(1).join('/')}`
-  if (route.name === 'plan-edit') return `tests/plans/${String(route.query.plan || '').split('/').slice(1).join('/')}`
+  if (route.name === 'feature-edit') return `tests/features/${String(route.query.feature || '').slice(activeRoot().length + 1)}`
+  if (route.name === 'plan-edit') return `tests/plans/${String(route.query.plan || '').slice(activeRoot().length + 1)}`
   if (route.name === 'ecosystem-edit') return `ecosystems/${String(route.query.ecosystem || '')}/${String(route.query.ecosystem || '')}.json`
   if (route.name === 'resource-edit') {
     const scope = String(route.query.scope || 'test')
@@ -79,9 +80,9 @@ function currentPath() {
   return ''
 }
 
-function featureHref(feature: string) { return { path: '/feature-edit', query: { feature, project: props.project } } }
-function planHref(plan: string) { return { path: '/plan-edit', query: { plan, project: props.project } } }
-function ecosystemHref(name: string) { return { path: '/ecosystem-edit', query: { ecosystem: name, workspace: props.project, project: props.project } } }
+function featureHref(feature: string) { return { path: '/feature-edit', query: { feature, project: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
+function planHref(plan: string) { return { path: '/plan-edit', query: { plan, project: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
+function ecosystemHref(name: string) { return { path: '/ecosystem-edit', query: { ecosystem: name, workspace: activeRoot(), project: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
 function resourceHref(scope: 'test' | 'ecosystem', path: string, ecosystem = '') {
   return { path: '/resource-edit', query: { project: props.project, scope, path, ...(ecosystem ? { ecosystem } : {}) } }
 }
@@ -94,21 +95,21 @@ async function load() {
       api<FeatureSummary[]>('/tests-api/api/feature/catalog').catch(() => []),
       api<PlanSummary[]>('/tests-api/api/feature/plan/plans').catch(() => []),
       api<EcosystemSummary[]>('/launcher-api/api/ecosystems').catch(() => []),
-      api<ResourceEntry[]>(`/tests-api/api/resources?projectId=${encodeURIComponent(props.project)}`).catch(() => []),
+      api<ResourceEntry[]>(`/tests-api/api/resources?projectId=${encodeURIComponent(activeRoot())}`).catch(() => []),
     ])
-    const root = makeNode('', props.project)
+    const root = makeNode('', activeRoot())
     ;['ecosystems', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
-    const ownFeatures = features.filter((item) => String(item.feature || '').startsWith(`${props.project}/`))
-    const ownPlans = plans.filter((item) => (item.projectId || String(item.path || item.plan || '').split('/')[0]) === props.project)
-    const ownEcosystems = ecosystems.filter((item) => item.projectId === props.project)
-    ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.feature.slice(props.project.length + 1)}`, name: item.feature.split('/').pop() || '', href: featureHref(item.feature), icon: 'feature', title: `${props.project}/${item.feature}`, current: false }))
-    ownPlans.forEach((item) => { const plan = item.path || item.plan || ''; addFile(root, { path: `tests/plans/${plan.slice(props.project.length + 1)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: `${props.project}/${plan}`, current: false }) })
-    ownEcosystems.forEach((item) => addFile(root, { path: `ecosystems/${item.name}/${item.name}.json`, name: `${item.name}.json`, href: ecosystemHref(item.name), icon: 'ecosystem', title: `${props.project}/ecosystems/${item.name}/${item.name}.json`, current: false }))
-    resources.forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `${props.project}/tests/resources/${item.path}`, size: item.size, current: false }))
+    const ownFeatures = features.filter((item) => String(item.feature || '').startsWith(`${activeRoot()}/`))
+    const ownPlans = plans.filter((item) => (item.projectId || String(item.path || item.plan || '').split('/')[0]) === activeRoot())
+    const ownEcosystems = ecosystems.filter((item) => item.projectId === activeRoot())
+    ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.feature.slice(activeRoot().length + 1)}`, name: item.feature.split('/').pop() || '', href: featureHref(item.feature), icon: 'feature', title: item.feature, current: false }))
+    ownPlans.forEach((item) => { const plan = item.path || item.plan || ''; addFile(root, { path: `tests/plans/${plan.slice(activeRoot().length + 1)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: plan, current: false }) })
+    ownEcosystems.forEach((item) => addFile(root, { path: `ecosystems/${item.name}/${item.name}.json`, name: `${item.name}.json`, href: ecosystemHref(item.name), icon: 'ecosystem', title: `${activeRoot()}/ecosystems/${item.name}/${item.name}.json`, current: false }))
+    resources.forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `${activeRoot()}/tests/resources/${item.path}`, size: item.size, current: false }))
     ownEcosystems.forEach((item) => ensureDir(root, `ecosystems/${item.name}/resources`))
     for (const eco of ownEcosystems) {
       const entries = await api<ResourceEntry[]>(`/launcher-api/api/ecosystems/${encodeURIComponent(eco.name)}/resources`).catch(() => [])
-      entries.forEach((entry) => addFile(root, { path: `ecosystems/${eco.name}/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path, eco.name), icon: 'file', title: `${props.project}/ecosystems/${eco.name}/resources/${entry.path}`, size: entry.size, current: false }))
+      entries.forEach((entry) => addFile(root, { path: `ecosystems/${eco.name}/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path, eco.name), icon: 'file', title: `${activeRoot()}/ecosystems/${eco.name}/resources/${entry.path}`, size: entry.size, current: false }))
     }
     markResourceRoot(root, 'tests/resources', 'test')
     ownEcosystems.forEach((item) => markResourceRoot(root, `ecosystems/${item.name}/resources`, 'ecosystem', item.name))
@@ -134,7 +135,7 @@ async function createFolder(node: TreeNode) {
   const path = node.resourcePath ? `${node.resourcePath}/${trimmed}` : trimmed
   try {
     if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/${encodeURIComponent(node.resourceEcosystem || '')}/resources/folder`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) })
-    else await api('/tests-api/api/resources/folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: props.project, path }) })
+    else await api('/tests-api/api/resources/folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: activeRoot(), path }) })
     await load()
   } catch (e) { window.alert(`Could not create folder: ${e instanceof Error ? e.message : e}`) }
 }
@@ -144,7 +145,7 @@ async function removeFolder(node: TreeNode) {
   if (!window.confirm(`Remove folder “${node.resourcePath}” and all files inside it?`)) return
   try {
     if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/${encodeURIComponent(node.resourceEcosystem || '')}/resources/folder?path=${encodeURIComponent(node.resourcePath || '')}`, { method: 'DELETE' })
-    else await api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(props.project)}&path=${encodeURIComponent(node.resourcePath || '')}`, { method: 'DELETE' })
+    else await api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(activeRoot())}&path=${encodeURIComponent(node.resourcePath || '')}`, { method: 'DELETE' })
     await load()
   } catch (e) { window.alert(`Could not remove folder: ${e instanceof Error ? e.message : e}`) }
 }
@@ -152,6 +153,6 @@ async function removeFolder(node: TreeNode) {
 function closeMenu(event: MouseEvent) { if (menu.value && !(event.target as Element)?.closest?.('.editor-tree-menu')) menu.value = null }
 onMounted(() => { load(); document.addEventListener('pointerdown', closeMenu) })
 onBeforeUnmount(() => document.removeEventListener('pointerdown', closeMenu))
-watch(() => props.project, load)
+watch(() => [props.project, props.draft], load)
 watch(() => route.fullPath, refreshCurrent)
 </script>

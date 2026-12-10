@@ -17,7 +17,7 @@
 <template>
   <aside class="sidebar">
     <RouterLink class="brand" to="/projects" aria-label="Radar projects"><span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
-    <ProjectTree v-if="projectTree" :project="project" />
+    <ProjectTree v-if="projectTree" :project="project" :draft="draft" />
     <nav v-else class="nav">
       <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
     </nav>
@@ -31,6 +31,7 @@ import AppIcon from './AppIcon.vue'
 import ProjectTree from './ProjectTree.vue'
 const route = useRoute()
 const project = computed(() => String(route.query.project || ''))
+const draft = computed(() => String(route.query.draft || ''))
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
 const navigation = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },
