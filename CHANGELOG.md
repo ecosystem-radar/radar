@@ -29,10 +29,19 @@ Planned first public release; the date is still open.
   8094 alongside the untouched classic frontend on 8092. It reuses one shell,
   navigation, project tree and source editor across its routes and proxies the
   same backend APIs.
+- Added an **Appearance** settings tab with a light or dark theme for the Radar
+  control room. The choice is stored in the browser and is independent from the
+  editor syntax theme.
 - Added global editor themes. A CodeMirror 6 editor highlights RFL, JSON, YAML,
   Python and plain text through TextMate scopes, while database-backed themes
-  map scopes to colors and font styles. **Settings → Editor themes** lets you
-  create, edit, preview and activate a theme for every editor file type.
+  map scopes to colors and font styles. RFL keywords, including `import`, use
+  a purple accent and package versions are blue. JSON uses purple keys, green
+  strings and blue numbers; YAML follows the same resource-editor palette.
+  Forty languages are registered, including SQL, Python, JavaScript,
+  TypeScript, Java, Go, Rust, the XML family, HTML, CSS, GraphQL, CSV,
+  Dockerfile, JSON5/JSONC/JSON Lines, Protobuf, Avro and Thrift.
+  **Settings → Editor themes** lets you create, edit, preview and activate a
+  theme for every editor file type.
 - Features can declare `runtime: <name>@<version>` after imports. The runner
   resolves the name in the built-in/custom runtime catalog, starts the image in
   the active ground network, waits for its healthcheck, and passes

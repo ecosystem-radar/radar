@@ -20,18 +20,19 @@
     <div class="editor-theme-heading"><div><h1>Editor themes</h1><p class="settings-copy">One global theme styles every file type. Tokenizers provide TextMate scopes; themes map those scopes to colors.</p></div><button class="btn btn-primary" type="button" @click="openCreate"><AppIcon name="plus" :size="12" /><span>New theme</span></button></div>
     <div v-if="error" class="page-error">{{ error }}</div>
     <div class="editor-theme-list">
-      <article v-for="theme in themes" :key="theme.id" class="editor-theme-row" :class="{ 'is-active': theme.id === activeId }">
+      <article v-for="theme in themes" :key="theme.id" class="editor-theme-row" :class="{ 'is-active': theme.id === activeId, 'is-preview': theme.id === previewId }">
         <div class="editor-theme-mark" :style="{ background: theme.definition.base?.background, color: theme.definition.base?.foreground, borderColor: theme.definition.base?.border }">Aa</div>
         <div class="editor-theme-copy"><strong>{{ theme.name }}</strong><span>{{ theme.appearance }} · {{ theme.builtin ? 'built-in' : 'custom' }}</span></div>
         <span v-if="theme.id === activeId" class="soft-pill">active</span>
+        <button class="btn btn-ghost btn-small" type="button" @click="previewId = theme.id">Preview</button>
         <button class="btn btn-ghost btn-small" type="button" :disabled="theme.id === activeId || busy" @click="activate(theme)">Use</button>
         <button v-if="!theme.builtin" class="btn btn-ghost btn-small" type="button" @click="openEdit(theme)">Edit</button>
         <button v-if="!theme.builtin" class="btn btn-ghost btn-small danger" type="button" @click="remove(theme)">Delete</button>
       </article>
       <div v-if="!themes.length && !loading" class="vue-empty">No editor themes yet.</div>
     </div>
-    <div class="editor-language-list"><span class="eyebrow">LANGUAGES</span><div class="editor-language-chips"><span v-for="language in languages" :key="language.id" class="soft-pill">{{ language.name }} · {{ language.extensions.join(', ') }}</span></div></div>
-    <ThemePreview :theme="previewTheme" />
+    <div class="editor-language-list"><span class="eyebrow">LANGUAGES</span><div class="editor-language-chips"><button v-for="language in languages" :key="language.id" class="soft-pill editor-language-chip" :class="{ 'is-active': previewLanguageId === language.id }" type="button" @click="previewLanguageId = language.id; previewLanguage = language.tokenizerKey as TokenizerKey">{{ language.name }} · {{ language.extensions.join(', ') }}</button></div></div>
+    <ThemePreview :theme="previewTheme" :language="previewLanguage" />
   </section>
   <dialog ref="dialog" class="create-dialog editor-theme-dialog">
     <div class="create-dialog-body">
@@ -50,10 +51,14 @@ import AppIcon from './AppIcon.vue'
 import ThemePreview from './ThemePreview.vue'
 import { api, jsonRequest } from '../api/client'
 import { refreshEditorTheme, type EditorLanguage, type EditorTheme, type EditorThemeDefinition } from '../editor/theme'
+import type { TokenizerKey } from '../editor/tokenize'
 
 const themes = ref<EditorTheme[]>([])
 const languages = ref<EditorLanguage[]>([])
 const activeId = ref('')
+const previewId = ref('')
+const previewLanguage = ref<TokenizerKey>('rfl')
+const previewLanguageId = ref('rfl')
 const editing = ref<EditorTheme | null>(null)
 const dialog = ref<HTMLDialogElement | null>(null)
 const definitionText = ref('')
@@ -75,7 +80,7 @@ const form = reactive<{ name: string; appearance: 'dark' | 'light'; definition: 
 const previewTheme = computed<EditorTheme | null>(() => {
   try {
     const definition = JSON.parse(definitionText.value)
-    return dialog.value?.open ? { ...(editing.value || { id: 'preview', slug: 'preview', builtin: false }), name: form.name || 'Preview', appearance: form.appearance, schemaVersion: 1, definition: { ...definition, base: { ...form.base } } } as EditorTheme : themes.value.find((theme) => theme.id === activeId.value) || themes.value[0] || null
+    return dialog.value?.open ? { ...(editing.value || { id: 'preview', slug: 'preview', builtin: false }), name: form.name || 'Preview', appearance: form.appearance, schemaVersion: 1, definition: { ...definition, base: { ...form.base } } } as EditorTheme : themes.value.find((theme) => theme.id === previewId.value) || themes.value.find((theme) => theme.id === activeId.value) || themes.value[0] || null
   } catch { return themes.value.find((theme) => theme.id === activeId.value) || themes.value[0] || null }
 })
 async function load() {
@@ -85,6 +90,7 @@ async function load() {
     languages.value = await api<EditorLanguage[]>('/api/editor-languages')
     const active = await api<EditorTheme>('/api/editor-themes/active')
     activeId.value = active.id
+    if (!previewId.value) previewId.value = active.id
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { loading.value = false }
 }
@@ -125,7 +131,7 @@ async function save() {
 }
 async function activate(theme: EditorTheme) {
   busy.value = true; error.value = ''
-  try { await api('/api/editor-themes/active', jsonRequest({ themeId: theme.id }, 'PUT')); activeId.value = theme.id; await refreshEditorTheme() }
+  try { await api('/api/editor-themes/active', jsonRequest({ themeId: theme.id }, 'PUT')); activeId.value = theme.id; previewId.value = theme.id; await refreshEditorTheme() }
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }
@@ -144,6 +150,7 @@ onMounted(load)
 .editor-theme-list { display: grid; gap: 8px; }
 .editor-theme-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(8, 14, 24, .32); }
 .editor-theme-row.is-active { border-color: rgba(76, 158, 255, .32); background: rgba(76, 158, 255, .05); }
+.editor-theme-row.is-preview { border-color: rgba(127, 212, 154, .3); }
 .editor-theme-mark { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border: 1px solid var(--line); border-radius: 7px; font-family: var(--mono); font-size: 12px; }
 .editor-theme-copy { flex: 1; display: grid; gap: 3px; min-width: 0; }
 .editor-theme-copy strong { font-size: 12px; }
@@ -152,6 +159,9 @@ onMounted(load)
 .btn-small.danger { color: #ff9eac; }
 .editor-language-list { display: grid; gap: 8px; margin: 20px 0 0; }
 .editor-language-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.editor-language-chip { border: 1px solid var(--line); background: transparent; cursor: pointer; font-family: var(--mono); }
+.editor-language-chip:hover { color: var(--text-2); border-color: var(--line-strong); }
+.editor-language-chip.is-active { color: #dceaff; border-color: rgba(76, 158, 255, .35); background: rgba(76, 158, 255, .12); }
 .editor-theme-dialog { width: min(720px, calc(100vw - 32px)); }
 .editor-theme-base-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .editor-theme-color { display: grid; grid-template-columns: 1fr 34px; gap: 5px 8px; color: var(--muted); font-size: 9px; }

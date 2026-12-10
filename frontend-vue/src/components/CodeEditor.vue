@@ -46,10 +46,10 @@ function highlighter() {
 }
 
 const editorTheme = EditorView.theme({
-  '&': { backgroundColor: 'var(--editor-background)', color: 'var(--editor-foreground)', fontSize: '14px' },
+  '&': { backgroundColor: 'var(--editor-background)', color: 'var(--editor-foreground)', fontSize: '12px' },
   '.cm-content': { fontFamily: 'var(--mono)', caretColor: 'var(--editor-caret)', padding: '16px 18px' },
   '.cm-line': { padding: '0' },
-  '.cm-gutters': { backgroundColor: 'var(--editor-gutter-background)', color: 'var(--editor-gutter-foreground)', border: '0', fontFamily: 'var(--mono)', fontSize: '10px' },
+  '.cm-gutters': { backgroundColor: 'var(--editor-gutter-background)', color: 'var(--editor-gutter-foreground)', border: '0', fontFamily: 'var(--mono)', fontSize: '9px' },
   '.cm-activeLine': { backgroundColor: 'var(--editor-line-highlight)' },
   '.cm-activeLineGutter': { backgroundColor: 'var(--editor-line-highlight)', color: 'var(--editor-foreground)' },
   '.cm-selectionBackground, ::selection': { backgroundColor: 'var(--editor-selection) !important' },

@@ -25,6 +25,7 @@
 @import './resource-edit.css';
 @import './chat-console.css';
 @import './control-panel.css';
+@import './ui-theme.css';
 
 /* Vue app additions kept small; page-specific visual language comes from the
    existing design tokens and shared panel styles. */
