@@ -183,8 +183,15 @@ Planned first public release; the date is still open.
 
 ### Changed
 - The project page and the feature, plan and ecosystem editors use a project
-  explorer in the left sidebar: the project root, then Plans, Features and Ecosystems with the open
-  file highlighted. Other editors keep the shared navigation.
+  explorer that mirrors the real folder tree: `ecosystems`, `tests/features`,
+  `tests/plans` and `tests/resources`, with every folder foldable without a
+  reload or saved state. The project chevron folds only Settings and CI/CD.
+  Features, plans and ecosystems open their normal editors; other project files
+  open a resource page with the file name, size and an editable text body.
+  Resource folders open a context menu for creating a subfolder or deleting the
+  folder with its contents; protected folders have no delete action. The
+  embedded resource panel was removed, and the navigation panel is wider and
+  resizable.
 - Project feature, plan and ecosystem rows shorten long paths from the beginning
   (`.../tail`) and reserve space for the plan run/Running control.
 - Git import rewrites `localhost`, `127.0.0.1` and `[::1]` repository URLs to

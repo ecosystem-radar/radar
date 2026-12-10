@@ -14,6 +14,46 @@
  * limitations under the License.
  */
 
+.app-shell { --sidebar-w: 300px; }
+
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  z-index: 30;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 4px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(125, 145, 175, .12);
+  transition: background .15s ease;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+body.is-resizing .sidebar-resizer::after {
+  background: rgba(76, 158, 255, .55);
+}
+
+body.is-resizing,
+body.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+@media (max-width: 760px) {
+  .sidebar-resizer { display: none; }
+}
+
 .editor-project-tree {
   display: flex;
   flex-direction: column;
@@ -77,6 +117,94 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.editor-tree-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 24px;
+  margin: 1px 0;
+  padding: 2px 6px 2px calc(4px + (var(--depth, 0) * 12px));
+  border-radius: 5px;
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+.editor-tree-folder-row:hover {
+  color: var(--text);
+  background: rgba(76, 158, 255, .05);
+}
+
+.editor-tree-folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tree-folder-row .editor-tree-icon {
+  color: #77a9dd;
+}
+
+.editor-tree-folder-row .editor-tree-count {
+  margin-left: auto;
+}
+
+.editor-tree-menu {
+  position: fixed;
+  z-index: 120;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid #29405c;
+  border-radius: 7px;
+  background: #101b2b;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+}
+
+.editor-tree-menu-head {
+  padding: 5px 8px 6px;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tree-menu button {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-2);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor-tree-menu button:hover {
+  color: #eaf4ff;
+  background: rgba(76, 158, 255, .1);
+}
+
+.editor-tree-menu button.is-danger {
+  color: #ff9eac;
+}
+
+.editor-tree-menu-note {
+  padding: 6px 8px;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 8px;
 }
 
 .editor-tree-actions {
@@ -170,6 +298,7 @@
 }
 
 .editor-tree-node.is-collapsed > .editor-tree-project-row .editor-tree-chevron,
+.editor-tree-node.is-collapsed > .editor-tree-folder-row .editor-tree-chevron,
 .editor-tree-node.is-collapsed > .editor-tree-section .editor-tree-chevron {
   transform: rotate(-90deg);
 }
@@ -197,15 +326,22 @@
 }
 
 .editor-tree-file {
-  padding-left: 23px !important;
+  padding-left: calc(28px + (var(--depth, 0) * 12px)) !important;
   position: relative;
 }
 
 .editor-tree-file-name {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.editor-tree-file-meta {
+  flex: none;
+  color: #465a73;
+  font-size: 7.5px;
 }
 
 .editor-project-tree .editor-tree-file.is-current {

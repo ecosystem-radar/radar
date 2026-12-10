@@ -116,6 +116,17 @@ public class EcosystemController {
         return Map.of("ecosystem", ecosystem, "path", path);
     }
 
+    @PostMapping("/{ecosystem}/resources/folder")
+    public void createResourceFolder(@PathVariable String ecosystem,
+                                     @RequestBody SaveEcosystemResourceRequest request) {
+        ecosystemService.createResourceFolder(ecosystem, request.getPath());
+    }
+
+    @DeleteMapping("/{ecosystem}/resources/folder")
+    public void deleteResourceFolder(@PathVariable String ecosystem, @RequestParam String path) {
+        ecosystemService.deleteResourceFolder(ecosystem, path);
+    }
+
     @PostMapping("/source")
     public EcosystemSourceDto create(@RequestBody SaveEcosystemSourceRequest request) {
         String content = ecosystemService.create(request.getName(), request.getContent(), request.getProjectId());

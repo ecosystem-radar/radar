@@ -68,11 +68,6 @@
   };
   const refreshEditor = () => { if (editor) editor.refresh(); };
 
-  function mountResources() {
-    window.RadarResourcePanel?.mountEcosystem(
-      document.getElementById('resourcePanel'), ecosystem, !draftId);
-  }
-
   function ecosystemHint(cm) {
     const hint = window.RadarEcosystemHints?.hint(cm);
     return hint && hint.list.length ? hint : { list: [] };
@@ -192,7 +187,6 @@
       saveBtn.title = draftId ? '' : 'Open a draft first to save changes';
       if (saveBtn.parentElement?.classList.contains('editor-save-wrap')) saveBtn.parentElement.title = saveBtn.title;
       clearError();
-      mountResources();
     } catch (error) {
       showError(`Could not load ecosystem: ${error.message}`);
       setStatus('load failed');

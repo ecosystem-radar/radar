@@ -159,6 +159,41 @@ public class EcosystemRepository {
         }
     }
 
+    public void createResourceFolder(String ecosystem, String path) {
+        Path directory = resourcesDirectory(ecosystem);
+        Path target = directory.resolve(path == null ? "" : path).normalize();
+        if (!target.startsWith(directory) || target.equals(directory)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + path);
+        }
+        if (Files.exists(target)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "folder already exists: " + path);
+        }
+        try {
+            Files.createDirectories(target);
+        } catch (IOException error) {
+            throw new RuntimeException("cannot create resource folder " + path + ": " + error.getMessage(), error);
+        }
+    }
+
+    public void deleteResourceFolder(String ecosystem, String path) {
+        Path directory = resourcesDirectory(ecosystem);
+        Path target = directory.resolve(path == null ? "" : path).normalize();
+        if (!target.startsWith(directory) || target.equals(directory) || !Files.isDirectory(target)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "folder not found: " + path);
+        }
+        try (Stream<Path> paths = Files.walk(target)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(file -> {
+                try {
+                    Files.deleteIfExists(file);
+                } catch (IOException error) {
+                    throw new RuntimeException("cannot delete resource folder " + path + ": " + error.getMessage(), error);
+                }
+            });
+        } catch (IOException error) {
+            throw new RuntimeException("cannot delete resource folder " + path + ": " + error.getMessage(), error);
+        }
+    }
+
     public String saveResource(String ecosystem, String path, String content) {
         Path directory = sourceFile(ecosystem).getParent().resolve("resources").normalize();
         if (path == null || path.isBlank()) {

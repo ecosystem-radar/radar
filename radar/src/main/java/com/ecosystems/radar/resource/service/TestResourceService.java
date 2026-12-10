@@ -96,6 +96,43 @@ public class TestResourceService {
         return result;
     }
 
+    public void createFolder(String projectId, String relative) {
+        Path root = resourcesRoot(projectId);
+        Path directory = resolve(root, relative);
+        if (Files.exists(directory)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "folder already exists: " + relative);
+        }
+        try {
+            Files.createDirectories(directory);
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "cannot create folder: " + error.getMessage());
+        }
+    }
+
+    public void deleteFolder(String projectId, String relative) {
+        Path root = resourcesRoot(projectId);
+        Path directory = resolve(root, relative);
+        if (!Files.isDirectory(directory)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "folder not found: " + relative);
+        }
+        try (Stream<Path> paths = Files.walk(directory)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException error) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                            "cannot delete folder: " + error.getMessage());
+                }
+            });
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "cannot delete folder: " + error.getMessage());
+        }
+    }
+
     public ResourceFile save(String projectId, String relative, String content) {
         Path root = resourcesRoot(projectId);
         Path file = resolve(root, relative);

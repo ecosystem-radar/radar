@@ -356,17 +356,11 @@
       saveBtn.title = draftId ? '' : 'Open a draft first to save changes';
       if (saveBtn.parentElement?.classList.contains('editor-save-wrap')) saveBtn.parentElement.title = saveBtn.title;
       clearError();
-      mountResources(data.projectId);
       loadHints();
     } catch (error) {
       showError(`Could not load feature: ${error.message}`);
       setStatus('load failed');
     }
-  }
-
-  function mountResources(projectId) {
-    window.RadarResourcePanel?.mountTests(
-      document.getElementById('resourcePanel'), projectId || 'radar-project', !draftId);
   }
 
   async function loadHints() {

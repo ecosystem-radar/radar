@@ -68,4 +68,12 @@ public class EcosystemService {
     public String saveResource(String ecosystem, String path, String content) {
         return repository.saveResource(ecosystem, path, content);
     }
+
+    public void createResourceFolder(String ecosystem, String path) {
+        repository.createResourceFolder(ecosystem, path);
+    }
+
+    public void deleteResourceFolder(String ecosystem, String path) {
+        repository.deleteResourceFolder(ecosystem, path);
+    }
 }

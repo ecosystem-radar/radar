@@ -69,15 +69,16 @@ settings.html           General, Account and Tokens tabs
 ```
 
 Shared JS: `control.js` (ground/test), `scan-steps.js`, `project-settings.js`,
-`chat-console.js`, `resource-panel.js`, `project.js`, `control-panel.js`,
+`chat-console.js`, `project.js`, `control-panel.js`,
 `faq.js` (documentation tree/router).
 
-`resource-panel.js` (+) `resource-panel.css` render the resources panel at the
-bottom of `feature-edit.html` and `ecosystem-edit.html`: a tree of the scoped
-resources (tests/resources for features, the ecosystem `resources/` folder for
-ecosystems) with a text editor and Save. Plans do not show resources. Images, audio,
-other binaries and files over 1 MB are listed as locked and show
-"File is too large to open in the browser" instead of the content.
+The shared project tree (`editor-tree.js` + `editor-tree.css`) renders the real
+folder tree in the project page and in feature/plan/ecosystem/resource editors.
+Feature, plan and ecosystem files open their normal editors; other files open
+`resource-edit.html` with the file name, size and an editable text body. Clicking a
+resource folder opens a context menu for creating or deleting folders; protected
+structural folders have no delete action. Images, audio, other binaries and
+files over 1 MB are read-only.
 
 ## API routing
 

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar · Resource</title>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
+  <link rel="stylesheet" href="/editor-tree.css?v=20261210-tree">
+  <link rel="stylesheet" href="/resource-edit.css?v=20261210-resource">
+</head>
+<body data-page="resource-edit">
+<svg class="icon-sprite" aria-hidden="true">
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/projects.html" aria-label="Radar projects">
+      <span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span>
+      <span class="brand-copy"><strong>Radar</strong><small>control room</small></span>
+    </a>
+    <nav class="project-tree editor-project-tree" id="editorProjectTree" aria-label="Project files"></nav>
+    <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>Workspace</span><span class="crumb-sep">/</span><a href="/projects.html">Projects</a><span class="crumb-sep">/</span><a id="projectCrumb" href="/projects.html">Project</a><span class="crumb-sep">/</span><span>Resources</span><span class="crumb-sep">/</span><strong>Edit</strong></div>
+      <div class="topbar-actions">
+        <a class="btn btn-ghost editor-back" id="resourceBack" href="/projects.html" title="Back to project" aria-label="Back to project"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Back</span></a>
+      </div>
+    </header>
+
+    <div class="content resource-editor-page">
+      <section class="resource-head">
+        <h1 id="resourceName">Loading resource…</h1>
+        <p id="resourcePath">—</p>
+      </section>
+
+      <section class="panel resource-file-panel">
+        <div class="resource-file-toolbar">
+          <div class="resource-file-toolbar-left">
+            <span class="resource-file-kind" id="resourceKind">FILE</span>
+            <span class="resource-file-status" id="resourceStatus">loading…</span>
+          </div>
+          <div class="resource-file-toolbar-right">
+            <span class="resource-meta" id="resourceMeta"></span>
+            <button class="btn btn-primary" id="resourceSave" type="button" disabled><svg class="icon"><use href="#i-save"/></svg><span>Save</span></button>
+          </div>
+        </div>
+        <div class="resource-file-body">
+          <textarea class="resource-file-text" id="resourceText" spellcheck="false" aria-label="Resource content" disabled></textarea>
+        </div>
+        <div class="resource-file-note" id="resourceNote">Loading file…</div>
+      </section>
+
+      <div class="editor-error" id="resourceError" hidden></div>
+      <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project resource</span><span class="footer-spacer"></span><span class="mono">resource editor</span></footer>
+    </div>
+  </main>
+</div>
+
+<script src="/editor-tree.js?v=20261210-tree" defer></script>
+<script src="/resource-edit.js?v=20261210-resource" defer></script>
+<script src="/auth.js?v=20261130-defaultproject2" defer></script>
+</body>
+</html>

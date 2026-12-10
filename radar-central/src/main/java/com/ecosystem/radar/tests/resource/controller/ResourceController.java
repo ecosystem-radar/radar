@@ -18,12 +18,15 @@ package com.ecosystem.radar.tests.resource.controller;
 
 import com.ecosystem.radar.tests.resource.dto.ResourceEntryDto;
 import com.ecosystem.radar.tests.resource.dto.ResourceFileDto;
+import com.ecosystem.radar.tests.resource.dto.ResourceFolderRequest;
 import com.ecosystem.radar.tests.resource.mapper.ResourceMapper;
 import com.ecosystems.radar.resource.model.SaveResourceContentRequest;
 import com.ecosystems.radar.resource.service.TestResourceService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -47,6 +50,17 @@ public class ResourceController {
     public ResourceFileDto file(@RequestParam(required = false) String projectId,
                                 @RequestParam String path) {
         return mapper.fromModelToDto(service.read(projectId, path));
+    }
+
+    @PostMapping("/folder")
+    public void createFolder(@RequestBody ResourceFolderRequest request) {
+        service.createFolder(request.getProjectId(), request.getPath());
+    }
+
+    @DeleteMapping("/folder")
+    public void deleteFolder(@RequestParam(required = false) String projectId,
+                             @RequestParam String path) {
+        service.deleteFolder(projectId, path);
     }
 
     @PutMapping("/file")
