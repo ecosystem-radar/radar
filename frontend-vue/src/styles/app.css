@@ -76,3 +76,4 @@ body[data-page="faq"] .main { margin-left: var(--sidebar-w); }
 body[data-page="faq"] .sidebar { display: flex; }
 .faq-doc .faq-page { display: block; }
 .faq-doc { max-width: 980px; }
+.add-project-dialog { width: min(440px, calc(100vw - 32px)); }

@@ -40,11 +40,11 @@
   <dialog ref="addDialog" class="create-dialog add-project-dialog">
     <form class="create-dialog-body" @submit.prevent="addProject">
       <div class="create-dialog-head"><div><div class="eyebrow accent">PROJECT / ADD</div><h2>Add project</h2></div><button class="icon-button" type="button" @click="addDialog?.close()"><AppIcon name="x" /></button></div>
-      <div class="create-field"><label>Integration type<select v-model="type"><option value="git">GitLab repository</option><option value="local">Local folder</option></select></label></div>
+      <div class="create-field"><label>Integration type</label><select v-model="type"><option value="git">GitLab repository</option><option value="local">Local folder</option></select></div>
       <template v-if="type === 'git'">
-        <div class="create-field"><label>Repository URL<input v-model="url" placeholder="http://host.docker.internal:8929/lab/project.git"></label></div>
-        <div class="create-field"><label>Access token<input v-model="token" type="password" placeholder="GitLab personal access token"></label></div>
-        <div class="create-field"><label>Branch<input v-model="branch" placeholder="main"></label></div>
+        <div class="create-field"><label>Repository URL</label><input v-model="url" placeholder="http://host.docker.internal:8929/lab/project.git"></div>
+        <div class="create-field"><label>Access token</label><input v-model="token" type="password" placeholder="GitLab personal access token"></div>
+        <div class="create-field"><label>Branch</label><input v-model="branch" placeholder="main"></div>
         <p class="add-local-copy">Project name and radar path are read from <code>radar-config.yaml</code>. <code>localhost</code> is mapped to <code>host.docker.internal</code> automatically.</p>
       </template>
       <div v-else class="add-local-copy"><p>Local projects are attached from a folder already shared with Docker. Mount it from the radar repository, then reload:</p><code class="add-local-command">./start-cli.sh project attach /path/to/project</code></div>
