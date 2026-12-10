@@ -1,26 +1,27 @@
 <!--
   Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
+  Licensed under the Apache License, Version 2.0
 -->
-
 <template>
   <div class="content">
-    <section class="project-heading"><div><h1>Runners</h1><p>{{ projectName }} · external runners for this project</p></div><button class="btn btn-primary" type="button" @click="addDialog?.showModal()"><AppIcon name="plus" :size="12" /><span>Add runner</span></button></section>
+    <section class="project-heading"><div><h1>Runners</h1><p>{{ projectName }} · external runners for this project</p></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
-    <section class="panel project-section"><div class="project-section-head"><div><div class="eyebrow">RUNNERS</div><h2>Available runners</h2></div></div><div v-if="!runners.length" class="vue-empty">No runners yet. Use Add runner to attach one.</div><div v-for="runner in runners" :key="runner.id" class="cicd-runner"><div class="cicd-runner-main"><div class="cicd-runner-name"><AppIcon name="engine" :size="22" /><div class="cicd-runner-title"><strong>{{ runner.name }}</strong><div class="cicd-runner-id"><span>id</span><code>{{ runner.id }}</code></div><div class="cicd-runner-badges"><span class="cicd-type">{{ runner.type }}</span><span class="cicd-status" :class="{ 'is-on': runner.status === 'ATTACHED' }">{{ runner.status }}</span></div></div></div><div class="cicd-runner-meta">{{ runner.lastSeenAt ? `last seen ${new Date(runner.lastSeenAt).toLocaleString()}` : 'not seen yet' }}</div></div><button class="cicd-remove" type="button" title="Remove runner" @click="remove(runner)"><AppIcon name="x" :size="11" /></button></div></section>
+    <section class="panel project-section">
+      <div class="project-section-head"><div><div class="eyebrow">RUNNERS</div><h2>Available runners</h2></div><button class="btn btn-primary" type="button" @click="addDialog?.showModal()"><AppIcon name="plus" :size="12" /><span>Add runner</span></button></div>
+      <div v-if="!runners.length" class="vue-empty">No runners yet. Use Add runner to attach one.</div>
+      <div v-else class="cicd-runners">
+        <article v-for="runner in runners" :key="runner.id" class="cicd-runner">
+          <div class="cicd-runner-main">
+            <div class="cicd-runner-name"><span class="cicd-engine"><AppIcon name="engine" :size="22" /></span><div class="cicd-runner-title"><strong>{{ runner.name }}</strong><div class="cicd-runner-id"><span>id</span><code>{{ runner.id }}</code><button class="cicd-copy" type="button" @click="copy(runner.id)">copy</button></div><div class="cicd-runner-badges"><span class="cicd-type" :class="`cicd-type-${runner.type}`">{{ typeLabel(runner.type) }}</span><span class="cicd-status" :class="{ 'is-on': runner.status === 'ATTACHED' }">{{ statusLabel(runner.status) }}</span></div></div></div>
+            <div class="cicd-console"><div class="cicd-console-bar"><span>TERMINAL</span><button class="cicd-copy" type="button" @click="copy(command(runner))">copy</button></div><pre><span class="cicd-console-prompt">&gt; </span>{{ command(runner) }}</pre></div>
+            <div class="cicd-runner-meta">{{ runner.lastSeenAt ? `last seen ${new Date(runner.lastSeenAt).toLocaleString()}` : 'not seen yet' }}</div>
+          </div>
+          <button class="cicd-remove" type="button" title="Remove runner" @click="remove(runner)"><AppIcon name="x" :size="11" /></button>
+        </article>
+      </div>
+    </section>
   </div>
-  <dialog ref="addDialog" class="create-dialog add-project-dialog"><div class="create-dialog-body"><div class="create-dialog-head"><div><div class="eyebrow">RUNNER</div><h2>Add runner</h2></div><button class="icon-button" type="button" @click="addDialog?.close()"><AppIcon name="x" /></button></div><div class="vue-form" style="padding:0"><label>Name<input v-model="runnerName"></label><label>Type<select v-model="runnerType"><option value="docker-mac">Docker · macOS</option><option value="docker-windows">Docker · Windows</option><option value="kubernetes">Kubernetes</option></select></label></div><div v-if="addError" class="page-error">{{ addError }}</div><div class="vue-dialog-actions"><button class="btn btn-ghost" type="button" @click="addDialog?.close()">Cancel</button><button class="btn btn-primary" type="button" :disabled="busy" @click="addRunner">Add runner</button></div></div></dialog>
+  <dialog ref="addDialog" class="create-dialog add-project-dialog"><div class="create-dialog-body"><div class="create-dialog-head"><div><div class="eyebrow">RUNNER</div><h2>Add runner</h2></div><button class="icon-button" type="button" @click="addDialog?.close()"><AppIcon name="x" /></button></div><div class="vue-form" style="padding:0"><label>Runner name<input v-model="runnerName"></label><label>Type<select v-model="runnerType"><option value="docker-mac">Docker · macOS</option><option value="docker-windows">Docker · Windows</option><option value="kubernetes">Kubernetes</option></select></label></div><div v-if="addError" class="page-error">{{ addError }}</div><div class="vue-dialog-actions"><button class="btn btn-ghost" type="button" @click="addDialog?.close()">Cancel</button><button class="btn btn-primary" type="button" :disabled="busy" @click="addRunner">Add runner</button></div></div></dialog>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
@@ -39,6 +40,10 @@ const busy = ref(false)
 const runnerName = ref('')
 const runnerType = ref('docker-mac')
 const addDialog = ref<HTMLDialogElement | null>(null)
+function typeLabel(type: string) { return ({ 'docker-mac': 'Docker · macOS', 'docker-windows': 'Docker · Windows', kubernetes: 'Kubernetes' } as Record<string, string>)[type] || type }
+function statusLabel(status: string) { return status === 'PENDING' ? 'WAITING FOR RUNNER' : status }
+function command(runner: Runner) { return `start-runner.sh --runner-id="${runner.id}" --central-url="http://localhost:8090" --runner-name="${runner.name}" --runner-type="${runner.type}"` }
+async function copy(text: string) { try { await navigator.clipboard.writeText(text) } catch { /* ignore */ } }
 async function load() {
   try { const projects = await api<Project[]>('/api/projects'); project.value = projects.find((item) => item.name === projectName.value) || null; if (!project.value) throw new Error('Project not found'); runners.value = await api<Runner[]>(`/api/projects/${project.value.id}/runners`) }
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
