@@ -74,3 +74,5 @@
 .editor-save { height: 32px; font-size: 10px; }
 body[data-page="faq"] .main { margin-left: var(--sidebar-w); }
 body[data-page="faq"] .sidebar { display: flex; }
+.faq-doc .faq-page { display: block; }
+.faq-doc { max-width: 980px; }

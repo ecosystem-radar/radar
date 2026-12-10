@@ -1,0 +1,752 @@
+<article class="faq-page" id="overview" data-title="Concept">
+            <div class="faq-page-kicker">Concept</div>
+            <h2>Define a stack, launch it, test it</h2>
+            <p>radar has three moving parts. You <strong>define</strong> an ecosystem as JSON, you
+              <strong>launch</strong> it as an isolated ground, and you <strong>test</strong> it with
+              features and plans written in plain English. The same definition can be launched again
+              and again, by anyone, with the same result.</p>
+
+            <figure class="faq-figure">
+              <img src="/faq-images/define-launch-test.svg" alt="An ecosystem definition flows into a ground of isolated containers, then a feature and plan run checks against it">
+              <figcaption>Define an ecosystem, start its ground, run a plan against it.</figcaption>
+            </figure>
+
+            <h3 id="concept-ecosystem">Ecosystem — the project definition</h3>
+            <p>An ecosystem is a small JSON file plus a resources folder. It lists the microservices a
+              test needs — a REST API, a database, Kafka, a browser — and how they are wired. Because
+              it is only a definition, you can keep several ecosystems in one project, review changes
+              in git, and reuse the same stack for many features.</p>
+
+            <figure class="faq-figure">
+              <img src="/faq-images/ecosystem-services.svg" alt="One ecosystem JSON file launches four services inside a single ground">
+              <figcaption>One definition can describe several services; they are launched together.</figcaption>
+            </figure>
+
+            <pre class="faq-code">{
+  "name": "my-stack",
+  "http-rest-servers": [
+    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["http/hello.json"]}
+  ],
+  "databases": [
+    {"name": "db", "type": "postgresql-database", "version": "17",
+     "database": "my_db", "username": "radar", "password": "radar"}
+  ]
+}</pre>
+            <p>Every unit declares its <code>version</code>; each version is a separate unit
+              implementation, resolved by type and version.</p>
+            <p>See <a href="#ecosystem">1. Ecosystem anatomy</a> and
+              <a href="#units">5. Units &amp; resources</a> for the file details.</p>
+
+            <h3 id="concept-ground">Ground — an isolated space to break things</h3>
+            <p>Starting an ecosystem renders <code>docker/ground/&lt;name&gt;</code> and launches its
+              containers. The ground is its own Docker network: <strong>isolated from your machine,
+              from other grounds and from the project files</strong>. You can stop it, reset it or let
+              a test break it — nothing outside the ground is affected, and the next start is clean
+              again.</p>
+
+            <figure class="faq-figure">
+              <img src="/faq-images/ground-isolation.svg" alt="A ground is a dashed isolated Docker network inside the host; tests run inside it and the project files stay untouched">
+              <figcaption>A ground is disposable by design: tests run inside it, not against your machine.</figcaption>
+            </figure>
+
+            <h3 id="concept-feature-plan">Feature and plan — tests in plain English</h3>
+            <p>A <strong>feature</strong> says what to check in the
+              <a href="#feature-language">Radar feature language</a>: real requests and explicit
+              assertions, no hidden test code. A <strong>plan</strong> says which features to run, in
+              which order, and which ecosystem each one needs. Both are deterministic — same
+              definition, same stack, same checks.</p>
+
+            <pre class="faq-code">import radar.core.http.get@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Scenario: Hello endpoint
+  Given Send HTTP GET request to '$api/hello'
+      with parameters 'my/http/http-get-request-params.json'
+  Then HTTP response status equals '200'
+  Then Response body has field 'message' equal to 'hello world'</pre>
+
+            <h3 id="concept-first-project">Your first project</h3>
+            <p>Scaffold an example project, attach it, and run the plan that ships with it:</p>
+            <pre class="faq-code">radar gitlab-init
+radar project attach .
+radar ecosystem start example
+radar feature run example/rest-api-answers-feature.rfl
+radar plan start example/example-full-cover-check.yaml</pre>
+            <p>Then walk through the files in <a href="#ecosystem">1. Ecosystem anatomy</a>.</p>
+          </article>
+<article class="faq-page" id="ecosystem" data-title="Ecosystem anatomy">
+            <div class="faq-page-kicker">Step by step · 1</div>
+            <h2>Ecosystem anatomy</h2>
+            <p>An ecosystem is a folder with one JSON file and a <code>resources/</code> folder. The JSON
+              declares units; the resources hold the data those units serve. The folder name and the
+              <code>name</code> field should match — radar reads the folder name.</p>
+
+            <pre class="faq-tree-view">projects/radar-project/ecosystems/my-http/
+├── my-http.json
+└── resources/
+    └── http/
+        └── hello.json</pre>
+
+            <h3>The ecosystem file</h3>
+            <pre class="faq-code">{
+  "name": "my-http",
+  "http-rest-servers": [
+    {
+      "name": "my-rest",
+      "type": "http-rest-server",
+      "version": "1.0.0",
+      "calls": ["http/hello.json"]
+    }
+  ]
+}</pre>
+            <table class="faq-table">
+              <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><code>name</code></td><td>Ecosystem name. Also the ground folder name under <code>docker/ground/</code>.</td></tr>
+                <tr><td><code>http-rest-servers</code></td><td>A section with units of one kind. Each array is a tag; any number of sections can coexist.</td></tr>
+                <tr><td><code>name</code> (unit)</td><td>Service name inside the ground network. Features reach it as <code>http://my-rest</code>.</td></tr>
+                <tr><td><code>type</code></td><td>Which unit template to use — here <code>http-rest-server</code>.</td></tr>
+                <tr><td><code>version</code></td><td>Unit version — required; resolves which unit implementation is used (for example <code>1.0.0</code>).</td></tr>
+                <tr><td><code>calls</code></td><td>Files under <code>resources/</code> that describe the endpoints this server answers.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>What <code>createGround</code> writes</h3>
+            <p>Starting an ecosystem first renders it into a compose project. The source JSON stays
+              untouched; the generated ground is disposable.</p>
+            <pre class="faq-tree-view">docker/ground/my-http/
+├── docker-compose.yml
+└── http-rest-servers/
+    └── my-rest/
+        ├── unit/            copied unit template
+        └── calls/           hello.json</pre>
+
+            <h3>Start it</h3>
+            <pre class="faq-code">radar ecosystem start my-http
+radar ecosystem status my-http</pre>
+            <p>Until it is started, <code>radar ecosystem ls</code> shows the ground state as
+              <code>-</code> (definition only) or <code>STOPPED</code>.</p>
+
+            <div class="faq-callout">
+              <strong>Naming rule.</strong> The folder, the JSON <code>name</code> and the ground name
+              are the same string. Use <code>[A-Za-z0-9][A-Za-z0-9_-]*</code>.
+            </div>
+          </article>
+<article class="faq-page" id="rest" data-title="Add a REST server">
+            <div class="faq-page-kicker">Step by step · 2</div>
+            <h2>Add a REST server</h2>
+            <p>This is the smallest useful ecosystem: one REST server that answers
+              <code>GET /hello</code>. It needs exactly two files.</p>
+
+            <h3>1. Define the ecosystem</h3>
+            <p><code>projects/radar-project/ecosystems/my-http/my-http.json</code></p>
+            <pre class="faq-code">{
+  "name": "my-http",
+  "http-rest-servers": [
+    {
+      "name": "my-rest",
+      "type": "http-rest-server",
+      "version": "1.0.0",
+      "calls": ["http/hello.json"]
+    }
+  ]
+}</pre>
+
+            <h3>2. Describe the endpoint</h3>
+            <p><code>projects/radar-project/ecosystems/my-http/resources/http/hello.json</code></p>
+            <pre class="faq-code">{
+  "request": {
+    "method": "GET",
+    "path": "/hello"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "message": "hello world"
+    }
+  }
+}</pre>
+            <p>The unit matches an incoming request by method and path, then answers with the
+              declared status, body and headers.</p>
+            <table class="faq-table">
+              <thead><tr><th>Part</th><th>What you can declare</th></tr></thead>
+              <tbody>
+                <tr><td><code>request</code></td><td><code>method</code>, <code>path</code>, optional <code>query</code> and <code>headers</code>.</td></tr>
+                <tr><td><code>response</code></td><td><code>status</code>, optional <code>body</code> and <code>headers</code>.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>3. Start and check it</h3>
+            <pre class="faq-code">radar ecosystem start my-http
+radar ecosystem status my-http</pre>
+            <p>The status table lists the unit as <code>my-rest</code>. Other units and features reach
+              it on the ground network at <code>http://my-rest</code>; nothing is published on the host
+              by default.</p>
+
+            <h3>Add a second endpoint</h3>
+            <p>Create another file under <code>resources/http/</code> and list it in
+              <code>calls</code>:</p>
+            <pre class="faq-code">"calls": ["http/hello.json", "http/bye.json"]</pre>
+            <pre class="faq-code">{
+  "request": {"method": "GET", "path": "/bye"},
+  "response": {"status": 200, "body": {"message": "bye"}}
+}</pre>
+          </article>
+<article class="faq-page" id="feature-tutorial" data-title="Run a feature">
+            <div class="faq-page-kicker">Step by step · 3</div>
+            <h2>Run a feature</h2>
+            <p>A feature checks that the running ground actually behaves as declared. Features live
+              under the project's <code>tests/</code> folder.</p>
+
+            <pre class="faq-tree-view">projects/radar-project/tests/
+├── features/
+│   └── my/
+│       └── hello.rfl
+└── resources/
+    └── my/
+        └── http/
+            └── http-get-request-params.json</pre>
+
+            <h3>The feature</h3>
+            <p><code>tests/features/my/hello.rfl</code></p>
+            <pre class="faq-code">import radar.core.http.get@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Feature: My first REST service
+  Aliases:
+    rest: 'http://my-rest'
+
+  Scenario: Hello endpoint
+    Given Send HTTP GET request to '$rest/hello'
+        with parameters 'my/http/http-get-request-params.json'
+    Then HTTP response status equals '200'
+    Then Response body has field 'message' equal to 'hello world'</pre>
+
+            <h3>The parameters file</h3>
+            <p><code>tests/resources/my/http/http-get-request-params.json</code> — empty when the call needs
+              no query parameters. Step parameter paths are relative to <code>tests/resources/</code>.</p>
+            <pre class="faq-code">{}</pre>
+
+            <table class="faq-table">
+              <thead><tr><th>Line</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>Aliases</code></td><td>Maps <code>$rest</code> to the unit's URL inside the ground.</td></tr>
+                <tr><td><code>Given Send HTTP GET …</code></td><td>Calls the endpoint with the query/headers from the parameters file.</td></tr>
+                <tr><td><code>Then HTTP response status …</code></td><td>Asserts the status code.</td></tr>
+                <tr><td><code>Then Response body has field …</code></td><td>Asserts a JSON field value.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Run it</h3>
+            <pre class="faq-code">radar feature ls
+radar feature run my/hello.rfl</pre>
+            <p>Feature paths are relative to <code>tests/features/</code>; use the path shown by
+              <code>feature ls</code>. The command prints the overall status and each scenario with its
+              duration.</p>
+            <p>The ground must be running: start it first with
+              <code>radar ecosystem start my-http</code>, or let a plan start it for you.</p>
+          </article>
+<article class="faq-page" id="plan-tutorial" data-title="Write a plan">
+            <div class="faq-page-kicker">Step by step · 4</div>
+            <h2>Write a plan</h2>
+            <p>A plan runs several features in order, switching to the right ecosystem for each one.
+              It is the end-to-end way to check a change.</p>
+
+            <p><code>tests/plans/my/plan.yaml</code></p>
+            <pre class="faq-code">name: my-first-plan
+displayName: My first plan
+description: Start the example REST ground and verify the hello endpoint.
+features:
+  - feature: my/hello.rfl
+    ecosystem: my-http</pre>
+
+            <table class="faq-table">
+              <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><code>name</code></td><td>Plan id.</td></tr>
+                <tr><td><code>displayName</code></td><td>What the UI and CLI show.</td></tr>
+                <tr><td><code>description</code></td><td>Short human-readable summary.</td></tr>
+                <tr><td><code>features</code></td><td>Ordered list. Each entry names a feature and the ecosystem that must be running for it.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Run it</h3>
+            <pre class="faq-code">radar plan ls
+radar plan start my/plan.yaml
+radar plan status &lt;run-id&gt;</pre>
+            <p><code>plan start</code> returns immediately with a run id. Each feature starts its
+              ecosystem ground, runs the scenarios and moves on. <code>plan status</code> shows
+              progress and the per-feature result table.</p>
+            <p>For a one-off synchronous run, use <code>radar plan run my/plan.yaml</code>.</p>
+
+            <div class="faq-callout">
+              The full self-check is <code>radar/radar-full-testing.yaml</code> — six features across
+              database, GraphQL, HTTP, Kafka and Chromium ecosystems.
+            </div>
+          </article>
+<article class="faq-page" id="units" data-title="Units &amp; resources">
+            <div class="faq-page-kicker">Step by step · 5</div>
+            <h2>Units &amp; resources</h2>
+            <p>Units are the building blocks. Each one is a folder under
+              <code>ecosystem/src/main/resources/ecosystems/units/</code> with a
+              <code>description.yaml</code>, a container template and a compose fragment.</p>
+
+            <table class="faq-table">
+              <thead><tr><th>Type</th><th>Section</th><th>What it provides</th></tr></thead>
+              <tbody>
+                <tr><td><code>http-rest-server</code></td><td><code>http-rest-servers</code></td><td>REST server answering the JSON call files.</td></tr>
+                <tr><td><code>postgresql-database</code></td><td><code>databases</code></td><td>Postgres 17 database.</td></tr>
+                <tr><td><code>graphql-server</code></td><td><code>graphql-servers</code></td><td>GraphQL server with a schema and query files.</td></tr>
+                <tr><td><code>router</code></td><td><code>routers</code></td><td>GraphQL federation router.</td></tr>
+                <tr><td><code>kafka</code></td><td><code>kafka</code></td><td>Single-node Kafka.</td></tr>
+                <tr><td><code>chromium-browser</code></td><td><code>chromium-browsers</code></td><td>Headless Chromium over CDP.</td></tr>
+                <tr><td><code>docker-service</code></td><td><code>docker-services</code></td><td>Any container with mounted configuration.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Several units together</h3>
+            <pre class="faq-code">{
+  "name": "my-stack",
+  "http-rest-servers": [
+    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["http/hello.json"]}
+  ],
+  "databases": [
+    {"name": "db", "type": "postgresql-database", "version": "17", "database": "my_db",
+     "username": "radar", "password": "radar"}
+  ]
+}</pre>
+            <p>Every section key becomes a tag shown in the ecosystem inventory; units in the same
+              ground resolve each other by unit name, e.g. <code>http://api</code> or host
+              <code>db</code>.</p>
+
+            <h3>Resource rules</h3>
+            <ul class="faq-list">
+              <li>Unit inputs live under the ecosystem's <code>resources/</code> folder.</li>
+              <li>Paths inside the JSON are relative to <code>resources/</code> — <code>http/hello.json</code>, not the full disk path.</li>
+              <li>Feature step parameters live under <code>tests/resources/</code> and are referenced the same way.</li>
+              <li>Use the Resources panel at the bottom of the ecosystem, feature and plan editors to browse and edit them; images, audio and files over 1 MB are read-only in the browser.</li>
+            </ul>
+
+            <div class="faq-callout">
+              Start from <a href="/eco-units.html">Units library</a> to see each unit's
+              <code>description.yaml</code>, or create a whole example project with
+              <code>radar gitlab-init</code>.
+            </div>
+          </article>
+<article class="faq-page" id="feature-language" data-title="Radar feature language">
+            <div class="faq-page-kicker">Language</div>
+            <h2>Radar feature language</h2>
+            <p>Features are written in Radar Feature Language (RFL) — close to human language. Keywords are
+              English, every step is imported by version from the Steps library, and every input is a quoted
+              resource, so a feature stays readable by a person and deterministic for the runner.</p>
+
+            <h3>A complete feature</h3>
+            <pre class="faq-code">import radar.core.http.get@1.0.0
+import radar.core.http.request-header@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Feature: HTTP service smoke test
+  Verify the REST server answers the hello endpoint.
+
+  Aliases:
+    api: 'http://my-rest'
+
+  Before every feature:
+    Given Set HTTP request header "X-Test" to "abc"
+
+  Scenario: Hello endpoint
+    Given Send HTTP GET request to '$api/hello'
+        with parameters 'my/http/http-get-request-params.json'
+    Then HTTP response status equals '200'
+    Then Response body has field 'message' equal to 'hello world'</pre>
+
+            <h3>Keywords</h3>
+            <table class="faq-table">
+              <thead><tr><th>Keyword</th><th>What it means</th></tr></thead>
+              <tbody>
+                <tr><td><code>Feature:</code></td><td>Starts the file. The indented lines below it are the description.</td></tr>
+                <tr><td><code>import</code></td><td>Imports a step package and version, for example <code>import radar.core.http.get@1.0.0</code>. Imports go after the license and before <code>Feature:</code>; every step used must be imported. radar's shipped steps use <code>radar.core.&lt;family&gt;.&lt;step&gt;</code>; custom packages are allowed.</td></tr>
+                <tr><td><code>Aliases:</code></td><td><code>name: 'value'</code> pairs. Use <code>$name</code> in steps; this is how scenarios avoid hard-coded URLs.</td></tr>
+                <tr><td><code>Before every feature:</code> / <code>Background:</code></td><td>Setup steps that run before each scenario in the file.</td></tr>
+                <tr><td><code>Scenario:</code></td><td>One test case. A feature can contain many scenarios.</td></tr>
+                <tr><td><code>Given</code> / <code>When</code> / <code>Then</code> / <code>And</code> / <code>But</code></td><td>Readability only — the step text after the keyword selects the implementation.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>How a step finds its implementation</h3>
+            <p>The step library lists every step (<code>radar step ls</code>, or the
+              <a href="/scan-steps.html">Steps library</a> page). Definitions live in
+              <code>radar/src/main/resources/scansteps/&lt;group&gt;/&lt;name&gt;/definition.yaml</code>:</p>
+            <pre class="faq-code">name: "http-get"
+type: "http"
+stepDefinition:
+  - "Send HTTP GET request to '{url}' with parameters '{parameters}'"
+parameters:
+  - name: "url"
+    required: true
+  - name: "parameters"
+    required: true</pre>
+            <p>The quoted values become parameters. The <code>{...}</code> placeholders are what the
+              editor autocompletes; in the feature you write real values instead.</p>
+
+            <h3>Resources and aliases</h3>
+            <ul class="faq-list">
+              <li>Parameter paths such as <code>my/http/http-get-request-params.json</code> are relative to <code>tests/resources/</code>.</li>
+              <li>Resource files hold query parameters, headers, request bodies or expected payloads.</li>
+              <li>Aliases map a short name to a unit URL: <code>api: 'http://my-rest'</code> → <code>$api/hello</code>.</li>
+              <li>The same feature works against any ground whose unit carries that alias name.</li>
+            </ul>
+
+            <h3>Line rules</h3>
+            <ul class="faq-list">
+              <li>Keep every physical line at 120 characters or less.</li>
+              <li>Split a long step on a deeper-indented continuation line; the parser joins it with one space.</li>
+              <li>Features and step definitions are English-only.</li>
+            </ul>
+
+            <h3>Deterministic by design</h3>
+            <p>There is no random data and no hidden test code: the feature fixes the request, the
+              resource file fixes the body, the alias fixes the host, and the plan fixes the order.
+              Rerunning produces the same result until the stack itself changes.</p>
+
+            <h3>See also</h3>
+            <p><a href="#feature-tutorial">3. Run a feature</a> ·
+              <a href="#plan-tutorial">4. Write a plan</a> ·
+              <a href="#endpoints">Steps library API</a> ·
+              <a href="/scan-steps.html">Steps library</a></p>
+          </article>
+<article class="faq-page" id="cli" data-title="CLI reference">
+            <div class="faq-page-kicker">Command line</div>
+            <h2>radar CLI</h2>
+            <p>A small, dependency-free Python client. Every command is one run — there is no
+              interactive shell and no tab completion, similar to the Docker CLI.</p>
+            <pre class="faq-code">./start-cli.sh ecosystem ls
+# or
+python3 cli/radar.py ecosystem ls</pre>
+            <p>Run from any folder; paths and endpoints default to the repository layout and the
+              local stack.</p>
+
+            <h3>Command groups</h3>
+            <table class="faq-table">
+              <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>radar ecosystem ls</code></td><td>List ecosystems with project, unit count and ground state.</td></tr>
+                <tr><td><code>radar ecosystem status &lt;name&gt;</code></td><td>Overall state and component health of one ground.</td></tr>
+                <tr><td><code>radar ecosystem start &lt;name&gt;</code></td><td>Create the ground if needed and start it asynchronously.</td></tr>
+                <tr><td><code>radar ecosystem stop &lt;name&gt;</code></td><td>Stop a running ground.</td></tr>
+                <tr><td><code>radar project ls</code></td><td>List projects.</td></tr>
+                <tr><td><code>radar gitlab-init [path]</code></td><td>Create radar-config.yaml and a starter project.</td></tr>
+                <tr><td><code>radar project attach &lt;path&gt;</code></td><td>Mount and attach a local folder. See <a href="#projects">Local projects</a>.</td></tr>
+                <tr><td><code>radar project detach &lt;name&gt;</code></td><td>Detach a project and remove its symlink and mount.</td></tr>
+                <tr><td><code>radar feature ls</code></td><td>List feature files.</td></tr>
+                <tr><td><code>radar feature run &lt;feature&gt;</code></td><td>Run one feature and print scenario results.</td></tr>
+                <tr><td><code>radar step ls</code></td><td>List scan-step definitions.</td></tr>
+                <tr><td><code>radar plan ls</code></td><td>List feature plans.</td></tr>
+                <tr><td><code>radar plan start &lt;plan&gt;</code></td><td>Start a plan asynchronously; prints the run id.</td></tr>
+                <tr><td><code>radar plan status &lt;run-id&gt;</code></td><td>Show plan progress and per-feature results.</td></tr>
+                <tr><td><code>radar plan run &lt;plan&gt;</code></td><td>Run a plan synchronously.</td></tr>
+                <tr><td><code>radar config</code></td><td>Show the active endpoints, folders and workspace.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Examples</h3>
+            <p>Inspect and run a ground:</p>
+            <pre class="faq-code">radar ecosystem ls
+radar ecosystem status radar-http
+radar ecosystem start radar-http
+radar ecosystem status radar-http
+radar ecosystem stop radar-http</pre>
+            <p>Start a plan and follow it:</p>
+            <pre class="faq-code">radar plan ls
+radar plan start radar/radar-full-testing.yaml
+radar plan status &lt;run-id&gt;</pre>
+            <p><code>plan start</code> returns immediately with a run id; poll it with
+              <code>plan status</code>. The table shows each feature, its ecosystem and result.</p>
+
+            <h3>Configuration</h3>
+            <p>Endpoints and folders come from environment variables, all optional:</p>
+            <table class="faq-table">
+              <thead><tr><th>Variable</th><th>Default</th></tr></thead>
+              <tbody>
+                <tr><td><code>RADAR_TESTS_URL</code></td><td><code>http://localhost:8094</code></td></tr>
+                <tr><td><code>RADAR_ECOSYSTEM_URL</code></td><td><code>http://localhost:8093</code></td></tr>
+                <tr><td><code>RADAR_ORCHESTRATOR_URL</code></td><td><code>http://localhost:8095</code></td></tr>
+                <tr><td><code>RADAR_CORE_URL</code></td><td><code>http://localhost:8090</code></td></tr>
+                <tr><td><code>RADAR_WORKSPACE</code></td><td>current folder</td></tr>
+                <tr><td><code>RADAR_USER_EMAIL</code></td><td>prompt</td></tr>
+              </tbody>
+            </table>
+            <p>Run <code>radar config</code> to confirm the active values.</p>
+          </article>
+<article class="faq-page" id="projects" data-title="Local projects">
+            <div class="faq-page-kicker">Command line</div>
+            <h2>Local projects</h2>
+            <p>Projects live on your disk and are linked into radar with a symlink and a Compose
+              bind mount. The CLI creates both; radar-central verifies the link before saving the
+              project.</p>
+
+            <h3>Attach</h3>
+            <pre class="faq-code">./start-cli.sh project attach ~/projects/checkout</pre>
+            <ol class="faq-list">
+              <li>It logs in with your radar account email (prompt, <code>--email</code> or
+                <code>RADAR_USER_EMAIL</code>).</li>
+              <li>It adds <code>&lt;folder&gt;:/attached-projects/&lt;name&gt;:rw</code> to
+                <code>docker/docker-compose.override.yml</code> for radar-central, ecosystem, tests
+                and the execution orchestrator.</li>
+              <li>It recreates those four services and waits for radar-central.</li>
+              <li>It creates <code>projects/&lt;name&gt;</code> pointing at
+                <code>/attached-projects/&lt;name&gt;</code>.</li>
+              <li>It calls <code>POST /api/projects/attach</code>; on failure the symlink and the
+                mount are rolled back.</li>
+            </ol>
+            <p>The project name defaults to the folder name; override it with
+              <code>--name</code>.</p>
+
+            <div class="faq-callout faq-callout-warn">
+              <strong>One project per organization.</strong> The backend keeps one attached
+              project per organization. Attaching a second name returns
+              <code>409 A different project is already attached</code>; detach the current one
+              first.
+            </div>
+
+            <h3>Detach</h3>
+            <pre class="faq-code">./start-cli.sh project detach checkout</pre>
+            <p>Calls <code>DELETE /api/projects/detach?name=...</code>, removes the symlink and the
+              mount, recreates the services and cleans generated grounds.</p>
+
+            <h3>Scaffold</h3>
+            <pre class="faq-code">./start-cli.sh gitlab-init
+./start-cli.sh gitlab-init project-a</pre>
+            <p>Creates <code>ecosystems/example</code>, a feature, a plan, test resources and a
+              README. Existing files are skipped. Attach the folder afterwards to see it in the UI.</p>
+
+            <h3>List</h3>
+            <pre class="faq-code">./start-cli.sh project ls --email you@example.com</pre>
+          </article>
+<article class="faq-page" id="mcp" data-title="MCP server">
+            <div class="faq-page-kicker">Integrations</div>
+            <h2>MCP server</h2>
+            <p>The factory workflow is exposed over the <strong>Model Context Protocol</strong>, so
+              an external agent can create and edit ecosystems without a browser. The Compose
+              service is <code>radar_mcp_server</code>:</p>
+            <pre class="faq-code">http://localhost:8097/mcp</pre>
+            <p>Transport is streamable HTTP. For clients that spawn the process themselves, run it
+              over stdio instead:</p>
+            <pre class="faq-code">python -m mcpserver.server --stdio</pre>
+
+            <h3>Tools</h3>
+            <table class="faq-table">
+              <thead><tr><th>Tool</th><th>Arguments</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>create_ecosystem</code></td><td><code>request</code>, optional <code>thread_id</code></td><td>Design, verify and deploy a new ecosystem; returns the engineer report.</td></tr>
+                <tr><td><code>edit_ecosystem</code></td><td><code>ecosystem</code>, <code>request</code>, optional <code>thread_id</code></td><td>Change an existing ecosystem and redeploy it.</td></tr>
+                <tr><td><code>list_ecosystems</code></td><td>—</td><td>List ecosystems of the active project.</td></tr>
+                <tr><td><code>read_ecosystem</code></td><td><code>ecosystem</code></td><td>Return the stored JSON source.</td></tr>
+                <tr><td><code>ground_status</code></td><td><code>ecosystem</code></td><td>Docker-console status of the ground.</td></tr>
+                <tr><td><code>start_ground</code></td><td><code>ecosystem</code></td><td>Create and start the ground, wait until it is up.</td></tr>
+                <tr><td><code>stop_ground</code></td><td><code>ecosystem</code></td><td>Stop the ground.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>No token in the client</h3>
+            <p>The server takes the LLM provider from the <strong>first available row</strong> of
+              the <code>openapi_tokens</code> table — the credential saved in
+              <a href="#tokens">Settings → Tokens</a>. A connecting agent only calls a tool.</p>
+            <div class="faq-callout">
+              If no provider is saved, the tool fails with
+              <em>“No LLM provider configured; save the provider URL and token in Settings -&gt; Tokens”</em>.
+            </div>
+
+            <h3>Example client entry</h3>
+            <pre class="faq-code">{
+  "mcpServers": {
+    "radar": {
+      "url": "http://localhost:8097/mcp"
+    }
+  }
+}</pre>
+            <p>Threads are checkpointed in Postgres, so passing the same <code>thread_id</code> on a
+              later call continues the saved workflow.</p>
+          </article>
+<article class="faq-page" id="endpoints" data-title="API endpoints">
+            <div class="faq-page-kicker">Integrations</div>
+            <h2>API endpoints</h2>
+            <p>Every service exposes plain HTTP/JSON. The UI and the CLI use the same endpoints.</p>
+            <table class="faq-table">
+              <thead><tr><th>Base URL</th><th>Service</th></tr></thead>
+              <tbody>
+                <tr><td><code>http://localhost:8090/api</code></td><td>radar-central — users, projects, chat, tokens</td></tr>
+                <tr><td><code>http://localhost:8093/api</code></td><td>ecosystem — definitions, grounds, resources, units</td></tr>
+                <tr><td><code>http://localhost:8095/api</code></td><td>execution-orchestrator — ground state/lifecycle, status, logs</td></tr>
+                <tr><td><code>http://localhost:8094/api</code></td><td>radar_tests — features, plans, scan steps</td></tr>
+                <tr><td><code>http://localhost:8092/agent-api</code></td><td>agent server (SSE) through nginx</td></tr>
+              </tbody>
+            </table>
+
+            <h3>radar-central</h3>
+            <pre class="faq-code">GET    /api/auth/status
+POST   /api/auth/login          {"email": "..."}
+POST   /api/auth/register
+POST   /api/auth/logout
+
+GET    /api/projects
+POST   /api/projects/attach     {"name","integrationType","folderPath"}
+DELETE /api/projects/detach?name=...
+
+GET    /api/chat/session
+POST   /api/chat/session?sessionId=&amp;ecosystem=
+POST   /api/chat/message        {"sessionId","role","text"}
+DELETE /api/chat/session
+
+GET    /api/openapi-token
+PUT    /api/openapi-token       {"providerType","baseUrl","model","temperature","token"}
+DELETE /api/openapi-token</pre>
+
+            <h3>ecosystem</h3>
+            <pre class="faq-code">GET    /api/ecosystems
+GET    /api/ecosystems/{name}/source
+PUT    /api/ecosystems/{name}/source
+POST   /api/ecosystems/{name}/createGround
+GET    /api/ecosystems/{name}/resources
+GET    /api/ecosystems/{name}/resource?path=
+GET    /api/grounds
+POST   /api/grounds/cleanup
+GET    /api/units</pre>
+
+            <h3>execution-orchestrator</h3>
+            <pre class="faq-code">GET    /api/grounds/{name}/status
+POST   /api/grounds/{name}/start?async=true
+POST   /api/grounds/{name}/stop
+GET    /api/grounds/{name}/units/{unit}/logs</pre>
+
+            <h3>radar_tests</h3>
+            <pre class="faq-code">GET    /api/feature/features
+GET    /api/feature/catalog
+POST   /api/feature/run?feature=...
+GET    /api/scansteps/steps
+GET    /api/feature/plan/plans
+POST   /api/feature/plan/start?plan=...
+GET    /api/feature/plan/runs/{id}
+POST   /api/feature/plan/run?plan=...</pre>
+
+            <h3>Typical ground flow</h3>
+            <pre class="faq-code">curl -X POST http://localhost:8093/api/ecosystems/radar-http/createGround
+curl -X POST 'http://localhost:8095/api/grounds/radar-http/start?async=true'
+curl http://localhost:8095/api/grounds/radar-http/status
+curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
+            <p>radar-central authenticates with the HttpOnly <code>radar_user</code> cookie. The
+              ecosystem, execution-orchestrator and tests services are unauthenticated on the local stack.</p>
+          </article>
+<article class="faq-page" id="ai-console" data-title="AI console">
+            <div class="faq-page-kicker">Integrations</div>
+            <h2>AI console</h2>
+            <p>Open <a href="/chat-console.html">AI console</a>, pick a project and describe an
+              ecosystem or a change. The factory runs a LangGraph workflow and streams each agent's
+              comment into the conversation.</p>
+            <pre class="faq-code">browser → /agent-api (SSE) → radar_agent_server → factory
+                           ↳ radar-central stores session + transcript
+                           ↳ ecosystem REST / execution orchestrator / your LLM provider</pre>
+
+            <h3>The workflow</h3>
+            <table class="faq-table">
+              <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Creator</strong></td><td>Drafts or edits the ecosystem JSON from your request.</td></tr>
+                <tr><td><strong>Verifier</strong></td><td>Checks the proposal and returns approved/score/feedback. Up to three attempts.</td></tr>
+                <tr><td><strong>Engineer</strong></td><td>Writes source and resources, creates and starts the ground, probes URLs.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Sessions and checkpoints</h3>
+            <p>Each conversation gets a chat session id. The transcript is stored in radar-central
+              (<code>chat_sessions</code>, <code>chat_messages</code>), and the workflow is
+              checkpointed per session id in Postgres, so a reload or a later message continues the
+              same thread.</p>
+            <p><strong>New chat</strong> deletes the transcript and the checkpointed thread.</p>
+
+            <h3>The report</h3>
+            <p>When the run finishes, the engineer report shows the ecosystem name as a link, the
+              project and file path, the ground and probe results, and ends with
+              <em>“Work is done.”</em> The same text is saved in the transcript.</p>
+
+            <div class="faq-callout">
+              The console needs a provider. If none is saved, it asks for the URL, model,
+              temperature and token — the same values as <a href="#tokens">Settings → Tokens</a>.
+            </div>
+          </article>
+<article class="faq-page" id="tokens" data-title="Settings &amp; tokens">
+            <div class="faq-page-kicker">Reference</div>
+            <h2>Settings &amp; tokens</h2>
+            <p>Open <a href="/settings.html">Settings</a> → <strong>Tokens</strong> to store the
+              LLM provider used by the AI console and the MCP server.</p>
+            <table class="faq-table">
+              <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><code>providerType</code></td><td><code>openai</code> (OpenAI-compatible API).</td></tr>
+                <tr><td><code>baseUrl</code></td><td>Provider endpoint, e.g. <code>https://api.deepseek.com/v1</code>.</td></tr>
+                <tr><td><code>model</code></td><td>Model name, e.g. <code>deepseek-chat</code>.</td></tr>
+                <tr><td><code>temperature</code></td><td>Sampling temperature, usually <code>0</code>.</td></tr>
+                <tr><td><code>token</code></td><td>The API key. Stored on the user's row.</td></tr>
+              </tbody>
+            </table>
+            <p>The row is one-to-one with the user and is deleted with the user
+              (<code>ON DELETE CASCADE</code>). Nothing about the provider is read from properties.</p>
+
+            <h3>Who reads it</h3>
+            <ul class="faq-list">
+              <li>The <a href="#ai-console">AI console</a> loads it with
+                <code>GET /api/openapi-token</code> and sends it to the agent server per session.</li>
+              <li>The <a href="#mcp">MCP server</a> reads the first available
+                <code>openapi_tokens</code> row, so MCP clients never pass a token.</li>
+            </ul>
+            <div class="faq-callout faq-callout-warn">
+              Treat the token as a secret. Use <strong>Remove</strong> in Settings to delete it, or
+              replace it by saving again.
+            </div>
+          </article>
+<article class="faq-page" id="configuration" data-title="Configuration">
+            <div class="faq-page-kicker">Reference</div>
+            <h2>Configuration</h2>
+            <h3>Ports</h3>
+            <table class="faq-table">
+              <thead><tr><th>Service</th><th>Host port</th></tr></thead>
+              <tbody>
+                <tr><td>frontend</td><td>8092</td></tr>
+                <tr><td>radar-central</td><td>8090</td></tr>
+                <tr><td>ecosystem</td><td>8093</td></tr>
+                <tr><td>radar_execution_orchestrator</td><td>8095</td></tr>
+                <tr><td>tests</td><td>8094</td></tr>
+                <tr><td>MCP server</td><td>8097</td></tr>
+                <tr><td>Postgres</td><td>5434</td></tr>
+                <tr><td>agent server</td><td>internal 8096</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Environment</h3>
+            <pre class="faq-code">RADAR_TESTS_URL=http://localhost:8094
+RADAR_ECOSYSTEM_URL=http://localhost:8093
+RADAR_ORCHESTRATOR_URL=http://localhost:8095
+RADAR_CORE_URL=http://localhost:8090
+RADAR_WORKSPACE=/path/to/project
+RADAR_USER_EMAIL=you@example.com</pre>
+            <p>The agent and MCP containers receive <code>POSTGRES_URL</code>,
+              <code>ECOSYSTEM_API_URL</code>, <code>ORCHESTRATOR_API_URL</code> and
+              <code>RADAR_PROJECT_ID</code> from Compose.</p>
+
+            <h3>Compose</h3>
+            <pre class="faq-code">cd docker
+docker compose up -d --build
+docker compose ps
+docker compose down</pre>
+            <p>Project mounts are written by the CLI to
+              <code>docker/docker-compose.override.yml</code>. Do not edit that file by hand;
+              <code>radar project attach</code> / <code>detach</code> manage it.</p>
+            <div class="faq-callout">
+              The Docker stack alone does not execute tests. Start a runner on the Mac, create it
+              under <strong>Project CI/CD</strong>, and run the command shown under it. Without a
+              runner the grounds cannot be created.
+            </div>
+          </article>
