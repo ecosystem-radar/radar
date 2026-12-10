@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/vendor/codemirror/theme/material-darker.min.css">
   <link rel="stylesheet" href="/vendor/codemirror/addon/hint/show-hint.min.css">
   <link rel="stylesheet" href="/scenarios.css?v=20261206-drafts6">
+  <link rel="stylesheet" href="/editor-tree.css?v=20261210-tree">
   <link rel="stylesheet" href="/ecosystem-edit.css?v=20261128">
   <link rel="stylesheet" href="/plan-edit.css?v=20261210-fonts">
 </head>
@@ -57,17 +58,7 @@
       <span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span>
       <span class="brand-copy"><strong>Radar</strong><small>control room</small></span>
     </a>
-    <div class="nav-label">Workspace</div>
-    <nav class="nav">
-      <a class="nav-item" href="/projects.html"><svg class="icon"><use href="#i-boxes"/></svg><span>Projects</span></a>
-      <a class="nav-item" href="/ground.html"><svg class="icon"><use href="#i-radar"/></svg><span>Control panel</span></a>
-      <a class="nav-item" href="/eco-units.html"><svg class="icon"><use href="#i-cube"/></svg><span>Units library</span></a>
-      <a class="nav-item" href="/scan-steps.html"><svg class="icon"><use href="#i-test-step"/></svg><span>Steps library</span></a>
-      <a class="nav-item" href="/runtimes.html"><svg class="icon"><use href="#i-docker"/></svg><span>Runtimes</span></a>
-      <a class="nav-item" href="/chat-console.html"><svg class="icon"><use href="#i-chat"/></svg><span>AI console</span></a>
-      <a class="nav-item" href="/faq.html"><svg class="icon"><use href="#i-article"/></svg><span>F.A.Q.</span></a>
-      <a class="nav-item" href="/settings.html"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></a>
-    </nav>
+    <nav class="project-tree editor-project-tree" id="editorProjectTree" aria-label="Project files"></nav>
     <div class="sidebar-foot">
       <div class="sidebar-signature">RADAR / 2026</div>
     </div>
@@ -123,6 +114,7 @@
 <script src="/vendor/codemirror/codemirror.min.js"></script>
 <script src="/vendor/codemirror/mode/yaml/yaml.min.js"></script>
 <script src="/vendor/codemirror/addon/hint/show-hint.min.js"></script>
+<script src="/editor-tree.js?v=20261210-tree" defer></script>
 <script src="/plan-edit.js?v=20261206-drafts7" defer></script>
 <dialog class="create-dialog confirm-dialog" id="removeItemDialog">
   <div class="create-dialog-body">

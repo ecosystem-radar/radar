@@ -182,6 +182,9 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- The project page and the feature, plan and ecosystem editors use a project
+  explorer in the left sidebar: the project root, then Plans, Features and Ecosystems with the open
+  file highlighted. Other editors keep the shared navigation.
 - Project feature, plan and ecosystem rows shorten long paths from the beginning
   (`.../tail`) and reserve space for the plan run/Running control.
 - Git import rewrites `localhost`, `127.0.0.1` and `[::1]` repository URLs to
