@@ -182,6 +182,9 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- The project CI/CD page now lists available runners first, adds runners in a
+  dialog, shows engine/type badges, and keeps the start command in a copyable
+  terminal block (collapsed for attached runners).
 - README now documents the Mac runner requirement in Quick start and lists the
   GitLab, plain Git, Windows/Kubernetes runner, AI authoring and editor roadmap.
 - Quick start now explains that the Docker stack only starts the control room;
