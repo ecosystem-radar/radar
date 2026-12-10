@@ -182,6 +182,11 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Project feature, plan and ecosystem rows shorten long paths from the beginning
+  (`.../tail`) and reserve space for the plan run/Running control.
+- Git import rewrites `localhost`, `127.0.0.1` and `[::1]` repository URLs to
+  `host.docker.internal`, so a GitLab URL copied from the browser works inside
+  the radar-central container.
 - Git project import no longer scaffolds an example. It requires a committed
   `radar-config.yaml` and shows a dialog with the `radar gitlab-init` command
   when the repository has no radar configuration. The import form asks for the

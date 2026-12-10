@@ -57,6 +57,14 @@
     return all ? Math.min(100, Math.round((done / all) * 100)) : 0;
   }
 
+  function shortPath(path, max = 52) {
+    const value = String(path || '');
+    if (value.length <= max) return value;
+    const tail = value.slice(-max);
+    const slash = tail.indexOf('/');
+    return `...${slash >= 0 ? tail.slice(slash) : tail}`;
+  }
+
   function basename(path) {
     return String(path || '').split('/').pop() || 'file';
   }
@@ -314,7 +322,7 @@
           const change = changeFor('feature', `tests/features/${entry.rel}`);
           const link = change?.status === 'DELETED' ? null : editorLink('feature', entry.path);
           const body = `<strong class="project-feature-name">${escapeHtml(entry.name)}</strong><span class="project-badge">steps: ${entry.steps || 0}</span>`;
-          const path = `<code class="project-item-path">${escapeHtml(projectName)}/tests/features/${escapeHtml(entry.rel)}</code>`;
+          const path = `<code class="project-item-path" title="${escapeHtml(`${projectName}/tests/features/${entry.rel}`)}">${escapeHtml(shortPath(`${projectName}/tests/features/${entry.rel}`))}</code>`;
           return link
             ? `<a class="project-item ${change ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></a>`
             : `<div class="project-item ${change ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(change?.status)}${path}</span></div>`;
@@ -330,7 +338,7 @@
           const link = status === 'DELETED' ? null : editorLink('ecosystem', ecosystem.name);
           const units = Object.values(ecosystem.tags || {}).reduce((total, value) => total + (Number(value) || 0), 0);
           const body = `<strong class="project-feature-name">${escapeHtml(ecosystem.name)}</strong><span class="project-badge">units: ${units}</span>`;
-          const path = `<code class="project-item-path">${escapeHtml(projectName)}/ecosystems/${escapeHtml(ecosystem.name)}/${escapeHtml(ecosystem.name)}.json</code>`;
+          const path = `<code class="project-item-path" title="${escapeHtml(`${projectName}/ecosystems/${ecosystem.name}/${ecosystem.name}.json`)}">${escapeHtml(shortPath(`${projectName}/ecosystems/${ecosystem.name}/${ecosystem.name}.json`))}</code>`;
           return link
             ? `<a class="project-item ${status ? 'is-changed' : ''}" href="${link}">${body}<span class="project-item-end">${changePill(status)}${path}</span></a>`
             : `<div class="project-item ${status ? 'is-changed' : ''}">${body}<span class="project-item-end">${changePill(status)}${path}</span></div>`;
@@ -438,7 +446,7 @@
           const expanded = active && state.expandedPlanRuns.has(run.id);
           const features = Array.isArray(entry.plan.features) ? entry.plan.features.length : 0;
           const body = `<code class="project-plan-name">${escapeHtml(label)}</code><span class="project-badge">features: ${features}</span>`;
-          const planPath = `<code class="project-item-path">${escapeHtml(projectName)}/tests/plans/${escapeHtml(entry.rel)}</code>`;
+          const planPath = `<code class="project-item-path" title="${escapeHtml(`${projectName}/tests/plans/${entry.rel}`)}">${escapeHtml(shortPath(`${projectName}/tests/plans/${entry.rel}`))}</code>`;
           const runButton = active
             ? '<span class="project-run-active">Running</span>'
             : `<button class="project-run-btn project-run-play" type="button" data-plan-run="${escapeHtml(entry.path)}" data-plan-label="${escapeHtml(label)}" title="Run plan" aria-label="Run plan"><svg class="icon"><use href="#i-play"/></svg></button>`;

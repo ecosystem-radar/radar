@@ -63,7 +63,7 @@ public class GitProjectService {
     private final ProjectIntegrationRepository integrationRepository;
 
     public record CheckoutResult(Path repository, Path radar, Path link, String name, String externalId,
-                                 String branch, String radarPath, String email) {
+                                 String branch, String radarPath, String email, String url) {
     }
 
     public CheckoutResult checkoutNew(String requestedName, String requestedId, String email, String url,
@@ -72,12 +72,13 @@ public class GitProjectService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         String safeName = safe(requestedName);
+        String targetUrl = containerUrl(url);
         Path checkouts = checkoutsRoot();
         Path target = checkouts.resolve(safeName + "-" + UUID.randomUUID().toString().substring(0, 8));
         try {
             Files.createDirectories(checkouts);
-            git(null, "clone", "--quiet", authenticatedUrl(url, token), target.toString());
-            git(target, "remote", "set-url", "origin", url);
+            git(null, "clone", "--quiet", authenticatedUrl(targetUrl, token), target.toString());
+            git(target, "remote", "set-url", "origin", targetUrl);
             if (requestedBranch != null && !requestedBranch.isBlank()) {
                 git(target, "checkout", requestedBranch);
             }
@@ -110,7 +111,7 @@ public class GitProjectService {
             Path link = linkFor(name);
             createLink(link, radar);
             return new CheckoutResult(target, radar, link, safe(name), externalId, branch, radarPath,
-                    first(string(config, "email"), email, ""));
+                    first(string(config, "email"), email, ""), targetUrl);
         } catch (RuntimeException error) {
             deleteTree(target);
             throw error;
@@ -414,6 +415,24 @@ public class GitProjectService {
         JsonNode json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
         if (json.hasNonNull("web_url")) return json.get("web_url").asText();
         return base + "/" + path + "/-/merge_requests";
+    }
+
+    private String containerUrl(String url) {
+        URI uri = URI.create(url);
+        String host = uri.getHost();
+        if (host == null || uri.getScheme() == null
+                || !(uri.getScheme().equalsIgnoreCase("http") || uri.getScheme().equalsIgnoreCase("https"))) {
+            return url;
+        }
+        if (!host.equalsIgnoreCase("localhost") && !host.equals("127.0.0.1") && !host.equals("::1") && !host.equals("[::1]")) {
+            return url;
+        }
+        try {
+            return new URI(uri.getScheme(), uri.getUserInfo(), "host.docker.internal", uri.getPort(),
+                    uri.getPath(), uri.getQuery(), uri.getFragment()).toString();
+        } catch (Exception error) {
+            throw new IllegalArgumentException("Invalid Git URL", error);
+        }
     }
 
     private String authenticatedUrl(String url, String token) {

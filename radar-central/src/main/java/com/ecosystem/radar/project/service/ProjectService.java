@@ -223,7 +223,7 @@ public class ProjectService {
                     .put("path", checkout.radar().toString())
                     .put("link", checkout.link().toString())
                     .put("checkoutPath", checkout.repository().toString())
-                    .put("url", request.getUrl())
+                    .put("url", checkout.url())
                     .put("token", request.getToken())
                     .put("branch", checkout.branch())
                     .put("radarPath", checkout.radarPath())
