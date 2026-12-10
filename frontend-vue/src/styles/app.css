@@ -77,3 +77,11 @@ body[data-page="faq"] .sidebar { display: flex; }
 .faq-doc .faq-page { display: block; }
 .faq-doc { max-width: 980px; }
 .add-project-dialog { width: min(440px, calc(100vw - 32px)); }
+.add-project-dialog select {
+  appearance: none;
+  padding-right: 42px;
+  background-image: linear-gradient(45deg, transparent 50%, #73839d 50%), linear-gradient(135deg, #73839d 50%, transparent 50%);
+  background-position: calc(100% - 28px) calc(50% - 1px), calc(100% - 23px) calc(50% - 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
