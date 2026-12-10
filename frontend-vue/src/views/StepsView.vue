@@ -20,7 +20,7 @@
     <div class="step-toolbar"><input v-model="query" class="step-search" placeholder="Search steps…"><span class="soft-pill">{{ filtered.length }} steps</span></div>
     <div v-if="error" class="page-error">{{ error }}</div>
     <div v-if="!filtered.length" class="step-empty">No steps match.</div>
-    <div class="step-grid"><RouterLink v-for="step in filtered" :key="step.name" class="step-card" :to="{ path: '/step-view', query: { group: step.group, step: step.name } }"><div class="step-card-head"><span class="type-icon database"><AppIcon name="steps" /></span><div class="step-head-copy"><h3>{{ step.name }} <small>{{ step.group }}</small></h3></div><span class="type-pill">{{ step.type || 'step' }}</span></div><p class="step-description">{{ step.description || 'No description' }}</p><div class="step-foot"><span class="step-code">{{ step.name }} / definition.yaml</span><span class="copy-btn">Open <AppIcon name="arrow" :size="10" /></span></div></RouterLink></div>
+    <div class="step-grid"><RouterLink v-for="step in filtered" :key="step.name" class="step-card" :to="{ path: '/step-view', query: { group: step.group, step: step.name } }"><div class="step-card-head"><span class="type-icon database"><AppIcon name="steps" /></span><div class="step-head-copy"><h3>{{ step.name }} <small>{{ step.group }}</small></h3></div><span class="type-pill">{{ step.type || 'step' }}</span></div><p class="step-description">{{ step.description || 'No description' }}</p><div class="step-foot"><span class="step-code">{{ step.name }} / definition.yaml</span><span class="copy-btn">Open <AppIcon name="arrow-right" :size="10" /></span></div></RouterLink></div>
   </div>
 </template>
 <script setup lang="ts">

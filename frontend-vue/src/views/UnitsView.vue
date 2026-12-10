@@ -16,13 +16,15 @@
 
 <template>
   <div class="content">
-    <section class="hero"><div class="hero-copy"><h1>Units library</h1><p>Ecosystem facility types available to project ecosystems.</p></div></section>
-    <div class="step-toolbar"><input v-model="query" class="step-search" placeholder="Search units…"><span class="soft-pill">{{ filtered.length }} units</span></div>
+    <section class="hero scan-hero"><div class="hero-copy"><h1>Units library</h1><p>Available ecosystem unit types. Open a unit to inspect its <code>description.yaml</code>.</p></div></section>
+    <section class="panel scan-toolbar"><div class="scan-toolbar-row"><label class="scan-search"><AppIcon name="search" :size="13" /><input v-model="query" type="search" placeholder="Search units…" autocomplete="off"></label><span class="soft-pill">{{ filtered.length }} units</span></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
-    <section class="step-group"><div class="group-head"><span class="group-icon other"><AppIcon name="cube" /></span><div class="group-copy"><h2>Available units</h2><p>Ecosystem facility types available to project ecosystems.</p></div><span class="group-count">{{ filtered.length }}</span></div>
-      <div v-if="!filtered.length" class="step-empty">No ecosystem units match.</div>
-      <div class="step-grid"><RouterLink v-for="unit in filtered" :key="unit.name" class="step-card" :to="{ path: '/eco-unit-view', query: { unit: unit.name, type: unit.type, version: unit.version } }"><div class="step-card-head"><span class="type-icon database"><AppIcon name="cube" /></span><div class="step-head-copy"><h3>{{ unit.type }} <small>v{{ unit.version }}</small></h3></div><span class="type-pill">unit</span></div><p class="step-description">{{ unit.description || 'No description' }}</p><div class="step-foot"><span class="step-code">{{ unit.name }} / description.yaml</span><span class="copy-btn">Open <AppIcon name="arrow" :size="10" /></span></div></RouterLink></div>
-    </section>
+    <div class="step-groups">
+      <section class="step-group"><div class="group-head"><span class="group-icon other"><AppIcon name="cube" :size="15" /></span><div class="group-copy"><h2>Available units</h2><p>Ecosystem facility types available to project ecosystems.</p></div><span class="group-count">{{ filtered.length }}</span></div>
+        <div v-if="!filtered.length" class="step-empty">No ecosystem units match.</div>
+        <div class="step-grid"><RouterLink v-for="unit in filtered" :key="unit.name" class="step-card" :to="{ path: '/eco-unit-view', query: { unit: unit.name, type: unit.type, version: unit.version } }"><div class="step-card-head"><span class="type-icon database"><AppIcon name="cube" :size="13" /></span><div class="step-head-copy"><h3>{{ unit.type }} <small>v{{ unit.version }}</small></h3></div><span class="type-pill">unit</span></div><p class="step-description">{{ unit.description || 'No description' }}</p><div class="step-foot"><span class="step-code">{{ unit.name }} / description.yaml</span><span class="copy-btn">Open <AppIcon name="arrow-right" :size="10" /></span></div></RouterLink></div>
+      </section>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
