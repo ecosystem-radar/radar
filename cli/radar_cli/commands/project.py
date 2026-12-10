@@ -14,6 +14,7 @@
 
 """radar project ..."""
 
+import re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -151,14 +152,9 @@ def attach_from_config(args):
         raise RadarError("Git repository URL is missing: set project.url in radar-config.yaml or pass --url")
     login_if_needed(email or args.email)
     project = CLIENT.post(url(config.CORE_URL, "/api/projects/attachRemoteGitProject"), {
-        "name": name,
-        "id": external_id,
-        "integrationType": "git",
-        "email": email,
         "url": git_url,
         "token": token,
         "branch": branch,
-        "radarPath": radar_path,
     })
     print("Remote project attached.")
     print(f"Name:         {project.get('name', name)}")
@@ -188,9 +184,30 @@ def ls(args):
     table(["PROJECT", "TYPE", "ECOSYSTEMS", "PLANS", "FEATURES"], rows)
 
 
-def init(args):
-    target, created, skipped = create_project(args.path)
+PROJECT_NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+
+
+def gitlab_init(args):
+    def ask(label, default=""):
+        suffix = f" [{default}]" if default else ""
+        value = input(f"{label}{suffix}: ").strip()
+        return value or default
+
+    name = (args.name or ask("Project name")).strip()
+    if not name:
+        raise RadarError("project name is required")
+    if not PROJECT_NAME.fullmatch(name):
+        raise RadarError(
+            f"invalid project name: {name!r}. Use lowercase Latin letters, digits and hyphens, e.g. billing-service")
+    email = (args.email or ask("Email for authorization", config.EMAIL)).strip()
+    branch = (args.branch or ask("Git branch", "main")).strip() or "main"
+    radar_path = (args.radar_path or ask("Radar folder inside project", ".")).strip() or "."
+
+    target, radar_root, created, skipped = create_project(
+        args.path, name, email, branch, radar_path)
     print(f"Project root: {target}")
+    print(f"Radar root:   {radar_root}")
+    print(f"Config:       {target / 'radar-config.yaml'}")
     if created:
         print("\nCreated:")
         for item in created:
@@ -199,7 +216,13 @@ def init(args):
         print("\nAlready present (skipped):")
         for item in skipped:
             print(f"  {item}")
-    print("\nNext: radar feature ls, radar plan ls or radar ecosystem start example")
+    print("\nImport values (stored in radar-config.yaml):")
+    print(f"  Name:       {name}")
+    print(f"  Email:      {email}")
+    print(f"  Branch:     {branch}")
+    print(f"  Radar path: {radar_path}")
+    print("\nNext: commit and push the generated files, then import the repository in Radar")
+    print("      using only its repository URL and access token.")
 
 
 def attach(args):

@@ -190,23 +190,21 @@ public class ProjectService {
     }
 
     public Project attachRemoteGitProject(AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
-        if ("radar-project".equals(request.getName())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be attached");
-        }
-        if (!"git".equals(request.getIntegrationType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported integration type");
-        }
-        String name = request.getName() == null ? "" : request.getName().trim();
-        if (name.isBlank() || !NAME.matcher(name).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
-        }
-        if (repository.findByOrganization_IdAndName(organizationId, name).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A project with this name is already attached");
-        }
         GitProjectService.CheckoutResult checkout = gitProjectService.checkoutNew(
-                name, request.getId(), request.getEmail(), request.getUrl(), request.getToken(),
-                request.getBranch(), request.getRadarPath());
+                null, null, null, request.getUrl(), request.getToken(), request.getBranch(), null);
+        String name = checkout.name();
         try {
+            if ("radar-project".equals(name)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "The radar-project is built in and cannot be attached");
+            }
+            if (name.isBlank() || !NAME.matcher(name).matches()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
+            }
+            if (repository.findByOrganization_IdAndName(organizationId, name).isPresent()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "A project with this name is already attached");
+            }
             boolean idUsed = integrationRepository.findAll().stream()
                     .map(ProjectIntegrationEntity::getIntegrationParameters)
                     .filter(parameters -> parameters != null && parameters.hasNonNull("id"))

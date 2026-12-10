@@ -31,9 +31,9 @@ radar_cli/
   http.py             JSON client + radar_user cookie
   output.py           plain-text tables
   compose.py          override mounts, service recreation, core readiness
-  scaffold.py         project init (templates)
+  scaffold.py         gitlab-init (templates)
   commands/           one module per group: ecosystem, project, feature, step, plan, config
-templates/            project-init template copied by `project init`
+templates/            project-init template copied by `gitlab-init`
 ```
 
 The CLI has no database and does not own Docker. It calls the same endpoints as

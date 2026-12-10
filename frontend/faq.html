@@ -196,7 +196,7 @@ Scenario: Hello endpoint
 
             <h3 id="concept-first-project">Your first project</h3>
             <p>Scaffold an example project, attach it, and run the plan that ships with it:</p>
-            <pre class="faq-code">radar project init
+            <pre class="faq-code">radar gitlab-init
 radar project attach .
 radar ecosystem start example
 radar feature run example/hello.rfl
@@ -465,7 +465,7 @@ radar plan status &lt;run-id&gt;</pre>
             <div class="faq-callout">
               Start from <a href="/eco-units.html">Units library</a> to see each unit's
               <code>description.yaml</code>, or create a whole example project with
-              <code>radar project init</code>.
+              <code>radar gitlab-init</code>.
             </div>
           </article>
 
@@ -573,7 +573,7 @@ python3 cli/radar.py ecosystem ls</pre>
                 <tr><td><code>radar ecosystem start &lt;name&gt;</code></td><td>Create the ground if needed and start it asynchronously.</td></tr>
                 <tr><td><code>radar ecosystem stop &lt;name&gt;</code></td><td>Stop a running ground.</td></tr>
                 <tr><td><code>radar project ls</code></td><td>List projects.</td></tr>
-                <tr><td><code>radar project init [path]</code></td><td>Create the example project structure.</td></tr>
+                <tr><td><code>radar gitlab-init [path]</code></td><td>Create radar-config.yaml and a starter project.</td></tr>
                 <tr><td><code>radar project attach &lt;path&gt;</code></td><td>Mount and attach a local folder. See <a href="#projects">Local projects</a>.</td></tr>
                 <tr><td><code>radar project detach &lt;name&gt;</code></td><td>Detach a project and remove its symlink and mount.</td></tr>
                 <tr><td><code>radar feature ls</code></td><td>List feature files.</td></tr>
@@ -654,8 +654,8 @@ radar plan status &lt;run-id&gt;</pre>
               mount, recreates the services and cleans generated grounds.</p>
 
             <h3>Scaffold</h3>
-            <pre class="faq-code">./start-cli.sh project init
-./start-cli.sh project init project-a</pre>
+            <pre class="faq-code">./start-cli.sh gitlab-init
+./start-cli.sh gitlab-init project-a</pre>
             <p>Creates <code>ecosystems/example</code>, a feature, a plan, test resources and a
               README. Existing files are skipped. Attach the folder afterwards to see it in the UI.</p>
 

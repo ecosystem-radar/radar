@@ -182,6 +182,13 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Git project import no longer scaffolds an example. It requires a committed
+  `radar-config.yaml` and shows a dialog with the `radar gitlab-init` command
+  when the repository has no radar configuration. The import form asks for the
+  repository URL, token and branch; project name and radar path come from the
+  config. `radar gitlab-init` is interactive, validates lowercase hyphenated
+  project names, and writes the config at the repository root plus one
+  ecosystem, one plan and one feature named after the project.
 - Navigation icons, breadcrumbs and shell typography are now consistent across
   all pages; the Radar logo returns to Projects and the editor pages use the same
   readability scale as the rest of the control room.

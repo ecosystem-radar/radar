@@ -53,7 +53,7 @@ radar ecosystem stop <name>        stop a ground
 
 radar attach [path]                attach a project from radar-config.yaml
 radar project ls                   list projects (prompts for email if needed)
-radar project init [path]          create the example project structure
+radar gitlab-init [path]           create radar-config.yaml and a starter project
 radar project attach <path>        mount and attach a local project
 radar project detach <name>        detach a project and remove its symlink
 
@@ -76,22 +76,26 @@ Every command is also available through `python3 cli/radar.py <group> <command>`
 ## Create a project
 
 ```bash
-radar project init
+radar gitlab-init
 ```
 
-creates:
+It asks for the project name, account email, Git branch and the radar folder
+inside the repository (`.` by default), then creates:
 
 ```text
-ecosystems/example/example.json
-ecosystems/example/resources/http/hello.json
-tests/features/example/hello.rfl
-tests/plans/example/example.yaml
-tests/resources/example/http/hello-parameters.json
-README.md
+radar-config.yaml
+<radar folder>/ecosystems/example/example.json
+<radar folder>/ecosystems/example/resources/http/hello.json
+<radar folder>/tests/features/example/hello.rfl
+<radar folder>/tests/plans/example/example.yaml
+<radar folder>/tests/resources/example/http/hello-parameters.json
+<radar folder>/README.md
 ```
 
-Existing files are skipped. Pass a path to create it elsewhere:
-`radar project init project-a`.
+Commit and push these files. The Radar Git import reads the project name,
+branch and radar path from `radar-config.yaml`; only the repository URL and
+access token are entered in the UI. Pass a path to initialize another checkout:
+`radar gitlab-init ~/code/billing-service`.
 
 ## Attach from radar-config.yaml
 
@@ -117,8 +121,9 @@ prompt. With `integration: local` it runs the same bind-mount and symlink flow a
 `radar project attach`; with `integration: git` it calls
 `POST /api/projects/attachRemoteGitProject`, which checks out the repository into
 the managed `.checkouts` folder and links the radar path into `projects/`. The
-project name, unique id and repository URL are required. Pass a token with
-`--token` when the repository is private; the settings page can store it later.
+repository URL is required by the CLI config; the API reads project name, branch
+and radar path from `radar-config.yaml`. Pass a token with `--token` when the
+repository is private; the settings page can store it later.
 
 ## Attach a local project
 
@@ -159,7 +164,7 @@ RADAR_TESTS_URL                     default http://localhost:8094
 RADAR_ECOSYSTEM_URL                 default http://localhost:8093
 RADAR_ORCHESTRATOR_URL              execution orchestrator URL, default http://localhost:8095
 RADAR_CORE_URL                      default http://localhost:8090
-RADAR_WORKSPACE                     default current folder (project init)
+RADAR_WORKSPACE                     default current folder (gitlab-init)
 RADAR_USER_EMAIL                    optional account email
 RADAR_PROJECTS_DIRECTORY            default <repo>/projects
 RADAR_ATTACHED_PROJECTS_DIRECTORY   default /attached-projects

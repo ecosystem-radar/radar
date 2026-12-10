@@ -95,10 +95,10 @@
     <div class="create-dialog-head"><div><div class="eyebrow accent">PROJECT / ADD</div><h2>Add project</h2></div><button class="icon-button" id="addProjectClose" type="button"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="create-field"><label for="addProjectType">Integration type</label><select id="addProjectType"><option value="git">GitLab repository</option><option value="local">Local folder</option></select></div>
     <div id="addGitFields">
-      <div class="create-field"><label for="addProjectName">Project name</label><input id="addProjectName" autocomplete="off" placeholder="billing-service"></div>
       <div class="create-field"><label for="addGitUrl">Repository URL</label><input id="addGitUrl" autocomplete="off" spellcheck="false" placeholder="http://host.docker.internal:8929/lab/project.git"></div>
       <div class="create-field"><label for="addGitToken">Access token</label><input id="addGitToken" type="password" autocomplete="off" placeholder="GitLab personal access token"></div>
-      <div class="add-fields-row"><div class="create-field"><label for="addGitBranch">Target branch</label><input id="addGitBranch" value="main" autocomplete="off"></div><div class="create-field"><label for="addGitRadarPath">Radar path</label><input id="addGitRadarPath" value="." autocomplete="off"></div></div>
+      <div class="create-field"><label for="addGitBranch">Branch</label><input id="addGitBranch" value="main" autocomplete="off" placeholder="main"></div>
+      <p class="add-local-copy">Project name and radar path are read from <code>radar-config.yaml</code>. The branch is selected here.</p>
     </div>
     <div id="addLocalFields" hidden>
       <p class="add-local-copy">Local projects are attached from a folder already shared with Docker. Mount it from the radar repository, then reload this page:</p>
@@ -109,7 +109,18 @@
     <div class="create-actions"><button class="btn btn-ghost" id="addProjectCancel" type="button">Cancel</button><button class="btn btn-primary" id="addProjectCreate" type="submit">Create project</button></div>
   </form>
 </dialog>
-<script src="/projects.js?v=20261207-addproject" defer></script>
+
+<dialog class="create-dialog confirm-dialog" id="missingRadarDialog">
+  <div class="create-dialog-body">
+    <div class="create-dialog-head"><div><div class="eyebrow">RADAR CONFIG</div><h2>Radar is not configured in this project</h2></div><button class="icon-button" id="missingRadarClose" type="button"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <p class="confirm-copy">The repository has no <code>radar-config.yaml</code>. Initialize radar in the project, commit the generated files and push before importing:</p>
+    <pre class="add-local-command"><code>cd /path/to/your-project
+radar gitlab-init</code></pre>
+    <p class="add-local-copy">The command creates <code>radar-config.yaml</code>, one ecosystem, one plan and one feature. Commit and push them, then import again.</p>
+    <div class="create-actions"><button class="btn btn-primary" id="missingRadarDone" type="button">Got it</button></div>
+  </div>
+</dialog>
+<script src="/projects.js?v=20261210-import2" defer></script>
 <script src="/auth.js?v=20261130-defaultproject2" defer></script>
 </body>
 </html>

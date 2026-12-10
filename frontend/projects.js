@@ -114,12 +114,7 @@
     event.preventDefault();
     if ($('addProjectType').value !== 'git') return;
     const button = $('addProjectCreate');
-    const name = $('addProjectName').value.trim();
     const url = $('addGitUrl').value.trim();
-    if (!name) {
-      showAddError('Project name is required.');
-      return;
-    }
     if (!url) {
       showAddError('Repository URL is required.');
       return;
@@ -133,13 +128,9 @@
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name,
-          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`,
-          integrationType: 'git',
           url,
           token: $('addGitToken').value,
           branch: $('addGitBranch').value.trim() || 'main',
-          radarPath: $('addGitRadarPath').value.trim() || '.',
         }),
       });
       if (!response.ok) {
@@ -150,6 +141,11 @@
       const project = await response.json();
       window.location.href = `/project.html?project=${encodeURIComponent(project.name)}`;
     } catch (error) {
+      if (/radar-config|radar project structure/i.test(error.message)) {
+        $('addProjectDialog').close();
+        $('missingRadarDialog').showModal();
+        return;
+      }
       showAddError(`Could not check out project: ${error.message}`);
     } finally {
       button.disabled = false;
@@ -170,6 +166,11 @@
   $('addProjectForm')?.addEventListener('submit', addProject);
   $('addProjectDialog')?.addEventListener('click', (event) => {
     if (event.target === $('addProjectDialog')) $('addProjectDialog').close();
+  });
+  $('missingRadarClose')?.addEventListener('click', () => $('missingRadarDialog').close());
+  $('missingRadarDone')?.addEventListener('click', () => $('missingRadarDialog').close());
+  $('missingRadarDialog')?.addEventListener('click', (event) => {
+    if (event.target === $('missingRadarDialog')) $('missingRadarDialog').close();
   });
 
   $('removeProjectCancel')?.addEventListener('click', () => $('removeProjectDialog').close());

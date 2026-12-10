@@ -78,23 +78,34 @@ public class GitProjectService {
             Files.createDirectories(checkouts);
             git(null, "clone", "--quiet", authenticatedUrl(url, token), target.toString());
             git(target, "remote", "set-url", "origin", url);
-            String branch = first(requestedBranch, "main");
-            git(target, "checkout", branch);
+            if (requestedBranch != null && !requestedBranch.isBlank()) {
+                git(target, "checkout", requestedBranch);
+            }
             Map<String, Object> config = readConfig(target);
+            if (config.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "radar-config.yaml not found in the repository. Run `radar gitlab-init` in the project, commit it and try again.");
+            }
+            String branch = first(requestedBranch, string(config, "branch"), "main");
+            if (requestedBranch == null || requestedBranch.isBlank()) {
+                git(target, "checkout", branch);
+                config = readConfig(target);
+            }
             String name = first(string(config, "name"), requestedName);
+            if (name == null || name.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "project.name is missing in radar-config.yaml");
+            }
             String externalId = first(string(config, "id"), requestedId);
             if (externalId == null || externalId.isBlank()) {
                 externalId = UUID.randomUUID().toString();
             }
-            branch = first(string(config, "branch"), branch);
             String radarPath = first(string(config, "radarPath"), requestedRadarPath, ".");
             Path radar = resolveRadar(target, radarPath);
-            boolean hasConfig = Files.isRegularFile(target.resolve("radar-config.yaml"))
-                    || Files.isRegularFile(target.resolve("radar-condig.yaml"));
             if (!Files.isDirectory(radar.resolve("tests/features"))) {
-                scaffold(target, radarPath, name, externalId, email, branch, hasConfig);
-            } else if (!hasConfig) {
-                writeDefaultConfig(target, name, externalId, email, branch, radarPath);
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "radar project structure not found in " + radarPath
+                                + ". Run `radar gitlab-init` in the project, commit it and try again.");
             }
             Path link = linkFor(name);
             createLink(link, radar);
@@ -150,8 +161,9 @@ public class GitProjectService {
             parameters.put("radarPath", radarPath);
             Path radar = resolveRadar(repo, radarPath);
             if (!Files.isDirectory(radar)) {
-                scaffold(repo, radarPath, project.getName(), text(parameters.get("id"), ""),
-                        text(parameters.get("email"), ""), text(parameters.get("branch"), "main"));
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "radar project structure not found in " + radarPath
+                                + ". Run `radar gitlab-init` and commit it.");
             }
             Path link = linkFor(project.getName());
             createLink(link, radar);
@@ -373,55 +385,6 @@ public class GitProjectService {
             return result;
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read radar-config.yaml", error);
-        }
-    }
-
-    private void copyTemplate(Path radar) throws IOException {
-        for (String relative : List.of(
-                "README.md",
-                "ecosystems/example/example.json",
-                "ecosystems/example/resources/http/hello.json",
-                "tests/features/example/hello.rfl",
-                "tests/plans/example/example.yaml",
-                "tests/resources/example/http/hello-parameters.json")) {
-            Path destination = radar.resolve(relative);
-            if (Files.exists(destination)) continue;
-            try (var stream = GitProjectService.class.getResourceAsStream("/project-init/" + relative)) {
-                if (stream == null) continue;
-                Files.createDirectories(destination.getParent());
-                Files.copy(stream, destination);
-            }
-        }
-    }
-
-    private void writeDefaultConfig(Path repo, String name, String externalId, String email,
-                                    String branch, String radarPath) throws IOException {
-        String content = "project:\n"
-                + "  name: " + name + "\n"
-                + "  id: " + externalId + "\n"
-                + "  integration: git\n"
-                + "  email: " + (email == null ? "" : email) + "\n"
-                + "  branch: " + branch + "\n"
-                + "  radarPath: " + radarPath + "\n";
-        Files.writeString(repo.resolve("radar-config.yaml"), content, StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-    }
-
-    private void scaffold(Path repo, String radarPath, String name, String externalId,
-                          String email, String branch) throws IOException {
-        scaffold(repo, radarPath, name, externalId, email, branch, false);
-    }
-
-    private void scaffold(Path repo, String radarPath, String name, String externalId,
-                          String email, String branch, boolean hasConfig) throws IOException {
-        Path radar = resolveRadar(repo, radarPath);
-        Files.createDirectories(radar.resolve("ecosystems"));
-        Files.createDirectories(radar.resolve("tests/features"));
-        Files.createDirectories(radar.resolve("tests/plans"));
-        Files.createDirectories(radar.resolve("tests/resources"));
-        copyTemplate(radar);
-        if (!hasConfig) {
-            writeDefaultConfig(repo, name, externalId, email, branch, radarPath);
         }
     }
 
