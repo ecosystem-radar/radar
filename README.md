@@ -202,28 +202,6 @@ imports, aliases, background, scenarios, steps and step matching.
 
 ![The Vue feature editor with syntax highlighting for scenarios and steps](docs/scenario-example.png)
 
-## Test runtimes
-
-A feature can start its own test runtime image next to the ground:
-
-```text
-import radar.core.runtime.python@3.12.16
-runtime: python-executor@3.12.16
-```
-
-The runner resolves the runtime name in the built-in or custom catalog, starts
-the image in the ground network, and the step sends the selected
-`tests/resources` directory as a zip to it. Built-in runtime images live in
-`radar-core-runtimes/<name>/version_<version>/`; build them with:
-
-```bash
-./gradlew :radar-core-runtimes:buildRuntimeImages
-```
-
-Each runtime exposes `GET /health` and `POST /execute`; its port and paths are
-declared in `description.yaml`. Custom runtimes can be added from the
-**Runtimes** tab in the control room.
-
 ## Step library
 
 Scenarios are built from reusable steps — you pick steps instead of writing code. The library covers
