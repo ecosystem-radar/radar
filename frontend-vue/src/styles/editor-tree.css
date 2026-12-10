@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-.app-shell { --sidebar-w: 300px; }
+.app-shell { --sidebar-w: 236px; }
 
 .sidebar-resizer {
   position: absolute;
