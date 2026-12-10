@@ -108,7 +108,7 @@ Compose project is `radar`; network is `radar_default`.
 Frontend nginx routes:
 
 ```text
-/               -> static frontend
+/               -> Vue SPA (frontend-vue)
 /api/           -> radar-central
 /launcher-api/  -> ecosystem
 /orchestrator-api/ -> execution-orchestrator
@@ -271,11 +271,11 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 
 ## Current state
 
-- Projects: `/projects.html`; local desktop folders are symlinked under
+- Projects: `/projects`; local desktop folders are symlinked under
   `projects/` and registered with the active organization. `radar-project` is built in and cannot be detached or deleted.
 - Project catalogs: features, plans and ecosystems carry a `projectId`; tables
   support project filtering and show the owning project.
-- Settings: `/settings.html`; General, Account and Tokens tabs. The Tokens tab
+- Settings: `/settings`; General, Account, Tokens, Editor themes and Appearance tabs. The Tokens tab
   stores the user's provider URL + OpenAPI token. The top-right profile name
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
@@ -287,5 +287,5 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Full plan: `projects/radar-project/tests/plans/radar/radar-full-testing.yaml`; it switches
   SQL, GraphQL, HTTP, Kafka and Redis ecosystems per feature, followed by general
   JSON/XML assertions.
-- CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq.html#cli`).
-- AI: `/chat-console.html` streams the factory over SSE; the same factory is available to external agents over MCP at `http://localhost:8097/mcp`.
+- CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq#cli`).
+- AI: `/chat-console` streams the factory over SSE; the same factory is available to external agents over MCP at `http://localhost:8097/mcp`.

@@ -200,7 +200,7 @@ The language is called **Radar Feature Language (RFL)** and is used in `.rfl` fi
 [documentation/standard/radar_language.md](documentation/standard/radar_language.md) — covering
 imports, aliases, background, scenarios, steps and step matching.
 
-![A feature file: keywords in orange, scenario and steps](docs/scenario-example.png)
+![The Vue feature editor with syntax highlighting for scenarios and steps](docs/scenario-example.png)
 
 ## Test runtimes
 

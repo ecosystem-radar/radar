@@ -330,7 +330,7 @@ radar plan status &lt;run-id&gt;</pre>
             </ul>
 
             <div class="faq-callout">
-              Start from <a href="/eco-units.html">Units library</a> to see each unit's
+              Start from <a href="/eco-units">Units library</a> to see each unit's
               <code>description.yaml</code>, or create a whole example project with
               <code>radar gitlab-init</code>.
             </div>
@@ -378,7 +378,7 @@ Feature: HTTP service smoke test
 
             <h3>How a step finds its implementation</h3>
             <p>The step library lists every step (<code>radar step ls</code>, or the
-              <a href="/scan-steps.html">Steps library</a> page). Definitions live in
+              <a href="/scan-steps">Steps library</a> page). Definitions live in
               <code>radar/src/main/resources/scansteps/&lt;group&gt;/&lt;name&gt;/definition.yaml</code>:</p>
             <pre class="faq-code">name: "http-get"
 type: "http"
@@ -416,7 +416,7 @@ parameters:
             <p><a href="#feature-tutorial">3. Run a feature</a> ·
               <a href="#plan-tutorial">4. Write a plan</a> ·
               <a href="#endpoints">Steps library API</a> ·
-              <a href="/scan-steps.html">Steps library</a></p>
+              <a href="/scan-steps">Steps library</a></p>
           </article>
 <article class="faq-page" id="cli" data-title="CLI reference">
             <div class="faq-page-kicker">Command line</div>
@@ -643,7 +643,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
 <article class="faq-page" id="ai-console" data-title="AI console">
             <div class="faq-page-kicker">Integrations</div>
             <h2>AI console</h2>
-            <p>Open <a href="/chat-console.html">AI console</a>, pick a project and describe an
+            <p>Open <a href="/chat-console">AI console</a>, pick a project and describe an
               ecosystem or a change. The factory runs a LangGraph workflow and streams each agent's
               comment into the conversation.</p>
             <pre class="faq-code">browser → /agent-api (SSE) → radar_agent_server → factory
@@ -680,7 +680,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-http/stop</pre>
 <article class="faq-page" id="tokens" data-title="Settings &amp; tokens">
             <div class="faq-page-kicker">Reference</div>
             <h2>Settings &amp; tokens</h2>
-            <p>Open <a href="/settings.html">Settings</a> → <strong>Tokens</strong> to store the
+            <p>Open <a href="/settings">Settings</a> → <strong>Tokens</strong> to store the
               LLM provider used by the AI console and the MCP server.</p>
             <table class="faq-table">
               <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
