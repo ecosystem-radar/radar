@@ -149,7 +149,7 @@ body.is-resizing * {
 }
 
 .editor-tree-folder-row .editor-tree-icon {
-  color: #77a9dd;
+  color: #6aa9ff;
 }
 
 .editor-tree-folder-row .editor-tree-count {
@@ -220,8 +220,7 @@ body.is-resizing * {
   color: var(--muted);
 }
 
-.editor-tree-action::before {
-  content: "↳";
+.editor-tree-action-mark {
   position: absolute;
   left: 10px;
   color: var(--muted-2);
