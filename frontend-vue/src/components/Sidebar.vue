@@ -37,7 +37,7 @@ const navigation = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },
   { to: '/ground', label: 'Control panel', icon: 'radar' },
   { to: '/eco-units', label: 'Units library', icon: 'cube' },
-  { to: '/scan-steps', label: 'Steps library', icon: 'steps' },
+  { to: '/scan-steps', label: 'Steps library', icon: 'test-step' },
   { to: '/runtimes', label: 'Runtimes', icon: 'docker' },
   { to: '/chat-console', label: 'AI console', icon: 'chat' },
   { to: '/faq', label: 'F.A.Q.', icon: 'article' },
