@@ -13,10 +13,23 @@
       </section>
       <aside class="chat-aside">
         <section class="panel side-panel"><div class="panel-head"><div><div class="eyebrow">CONSOLE</div><h2>Session</h2></div></div><div class="side-body"><label class="side-label">Project<select v-model="projectId" class="side-select"><option v-for="project in projects" :key="project.id" :value="project.name">{{ project.name }}</option></select></label><div class="side-separator"></div><button class="btn btn-ghost full" type="button" @click="newChat"><AppIcon name="plus" :size="12" /><span>New chat</span></button></div></section>
-        <section v-if="showTokenForm" class="panel side-panel"><div class="panel-head"><div><div class="eyebrow">PROVIDER</div><h2>AI token</h2></div></div><div class="vue-form" style="padding:0 14px 14px"><label>Base URL<input v-model="provider.baseUrl" placeholder="https://api.example/v1"></label><label>Model<input v-model="provider.model" placeholder="gpt-4o-mini"></label><label>Token<input v-model="provider.token" type="password"></label><button class="btn btn-primary" type="button" @click="saveToken">Save token</button></div></section>
+        <section class="panel side-panel"><div class="panel-head"><div><div class="eyebrow">PROVIDER</div><h2>AI token</h2></div></div><div class="side-body"><p class="vue-muted">Configure your provider URL, model and token.</p><button class="btn btn-ghost full" type="button" @click="tokenDialog?.showModal()">Configure AI provider</button></div></section>
       </aside>
     </div>
   </div>
+
+  <dialog ref="tokenDialog" class="create-dialog" @submit.prevent="saveToken">
+    <div class="create-dialog-body">
+      <div class="create-dialog-head"><div><div class="eyebrow">AI TOKEN</div><h2>Configure your AI provider</h2></div></div>
+      <p class="auth-copy">The AI console uses your own provider URL, model and token for chat and ecosystem generation. You can change them later in Settings → Tokens.</p>
+      <div class="auth-field"><label>Provider URL</label><input v-model="provider.baseUrl" type="text" autocomplete="off" placeholder="https://api.deepseek.com/v1"></div>
+      <div class="auth-field"><label>Model</label><input v-model="provider.model" type="text" autocomplete="off" placeholder="deepseek-chat"></div>
+      <div class="auth-field"><label>Temperature</label><input v-model.number="provider.temperature" type="number" min="0" max="2" step="0.1"></div>
+      <div class="auth-field"><label>Token</label><input v-model="provider.token" type="password" autocomplete="off" placeholder="sk-…"></div>
+      <div v-if="tokenError" class="create-error">{{ tokenError }}</div>
+      <div class="create-actions"><button class="btn btn-ghost" type="button" @click="tokenDialog?.close()">Cancel</button><button class="btn btn-primary" type="submit">Save token</button></div>
+    </div>
+  </dialog>
 </template>
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
@@ -30,7 +43,8 @@ const messages = ref<Message[]>([])
 const text = ref('')
 const busy = ref(false)
 const error = ref('')
-const showTokenForm = ref(false)
+const tokenDialog = ref<HTMLDialogElement | null>(null)
+const tokenError = ref('')
 const provider = reactive({ token: '', baseUrl: '', model: '', type: 'openai', temperature: 0 })
 let source: EventSource | null = null
 let sessionId = ''
@@ -40,18 +54,20 @@ async function load() {
     projects.value = await api<Project[]>('/api/projects')
     const token = await api<typeof provider | null>('/api/openapi-token').catch(() => null)
     if (token) Object.assign(provider, token)
-    showTokenForm.value = !provider.token || !provider.baseUrl || !provider.model
+    if (!provider.token || !provider.baseUrl || !provider.model) setTimeout(() => tokenDialog.value?.showModal(), 0)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 async function saveToken() {
-  try { await api('/api/openapi-token', jsonRequest({ ...provider }, 'PUT')); showTokenForm.value = false }
-  catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+  tokenError.value = ''
+  if (!provider.baseUrl || !provider.model || !provider.token) { tokenError.value = 'Provider URL, model and token are required.'; return }
+  try { await api('/api/openapi-token', jsonRequest({ ...provider }, 'PUT')); tokenDialog.value?.close() }
+  catch (e) { tokenError.value = e instanceof Error ? e.message : String(e) }
 }
 function add(role: 'user' | 'assistant', message: string, agent = '') { messages.value.push({ role, text: message, agent }) }
 async function send() {
   const message = text.value.trim()
   if (!message || busy.value) return
-  if (!provider.token || !provider.baseUrl || !provider.model) { showTokenForm.value = true; return }
+  if (!provider.token || !provider.baseUrl || !provider.model) { tokenDialog.value?.showModal(); return }
   text.value = ''; busy.value = true; error.value = ''
   add('user', message)
   try {
