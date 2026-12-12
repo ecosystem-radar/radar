@@ -81,19 +81,29 @@ jobs:
           RADAR_VERSION: ${{ steps.version.outputs.version }}
         run: ./release/rocky_9_amd64/build.sh
 
+      - name: Build macOS runner bundles
+        env:
+          RADAR_VERSION: ${{ steps.version.outputs.version }}
+        run: ./release/macos/build.sh
+
       - name: Verify built installers
         shell: bash
         env:
+          VERSION: ${{ steps.version.outputs.version }}
           ARTIFACT_VERSION: ${{ steps.version.outputs.artifact_version }}
         run: |
           set -euo pipefail
           DEB="release/artifacts/radar-runner-${ARTIFACT_VERSION}_debian_12_amd64.deb"
           RPM="release/artifacts/radar-runner-${ARTIFACT_VERSION}_rocky_9_amd64.rpm"
+          MAC_ARM="release/artifacts/radar-runner-${VERSION}-macos-arm64.tar.gz"
+          MAC_X64="release/artifacts/radar-runner-${VERSION}-macos-x86_64.tar.gz"
           test -s "$DEB"
           test -s "$RPM"
+          test -s "$MAC_ARM"
+          test -s "$MAC_X64"
           dpkg-deb --info "$DEB" | sed -n '1,15p'
           file "$RPM"
-          ls -lh "$DEB" "$RPM"
+          ls -lh "$DEB" "$RPM" "$MAC_ARM" "$MAC_X64"
 
       - name: Generate central release compose
         shell: bash
@@ -111,7 +121,7 @@ jobs:
         run: |
           set -euo pipefail
           cd release/artifacts
-          sha256sum radar-runner-*.deb radar-runner-*.rpm docker-compose.release.yml > SHA256SUMS
+          sha256sum radar-runner-*.deb radar-runner-*.rpm radar-runner-*-macos-*.tar.gz docker-compose.release.yml > SHA256SUMS
           cat SHA256SUMS
 
       - name: Upload workflow artifacts
@@ -121,6 +131,7 @@ jobs:
           path: |
             release/artifacts/radar-runner-*.deb
             release/artifacts/radar-runner-*.rpm
+            release/artifacts/radar-runner-*-macos-*.tar.gz
             release/artifacts/docker-compose.release.yml
             release/artifacts/SHA256SUMS
             release/artifacts/build-time-*.txt
@@ -172,6 +183,11 @@ jobs:
             done
             printf '\nPull example:\n\n'
             printf '```bash\ndocker pull %s/radar-central:v%s\n```\n\n' "$IMAGE_BASE" "$VERSION"
+            printf '### macOS runner\n\n'
+            printf 'Self-contained macOS runner archives with Temurin 21 JRE included:\n\n'
+            printf -- '- [Apple Silicon](%s/radar-runner-%s-macos-arm64.tar.gz)\n' "$BASE" "$VERSION"
+            printf -- '- [Intel](%s/radar-runner-%s-macos-x86_64.tar.gz)\n\n' "$BASE" "$VERSION"
+            printf '```bash\ncurl -fLO %s/radar-runner-%s-macos-arm64.tar.gz\ntar -xzf radar-runner-%s-macos-arm64.tar.gz\ncd radar-runner-%s-macos-arm64\nRADAR_RUNNER_ID=<id> ./radar-runner\n```\n\n' "$BASE" "$VERSION" "$VERSION" "$VERSION"
             printf '### Python CLI\n\n'
             printf 'The `radar-cli` %s Python package is published to PyPI and attached to this release.\n\n' "$VERSION"
             printf 'Install with pipx:\n\n'
@@ -185,6 +201,8 @@ jobs:
           FILES=(
             "release/artifacts/${DEB}"
             "release/artifacts/${RPM}"
+            "release/artifacts/radar-runner-${VERSION}-macos-arm64.tar.gz"
+            "release/artifacts/radar-runner-${VERSION}-macos-x86_64.tar.gz"
             "release/artifacts/docker-compose.release.yml"
             "release/artifacts/SHA256SUMS"
           )

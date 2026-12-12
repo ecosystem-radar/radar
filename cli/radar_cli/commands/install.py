@@ -116,8 +116,7 @@ def detect_platform():
             info["runner_problem"] = f"unsupported Linux distribution: {distro_id or 'unknown'}"
     elif system == "Darwin":
         info["pretty"] = f"macOS {platform.mac_ver()[0]}"
-        info["runner_kind"] = "source"
-        info["runner_problem"] = "macOS uses the source runner; Java 21 is required"
+        info["runner_kind"] = "macos"
     elif system == "Windows":
         info["pretty"] = platform.platform()
         info["runner_problem"] = "the packaged runner is not available for Windows"
@@ -146,6 +145,9 @@ def _asset_name(version, info):
         return f"radar-runner-{artifact_version}_debian_12_amd64.deb"
     if info["runner_kind"] == "rpm":
         return f"radar-runner-{artifact_version}_rocky_9_amd64.rpm"
+    if info["runner_kind"] == "macos":
+        arch = "arm64" if info["architecture"] == "arm64" else "x86_64"
+        return f"radar-runner-{version}-macos-{arch}.tar.gz"
     return ""
 
 
@@ -179,48 +181,15 @@ def _extract_archive(archive, target):
                 raise RadarError(f"unsafe archive path: {member.name}")
             if member.isdir():
                 destination.mkdir(parents=True, exist_ok=True)
+                os.chmod(destination, member.mode)
             elif member.isfile():
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 with source.extractfile(member) as content, open(destination, "wb") as output:
                     shutil.copyfileobj(content, output)
+                os.chmod(destination, member.mode)
             elif member.issym():
                 raise RadarError(f"archive contains a symlink: {member.name}")
     return target
-
-
-def _ensure_source(version, target, force):
-    if target in {Path("/"), Path.home()}:
-        raise RadarError(f"refusing to install into {target}")
-    if target.exists() and any(target.iterdir()):
-        if not force:
-            raise RadarError(f"target directory is not empty: {target}; pass --force to replace it")
-        shutil.rmtree(target)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    archive = target.parent / f"ecosystem-radar-{version}.tar.gz"
-    url = f"https://github.com/{REPOSITORY}/archive/refs/tags/v{version}.tar.gz"
-    _download(url, archive)
-    try:
-        return _extract_archive(archive, target)
-    finally:
-        archive.unlink(missing_ok=True)
-
-
-def _java_binary():
-    candidates = []
-    java_home = os.getenv("JAVA_HOME")
-    if java_home:
-        candidates.append(Path(java_home) / "bin" / "java")
-    found = shutil.which("java")
-    if found:
-        candidates.append(Path(found))
-    if shutil.which("brew"):
-        result = subprocess.run(["brew", "--prefix", "openjdk@21"], capture_output=True, text=True)
-        if result.returncode == 0:
-            candidates.append(Path(result.stdout.strip()) / "bin" / "java")
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
 
 
 def _install_runner(info, version, dry_run, target, force=False):
@@ -228,22 +197,25 @@ def _install_runner(info, version, dry_run, target, force=False):
         raise RadarError(info["runner_problem"] or "runner is not available for this platform")
     if info["runner_problem"] and info["runner_kind"] in {"deb", "rpm"}:
         raise RadarError(info["runner_problem"])
-    if info["runner_kind"] == "source":
-        target = target / "runner-source"
+    if info["runner_kind"] == "macos":
+        target = target / "runner"
+        asset = _asset_name(version, info)
+        url = f"https://github.com/{REPOSITORY}/releases/download/v{version}/{asset}"
         if dry_run:
-            print(f"Would download source v{version} into {target}")
-            print("Then install Java 21 and run ./start-runner.sh with a runner id.")
+            print(f"Would download {url}")
+            print(f"Would extract the self-contained runner into {target}")
             return
-        if force or not _source_ready(target):
-            _ensure_source(version, target, force)
-        java = _java_binary()
-        if not java:
-            raise RadarError("Java 21 is required; install it with: brew install openjdk@21")
-        output = subprocess.run([str(java), "-version"], capture_output=True, text=True).stderr
-        if "21." not in output:
-            raise RadarError("Java 21 is required; install it with: brew install openjdk@21")
-        print(f"Source runner installed in {target}")
-        print(f"Run: cd {target} && ./start-runner.sh --runner-id=<id> --central-url=http://localhost:8090")
+        if target.exists() and any(target.iterdir()):
+            if force:
+                shutil.rmtree(target)
+            elif not (target / "radar-runner").is_file():
+                raise RadarError(f"target directory is not empty: {target}; pass --force")
+        if not (target / "radar-runner").is_file():
+            with tempfile.TemporaryDirectory(prefix="radar-runner-") as temporary:
+                package = _download(url, Path(temporary) / asset)
+                _extract_archive(package, target)
+        print(f"Runner installed in {target}")
+        print(f"Run: RADAR_RUNNER_ID=<id> {target / 'radar-runner'}")
         return
 
     asset = _asset_name(version, info)
@@ -265,10 +237,6 @@ def _install_runner(info, version, dry_run, target, force=False):
             command = [installer, "install", "-y", str(package)] if installer == "dnf" else [installer, "-Uvh", str(package)]
         _run(_sudo(command))
     print("Runner installed. Configure /etc/radar-runner/radar-runner.env before starting it.")
-
-
-def _source_ready(target):
-    return (target / "docker" / "docker-compose.yml").is_file() and (target / "settings.gradle.kts").is_file()
 
 
 def _compose_ready(target):

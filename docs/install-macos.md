@@ -16,8 +16,9 @@
 
 # Install radar on macOS
 
-Latest release: **0.0.7**. Docker Desktop is required. The macOS runner runs
-from the release source because a packaged macOS runner is not available yet.
+Latest release: **0.0.7**. Docker Desktop is required. The macOS runner is
+distributed as a self-contained archive with Temurin 21 JRE included; no Java
+installation is required.
 
 ## 1. Install prerequisites
 
@@ -42,15 +43,15 @@ radar --version
 
 ## 3. Install runner and central
 
-The short path in the next CLI release is:
+The short path is:
 
 ```bash
-brew install openjdk@21
 radar install runner central
 ```
 
-The command downloads the release source, checks Java 21, starts the Compose
-stack and prints the runner start command.
+The command downloads the self-contained runner archive for the Mac's
+architecture (`arm64` or `x86_64`), extracts it, downloads the Compose file and
+starts the stack.
 
 If you prefer a manual install, use the steps below.
 
@@ -68,35 +69,33 @@ docker compose -f docker-compose.yml up -d
 
 Open **http://localhost:8092**.
 
-## 5. Start the source runner manually
+## 5. Install the runner manually
 
-Download the source only for the macOS runner:
+Choose the archive for your Mac:
 
 ```bash
 RADAR_VERSION=0.0.7
-mkdir -p radar-runner-source
-curl -fL "https://github.com/rikard-berg/ecosystem-radar/archive/refs/tags/v${RADAR_VERSION}.tar.gz" \
-  | tar -xz -C radar-runner-source --strip-components=1
+# Apple Silicon: arm64
+# Intel:         x86_64
+ARCH=arm64
+curl -fLO "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_VERSION}-macos-${ARCH}.tar.gz"
+tar -xzf "radar-runner-${RADAR_VERSION}-macos-${ARCH}.tar.gz"
+cd "radar-runner-${RADAR_VERSION}-macos-${ARCH}"
 ```
 
-Then install Java 21 and start it:
+The archive includes Java 21, so no `brew install openjdk` is needed. Start it
+with a runner id from **Projects → radar-project → CI/CD**:
 
 ```bash
-brew install openjdk@21
-export JAVA_HOME="$(brew --prefix openjdk@21)"
-cd radar-runner-source
-./start-runner.sh --runner-id="<id>" --central-url="http://localhost:8090" \
-  --runner-name="my-mac" --runner-type="docker-mac"
+RADAR_RUNNER_ID="<id>" ./radar-runner
 ```
 
-Get the runner id from **Projects → radar-project → CI/CD**. Keep the runner
-running while you use the control room.
-
-The macOS runner needs Docker Desktop and Java 21.
+Keep the runner running while you use the control room. Docker Desktop is
+required for the grounds.
 
 ## Updating
 
-Download the new Compose file and runner source and update `RADAR_VERSION`.
+Download the new Compose file and runner archive and update `RADAR_VERSION`.
 Update the CLI with:
 
 ```bash
