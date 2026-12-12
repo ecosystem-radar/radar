@@ -21,9 +21,31 @@ COPY ecosystem/build.gradle.kts ecosystem/
 COPY radar/build.gradle.kts radar/
 COPY execution-orchestrator/build.gradle.kts execution-orchestrator/
 COPY radar-runner/build.gradle.kts radar-runner/
-RUN gradle --no-daemon :execution-orchestrator:dependencies > /dev/null
+# Maven Central occasionally rate-limits concurrent Gradle builds (HTTP 429).
+# Retry dependency resolution with a short backoff before giving up.
+RUN set -eux; \
+    for attempt in 1 2 3 4; do \
+        if gradle --no-daemon :execution-orchestrator:dependencies > /tmp/gradle-deps.log 2>&1; then \
+            break; \
+        fi; \
+        cat /tmp/gradle-deps.log; \
+        if [ "$attempt" = "4" ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 30)); \
+    done
 COPY execution-orchestrator/src execution-orchestrator/src
-RUN gradle --no-daemon :execution-orchestrator:bootJar
+RUN set -eux; \
+    for attempt in 1 2 3 4; do \
+        if gradle --no-daemon :execution-orchestrator:bootJar > /tmp/gradle-build.log 2>&1; then \
+            break; \
+        fi; \
+        cat /tmp/gradle-build.log; \
+        if [ "$attempt" = "4" ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 30)); \
+    done
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

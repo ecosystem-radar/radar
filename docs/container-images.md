@@ -15,6 +15,9 @@ ghcr.io/rikard-berg/ecosystem-radar/radar-ai
 Images are built for `linux/amd64`. The database remains the official
 `postgres:17` image and is not republished.
 
+Images are built one at a time to avoid Maven Central rate limits; the
+job itself still uses the standard free `ubuntu-latest` runner.
+
 ## Tags
 
 Each release tag creates matching image tags:
