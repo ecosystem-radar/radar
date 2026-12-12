@@ -1,0 +1,124 @@
+# Release builds
+
+Build scripts for the standalone Radar runner installers. Both packages bundle
+Java 21. Docker is still required on the target host to run grounds.
+
+| Variant | OS | Output |
+|---|---|---|
+| `debian_12_amd64` | Debian 12.15 Bookworm | `release/artifacts/radar-runner-<version>_debian_12_amd64.deb` |
+| `rocky_9_amd64` | Rocky Linux 9.9 / RHEL 9-compatible | `release/artifacts/radar-runner-<version>_rocky_9_amd64.rpm` |
+
+## Local build
+
+From the repository root:
+
+```bash
+RADAR_VERSION=0.0.1 ./release/debian_12_amd64/build.sh
+RADAR_VERSION=0.0.1 ./release/rocky_9_amd64/build.sh
+```
+
+`RADAR_VERSION` defaults to `0.0.1` if omitted. The scripts build the runner
+fat jar first, then run pinned Docker builders and write packages plus timing
+reports to `release/artifacts/`.
+
+Both builds require Docker with Compose v2. The builders use pinned
+`linux/amd64` images, so they also work on an Apple Silicon host.
+
+## Automatic release from a tag
+
+The workflow is `.github/workflows/release.yml`. It runs when a tag matching
+`vMAJOR.MINOR.PATCH` is pushed. The tag is the source of truth for the version.
+
+1. Update the version in `CHANGELOG.md` and commit it.
+2. Create an annotated tag:
+
+```bash
+git tag -a v0.0.1 -m "Radar Runner 0.0.1"
+git push origin main
+git push origin v0.0.1
+```
+
+3. Open **Actions -> Release runner installers** and wait for the job.
+4. The installers and `SHA256SUMS` appear in **Releases** for that tag.
+
+The version is derived automatically:
+
+```text
+tag v0.0.1 -> package version 0.0.1
+artifact version 0_0_1
+```
+
+Only `vX.Y.Z` tags are accepted. A tag such as `v0.0.1-rc1` will fail the
+version validation.
+
+## What is configured
+
+- `GITHUB_TOKEN` is supplied by GitHub Actions automatically.
+- `permissions: contents: write` lets the workflow create the release.
+- No personal access token or repository secret is required.
+- The workflow uses standard GitHub-hosted `ubuntu-latest` runners, which are
+  free for public repositories.
+- The release workflow publishes the `.deb`, `.rpm`, and `SHA256SUMS`; it does
+  not commit build outputs to Git.
+
+## Manual fallback
+
+If Actions is unavailable:
+
+```bash
+RADAR_VERSION=0.0.1 ./release/debian_12_amd64/build.sh
+RADAR_VERSION=0.0.1 ./release/rocky_9_amd64/build.sh
+cd release/artifacts
+sha256sum radar-runner-*.deb radar-runner-*.rpm > SHA256SUMS
+gh release create v0.0.1 \
+  --title "Radar Runner 0.0.1" \
+  --generate-notes \
+  radar-runner-0_0_1_debian_12_amd64.deb \
+  radar-runner-0_0_1_rocky_9_amd64.rpm \
+  SHA256SUMS
+```
+
+## Download links
+
+After publishing, assets are available at:
+
+```text
+https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.1/radar-runner-0_0_1_debian_12_amd64.deb
+https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.1/radar-runner-0_0_1_rocky_9_amd64.rpm
+https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.1/SHA256SUMS
+```
+
+`/releases/latest/download/<file>` also works for the newest release. Pin an
+exact version for reproducible installs.
+
+## Pinned builder inputs
+
+### Debian 12
+
+```text
+Debian image: debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+Java:         21.0.13.1+2
+JRE:          Eclipse Temurin 21.0.13.1+2
+JRE SHA-256:  18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0
+dpkg-dev:     1.21.23
+fakeroot:     1.31-1.2
+```
+
+### Rocky Linux 9
+
+```text
+Rocky image: rockylinux@sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4
+Rocky:       9.9
+Java:        java-21-openjdk-headless 21.0.13.1.2-1.2.el9
+rpm-build:   4.16.1.3-45.el9_9
+```
+
+## Verify packages
+
+```bash
+sha256sum -c SHA256SUMS
+dpkg-deb --info radar-runner-0_0_1_debian_12_amd64.deb
+rpm -qip radar-runner-0_0_1_rocky_9_amd64.rpm
+```
+
+`release/artifacts/` is ignored by Git and is never committed.

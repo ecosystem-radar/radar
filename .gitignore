@@ -47,3 +47,6 @@ docker/docker-compose.override.yml
 .pytest_cache/
 frontend-vue/node_modules/
 frontend-vue/dist/
+
+# Release packages and build reports are published as GitHub Release assets.
+/release/artifacts/

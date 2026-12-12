@@ -31,6 +31,7 @@ Planned first public release; the date is still open.
 - Added an **Appearance** settings tab with a light or dark theme for the Radar
   control room. The choice is stored in the browser and is independent from the
   editor syntax theme.
+- Added tag-driven GitHub Actions releases for the Debian and RPM runner installers, with versioned package names, SHA256 checksums and GitHub Release downloads.
 - Added a MySQL 8.4 unit, MySQL database steps and a self-testing plan for
   insert, read, LIKE and query assertions.
 - Added a gRPC server unit with the standard health service and a gRPC health

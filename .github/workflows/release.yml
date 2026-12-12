@@ -1,0 +1,149 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Release runner installers
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build installers and publish GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Validate tag and compute version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: release tags must look like vMAJOR.MINOR.PATCH, got: $TAG" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "artifact_version=${VERSION//./_}" >> "$GITHUB_OUTPUT"
+          echo "Releasing Radar Runner ${VERSION} from tag ${TAG}"
+
+      - name: Build Debian 12 package
+        env:
+          RADAR_VERSION: ${{ steps.version.outputs.version }}
+        run: ./release/debian_12_amd64/build.sh
+
+      - name: Build Rocky Linux 9 RPM
+        env:
+          RADAR_VERSION: ${{ steps.version.outputs.version }}
+        run: ./release/rocky_9_amd64/build.sh
+
+      - name: Verify built installers
+        shell: bash
+        env:
+          ARTIFACT_VERSION: ${{ steps.version.outputs.artifact_version }}
+        run: |
+          set -euo pipefail
+          DEB="release/artifacts/radar-runner-${ARTIFACT_VERSION}_debian_12_amd64.deb"
+          RPM="release/artifacts/radar-runner-${ARTIFACT_VERSION}_rocky_9_amd64.rpm"
+          test -s "$DEB"
+          test -s "$RPM"
+          dpkg-deb --info "$DEB" | sed -n '1,15p'
+          file "$RPM"
+          ls -lh "$DEB" "$RPM"
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release/artifacts
+          sha256sum radar-runner-*.deb radar-runner-*.rpm > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-runner-${{ steps.version.outputs.version }}
+          path: |
+            release/artifacts/radar-runner-*.deb
+            release/artifacts/radar-runner-*.rpm
+            release/artifacts/SHA256SUMS
+            release/artifacts/build-time-*.txt
+          retention-days: 7
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ARTIFACT_VERSION: ${{ steps.version.outputs.artifact_version }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          DEB="radar-runner-${ARTIFACT_VERSION}_debian_12_amd64.deb"
+          RPM="radar-runner-${ARTIFACT_VERSION}_rocky_9_amd64.rpm"
+          BASE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+
+          {
+            printf '## Radar Runner %s\n\n' "$VERSION"
+            printf 'Standalone runner installers with a bundled Java 21 runtime. '
+            printf 'Docker is required on the target host to run grounds.\n\n'
+            printf '### Downloads\n\n'
+            printf -- '- [Debian 12 amd64](%s/%s)\n' "$BASE" "$DEB"
+            printf -- '- [Rocky Linux 9 / RHEL 9 x86_64](%s/%s)\n' "$BASE" "$RPM"
+            printf -- '- [SHA256 checksums](%s/SHA256SUMS)\n\n' "$BASE"
+            printf '### Install\n\n'
+            printf 'Debian/Ubuntu:\n\n'
+            printf '```bash\nsudo dpkg -i %s\nsudo apt-get -f install\n```\n\n' "$DEB"
+            printf 'Rocky/RHEL 9:\n\n'
+            printf '```bash\nsudo dnf install -y ./%s\n```\n\n' "$RPM"
+            printf 'Configure `/etc/radar-runner/radar-runner.env`, then run `radar-runner`.\n'
+            printf 'The runner id is shown under **Projects -> project -> CI/CD**.\n'
+          } > "${RUNNER_TEMP}/release-notes.md"
+
+          FILES=(
+            "release/artifacts/${DEB}"
+            "release/artifacts/${RPM}"
+            "release/artifacts/SHA256SUMS"
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} exists; uploading assets with --clobber."
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" \
+              --verify-tag \
+              --title "Radar Runner ${VERSION}" \
+              --notes-file "${RUNNER_TEMP}/release-notes.md"
+          fi
