@@ -1,0 +1,35 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: "grpc-health"
+type: "grpc"
+group: "grpc"
+description: "Check the standard gRPC health service on a target."
+package: "radar.core.grpc.health"
+version: "1.0.0"
+stepDefinition:
+  - "Check gRPC health for service '{service}' on '{target}' equals '{status}'"
+parameters:
+  - name: "target"
+    description: "gRPC host:port"
+    required: true
+  - name: "service"
+    description: "Health service name; empty means the server-wide health"
+    required: false
+  - name: "status"
+    description: "Expected health status, normally SERVING"
+    required: false
+
+libraries:
+  - "grpc:1.0.0"

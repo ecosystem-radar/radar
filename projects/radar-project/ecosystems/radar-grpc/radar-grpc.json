@@ -1,0 +1,11 @@
+{
+  "name": "radar-grpc",
+  "grpc-servers": [
+    {
+      "name": "radar-grpc-server",
+      "type": "grpc-server",
+      "version": "1.0.0",
+      "service": "radar.grpc"
+    }
+  ]
+}

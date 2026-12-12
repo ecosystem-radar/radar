@@ -163,8 +163,11 @@ val stepSourceSets = stepSpecs.associateWith { spec ->
         val (libraryName, libraryVersion) = coordinate.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
         val library = librarySpecs.find { it.name == libraryName && it.version == libraryVersion }
             ?: throw GradleException("unknown library $coordinate for ${spec.group}/${spec.name}")
-        sourceSet.compileClasspath += librarySourceSets.getValue(library).output
-        sourceSet.runtimeClasspath += librarySourceSets.getValue(library).output
+        val librarySourceSet = librarySourceSets.getValue(library)
+        sourceSet.compileClasspath += librarySourceSet.output
+        sourceSet.compileClasspath += librarySourceSet.compileClasspath
+        sourceSet.runtimeClasspath += librarySourceSet.output
+        sourceSet.runtimeClasspath += librarySourceSet.runtimeClasspath
     }
     dependencies.add(sourceSet.compileOnlyConfigurationName, "org.projectlombok:lombok:1.18.38")
     dependencies.add(sourceSet.annotationProcessorConfigurationName, "org.projectlombok:lombok:1.18.38")
@@ -195,7 +198,7 @@ val packageLibraries by tasks.registering {
                 val added = mutableSetOf<String>()
                 fun addBytes(entryName: String, bytes: ByteArray) {
                     val normalized = entryName.replace('\\', '/')
-                    if (normalized.startsWith("META-INF/") || normalized == "module-info.class"
+                    if ((normalized.startsWith("META-INF/") && !normalized.startsWith("META-INF/services/")) || normalized == "module-info.class"
                             || normalized.endsWith("/module-info.class") || !added.add(normalized)) return
                     val entry = JarEntry(normalized)
                     entry.time = 0
@@ -224,7 +227,7 @@ val packageLibraries by tasks.registering {
                 configuration.resolve().forEach { dependency ->
                     JarFile(dependency).use { library ->
                         library.entries().asSequence()
-                            .filter { !it.isDirectory && !it.name.startsWith("META-INF/")
+                            .filter { !it.isDirectory && (!it.name.startsWith("META-INF/") || it.name.startsWith("META-INF/services/"))
                                     && !it.name.startsWith("org/springframework/") }
                             .forEach { entry -> addBytes(entry.name, library.getInputStream(entry).readAllBytes()) }
                     }

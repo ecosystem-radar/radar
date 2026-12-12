@@ -1,0 +1,13 @@
+{
+  "name": "radar-mysql",
+  "databases": [
+    {
+      "name": "radar-mysql-db",
+      "type": "mysql-database",
+      "version": "8.4",
+      "database": "radar_mysql",
+      "username": "radar",
+      "password": "radar"
+    }
+  ]
+}

@@ -31,6 +31,10 @@ Planned first public release; the date is still open.
 - Added an **Appearance** settings tab with a light or dark theme for the Radar
   control room. The choice is stored in the browser and is independent from the
   editor syntax theme.
+- Added a MySQL 8.4 unit, MySQL database steps and a self-testing plan for
+  insert, read, LIKE and query assertions.
+- Added a gRPC server unit with the standard health service and a gRPC health
+  step, plus a self-testing plan.
 - Added global editor themes. A CodeMirror 6 editor highlights RFL, JSON, YAML,
   Python and plain text through TextMate scopes, while database-backed themes
   map scopes to colors and font styles. RFL keywords, including `import`, use

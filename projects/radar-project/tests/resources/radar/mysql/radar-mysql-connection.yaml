@@ -1,0 +1,3 @@
+url: jdbc:mysql://radar-mysql-db:3306/radar_mysql?useSSL=false&allowPublicKeyRetrieval=true
+username: radar
+password: radar
