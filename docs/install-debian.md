@@ -71,15 +71,14 @@ The runner bundles Java 21. Docker is still required.
 
 ## 5. Install central manually
 
-Git is not required:
+The release contains a ready-to-run Compose file for the published images. No
+source checkout or local image build is required:
 
 ```bash
 RADAR_VERSION=0.0.6
-mkdir -p ecosystem-radar
-curl -fL "https://github.com/rikard-berg/ecosystem-radar/archive/refs/tags/v${RADAR_VERSION}.tar.gz" \
-  | tar -xz -C ecosystem-radar --strip-components=1
-cd ecosystem-radar/docker
-docker compose up -d --build
+curl -fL "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
+  -o docker-compose.yml
+docker compose -f docker-compose.yml up -d
 ```
 
 Open **http://localhost:8092**.

@@ -7,6 +7,7 @@ Java 21. Docker is still required on the target host to run grounds.
 |---|---|---|
 | `debian_12_amd64` | Debian 12.15 Bookworm | `release/artifacts/radar-runner-<version>_debian_12_amd64.deb` |
 | `rocky_9_amd64` | Rocky Linux 9.9 / RHEL 9-compatible | `release/artifacts/radar-runner-<version>_rocky_9_amd64.rpm` |
+| `docker/docker-compose.release.yml` | Published container images | `release/artifacts/docker-compose.release.yml` |
 
 ## Local build
 
@@ -41,7 +42,8 @@ git push origin v0.0.1
 ```
 
 3. Open **Actions -> Release runner** and wait for the job.
-4. The installers and `SHA256SUMS` appear in **Releases** for that tag.
+4. The installers, `docker-compose.release.yml` and `SHA256SUMS` appear in
+   **Releases** for that tag.
 5. Update the `RADAR_VERSION`, artifact names and release links in the
    **Install** section of `README.md`, `docs/install-debian.md` and
    `docs/install-macos.md` as soon as the new tag is published, then commit and

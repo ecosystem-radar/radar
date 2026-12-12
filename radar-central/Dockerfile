@@ -57,5 +57,7 @@ FROM eclipse-temurin:21-jre-alpine
 RUN apk add --no-cache git
 WORKDIR /app
 COPY --from=build /home/gradle/src/radar-central/build/libs/*-SNAPSHOT.jar /app/app.jar
+# Keep the built-in self-testing project available in the published image.
+COPY projects/radar-project /projects/radar-project
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

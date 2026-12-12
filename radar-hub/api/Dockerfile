@@ -14,6 +14,9 @@
 
 FROM python:3.12-alpine
 WORKDIR /app
-COPY server.py /app/server.py
+COPY api/server.py /app/server.py
+# The published image carries the catalogs and jars, so no host checkout is needed.
+COPY extensions /usr/share/nginx/html/extensions
+ENV HUB_ROOT=/usr/share/nginx/html/extensions
 EXPOSE 8080
 ENTRYPOINT ["python", "/app/server.py"]

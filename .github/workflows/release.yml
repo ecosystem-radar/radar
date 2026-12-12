@@ -84,12 +84,23 @@ jobs:
           file "$RPM"
           ls -lh "$DEB" "$RPM"
 
+      - name: Generate central release compose
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          sed "s|__RADAR_VERSION__|v${VERSION}|g" docker/docker-compose.release.yml > release/artifacts/docker-compose.release.yml
+          grep -q "radar-central:v${VERSION}" release/artifacts/docker-compose.release.yml
+          grep -q "radar-hub:__RADAR_VERSION__" release/artifacts/docker-compose.release.yml && exit 1 || true
+          docker compose -f release/artifacts/docker-compose.release.yml config >/dev/null
+
       - name: Generate SHA256SUMS
         shell: bash
         run: |
           set -euo pipefail
           cd release/artifacts
-          sha256sum radar-runner-*.deb radar-runner-*.rpm > SHA256SUMS
+          sha256sum radar-runner-*.deb radar-runner-*.rpm docker-compose.release.yml > SHA256SUMS
           cat SHA256SUMS
 
       - name: Upload workflow artifacts
@@ -99,6 +110,7 @@ jobs:
           path: |
             release/artifacts/radar-runner-*.deb
             release/artifacts/radar-runner-*.rpm
+            release/artifacts/docker-compose.release.yml
             release/artifacts/SHA256SUMS
             release/artifacts/build-time-*.txt
           retention-days: 7
@@ -133,6 +145,11 @@ jobs:
             printf -- '- [Debian 12 amd64](%s/%s)\n' "$BASE" "$DEB"
             printf -- '- [Rocky Linux 9 / RHEL 9 x86_64](%s/%s)\n' "$BASE" "$RPM"
             printf -- '- [SHA256 checksums](%s/SHA256SUMS)\n\n' "$BASE"
+            printf '### Central stack\n\n'
+            printf 'The release includes a ready-to-run Compose file for the published images:\n\n'
+            printf -- '- [docker-compose.release.yml](%s/docker-compose.release.yml)\n\n' "$BASE"
+            printf '```bash\ncurl -fLO %s/docker-compose.release.yml\ndocker compose -f docker-compose.release.yml up -d\n```\n\n' "$BASE"
+            printf 'No source checkout or local image build is required.\n\n'
             printf '### Container images\n\n'
             printf 'The **Release images** workflow publishes these images after this '
             printf 'release workflow completes successfully. Image tags for this release:\n\n'
@@ -157,6 +174,7 @@ jobs:
           FILES=(
             "release/artifacts/${DEB}"
             "release/artifacts/${RPM}"
+            "release/artifacts/docker-compose.release.yml"
             "release/artifacts/SHA256SUMS"
           )
 

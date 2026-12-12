@@ -32,6 +32,7 @@ Planned first public release; the date is still open.
   control room. The choice is stored in the browser and is independent from the
   editor syntax theme.
 - Published versioned application container images to GitHub Container Registry after a successful release, covering the services used by the main Docker Compose stack. Release and image workflow runs are named **Release runner <version>** and **Release images <version>** in GitHub Actions.
+- Added a release `docker-compose.release.yml` built on published GHCR images and attached to every GitHub Release, so central starts without downloading the source tree or building images locally.
 - Added a standard Python package for the Radar CLI, published to PyPI and attached to GitHub Releases with the release version embedded. It installs on macOS, Windows and Linux with `pip` or `pipx`.
 - Added `radar install` platform detection and installation shortcuts for the runner and central stack, including Debian/RPM package selection and macOS source-runner checks.
 - Added short install paths in the README with separate full manual guides for Debian/Ubuntu and macOS, including CLI, runner and central installation and the release-version update step.

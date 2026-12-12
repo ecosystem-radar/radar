@@ -57,27 +57,35 @@ the manual steps below.
 
 ## 4. Install central manually
 
-Git is not required:
+The release contains a ready-to-run Compose file for the published images. No
+source checkout or local image build is required:
 
 ```bash
 RADAR_VERSION=0.0.6
-mkdir -p ecosystem-radar
-curl -fL "https://github.com/rikard-berg/ecosystem-radar/archive/refs/tags/v${RADAR_VERSION}.tar.gz" \
-  | tar -xz -C ecosystem-radar --strip-components=1
-cd ecosystem-radar/docker
-docker compose up -d --build
+curl -fL "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
+  -o docker-compose.yml
+docker compose -f docker-compose.yml up -d
 ```
 
 Open **http://localhost:8092**.
 
 ## 5. Start the source runner manually
 
-If you installed the source for central, it is already in `ecosystem-radar`.
+Download the source only for the macOS runner:
+
+```bash
+RADAR_VERSION=0.0.6
+mkdir -p radar-runner-source
+curl -fL "https://github.com/rikard-berg/ecosystem-radar/archive/refs/tags/v${RADAR_VERSION}.tar.gz" \
+  | tar -xz -C radar-runner-source --strip-components=1
+```
+
+Then install Java 21 and start it:
 
 ```bash
 brew install openjdk@21
 export JAVA_HOME="$(brew --prefix openjdk@21)"
-cd ecosystem-radar
+cd radar-runner-source
 ./start-runner.sh --runner-id="<id>" --central-url="http://localhost:8090" \
   --runner-name="my-mac" --runner-type="docker-mac"
 ```
@@ -89,7 +97,8 @@ The macOS runner needs Docker Desktop and Java 21.
 
 ## Updating
 
-Download the new release source and update `RADAR_VERSION`. Update the CLI with:
+Download the new Compose file and runner source and update `RADAR_VERSION`.
+Update the CLI with:
 
 ```bash
 pipx upgrade radar-cli

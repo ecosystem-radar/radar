@@ -229,6 +229,7 @@ def _install_runner(info, version, dry_run, target, force=False):
     if info["runner_problem"] and info["runner_kind"] in {"deb", "rpm"}:
         raise RadarError(info["runner_problem"])
     if info["runner_kind"] == "source":
+        target = target / "runner-source"
         if dry_run:
             print(f"Would download source v{version} into {target}")
             print("Then install Java 21 and run ./start-runner.sh with a runner id.")
@@ -270,19 +271,28 @@ def _source_ready(target):
     return (target / "docker" / "docker-compose.yml").is_file() and (target / "settings.gradle.kts").is_file()
 
 
+def _compose_ready(target):
+    return (target / "docker-compose.yml").is_file()
+
+
 def _install_central(version, target, force, dry_run):
     if not shutil.which("docker"):
         raise RadarError("Docker is required for central; install Docker Engine with Compose v2")
     probe = subprocess.run(["docker", "compose", "version"], capture_output=True)
     if probe.returncode != 0:
         raise RadarError("Docker Compose v2 is required for central")
+    compose_url = (
+        f"https://github.com/{REPOSITORY}/releases/download/v{version}/docker-compose.release.yml"
+    )
     if dry_run:
-        print(f"Would download source v{version} into {target}")
-        print(f"Would run: docker compose up -d --build (in {target / 'docker'})")
+        print(f"Would download {compose_url} into {target / 'docker-compose.yml'}")
+        print(f"Would run: docker compose up -d (in {target})")
         return
-    if force or not _source_ready(target):
-        _ensure_source(version, target, force)
-    _run(["docker", "compose", "up", "-d", "--build"], cwd=target / "docker")
+    target.mkdir(parents=True, exist_ok=True)
+    compose = target / "docker-compose.yml"
+    if force or not _compose_ready(target):
+        _download(compose_url, compose)
+    _run(["docker", "compose", "up", "-d"], cwd=target)
     print(f"Central installed in {target}; open http://localhost:8092")
 
 
@@ -298,7 +308,7 @@ def run(args):
         return
     version = _release_version(args)
     print(f"Release:      {version}")
-    target = Path(args.dir or (Path.cwd() / "ecosystem-radar")).expanduser().resolve()
+    target = Path(args.dir or (Path.cwd() / "radar")).expanduser().resolve()
     for component in components:
         if component == "runner":
             _install_runner(info, version, args.dry_run, target, args.force)

@@ -127,7 +127,9 @@ services:
 
   radar_hub_api:
     # Read-only jar-source API; nginx proxies only /source endpoints to it.
-    build: ../radar-hub/api
+    build:
+      context: ../radar-hub
+      dockerfile: api/Dockerfile
     image: radar_hub_api:local
     container_name: radar_hub_api
     restart: unless-stopped
