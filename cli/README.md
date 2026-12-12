@@ -28,6 +28,8 @@ radar_central    http://localhost:8090
 ## Install
 
 ```bash
+pipx ensurepath
+exec "$SHELL"
 pipx install radar-cli
 radar --version
 ```

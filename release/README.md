@@ -42,6 +42,10 @@ git push origin v0.0.1
 
 3. Open **Actions -> Release runner** and wait for the job.
 4. The installers and `SHA256SUMS` appear in **Releases** for that tag.
+5. Update the `RADAR_VERSION`, artifact names and release links in the
+   **Install** section of `README.md` as soon as the new tag is published, then
+   commit and push the README update. Users must see the latest installation
+   commands there.
 
 The version is derived automatically:
 

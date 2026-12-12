@@ -24,10 +24,10 @@ Each release tag creates matching image tags:
 
 ```text
 v0.1.0  -> ghcr.io/.../radar-central:v0.1.0
-v0.1.0  -> ghcr.io/.../radar-central:0.1.0
-v0.1.0  -> ghcr.io/.../radar-central:0.1
 v0.1.0  -> ghcr.io/.../radar-central:latest
 ```
+
+Only the exact release tag and `latest` are published.
 
 Pin an exact version in deployments. `latest` is for local experiments.
 

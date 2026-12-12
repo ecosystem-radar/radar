@@ -32,6 +32,8 @@ Planned first public release; the date is still open.
   control room. The choice is stored in the browser and is independent from the
   editor syntax theme.
 - Published versioned application container images to GitHub Container Registry after a successful release, covering the services used by the main Docker Compose stack. Release and image workflow runs are named **Release runner <version>** and **Release images <version>** in GitHub Actions.
+- Added a standard Python package for the Radar CLI, published to PyPI and attached to GitHub Releases with the release version embedded. It installs on macOS, Windows and Linux with `pip` or `pipx`.
+- Added platform-specific installation instructions for the Radar CLI, runner and central stack on Ubuntu/Debian and macOS, and documented the README version update in the release checklist.
 - Added tag-driven GitHub Actions releases for the Debian and RPM runner installers, with versioned package names, SHA256 checksums and GitHub Release downloads.
 - Added a MySQL 8.4 unit, MySQL database steps and a self-testing plan for
   insert, read, LIKE and query assertions.

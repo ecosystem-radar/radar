@@ -8,6 +8,8 @@ macOS, Windows and Linux without a compiler or repository checkout.
 Recommended for a command-line tool:
 
 ```bash
+pipx ensurepath
+exec "$SHELL"
 pipx install radar-cli
 radar --version
 ```
@@ -34,10 +36,15 @@ dependencies.
 Every GitHub Release also contains the exact `.whl` and `.tar.gz` files:
 
 ```bash
-pipx install https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.5/radar_cli-0.0.5-py3-none-any.whl
+pipx install https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.6/radar_cli-0.0.6-py3-none-any.whl
 ```
 
-Replace `0.0.5` with the version you want.
+Replace `0.0.6` with the version you want.
+
+## Release notes
+
+Every GitHub Release includes the exact `radar-cli` wheel and sdist, plus the
+`pipx ensurepath` installation steps and the released version.
 
 ## Usage
 
