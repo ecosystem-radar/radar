@@ -60,6 +60,17 @@ jobs:
           echo "artifact_version=${VERSION//./_}" >> "$GITHUB_OUTPUT"
           echo "Releasing Radar Runner ${VERSION} from tag ${TAG}"
 
+      - name: Verify install documentation version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          grep -F "Latest release: **${VERSION}**" docs/install-debian.md
+          grep -F "Latest release: **${VERSION}**" docs/install-macos.md
+          grep -F "RADAR_VERSION=${VERSION}" docs/install-debian.md
+          grep -F "RADAR_VERSION=${VERSION}" docs/install-macos.md
+
       - name: Build Debian 12 package
         env:
           RADAR_VERSION: ${{ steps.version.outputs.version }}

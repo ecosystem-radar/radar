@@ -36,6 +36,7 @@ Planned first public release; the date is still open.
 - Added a standard Python package for the Radar CLI, published to PyPI and attached to GitHub Releases with the release version embedded. It installs on macOS, Windows and Linux with `pip` or `pipx`.
 - Added `radar install` platform detection and installation shortcuts for the runner and central stack, including Debian/RPM package selection and macOS source-runner checks.
 - Added short install paths in the README with separate full manual guides for Debian/Ubuntu and macOS, including CLI, runner and central installation and the release-version update step.
+  The release workflow validates that the install guides reference the current release version.
 - Added tag-driven GitHub Actions releases for the Debian and RPM runner installers, with versioned package names, SHA256 checksums and GitHub Release downloads.
 - Added a MySQL 8.4 unit, MySQL database steps and a self-testing plan for
   insert, read, LIKE and query assertions.

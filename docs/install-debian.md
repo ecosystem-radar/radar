@@ -16,7 +16,7 @@
 
 # Install radar on Debian / Ubuntu
 
-Latest release: **0.0.6**. The packaged runner supports Debian 12 and Ubuntu
+Latest release: **0.0.7**. The packaged runner supports Debian 12 and Ubuntu
 24.04+ on `x86_64`. Docker Engine with Compose v2 is required for central and
 the grounds.
 
@@ -55,14 +55,13 @@ radar install runner central
 The command detects the distribution, downloads the matching `.deb`, installs
 it with `sudo`, downloads the release source and starts the Compose stack.
 
-`radar install` is not part of the published `0.0.6` CLI yet. For `0.0.6`, use
-the manual steps below.
+If you prefer a manual install, use the steps below.
 
 ## 4. Install the runner manually
 
 ```bash
-RADAR_VERSION=0.0.6
-RADAR_ARTIFACT_VERSION=0_0_6
+RADAR_VERSION=0.0.7
+RADAR_ARTIFACT_VERSION=0_0_7
 curl -fLO "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
 sudo apt-get install -y "./radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
 ```
@@ -75,7 +74,7 @@ The release contains a ready-to-run Compose file for the published images. No
 source checkout or local image build is required:
 
 ```bash
-RADAR_VERSION=0.0.6
+RADAR_VERSION=0.0.7
 curl -fL "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
   -o docker-compose.yml
 docker compose -f docker-compose.yml up -d

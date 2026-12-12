@@ -48,7 +48,8 @@ git push origin v0.0.1
    **Install** section of `README.md`, `docs/install-debian.md` and
    `docs/install-macos.md` as soon as the new tag is published, then commit and
    push the documentation update. Users must see the latest installation
-   commands there.
+   commands there. The release workflow validates these version strings and
+   fails before publishing when they are stale.
 
 The version is derived automatically:
 
