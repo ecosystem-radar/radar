@@ -115,20 +115,38 @@ jobs:
           DEB="radar-runner-${ARTIFACT_VERSION}_debian_12_amd64.deb"
           RPM="radar-runner-${ARTIFACT_VERSION}_rocky_9_amd64.rpm"
           BASE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          MINOR="${VERSION%.*}"
+          IMAGE_BASE="ghcr.io/${GITHUB_REPOSITORY}"
+          IMAGE_NAMES=(
+            "radar-central"
+            "radar-execution-orchestrator"
+            "radar-hub"
+            "radar-hub-api"
+            "radar-frontend-vue"
+            "radar-ai"
+          )
 
           {
-            printf '## Radar Runner %s\n\n' "$VERSION"
-            printf 'Standalone runner installers with a bundled Java 21 runtime. '
-            printf 'Docker is required on the target host to run grounds.\n\n'
-            printf '### Downloads\n\n'
+            printf '## Radar %s\n\n' "$VERSION"
+            printf 'This release contains the standalone runner installers and the '
+            printf 'application container images for the main Docker Compose stack.\n\n'
+            printf '### Runner installers\n\n'
             printf -- '- [Debian 12 amd64](%s/%s)\n' "$BASE" "$DEB"
             printf -- '- [Rocky Linux 9 / RHEL 9 x86_64](%s/%s)\n' "$BASE" "$RPM"
             printf -- '- [SHA256 checksums](%s/SHA256SUMS)\n\n' "$BASE"
-            printf '### Install\n\n'
-            printf 'Debian/Ubuntu:\n\n'
-            printf '```bash\nsudo dpkg -i %s\nsudo apt-get -f install\n```\n\n' "$DEB"
-            printf 'Rocky/RHEL 9:\n\n'
-            printf '```bash\nsudo dnf install -y ./%s\n```\n\n' "$RPM"
+            printf '### Container images\n\n'
+            printf 'The **Release images** workflow publishes these images after this '
+            printf 'release workflow completes successfully. Image tags for this release:\n\n'
+            printf -- '- `v%s`\n' "$VERSION"
+            printf -- '- `%s`\n' "$VERSION"
+            printf -- '- `%s`\n' "$MINOR"
+            printf -- '- `latest`\n\n'
+            printf 'Published images:\n\n'
+            for image in "${IMAGE_NAMES[@]}"; do
+              printf -- '- `%s/%s:v%s`\n' "$IMAGE_BASE" "$image" "$VERSION"
+            done
+            printf '\nPull example:\n\n'
+            printf '```bash\ndocker pull %s/radar-central:v%s\n```\n\n' "$IMAGE_BASE" "$VERSION"
             printf 'Configure `/etc/radar-runner/radar-runner.env`, then run `radar-runner`.\n'
             printf 'The runner id is shown under **Projects -> project -> CI/CD**.\n'
           } > "${RUNNER_TEMP}/release-notes.md"
@@ -145,6 +163,6 @@ jobs:
           else
             gh release create "$TAG" "${FILES[@]}" \
               --verify-tag \
-              --title "Radar Runner ${VERSION}" \
+              --title "Radar ${VERSION}" \
               --notes-file "${RUNNER_TEMP}/release-notes.md"
           fi
