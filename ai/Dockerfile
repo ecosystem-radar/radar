@@ -25,6 +25,11 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Code is not copied in; docker-compose mounts it at runtime.
+# Keep the image self-contained for registry publication. Docker Compose
+# still bind-mounts the source directories during local development.
+COPY agent_server.py ./
+COPY integrations ./integrations
+COPY factory ./factory
+COPY mcpserver ./mcpserver
 
 CMD ["python", "agent_server.py"]

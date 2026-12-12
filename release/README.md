@@ -24,6 +24,8 @@ reports to `release/artifacts/`.
 Both builds require Docker with Compose v2. The builders use pinned
 `linux/amd64` images, so they also work on an Apple Silicon host.
 
+The same version tag also publishes the application container images to GHCR. See `docs/container-images.md`.
+
 ## Automatic release from a tag
 
 The workflow is `.github/workflows/release.yml`. It runs when a tag matching
