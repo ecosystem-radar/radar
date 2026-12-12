@@ -1,0 +1,105 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Release CLI
+run-name: "Release CLI ${{ github.event.workflow_run.head_branch }}"
+
+# Build and publish the Python CLI only after the tagged release workflow
+# succeeds. The wheel and sdist are attached to the GitHub Release and the
+# wheel is published to PyPI with Trusted Publishing.
+on:
+  workflow_run:
+    workflows:
+      - "Release runner"
+    types:
+      - completed
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: python-cli-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Publish radar CLI
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: pypi
+
+    steps:
+      - name: Validate released tag and compute version
+        id: version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          TAG="${RELEASE_TAG}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: expected a vMAJOR.MINOR.PATCH release tag, got: $TAG" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out released commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: cli/pyproject.toml
+
+      - name: Build wheel and sdist
+        working-directory: cli
+        env:
+          SETUPTOOLS_SCM_PRETEND_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Verify installed CLI version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/radar-cli-venv
+          /tmp/radar-cli-venv/bin/pip install --no-deps cli/dist/*.whl
+          /tmp/radar-cli-venv/bin/radar --version | tee /tmp/radar-cli-version.txt
+          grep -F "radar ${VERSION}" /tmp/radar-cli-version.txt
+
+      - name: Attach CLI packages to GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" cli/dist/* --clobber
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: cli/dist/

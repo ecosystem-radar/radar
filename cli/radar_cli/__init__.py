@@ -13,3 +13,7 @@
 # limitations under the License.
 
 """radar CLI package."""
+
+from radar_cli.version import __version__
+
+__all__ = ["__version__"]

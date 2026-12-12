@@ -16,13 +16,30 @@
 
 # radar CLI
 
-Small, dependency-free Python client for the radar APIs (stdlib only, no build).
+Small Python client for the radar APIs. It uses only the Python standard library
+and is published as the `radar-cli` package.
 
 ```text
 radar_tests          http://localhost:8094
 radar_execution_orchestrator http://localhost:8095
 radar_central    http://localhost:8090
 ```
+
+## Install
+
+```bash
+pipx install radar-cli
+radar --version
+```
+
+Or with pip:
+
+```bash
+python -m pip install --user radar-cli
+```
+
+The same wheel is attached to every GitHub Release for offline installation.
+See `docs/python-cli.md`.
 
 ## Start
 

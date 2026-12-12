@@ -50,3 +50,8 @@ frontend-vue/dist/
 
 # Release packages and build reports are published as GitHub Release assets.
 /release/artifacts/
+
+# Python CLI build outputs
+cli/dist/
+cli/build/
+cli/*.egg-info/

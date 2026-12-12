@@ -33,7 +33,7 @@ radar_cli/
   compose.py          override mounts, service recreation, core readiness
   scaffold.py         gitlab-init (templates)
   commands/           one module per group: ecosystem, project, feature, step, plan, config
-templates/            project-init template copied by `gitlab-init`
+radar_cli/templates/  project-init template copied by `gitlab-init`
 ```
 
 The CLI has no database and does not own Docker. It calls the same endpoints as

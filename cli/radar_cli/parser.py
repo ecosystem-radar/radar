@@ -18,10 +18,12 @@ import argparse
 
 from radar_cli.commands import config as config_command
 from radar_cli.commands import ecosystem, feature, plan, project, step
+from radar_cli.version import __version__
 
 
 def build_parser():
     parser = argparse.ArgumentParser(prog="radar", description="radar control-room CLI")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     groups = parser.add_subparsers(dest="group", required=True)
 
     ecosystems = groups.add_parser("ecosystem", help="ecosystems and their grounds")

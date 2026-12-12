@@ -17,7 +17,8 @@
 import os
 from pathlib import Path
 
-CLI_DIR = Path(__file__).resolve().parent.parent
+PACKAGE_DIR = Path(__file__).resolve().parent
+CLI_DIR = PACKAGE_DIR.parent
 ROOT = CLI_DIR.parent
 
 TESTS_URL = os.getenv("RADAR_TESTS_URL", "http://localhost:8094")
@@ -32,5 +33,5 @@ COMPOSE_OVERRIDE = os.getenv("RADAR_COMPOSE_OVERRIDE_FILE", "docker-compose.over
 WORKSPACE = Path(os.getenv("RADAR_WORKSPACE", Path.cwd()))
 EMAIL = os.getenv("RADAR_USER_EMAIL", "")
 
-TEMPLATES = CLI_DIR / "templates" / "project-init"
+TEMPLATES = PACKAGE_DIR / "templates" / "project-init"
 MOUNT_SERVICES = ["radar_central", "radar_tests"]
