@@ -17,7 +17,7 @@
 import argparse
 
 from radar_cli.commands import config as config_command
-from radar_cli.commands import ecosystem, feature, plan, project, step
+from radar_cli.commands import ecosystem, feature, install, plan, project, step
 from radar_cli.version import __version__
 
 
@@ -97,4 +97,13 @@ def build_parser():
 
     settings = groups.add_parser("config", help="show endpoints and folders")
     settings.set_defaults(func=config_command.show)
+
+    install_parser = groups.add_parser("install", help="detect platform and install runner/central")
+    install_parser.add_argument("components", nargs="*", choices=("runner", "central", "all"))
+    install_parser.add_argument("--version", help="release version, default: this CLI version")
+    install_parser.add_argument("--dir", help="source directory for central/macOS runner")
+    install_parser.add_argument("--dry-run", action="store_true", help="show actions without changing the system")
+    install_parser.add_argument("--check", action="store_true", help="show detected platform only")
+    install_parser.add_argument("--force", action="store_true", help="replace a non-empty source directory")
+    install_parser.set_defaults(func=install.run)
     return parser

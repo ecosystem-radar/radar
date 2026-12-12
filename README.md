@@ -49,94 +49,23 @@ not just the final response.*
 
 ## Install
 
-The commands below use the latest release, **0.0.6**. When a new version tag is
-published, update `RADAR_VERSION`, the package names and the install links in
-this section. The release checklist lives in `release/README.md`.
-
 ### Ubuntu / Debian
 
-Supported for the packaged runner: Ubuntu 24.04+ and Debian 12. The runner
-package requires glibc 2.36. Docker Engine with Compose v2 is required for
-central and the grounds.
-Install it from the [Docker Engine for Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
-or [Docker Engine for Debian](https://docs.docker.com/engine/install/debian/) guide.
-
-Install the CLI with pipx:
-
 ```bash
-sudo apt-get update
-sudo apt-get install -y pipx
-pipx ensurepath
-exec "$SHELL"
 pipx install radar-cli
-radar --version
+radar install runner central
 ```
 
-Install the runner package. It bundles Java 21, but Docker is still required:
-
-```bash
-RADAR_VERSION=0.0.6
-RADAR_ARTIFACT_VERSION=0_0_6
-curl -fLO "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
-sudo apt-get install -y "./radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
-```
-
-Start central from the released source:
-
-```bash
-RADAR_VERSION=0.0.6
-git clone --branch "v${RADAR_VERSION}" --depth 1 https://github.com/rikard-berg/ecosystem-radar.git
-cd ecosystem-radar/docker
-docker compose up -d --build
-```
-
-Open **http://localhost:8092**, create your account, then open **Projects →
-radar-project → CI/CD**, add a runner and copy its id. Configure and start the
-runner:
-
-```bash
-sudo nano /etc/radar-runner/radar-runner.env
-# Set RADAR_RUNNER_ID and, if needed, RADAR_CENTRAL_URL.
-radar-runner
-```
-
-Keep the runner process running while you use the control room.
+[Full Debian / Ubuntu guide](docs/install-debian.md)
 
 ### macOS
 
-Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), then the CLI:
-
 ```bash
-brew install pipx
-pipx ensurepath
-exec zsh
 pipx install radar-cli
-radar --version
+radar install runner central
 ```
 
-Install central from the released source:
-
-```bash
-RADAR_VERSION=0.0.6
-git clone --branch "v${RADAR_VERSION}" --depth 1 https://github.com/rikard-berg/ecosystem-radar.git
-cd ecosystem-radar/docker
-docker compose up -d --build
-```
-
-The macOS runner currently runs from the checkout, because the packaged runner
-is Linux-only. Install Java 21 and start it after adding a runner in **Projects
-→ radar-project → CI/CD**:
-
-```bash
-cd ecosystem-radar
-brew install openjdk@21
-export JAVA_HOME="$(brew --prefix openjdk@21)"
-./start-runner.sh --runner-id="<id>" --central-url="http://localhost:8090" \
-  --runner-name="my-mac" --runner-type="docker-mac"
-```
-
-The runner needs Docker Desktop and Java 21. Keep it running while you use the
-control room.
+[Full macOS guide](docs/install-macos.md)
 
 ## Extension hub
 

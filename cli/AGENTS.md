@@ -42,6 +42,7 @@ the frontend, and shells out to `docker compose` only for project mounts.
 ## Commands
 
 ```text
+radar install --check | runner | central | runner central
 radar ecosystem ls | status <name> | start <name> | stop <name>
 radar attach [path]
 radar project ls | init [path] | attach <path> | detach <name>
