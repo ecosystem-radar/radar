@@ -40,7 +40,7 @@ git push origin main
 git push origin v0.0.1
 ```
 
-3. Open **Actions -> Release runner installers** and wait for the job.
+3. Open **Actions -> Release runner** and wait for the job.
 4. The installers and `SHA256SUMS` appear in **Releases** for that tag.
 
 The version is derived automatically:

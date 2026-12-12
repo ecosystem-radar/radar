@@ -44,8 +44,9 @@ echo "$GITHUB_TOKEN" | docker login ghcr.io -u rikard-berg --password-stdin
 
 ## Publication workflow
 
-`.github/workflows/images.yml` runs when a `vMAJOR.MINOR.PATCH` tag is pushed.
-It uses the repository `GITHUB_TOKEN` with:
+`.github/workflows/images.yml` runs only after the **Release runner**
+workflow completes successfully. It does not run for an ordinary commit or a
+tag that did not produce a release. It uses the repository `GITHUB_TOKEN` with:
 
 ```yaml
 permissions:
