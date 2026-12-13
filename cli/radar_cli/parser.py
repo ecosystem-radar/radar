@@ -17,7 +17,7 @@
 import argparse
 
 from radar_cli.commands import config as config_command
-from radar_cli.commands import ecosystem, feature, install, plan, project, step
+from radar_cli.commands import ecosystem, feature, install, plan, project, runner, step
 from radar_cli.version import __version__
 
 
@@ -46,6 +46,13 @@ def build_parser():
     gitlab_init.add_argument("--branch")
     gitlab_init.add_argument("--radar-path")
     gitlab_init.set_defaults(func=project.gitlab_init)
+
+    runner_parser = groups.add_parser("runner", help="runner management")
+    runner_commands = runner_parser.add_subparsers(dest="command", required=True)
+    autostart = runner_commands.add_parser("autostart", help="manage macOS login autostart")
+    autostart.add_argument("action", nargs="?", choices=("enable", "disable", "status"), default="status")
+    autostart.add_argument("--dir", help="installation root, default ~/radar")
+    autostart.set_defaults(func=runner.autostart)
 
     projects = groups.add_parser("project", help="projects")
     project_commands = projects.add_subparsers(dest="command", required=True)

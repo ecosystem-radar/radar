@@ -16,6 +16,7 @@
 
 import os
 import platform
+import plistlib
 import re
 import shutil
 import socket
@@ -319,6 +320,54 @@ def _write_runner_config(runner):
     print(f"Runner config: {path}")
 
 
+MACOS_AGENT_LABEL = "com.radar.runner"
+MACOS_AGENT_PATH = Path.home() / "Library" / "LaunchAgents" / f"{MACOS_AGENT_LABEL}.plist"
+MACOS_RUNNER_LOG = Path.home() / ".radar" / "runner" / "runner.log"
+
+
+def _install_macos_autostart(info, target):
+    if info["runner_kind"] != "macos":
+        return False
+    launchctl = shutil.which("launchctl")
+    if not launchctl:
+        print("Autostart not configured: launchctl is not available")
+        return False
+    binary = target / "runner" / "radar-runner"
+    if not binary.is_file():
+        print(f"Autostart not configured: runner not found at {binary}")
+        return False
+    MACOS_RUNNER_LOG.parent.mkdir(parents=True, exist_ok=True)
+    plist = {
+        "Label": MACOS_AGENT_LABEL,
+        "ProgramArguments": [str(binary)],
+        "WorkingDirectory": str(target / "runner"),
+        "RunAtLoad": True,
+        "KeepAlive": True,
+        "StandardOutPath": str(MACOS_RUNNER_LOG),
+        "StandardErrorPath": str(MACOS_RUNNER_LOG),
+        "ThrottleInterval": 10,
+        "EnvironmentVariables": {
+            "PATH": "/usr/local/bin:/opt/homebrew/bin:/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        },
+    }
+    MACOS_AGENT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(MACOS_AGENT_PATH, "wb") as handle:
+        plistlib.dump(plist, handle)
+    uid = os.getuid()
+    domain = f"gui/{uid}"
+    subprocess.run([launchctl, "bootout", f"{domain}/{MACOS_AGENT_LABEL}"],
+                   capture_output=True)
+    loaded = subprocess.run([launchctl, "bootstrap", domain, str(MACOS_AGENT_PATH)],
+                            capture_output=True, text=True)
+    if loaded.returncode != 0:
+        print(f"Autostart not loaded: {loaded.stderr.strip() or 'launchctl bootstrap failed'}")
+        return False
+    subprocess.run([launchctl, "kickstart", "-k", f"{domain}/{MACOS_AGENT_LABEL}"],
+                   capture_output=True)
+    print(f"Autostart enabled: {MACOS_AGENT_PATH}")
+    return True
+
+
 def _runner_binary(info, target):
     if info["runner_kind"] == "macos":
         return target / "runner" / "radar-runner"
@@ -337,6 +386,8 @@ def _start_runner(info, target, runner):
     binary = _runner_binary(info, target)
     if not binary.is_file():
         raise RadarError(f"runner executable not found: {binary}")
+    if info["runner_kind"] == "macos" and _install_macos_autostart(info, target):
+        return None, MACOS_RUNNER_LOG
     central = config.CORE_URL
     hub = os.getenv("RADAR_HUB_URL", "http://localhost:8098")
     home = Path.home() / ".radar" / "runner"
@@ -359,7 +410,7 @@ def _start_runner(info, target, runner):
             [str(binary)], env=env, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
     print(f"Runner started in background (log: {log_path})")
-    return process
+    return process, log_path
 
 
 def _wait_for_runner(project_id, runner_id, process, log_path, timeout=120):
@@ -391,8 +442,7 @@ def _connect_runner(info, target):
             "installing a new one")
     runner = _register_runner()
     _write_runner_config(runner)
-    log_path = Path.home() / ".radar" / "runner" / "install.log"
-    process = _start_runner(info, target, runner)
+    process, log_path = _start_runner(info, target, runner)
     _wait_for_runner(runner["projectId"], runner["id"], process, log_path)
     print(f"Runner {runner['id']} connected to {runner['projectName']}.")
     print("Installation complete. Open http://localhost:8092")
@@ -418,6 +468,11 @@ def run(args):
             _install_central(version, target, args.force, args.dry_run)
         else:
             raise RadarError(f"unknown component: {component}")
+    if "runner" in components and "central" not in components:
+        if args.dry_run:
+            print("Would configure the runner to start at login.")
+        elif info["runner_kind"] == "macos":
+            _install_macos_autostart(info, target)
     if {"runner", "central"}.issubset(set(components)):
         if args.dry_run:
             print("Would register a runner in radar-project and start it.")

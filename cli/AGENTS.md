@@ -30,14 +30,13 @@ radar_cli/
   errors.py           RadarError
   http.py             JSON client + radar_user cookie
   output.py           plain-text tables
-  compose.py          override mounts, service recreation, core readiness
   scaffold.py         gitlab-init (templates)
-  commands/           one module per group: ecosystem, project, feature, step, plan, config
+  commands/           one module per group: ecosystem, project, feature, step, plan, config, install, runner
 radar_cli/templates/  project-init template copied by `gitlab-init`
 ```
 
 The CLI has no database and does not own Docker. It calls the same endpoints as
-the frontend, and shells out to `docker compose` only for project mounts.
+the frontend and uses `docker compose` only for the central installation.
 
 ## Commands
 

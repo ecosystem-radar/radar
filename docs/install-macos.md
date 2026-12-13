@@ -56,11 +56,29 @@ starts the stack.
 When both components are requested, it then:
 
 - registers `local-runner` in the built-in `radar-project`;
-- starts the runner in the background;
+- installs a macOS LaunchAgent so the runner starts at login;
+- starts the runner through launchd;
 - waits until the runner is attached;
 - prints the runner id and `Installation complete`.
 
-Runner startup output goes to `~/.radar/runner/install.log`.
+The LaunchAgent is:
+
+```text
+~/Library/LaunchAgents/com.radar.runner.plist
+```
+
+It keeps the runner alive and starts it again when you log in. Startup output
+goes to:
+
+```text
+~/.radar/runner/runner.log
+```
+
+If launchd is unavailable, the CLI falls back to a background process and logs
+to `~/.radar/runner/install.log`.
+
+The LaunchAgent is also enabled when you install only the runner. In that case
+it starts without a runner id until you connect it to Radar.
 
 If you prefer a manual install, use the steps below.
 
@@ -124,6 +142,21 @@ radar_dbdata
 
 If you install the runner archive manually, it is extracted into the downloaded
 directory (`radar-runner-<version>-macos-<arch>/`), not into `radar/runner/`.
+Manual installation does not configure the LaunchAgent.
+
+Manage the LaunchAgent with the CLI:
+
+```bash
+radar runner autostart status
+radar runner autostart disable
+radar runner autostart enable
+```
+
+If the runner was installed with `--dir`, pass the same directory:
+
+```bash
+radar runner autostart enable --dir ~/apps/radar
+```
 
 ## 5. Install central manually
 

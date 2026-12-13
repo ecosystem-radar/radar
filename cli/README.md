@@ -70,6 +70,12 @@ radar install runner central       install both, register and connect the runner
 radar install runner                install only the runner
 radar install central               install only central
 
+radar install central               install only central
+
+radar runner autostart status       show macOS runner login autostart state
+radar runner autostart enable       enable macOS runner login autostart
+radar runner autostart disable      disable macOS runner login autostart
+
 radar ecosystem ls                 list ecosystems, project, unit count, ground state
 radar ecosystem status <name>      component status of one ground
 radar ecosystem start <name>       create the ground if needed and start it
