@@ -25,5 +25,4 @@ import org.springframework.stereotype.Component;
 @Data
 public class ProjectsProperties {
     private String directory = "./projects";
-    private String attachedDirectory = "/attached-projects";
 }

@@ -67,9 +67,10 @@ Scenario: Hello endpoint
   Then Response body has field 'message' equal to 'hello world'</pre>
 
             <h3 id="concept-first-project">Your first project</h3>
-            <p>Scaffold an example project, attach it, and run the plan that ships with it:</p>
+            <p>Scaffold a starter project, push it to GitLab, import it from the Projects page,
+              then run the plan that ships with it:</p>
             <pre class="faq-code">radar gitlab-init
-radar project attach .
+# commit and push the generated files, then import the repository in Radar
 radar ecosystem start example
 radar feature run example/rest-api-answers-feature.rfl
 radar plan start example/example-full-cover-check.yaml</pre>
@@ -439,8 +440,6 @@ python3 cli/radar.py ecosystem ls</pre>
                 <tr><td><code>radar ecosystem stop &lt;name&gt;</code></td><td>Stop a running ground.</td></tr>
                 <tr><td><code>radar project ls</code></td><td>List projects.</td></tr>
                 <tr><td><code>radar gitlab-init [path]</code></td><td>Create radar-config.yaml and a starter project.</td></tr>
-                <tr><td><code>radar project attach &lt;path&gt;</code></td><td>Mount and attach a local folder. See <a href="#projects">Local projects</a>.</td></tr>
-                <tr><td><code>radar project detach &lt;name&gt;</code></td><td>Detach a project and remove its symlink and mount.</td></tr>
                 <tr><td><code>radar feature ls</code></td><td>List feature files.</td></tr>
                 <tr><td><code>radar feature run &lt;feature&gt;</code></td><td>Run one feature and print scenario results.</td></tr>
                 <tr><td><code>radar step ls</code></td><td>List scan-step definitions.</td></tr>
@@ -480,51 +479,6 @@ radar plan status &lt;run-id&gt;</pre>
               </tbody>
             </table>
             <p>Run <code>radar config</code> to confirm the active values.</p>
-          </article>
-<article class="faq-page" id="projects" data-title="Local projects">
-            <div class="faq-page-kicker">Command line</div>
-            <h2>Local projects</h2>
-            <p>Projects live on your disk and are linked into radar with a symlink and a Compose
-              bind mount. The CLI creates both; radar-central verifies the link before saving the
-              project.</p>
-
-            <h3>Attach</h3>
-            <pre class="faq-code">./start-cli.sh project attach ~/projects/checkout</pre>
-            <ol class="faq-list">
-              <li>It logs in with your radar account email (prompt, <code>--email</code> or
-                <code>RADAR_USER_EMAIL</code>).</li>
-              <li>It adds <code>&lt;folder&gt;:/attached-projects/&lt;name&gt;:rw</code> to
-                <code>docker/docker-compose.override.yml</code> for radar-central, ecosystem, tests
-                and the execution orchestrator.</li>
-              <li>It recreates those four services and waits for radar-central.</li>
-              <li>It creates <code>projects/&lt;name&gt;</code> pointing at
-                <code>/attached-projects/&lt;name&gt;</code>.</li>
-              <li>It calls <code>POST /api/projects/attach</code>; on failure the symlink and the
-                mount are rolled back.</li>
-            </ol>
-            <p>The project name defaults to the folder name; override it with
-              <code>--name</code>.</p>
-
-            <div class="faq-callout faq-callout-warn">
-              <strong>One project per organization.</strong> The backend keeps one attached
-              project per organization. Attaching a second name returns
-              <code>409 A different project is already attached</code>; detach the current one
-              first.
-            </div>
-
-            <h3>Detach</h3>
-            <pre class="faq-code">./start-cli.sh project detach checkout</pre>
-            <p>Calls <code>DELETE /api/projects/detach?name=...</code>, removes the symlink and the
-              mount, recreates the services and cleans generated grounds.</p>
-
-            <h3>Scaffold</h3>
-            <pre class="faq-code">./start-cli.sh gitlab-init
-./start-cli.sh gitlab-init project-a</pre>
-            <p>Creates <code>ecosystems/example</code>, a feature, a plan, test resources and a
-              README. Existing files are skipped. Attach the folder afterwards to see it in the UI.</p>
-
-            <h3>List</h3>
-            <pre class="faq-code">./start-cli.sh project ls --email you@example.com</pre>
           </article>
 <article class="faq-page" id="mcp" data-title="MCP server">
             <div class="faq-page-kicker">Integrations</div>
@@ -593,8 +547,7 @@ POST   /api/auth/register
 POST   /api/auth/logout
 
 GET    /api/projects
-POST   /api/projects/attach     {"name","integrationType","folderPath"}
-DELETE /api/projects/detach?name=...
+POST   /api/projects/attachRemoteGitProject {"url","token","branch"}
 
 GET    /api/chat/session
 POST   /api/chat/session?sessionId=&amp;ecosystem=
@@ -741,9 +694,9 @@ RADAR_USER_EMAIL=you@example.com</pre>
 docker compose up -d --build
 docker compose ps
 docker compose down</pre>
-            <p>Project mounts are written by the CLI to
-              <code>docker/docker-compose.override.yml</code>. Do not edit that file by hand;
-              <code>radar project attach</code> / <code>detach</code> manage it.</p>
+            <p>Projects, extension catalogs and the database are stored in Docker named
+              volumes. Import projects from GitLab; no project folder needs to be mounted from
+              the host.</p>
             <div class="faq-callout">
               The Docker stack alone does not execute tests. Start a runner on the Mac, create it
               under <strong>Project CI/CD</strong>, and run the command shown under it. Without a

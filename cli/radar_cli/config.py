@@ -26,12 +26,7 @@ ECOSYSTEM_URL = os.getenv("RADAR_ECOSYSTEM_URL", "http://localhost:8093")
 ORCHESTRATOR_URL = os.getenv("RADAR_ORCHESTRATOR_URL", "http://localhost:8095")
 CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090")
 
-PROJECTS_DIR = Path(os.getenv("RADAR_PROJECTS_DIRECTORY", ROOT / "projects"))
-ATTACHED_DIR = os.getenv("RADAR_ATTACHED_PROJECTS_DIRECTORY", "/attached-projects")
-COMPOSE_DIR = Path(os.getenv("RADAR_COMPOSE_DIRECTORY", ROOT / "docker"))
-COMPOSE_OVERRIDE = os.getenv("RADAR_COMPOSE_OVERRIDE_FILE", "docker-compose.override.yml")
 WORKSPACE = Path(os.getenv("RADAR_WORKSPACE", Path.cwd()))
 EMAIL = os.getenv("RADAR_USER_EMAIL", "")
 
 TEMPLATES = PACKAGE_DIR / "templates" / "project-init"
-MOUNT_SERVICES = ["radar_central", "radar_tests"]

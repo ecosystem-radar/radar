@@ -271,8 +271,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 
 ## Current state
 
-- Projects: `/projects`; local desktop folders are symlinked under
-  `projects/` and registered with the active organization. `radar-project` is built in and cannot be detached or deleted.
+- Projects: `/projects` inside the `radar_projects` Docker volume; imported from Git and never mounted from the host. `radar-project` is seeded from the image and is built in.
 - Project catalogs: features, plans and ecosystems carry a `projectId`; tables
   support project filtering and show the owning project.
 - Settings: `/settings`; General, Account, Tokens, Editor themes and Appearance tabs. The Tokens tab

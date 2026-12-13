@@ -39,10 +39,10 @@ GET /hello -> {"message":"hello world"}
 Run the Python CLI from the radar repository (one command per run):
 
 ```bash
-./start-cli.sh project attach .
+# commit and push, then import the repository in the Radar Projects page
 ./start-cli.sh plan ls
 ./start-cli.sh plan start example/example.yaml
 ```
 
-After attaching, the project appears in the Radar Projects page and the
+After importing, the project appears in the Radar Projects page and the
 Features, Plans and Ecosystems pages with its project filter.

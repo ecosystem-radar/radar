@@ -37,10 +37,9 @@ Starting the frontend therefore starts those dependencies.
 ## Volumes and mounts
 
 ```text
-./dbdata                 -> Postgres data (gitignored)
-../projects -> /projects
-Per-project host folders are bind-mounted through docker/docker-compose.override.yml
-at /attached-projects/<name>. The radar CLI manages these mounts.
+radar_dbdata             -> Postgres data (named volume)
+radar_projects           -> project working copies (named volume)
+radar_extensions         -> packaged extension catalogs and jars (named volume)
 ./ground                 -> generated grounds, compose and logs
 /var/run/docker.sock     -> local runner Docker Compose lifecycle
 ```
@@ -89,20 +88,22 @@ directory; deleting it is destructive.
   not accept underscore hosts.
 - Do not commit generated ground or data directories.
 
-## Local project mounts
+## Project, extension and database volumes
 
-`radar_central` mounts:
+All runtime data is stored in named Docker volumes:
 
 ```text
-../projects -> /projects
+radar_projects    -> /projects
+radar_extensions  -> /usr/share/nginx/html/extensions
+radar_dbdata      -> /var/lib/postgresql/data
 ```
 
-The radar CLI adds per-project mounts to `docker-compose.override.yml`:
+Docker seeds an empty named volume from the image on first mount. The projects
+volume receives the built-in `radar-project`; the extensions volume receives the
+catalogs and jars from the hub image. Projects are then imported from Git; no
+project folder is mounted from the host.
 
-```yaml
-- /host/project/folder:/attached-projects/<name>:rw
-```
-
-The same mount is added to radar-central, ecosystem, tests and the local runner. To use a real
-The CLI recreates the four services after changing the override. `PROJECTS_DIRECTORY`
-defaults to `/projects` inside the container.
+Do not mount generated files from the repository into these paths. Existing
+volumes are preserved across upgrades, including future user-uploaded
+extensions. Built-in extension updates require an explicit migration or a fresh
+volume.

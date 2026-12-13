@@ -18,8 +18,6 @@ package com.ecosystem.radar.project.mapper;
 
 import com.ecosystem.radar.project.dto.ProjectDto;
 import com.ecosystem.radar.project.entity.ProjectEntity;
-import com.ecosystem.radar.project.model.AttachLocalProjectRequest;
-import com.ecosystem.radar.project.model.CreateLocalProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
 import com.ecosystem.radar.project.model.UpdateRequest;
@@ -35,20 +33,6 @@ public interface ProjectMapper {
 
     @Mapping(target = "id", ignore = true)
     Project fromCreateRequestToModel(CreateRequest request);
-
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "organizationId", ignore = true)
-    @Mapping(target = "ecosystems", ignore = true)
-    @Mapping(target = "plans", ignore = true)
-    @Mapping(target = "features", ignore = true)
-    Project fromCreateLocalRequestToModel(CreateLocalProjectRequest request);
-
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "organizationId", ignore = true)
-    @Mapping(target = "ecosystems", ignore = true)
-    @Mapping(target = "plans", ignore = true)
-    @Mapping(target = "features", ignore = true)
-    Project fromAttachLocalRequestToModel(AttachLocalProjectRequest request);
 
     @Mapping(target = "id", ignore = true)
     Project fromUpdateRequestToModel(UpdateRequest request);

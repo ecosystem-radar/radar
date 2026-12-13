@@ -17,7 +17,7 @@
 <template>
   <div class="content">
     <section class="hero project-hero">
-      <div class="hero-copy"><h1>Projects</h1><p>Projects are linked to folders on your desktop. Each project exposes its ecosystems, plans and features to Radar.</p></div>
+      <div class="hero-copy"><h1>Projects</h1><p>Import projects from GitLab. Radar keeps a managed copy in a Docker volume.</p></div>
       <div class="hero-actions"><button class="btn btn-primary" type="button" @click="openAdd"><AppIcon name="plus" :size="12" /><span>Add project</span></button></div>
     </section>
     <div v-if="error" class="page-error">{{ error }}</div>
@@ -27,29 +27,25 @@
       <div v-else-if="!projects.length" class="empty-inline">No projects yet. Add your first project.</div>
       <div v-else class="project-list">
         <article v-for="project in projects" :key="project.id" class="project-row is-openable" tabindex="0" @click="openProject(project)" @keydown.enter="openProject(project)">
-          <div class="project-main"><div class="project-icon"><AppIcon name="boxes" :size="18" /></div><div><strong><RouterLink class="project-link" :to="{ path: '/project', query: { project: project.projectId || project.name } }">{{ project.projectId || project.name }}</RouterLink></strong><small>{{ project.builtIn ? 'built-in' : project.integrationType === 'local_simlink' ? 'attached · draft mode' : project.integrationType || 'not configured' }}</small></div></div>
+          <div class="project-main"><div class="project-icon"><AppIcon name="boxes" :size="18" /></div><div><strong><RouterLink class="project-link" :to="{ path: '/project', query: { project: project.projectId || project.name } }">{{ project.projectId || project.name }}</RouterLink></strong><small>{{ project.builtIn ? 'built-in' : project.integrationType || 'not configured' }}</small></div></div>
           <div class="project-stats"><span><b>{{ project.ecosystems ?? 0 }}</b> ecosystems</span><span><b>{{ project.plans ?? 0 }}</b> plans</span><span><b>{{ project.features ?? 0 }}</b> features</span></div>
           <span v-if="project.builtIn" class="project-builtin">built-in</span>
           <button v-else class="project-delete" type="button" title="Remove project" @click.stop="askRemove(project)"><AppIcon name="minus" :size="12" /></button>
         </article>
       </div>
     </section>
-    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>local projects</span><span class="footer-spacer"></span><span class="mono">projects</span></footer>
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>projects</span><span class="footer-spacer"></span><span class="mono">projects</span></footer>
   </div>
 
   <dialog ref="addDialog" class="create-dialog add-project-dialog">
     <form class="create-dialog-body" @submit.prevent="addProject">
       <div class="create-dialog-head"><div><div class="eyebrow accent">PROJECT / ADD</div><h2>Add project</h2></div><button class="icon-button" type="button" @click="addDialog?.close()"><AppIcon name="x" /></button></div>
-      <div class="create-field"><label>Integration type</label><select v-model="type"><option value="git">GitLab repository</option><option value="local">Local folder</option></select></div>
-      <template v-if="type === 'git'">
-        <div class="create-field"><label>Repository URL</label><input v-model="url" placeholder="http://host.docker.internal:8929/lab/project.git"></div>
-        <div class="create-field"><label>Access token</label><input v-model="token" type="password" placeholder="GitLab personal access token"></div>
-        <div class="create-field"><label>Branch</label><input v-model="branch" placeholder="main"></div>
-        <p class="add-local-copy">Project name and radar path are read from <code>radar-config.yaml</code>. <code>localhost</code> is mapped to <code>host.docker.internal</code> automatically.</p>
-      </template>
-      <div v-else class="add-local-copy"><p>Local projects are attached from a folder already shared with Docker. Mount it from the radar repository, then reload:</p><code class="add-local-command">./start-cli.sh project attach /path/to/project</code></div>
+      <div class="create-field"><label>Repository URL</label><input v-model="url" placeholder="http://host.docker.internal:8929/lab/project.git"></div>
+      <div class="create-field"><label>Access token</label><input v-model="token" type="password" placeholder="GitLab personal access token"></div>
+      <div class="create-field"><label>Branch</label><input v-model="branch" placeholder="main"></div>
+      <p class="add-local-copy">Project name and radar path are read from <code>radar-config.yaml</code>. <code>localhost</code> is mapped to <code>host.docker.internal</code> automatically.</p>
       <div v-if="addError" class="page-error">{{ addError }}</div>
-      <div class="create-actions"><button class="btn btn-ghost" type="button" @click="addDialog?.close()">Cancel</button><button v-if="type === 'git'" class="btn btn-primary" type="submit" :disabled="busy">{{ busy ? 'Checking out…' : 'Create project' }}</button></div>
+      <div class="create-actions"><button class="btn btn-ghost" type="button" @click="addDialog?.close()">Cancel</button><button class="btn btn-primary" type="submit" :disabled="busy">{{ busy ? 'Checking out…' : 'Create project' }}</button></div>
     </form>
   </dialog>
 
@@ -75,7 +71,6 @@ const error = ref('')
 const addError = ref('')
 const removeError = ref('')
 const busy = ref(false)
-const type = ref('git')
 const url = ref('')
 const token = ref('')
 const branch = ref('main')

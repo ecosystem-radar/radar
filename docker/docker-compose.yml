@@ -31,7 +31,7 @@ services:
       # avoids clashing with a local Postgres on 5432.
       - "5434:5432"
     volumes:
-      - ./dbdata:/var/lib/postgresql/data
+      - radar_dbdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
       interval: 5s
@@ -117,7 +117,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ../projects:/projects
+      - radar_projects:/projects
     ports:
       # GraphQL: http://localhost:8090/graphql, GraphiQL: /graphiql
       - "8090:8080"
@@ -136,8 +136,7 @@ services:
     environment:
       HUB_ROOT: /usr/share/nginx/html/extensions
     volumes:
-      - ../radar-hub/extensions:/usr/share/nginx/html/extensions:ro
-
+      - radar_extensions:/usr/share/nginx/html/extensions:ro
   radar_hub:
     # Static extension registry: catalogs and packaged unit jars.
     build: ../radar-hub
@@ -151,9 +150,10 @@ services:
     ports:
       - "8098:80"
     volumes:
-      - ../radar-hub/extensions:/usr/share/nginx/html/extensions:ro
+      - radar_extensions:/usr/share/nginx/html/extensions:ro
     depends_on:
-      - radar_hub_api
+      radar_hub_api:
+        condition: service_started
 
   radar_frontend_vue:
     # Vue/Vite SPA. /api and service APIs are proxied so the browser stays same-origin.
@@ -188,3 +188,11 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "8095:8080"
+
+volumes:
+  radar_dbdata:
+    name: radar_dbdata
+  radar_projects:
+    name: radar_projects
+  radar_extensions:
+    name: radar_extensions

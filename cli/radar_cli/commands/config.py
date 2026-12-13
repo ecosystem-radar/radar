@@ -23,7 +23,3 @@ def show(_args):
     print(f"ecosystem-url:    {config.ECOSYSTEM_URL}")
     print(f"orchestrator:     {config.ORCHESTRATOR_URL}")
     print(f"core-url:         {config.CORE_URL}")
-    print(f"projects-dir:     {config.PROJECTS_DIR}")
-    print(f"attached-dir:     {config.ATTACHED_DIR}")
-    print(f"compose-dir:      {config.COMPOSE_DIR}")
-    print(f"compose-override: {config.COMPOSE_OVERRIDE}")

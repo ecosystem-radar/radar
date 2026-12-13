@@ -67,28 +67,22 @@ CRUD slices:
 /api/project-integrations       name, type, integrationParameters, projectId
 ```
 
-Auth and local projects:
+Auth and projects:
 
 ```text
 GET  /api/auth/status
 POST /api/auth/register
 POST /api/auth/login
 POST /api/auth/logout
-GET  /api/projects/folders?path=...
-POST /api/projects/local
-POST /api/projects/attach
-DELETE /api/projects/detach?name=...
+POST /api/projects/attachRemoteGitProject
 ```
 
-`/api/projects/attach` is used by the CLI: the CLI creates the project symlink,
-then the backend verifies that link exists and targets the declared folder
-before saving the project and integration.
-
 Auth uses an HttpOnly `radar_user` cookie (one year). Registration creates the
-first organization and owner together. The first attached non-radar project is
-stored as the user's `default_project`; filters preselect it. Local projects link a selected source
-folder with a symlink under `PROJECTS_DIRECTORY`, store `path`/`link` in
-integration JSON, and count ecosystems, plans and features from the linked folder.
+first organization and owner together. The first imported non-radar project is
+stored as the user's `default_project`; filters preselect it. Projects are
+imported from Git into the `radar_projects` Docker volume and count ecosystems,
+plans and features from the working copy. `radar-project` is seeded from the
+central image and is built in.
 
 Each slice has model, entity, dto, mapper, repository, service and controller.
 Users belong to an organization many-to-one. Each project belongs to exactly one

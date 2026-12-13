@@ -19,7 +19,7 @@
 Usage:
     radar ecosystem ls
     radar ecosystem start radar-http
-    radar project attach ~/projects/checkout
+    radar gitlab-init ~/code/my-project
     radar plan start radar/radar-full-testing.yaml
 """
 

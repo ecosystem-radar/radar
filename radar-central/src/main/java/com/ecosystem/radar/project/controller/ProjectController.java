@@ -19,9 +19,7 @@ package com.ecosystem.radar.project.controller;
 import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.project.dto.ProjectDto;
 import com.ecosystem.radar.project.mapper.ProjectMapper;
-import com.ecosystem.radar.project.model.AttachLocalProjectRequest;
 import com.ecosystem.radar.project.model.AttachRemoteGitProjectRequest;
-import com.ecosystem.radar.project.model.CreateLocalProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
 import com.ecosystem.radar.project.model.UpdateRequest;
@@ -39,7 +37,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -69,23 +66,6 @@ public class ProjectController {
         return mapper.fromModelToDto(service.create(request));
     }
 
-    @PostMapping("/local")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDto createLocal(@Valid @RequestBody CreateLocalProjectRequest request,
-                                  @CookieValue(value = "radar_user", required = false) String userId) {
-        UUID organizationId = authService.organizationId(userId);
-        return mapper.fromModelToDto(service.createLocal(request, organizationId));
-    }
-
-    @PostMapping("/attach")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDto attachLocal(@Valid @RequestBody AttachLocalProjectRequest request,
-                                  @CookieValue(value = "radar_user", required = false) String userId) {
-        UUID organizationId = authService.organizationId(userId);
-        UUID user = authService.userId(userId);
-        return mapper.fromModelToDto(service.attachLocal(request, organizationId, user));
-    }
-
     @PostMapping({"/attachRemoteGitProject", "/attach-remote-git"})
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectDto attachRemoteGitProject(@Valid @RequestBody AttachRemoteGitProjectRequest request,
@@ -98,13 +78,6 @@ public class ProjectController {
     @PutMapping("/{id}")
     public ProjectDto update(@PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
-    }
-
-    @DeleteMapping("/detach")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void detach(@RequestParam String name,
-                       @CookieValue(value = "radar_user", required = false) String userId) {
-        service.detachByName(name, authService.organizationId(userId), authService.userId(userId));
     }
 
     @DeleteMapping("/{id}")

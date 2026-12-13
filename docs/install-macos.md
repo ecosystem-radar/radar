@@ -69,6 +69,17 @@ docker compose -f docker-compose.yml up -d
 
 Open **http://localhost:8092**.
 
+Projects, extensions and the database are stored in named Docker volumes:
+
+```text
+radar_projects
+radar_extensions
+radar_dbdata
+```
+
+Do not use `docker compose down -v` unless you intend to remove all projects,
+extensions and database data. Back up the volumes before upgrading.
+
 ## 5. Install the runner manually
 
 Choose the archive for your Mac:

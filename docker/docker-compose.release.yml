@@ -29,7 +29,7 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - ./dbdata:/var/lib/postgresql/data
+      - radar_dbdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
       interval: 5s
@@ -95,6 +95,8 @@ services:
       RADAR_RUNNER_URL: http://host.docker.internal:8091
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    volumes:
+      - radar_projects:/projects
     ports:
       - "8090:8080"
     depends_on:
@@ -107,7 +109,8 @@ services:
     restart: unless-stopped
     environment:
       HUB_ROOT: /usr/share/nginx/html/extensions
-
+    volumes:
+      - radar_extensions:/usr/share/nginx/html/extensions:ro
   radar_hub:
     image: ghcr.io/rikard-berg/ecosystem-radar/radar-hub:__RADAR_VERSION__
     container_name: radar_hub
@@ -118,8 +121,11 @@ services:
           - radar-hub
     ports:
       - "8098:80"
+    volumes:
+      - radar_extensions:/usr/share/nginx/html/extensions:ro
     depends_on:
-      - radar_hub_api
+      radar_hub_api:
+        condition: service_started
 
   radar_frontend_vue:
     image: ghcr.io/rikard-berg/ecosystem-radar/radar-frontend-vue:__RADAR_VERSION__
@@ -148,3 +154,11 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "8095:8080"
+
+volumes:
+  radar_dbdata:
+    name: radar_dbdata
+  radar_projects:
+    name: radar_projects
+  radar_extensions:
+    name: radar_extensions

@@ -22,9 +22,7 @@ import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.mapper.ProjectMapper;
-import com.ecosystem.radar.project.model.AttachLocalProjectRequest;
 import com.ecosystem.radar.project.model.AttachRemoteGitProjectRequest;
-import com.ecosystem.radar.project.model.CreateLocalProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
 import com.ecosystem.radar.project.model.UpdateRequest;
@@ -87,108 +85,6 @@ public class ProjectService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public Project createLocal(CreateLocalProjectRequest request, UUID organizationId) {
-        if ("radar-project".equals(request.getName())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be attached");
-        }
-        if (!"local_simlink".equals(request.getIntegrationType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported integration type");
-        }
-        String name = request.getName() == null ? "" : request.getName().trim();
-        if (name.isBlank() || !NAME.matcher(name).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
-        }
-        Path source = attachedPath(request.getFolderPath());
-        Path projectsRoot = Path.of(properties.getDirectory()).toAbsolutePath().normalize();
-        Path link = projectsRoot.resolve(name).normalize();
-        if (!projectsRoot.equals(link.getParent()) || Files.exists(link, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project folder already exists");
-        }
-        try {
-            Files.createDirectories(projectsRoot);
-            Files.createSymbolicLink(link, source);
-        } catch (IOException e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot create project symlink", e);
-        }
-        try {
-            Project project = mapper.fromCreateLocalRequestToModel(request);
-            ProjectEntity entity = mapper.fromModelToEntity(project);
-            entity.setOrganization(findOrganization(organizationId));
-            entity = repository.save(entity);
-
-            JsonNode parameters = JsonNodeFactory.instance.objectNode()
-                    .put("path", source.toString())
-                    .put("link", link.toString());
-            ProjectIntegrationEntity integration = new ProjectIntegrationEntity();
-            integration.setName(name);
-            integration.setType(request.getIntegrationType());
-            integration.setIntegrationParameters(parameters);
-            integration.setProject(entity);
-            integrationRepository.save(integration);
-            return withStats(entity);
-        } catch (RuntimeException e) {
-            try {
-                Files.deleteIfExists(link);
-            } catch (IOException ignored) {
-                // Keep the original failure.
-            }
-            throw e;
-        }
-    }
-
-    public Project attachLocal(AttachLocalProjectRequest request, UUID organizationId, UUID userId) {
-        if ("radar-project".equals(request.getName())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be attached");
-        }
-        if (!"local_simlink".equals(request.getIntegrationType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported integration type");
-        }
-        String name = request.getName() == null ? "" : request.getName().trim();
-        if (name.isBlank() || !NAME.matcher(name).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
-        }
-        Path source = attachedPath(request.getFolderPath());
-        Path projectsRoot = Path.of(properties.getDirectory()).toAbsolutePath().normalize();
-        Path link = projectsRoot.resolve(name).normalize();
-        if (!projectsRoot.equals(link.getParent()) || !Files.isSymbolicLink(link)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project symlink was not created");
-        }
-        try {
-            Path target = Files.readSymbolicLink(link).toAbsolutePath().normalize();
-            if (!target.equals(source)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Project symlink points to a different folder");
-            }
-        } catch (IOException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot read project symlink", e);
-        }
-        ProjectEntity entity = repository.findByOrganization_IdAndName(organizationId, name).orElse(null);
-        if (entity == null) {
-            Project project = mapper.fromAttachLocalRequestToModel(request);
-            entity = mapper.fromModelToEntity(project);
-        }
-        entity.setName(name);
-        entity.setOrganization(findOrganization(organizationId));
-        entity = repository.save(entity);
-
-        JsonNode parameters = JsonNodeFactory.instance.objectNode()
-                .put("path", source.toString())
-                .put("link", link.toString());
-        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(entity.getId())
-                .orElseGet(ProjectIntegrationEntity::new);
-        integration.setName(name);
-        integration.setType(request.getIntegrationType());
-        integration.setIntegrationParameters(parameters);
-        integration.setProject(entity);
-        integrationRepository.save(integration);
-        UserEntity user = userRepository.findById(userId).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required"));
-        if (user.getDefaultProject() == null || user.getDefaultProject().isBlank()) {
-            user.setDefaultProject(name);
-            userRepository.save(user);
-        }
-        return withStats(entity);
-    }
-
     public Project attachRemoteGitProject(AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
         GitProjectService.CheckoutResult checkout = gitProjectService.checkoutNew(
                 null, null, null, request.getUrl(), request.getToken(), request.getBranch(), null);
@@ -248,21 +144,6 @@ public class ProjectService {
             gitProjectService.discard(checkout);
             throw error;
         }
-    }
-
-    public void detachByName(String name, UUID organizationId, UUID userId) {
-        if ("radar-project".equals(name)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be detached");
-        }
-        ProjectEntity entity = repository.findByOrganization_IdAndName(organizationId, name)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
-        userRepository.findById(userId).ifPresent(user -> {
-            if (name.equals(user.getDefaultProject())) {
-                user.setDefaultProject(null);
-                userRepository.save(user);
-            }
-        });
-        delete(entity.getId());
     }
 
     public Project update(UUID id, UpdateRequest request) {
@@ -364,16 +245,6 @@ public class ProjectService {
         } catch (IOException e) {
             return 0;
         }
-    }
-
-    private Path attachedPath(String path) {
-        Path root = Path.of(properties.getAttachedDirectory()).toAbsolutePath().normalize();
-        Path source = Path.of(path).toAbsolutePath().normalize();
-        if (!source.startsWith(root) || !Files.isDirectory(source)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Project source must be under " + root);
-        }
-        return source;
     }
 
     private OrganizationEntity findOrganization(UUID id) {

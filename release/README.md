@@ -11,6 +11,21 @@ Java 21. Docker is still required on the target host to run grounds.
 | `macos` (x86_64) | macOS Intel, JRE bundled | `release/artifacts/radar-runner-<version>-macos-x86_64.tar.gz` |
 | `docker/docker-compose.release.yml` | Published container images | `release/artifacts/docker-compose.release.yml` |
 
+## Runtime volumes
+
+Both the development and release stacks store runtime data in explicit named
+volumes:
+
+```text
+radar_projects    -> /projects
+radar_extensions  -> /usr/share/nginx/html/extensions
+radar_dbdata      -> /var/lib/postgresql/data
+```
+
+The projects volume is seeded with `radar-project` on first start and is then
+used for Git-imported projects. Do not remove `radar_projects` or `radar_dbdata`
+unless you intend to delete the working data.
+
 ## Local build
 
 From the repository root:

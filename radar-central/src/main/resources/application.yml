@@ -44,7 +44,6 @@ server:
 
 projects:
   directory: ${PROJECTS_DIRECTORY:./projects}
-  attached-directory: ${ATTACHED_PROJECTS_DIRECTORY:/attached-projects}
 
 
 ecosystem:

@@ -93,17 +93,15 @@ scenarios and copy it as an example.
 
 ```bash
 ./start-cli.sh gitlab-init ~/code/my-project
-./start-cli.sh project attach ~/code/my-project
 ```
 
 `gitlab-init` asks for the project name, email, Git branch and radar folder (`radar` by default), writes
 `radar-config.yaml` at the repository root and scaffolds one REST ecosystem, one plan and one
-feature. Commit and push it, then import the repository in Radar with only its URL and token.
-`project attach` mounts the folder into the running stack, registers the project and shows it in the
-UI (the stack must be running; the CLI asks for your email once).
+feature. Commit and push it, then import the repository from **Projects → Add project** with its URL
+and token. Projects are stored in the `radar_projects` Docker volume; no local folder is mounted.
 
-The project stays a plain folder. Keep it in Git — every edit you make in the UI lands as a normal file
-change.
+The project stays a plain Git repository. Radar stores its working copy in the
+`radar_projects` Docker volume; the source of truth remains Git.
 
 ## Project structure
 
