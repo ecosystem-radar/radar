@@ -46,18 +46,71 @@ radar --version
 
 ## 3. Install runner and central
 
-The short path in the next CLI release is:
+The short path is:
 
 ```bash
 radar install runner central
 ```
 
 The command detects the distribution, downloads the matching `.deb`, installs
-it with `sudo`, downloads the release source and starts the Compose stack.
+it with `sudo`, downloads `docker-compose.release.yml` and starts the Compose
+stack. It does not start the runner.
 
 If you prefer a manual install, use the steps below.
 
-## 4. Install the runner manually
+## 4. Where files are installed
+
+The Debian package installs the runner system-wide:
+
+| What | Path |
+| --- | --- |
+| launcher | `/usr/bin/radar-runner` |
+| runner jar | `/opt/radar-runner/radar-runner.jar` |
+| bundled Java 21 | `/opt/radar-runner/jre/` |
+| environment file | `/etc/radar-runner/radar-runner.env` |
+| ground directory created by the package | `/var/lib/radar-runner/ground/` |
+
+The Rocky/RHEL RPM uses the same launcher, `/opt`, `/etc` and `/var/lib` paths.
+
+The runner also creates its runtime home for the user that starts it:
+
+| What | Path |
+| --- | --- |
+| runtime config | `~/.radar/runner/config.yaml` |
+| extension cache | `~/.radar/runner/cache/` |
+| temporary files | `~/.radar/runner/tmp/` |
+
+`radar install` writes the central Compose file under `~/radar` by default:
+
+```text
+~/radar/central/docker-compose.yml
+```
+
+Use `--dir` to choose a different install root, for example:
+
+```bash
+radar install central --dir ~/.radar
+```
+
+Then the Compose file is at `~/.radar/central/docker-compose.yml`.
+
+The Debian runner package itself always installs into the system paths above.
+
+The package creates `/var/lib/radar-runner/ground/`, but the path is not active
+until `GROUND_DIRECTORY=/var/lib/radar-runner/ground` is set in
+`/etc/radar-runner/radar-runner.env`; otherwise the runner uses its application
+default.
+
+Projects, extensions and the database are stored in Docker named volumes, not
+in these directories:
+
+```text
+radar_projects
+radar_extensions
+radar_dbdata
+```
+
+## 5. Install the runner manually
 
 ```bash
 RADAR_VERSION=0.0.7
@@ -68,7 +121,7 @@ sudo apt-get install -y "./radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd6
 
 The runner bundles Java 21. Docker is still required.
 
-## 5. Install central manually
+## 6. Install central manually
 
 The release contains a ready-to-run Compose file for the published images. No
 source checkout or local image build is required:
@@ -93,7 +146,7 @@ radar_dbdata
 Do not use `docker compose down -v` unless you intend to remove all projects,
 extensions and database data. Back up the volumes before upgrading.
 
-## 6. Start the runner
+## 7. Start the runner
 
 In the UI open **Projects → radar-project → CI/CD**, add a runner and copy its
 id. Configure:

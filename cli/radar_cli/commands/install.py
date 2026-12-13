@@ -244,6 +244,7 @@ def _compose_ready(target):
 
 
 def _install_central(version, target, force, dry_run):
+    target = target / "central"
     if not shutil.which("docker"):
         raise RadarError("Docker is required for central; install Docker Engine with Compose v2")
     probe = subprocess.run(["docker", "compose", "version"], capture_output=True)
@@ -276,7 +277,7 @@ def run(args):
         return
     version = _release_version(args)
     print(f"Release:      {version}")
-    target = Path(args.dir or (Path.cwd() / "radar")).expanduser().resolve()
+    target = Path(args.dir or (Path.home() / "radar")).expanduser().resolve()
     for component in components:
         if component == "runner":
             _install_runner(info, version, args.dry_run, target, args.force)

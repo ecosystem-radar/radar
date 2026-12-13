@@ -51,11 +51,72 @@ radar install runner central
 
 The command downloads the self-contained runner archive for the Mac's
 architecture (`arm64` or `x86_64`), extracts it, downloads the Compose file and
-starts the stack.
+starts the stack. It does not start the runner.
 
 If you prefer a manual install, use the steps below.
 
-## 4. Install central manually
+## 4. Where files are installed
+
+`radar install` uses `~/radar` by default:
+
+```text
+~/radar/
+├── central/
+│   └── docker-compose.yml
+└── runner/
+    ├── jre/
+    ├── radar-runner.jar
+    ├── radar-runner
+    └── radar-runner.env
+```
+
+So after the short install:
+
+```text
+~/radar/central/docker-compose.yml
+~/radar/runner/radar-runner
+```
+
+Use `--dir` to choose another root:
+
+```bash
+radar install runner central --dir ~/apps/radar
+```
+
+Then the files are at:
+
+```text
+~/apps/radar/central/docker-compose.yml
+~/apps/radar/runner/radar-runner
+```
+
+The runtime home stays at `~/.radar/runner` regardless of `--dir`.
+
+The runner keeps its own runtime home separately from the installed archive:
+
+| What | Path |
+| --- | --- |
+| runtime config | `~/.radar/runner/config.yaml` |
+| extension cache | `~/.radar/runner/cache/` |
+| temporary files | `~/.radar/runner/tmp/` |
+| default ground directory | `~/.radar/runner/ground/` |
+
+The archive is self-contained, so `jre/` and `radar-runner.jar` stay in the
+installation directory; no system Java or Gradle is used.
+
+Projects, extensions and the database are stored in Docker named volumes, not
+in these directories:
+
+```text
+radar_projects
+radar_extensions
+radar_dbdata
+```
+
+If you install the runner archive manually, it is extracted into the downloaded
+directory (`radar-runner-<version>-macos-<arch>/`), not into `radar/runner/`.
+
+## 5. Install central manually
 
 The release contains a ready-to-run Compose file for the published images. No
 source checkout or local image build is required:
@@ -80,7 +141,7 @@ radar_dbdata
 Do not use `docker compose down -v` unless you intend to remove all projects,
 extensions and database data. Back up the volumes before upgrading.
 
-## 5. Install the runner manually
+## 6. Install the runner manually
 
 Choose the archive for your Mac:
 
