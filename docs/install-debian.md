@@ -124,7 +124,7 @@ radar_dbdata
 ```bash
 RADAR_VERSION=0.0.9
 RADAR_ARTIFACT_VERSION=0_0_9
-curl -fLO "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
+curl -fLO "https://github.com/ecosystem-radar/radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
 sudo apt-get install -y "./radar-runner-${RADAR_ARTIFACT_VERSION}_debian_12_amd64.deb"
 ```
 
@@ -137,7 +137,7 @@ source checkout or local image build is required:
 
 ```bash
 RADAR_VERSION=0.0.9
-curl -fL "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
+curl -fL "https://github.com/ecosystem-radar/radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
   -o docker-compose.yml
 docker compose -f docker-compose.yml up -d
 ```

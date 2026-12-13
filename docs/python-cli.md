@@ -36,7 +36,7 @@ dependencies.
 Every GitHub Release also contains the exact `.whl` and `.tar.gz` files:
 
 ```bash
-pipx install https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.9/radar_cli-0.0.9-py3-none-any.whl
+pipx install https://github.com/ecosystem-radar/radar/releases/download/v0.0.9/radar_cli-0.0.9-py3-none-any.whl
 ```
 
 Replace `0.0.9` with the version you want.
@@ -67,8 +67,8 @@ Configure this pending publisher on PyPI once:
 
 ```text
 Project name: radar-cli
-Owner:        rikard-berg
-Repository:   ecosystem-radar
+Owner:        ecosystem-radar
+Repository:   radar
 Workflow:     python-cli.yml
 Environment:  pypi
 ```

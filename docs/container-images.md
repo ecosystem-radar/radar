@@ -4,11 +4,11 @@ Version tags publish the application images used by the main Docker Compose
 stack to GitHub Container Registry:
 
 ```text
-ghcr.io/rikard-berg/ecosystem-radar/radar-central
-ghcr.io/rikard-berg/ecosystem-radar/radar-execution-orchestrator
-ghcr.io/rikard-berg/ecosystem-radar/radar-hub
-ghcr.io/rikard-berg/ecosystem-radar/radar-frontend-vue
-ghcr.io/rikard-berg/ecosystem-radar/radar-ai
+ghcr.io/ecosystem-radar/radar-central
+ghcr.io/ecosystem-radar/radar-execution-orchestrator
+ghcr.io/ecosystem-radar/radar-hub
+ghcr.io/ecosystem-radar/radar-frontend-vue
+ghcr.io/ecosystem-radar/radar-ai
 ```
 
 Images are built for `linux/amd64` and `linux/arm64`. The database remains the official
@@ -35,13 +35,13 @@ Pin an exact version in deployments. `latest` is for local experiments.
 For public repositories, public GHCR packages need no authentication:
 
 ```bash
-docker pull ghcr.io/rikard-berg/ecosystem-radar/radar-central:0.1.0
+docker pull ghcr.io/ecosystem-radar/radar-central:0.1.0
 ```
 
 If a package is private, authenticate first:
 
 ```bash
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u rikard-berg --password-stdin
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u ecosystem-radar --password-stdin
 ```
 
 ## Publication workflow

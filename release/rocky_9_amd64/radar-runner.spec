@@ -21,7 +21,7 @@ Version:        %{rpm_version}
 Release:        1%{?dist}
 Summary:        Radar standalone test runner
 License:        Apache-2.0
-URL:            https://github.com/rikard-berg/ecosystem-radar
+URL:            https://github.com/ecosystem-radar/radar
 BuildArch:      x86_64
 AutoReqProv:    no
 Requires:       glibc >= 2.34

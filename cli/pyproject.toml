@@ -32,8 +32,8 @@ classifiers = [
 radar = "radar_cli.app:main"
 
 [project.urls]
-Homepage = "https://github.com/rikard-berg/ecosystem-radar"
-Repository = "https://github.com/rikard-berg/ecosystem-radar"
+Homepage = "https://github.com/ecosystem-radar/radar"
+Repository = "https://github.com/ecosystem-radar/radar"
 
 [tool.setuptools]
 package-dir = { "" = "." }

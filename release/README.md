@@ -112,9 +112,9 @@ gh release create v0.0.1 \
 After publishing, assets are available at:
 
 ```text
-https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.1/radar-runner-0_0_1_debian_12_amd64.deb
-https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.1/radar-runner-0_0_1_rocky_9_amd64.rpm
-https://github.com/rikard-berg/ecosystem-radar/releases/download/v0.0.1/SHA256SUMS
+https://github.com/ecosystem-radar/radar/releases/download/v0.0.1/radar-runner-0_0_1_debian_12_amd64.deb
+https://github.com/ecosystem-radar/radar/releases/download/v0.0.1/radar-runner-0_0_1_rocky_9_amd64.rpm
+https://github.com/ecosystem-radar/radar/releases/download/v0.0.1/SHA256SUMS
 ```
 
 `/releases/latest/download/<file>` also works for the newest release. Pin an

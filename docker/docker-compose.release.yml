@@ -38,7 +38,7 @@ services:
       retries: 10
 
   radar_agent_server:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-ai:__RADAR_VERSION__
+    image: ghcr.io/ecosystem-radar/radar-ai:__RADAR_VERSION__
     container_name: radar_agent_server
     restart: unless-stopped
     working_dir: /app
@@ -58,7 +58,7 @@ services:
     command: python agent_server.py
 
   radar_mcp_server:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-ai:__RADAR_VERSION__
+    image: ghcr.io/ecosystem-radar/radar-ai:__RADAR_VERSION__
     container_name: radar_mcp_server
     restart: unless-stopped
     working_dir: /app
@@ -79,7 +79,7 @@ services:
     command: python -m mcpserver.server
 
   radar_central:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-central:__RADAR_VERSION__
+    image: ghcr.io/ecosystem-radar/radar-central:__RADAR_VERSION__
     container_name: radar_central
     restart: unless-stopped
     networks:
@@ -105,7 +105,7 @@ services:
         condition: service_healthy
 
   radar_hub:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-hub:__RADAR_VERSION__
+    image: ghcr.io/ecosystem-radar/radar-hub:__RADAR_VERSION__
     container_name: radar_hub
     restart: unless-stopped
     networks:
@@ -118,7 +118,7 @@ services:
       - radar_extensions:/extensions:ro
 
   radar_frontend_vue:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-frontend-vue:__RADAR_VERSION__
+    image: ghcr.io/ecosystem-radar/radar-frontend-vue:__RADAR_VERSION__
     container_name: radar_frontend_vue
     restart: unless-stopped
     ports:
@@ -129,7 +129,7 @@ services:
       - radar_execution_orchestrator
 
   radar_execution_orchestrator:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-execution-orchestrator:__RADAR_VERSION__
+    image: ghcr.io/ecosystem-radar/radar-execution-orchestrator:__RADAR_VERSION__
     container_name: radar_execution_orchestrator
     restart: unless-stopped
     networks:

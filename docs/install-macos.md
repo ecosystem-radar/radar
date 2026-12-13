@@ -165,7 +165,7 @@ source checkout or local image build is required:
 
 ```bash
 RADAR_VERSION=0.0.9
-curl -fL "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
+curl -fL "https://github.com/ecosystem-radar/radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
   -o docker-compose.yml
 docker compose -f docker-compose.yml up -d
 ```
@@ -192,7 +192,7 @@ RADAR_VERSION=0.0.9
 # Apple Silicon: arm64
 # Intel:         x86_64
 ARCH=arm64
-curl -fLO "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_VERSION}-macos-${ARCH}.tar.gz"
+curl -fLO "https://github.com/ecosystem-radar/radar/releases/download/v${RADAR_VERSION}/radar-runner-${RADAR_VERSION}-macos-${ARCH}.tar.gz"
 tar -xzf "radar-runner-${RADAR_VERSION}-macos-${ARCH}.tar.gz"
 cd "radar-runner-${RADAR_VERSION}-macos-${ARCH}"
 ```

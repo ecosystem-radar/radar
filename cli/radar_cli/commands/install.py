@@ -33,7 +33,7 @@ from radar_cli.errors import RadarError
 from radar_cli.http import CLIENT, url as api_url
 from radar_cli.version import __version__
 
-REPOSITORY = "rikard-berg/ecosystem-radar"
+REPOSITORY = "ecosystem-radar/radar"
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
 
