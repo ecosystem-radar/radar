@@ -14,6 +14,8 @@
   limitations under the License.
 -->
 
+<p align="center"><img src="brand/radar-icon-128.png" width="92" alt="radar logo"></p>
+
 # radar
 
 **End-to-end tests for flows that cross services — in isolated Docker environments.**
