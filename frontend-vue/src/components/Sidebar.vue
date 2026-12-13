@@ -16,7 +16,7 @@
 
 <template>
   <aside class="sidebar">
-    <RouterLink class="brand" to="/projects" aria-label="Radar projects"><span class="brand-mark"><span class="brand-ring"></span><span class="brand-core"></span></span><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
+    <RouterLink class="brand" to="/projects" aria-label="Radar projects"><img class="brand-mark" src="/radar-icon.svg" alt=""><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
     <ProjectTree v-if="projectTree" :project="project" :draft="draft" />
     <nav v-else class="nav">
       <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>

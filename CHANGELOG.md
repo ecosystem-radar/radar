@@ -212,6 +212,7 @@ All notable changes to radar are documented in this file. The format follows
   and a control-room screenshot in the README.
 
 ### Changed
+- Updated the product branding to the pulse radar mark: dark rounded tile, cyan rings and a bright core without the amber contact.
 - On macOS, `radar install runner` now installs and loads a `com.radar.runner` LaunchAgent so the local runner starts at login and is restarted if it exits.
 - Container images are now published for both `linux/amd64` and `linux/arm64`, so Apple Silicon runs the stack natively instead of through emulation.
 - `radar install runner central` now registers a local runner in `radar-project`, starts it, waits for the runner to attach, and reports a complete installation.

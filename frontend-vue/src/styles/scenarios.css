@@ -106,10 +106,7 @@ button { font-family: inherit; }
 }
 
 .brand { display: flex; align-items: center; gap: 11px; padding: 4px 10px 28px; }
-.brand-mark { position: relative; width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg, rgba(76, 158, 255, 0.22), rgba(123, 124, 255, 0.12)); border: 1px solid rgba(76, 158, 255, 0.28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px -16px rgba(76, 158, 255, 0.7); }
-.brand-ring { position: absolute; width: 21px; height: 21px; border: 1.5px solid var(--blue); border-radius: 50%; opacity: 0.75; }
-.brand-ring::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(76, 158, 255, 0.55); border-radius: 50%; }
-.brand-core { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 12px 3px rgba(76, 158, 255, 0.55); }
+.brand-mark { width: 38px; height: 38px; flex: 0 0 auto; display: block; border-radius: 12px; }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-copy strong { font-size: 16px; letter-spacing: -0.02em; font-weight: 700; }
 .brand-copy small { margin-top: 3px; color: var(--muted); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }

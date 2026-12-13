@@ -1,0 +1,37 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+  Licensed under the Apache License, Version 2.0
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+<title id="title">radar — integration testing for microservices</title>
+<desc id="desc">radar social preview: the pulse radar mark and control room wordmark.</desc>
+<defs>
+  <linearGradient id="socialBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050c15"/><stop offset=".58" stop-color="#081523"/><stop offset="1" stop-color="#0b2034"/></linearGradient>
+  <radialGradient id="socialGlow" cx=".25" cy=".5" r=".65"><stop offset="0" stop-color="#38bdf8" stop-opacity=".22"/><stop offset=".55" stop-color="#38bdf8" stop-opacity=".05"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  <pattern id="socialDots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#67e8f9" opacity=".12"/></pattern>
+</defs>
+<rect width="1280" height="640" fill="url(#socialBg)"/>
+<rect width="1280" height="640" fill="url(#socialGlow)"/>
+<rect width="1280" height="640" fill="url(#socialDots)" opacity=".45"/>
+<circle cx="265" cy="320" r="248" fill="none" stroke="#67e8f9" stroke-opacity=".13" stroke-width="1.5"/>
+<circle cx="265" cy="320" r="338" fill="none" stroke="#67e8f9" stroke-opacity=".07" stroke-width="1.5"/>
+<path d="M80 320h370M265 135v370" stroke="#67e8f9" stroke-opacity=".08" stroke-width="1"/>
+<g transform="translate(80 130) scale(8.947)">
+
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07101d"/><stop offset=".55" stop-color="#0a1929"/><stop offset="1" stop-color="#0d2740"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#38bdf8" stop-opacity=".6"/><stop offset=".45" stop-color="#38bdf8" stop-opacity=".16"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+<radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4fbff"/><stop offset=".55" stop-color="#dff7ff"/><stop offset="1" stop-color="#67e8f9"/></radialGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".55" stop-color="#67e8f9"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+<filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#000" flood-opacity=".5"/></filter>
+<filter id="blur"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<g filter="url(#shadow)"><rect x=".5" y=".5" width="37" height="37" rx="11.5" fill="url(#bg)"/><rect x=".5" y=".5" width="37" height="37" rx="11.5" fill="url(#glow)" stroke="#67e8f9" stroke-opacity=".22"/></g>
+<circle cx="19" cy="19" r="10.5" fill="none" stroke="#67e8f9" stroke-width="1.5" opacity="0.8"/><circle cx="19" cy="19" r="5.5" fill="none" stroke="#67e8f9" stroke-width="1" opacity="0.55"/><circle cx="19" cy="19" r="8" fill="url(#glow)"/><circle cx="19" cy="19" r="3" fill="#f4fbff"/><circle cx="19" cy="19" r="5" fill="#67e8f9" opacity=".25" filter="url(#blur)"/></g>
+<text x="480" y="306" fill="#f4fbff" font-family="Avenir Next, Inter, Helvetica Neue, Arial, sans-serif" font-size="96" font-weight="600" letter-spacing="-4">Ecosystem Radar</text>
+<text x="486" y="392" fill="#67e8f9" font-family="SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="5">E2E TESTING PLATFORM</text>
+<path d="M486 442h660" stroke="#67e8f9" stroke-opacity=".18" stroke-width="1"/>
+<text x="486" y="505" fill="#9bd8f2" font-family="SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" letter-spacing="3">CROSS-SERVICE FLOWS IN ISOLATED ENVIRONMENTS</text>
+<text x="486" y="558" fill="#67e8f9" fill-opacity=".55" font-family="SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" letter-spacing="3">DEFINE  ·  LAUNCH  ·  TEST</text>
+<rect x="18" y="18" width="1244" height="604" rx="24" fill="none" stroke="#67e8f9" stroke-opacity=".08" stroke-width="1"/>
+</svg>
