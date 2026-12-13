@@ -106,8 +106,8 @@ Planned first public release; the date is still open.
   points there.
 - radar-hub exposes a unit-source endpoint that extracts `description.yaml`
   directly from the indexed unit jar. The hub no longer duplicates the unit
-  resource tree; nginx proxies only this endpoint to a small read-only API
-  sidecar, and the Units library uses it for the definition preview.
+  resource tree; it serves catalogs, jars and sources from one service, and
+  the Units library uses it for the definition preview.
 - Unit implementations and resources live in `ecosystem-core-units`; `ecosystem`
   keeps the unit contracts, description repository, ecosystem source APIs and
   ground rendering wrapper. A runner downloads the ecosystem source/resources
@@ -212,6 +212,7 @@ Planned first public release; the date is still open.
   and a control-room screenshot in the README.
 
 ### Changed
+- Consolidated `radar-hub` into one dependency-free Python service. It now serves extension catalogs, jars and unit/step source endpoints directly from `/extensions`; the separate `radar_hub_api` sidecar and nginx hub image were removed.
 - The project page and the feature, plan and ecosystem editors use a project
   explorer that mirrors the real folder tree: `ecosystems`, `tests/features`,
   `tests/plans` and `tests/resources`, with every folder foldable without a

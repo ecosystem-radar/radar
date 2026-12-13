@@ -34,9 +34,9 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar/` | Feature/plan engine and test contracts used by radar-central | Java 21 library |
 | `radar-core-steps/` | Versioned scan step implementations and resources | Java 21 library |
 | `frontend-vue/` | Vue control-room UI served by nginx | Vue 3, Vite, TypeScript, `radar_frontend_vue` |
-| `radar-hub/` | Static unit/step extension registry and packaged unit jars | nginx, `radar_hub` |
+| `radar-hub/` | Unit/step extension registry, packaged jars and source API | Python 3, standard library, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
-| `docker/` | Compose stack, mounted data, generated grounds, nginx config | Docker Compose |
+| `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
 | `projects/radar-project/` | Ecosystem definitions and test features/resources | Data files |
 | `test/` | Curl smoke scripts | Bash |
 

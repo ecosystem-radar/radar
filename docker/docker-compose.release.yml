@@ -103,14 +103,6 @@ services:
       radar_db:
         condition: service_healthy
 
-  radar_hub_api:
-    image: ghcr.io/rikard-berg/ecosystem-radar/radar-hub-api:__RADAR_VERSION__
-    container_name: radar_hub_api
-    restart: unless-stopped
-    environment:
-      HUB_ROOT: /usr/share/nginx/html/extensions
-    volumes:
-      - radar_extensions:/usr/share/nginx/html/extensions:ro
   radar_hub:
     image: ghcr.io/rikard-berg/ecosystem-radar/radar-hub:__RADAR_VERSION__
     container_name: radar_hub
@@ -122,10 +114,7 @@ services:
     ports:
       - "8098:80"
     volumes:
-      - radar_extensions:/usr/share/nginx/html/extensions:ro
-    depends_on:
-      radar_hub_api:
-        condition: service_started
+      - radar_extensions:/extensions:ro
 
   radar_frontend_vue:
     image: ghcr.io/rikard-berg/ecosystem-radar/radar-frontend-vue:__RADAR_VERSION__

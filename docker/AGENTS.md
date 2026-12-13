@@ -94,7 +94,7 @@ All runtime data is stored in named Docker volumes:
 
 ```text
 radar_projects    -> /projects
-radar_extensions  -> /usr/share/nginx/html/extensions
+radar_extensions  -> /extensions
 radar_dbdata      -> /var/lib/postgresql/data
 ```
 

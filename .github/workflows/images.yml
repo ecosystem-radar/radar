@@ -52,9 +52,6 @@ jobs:
           - image: radar-hub
             context: radar-hub
             file: radar-hub/Dockerfile
-          - image: radar-hub-api
-            context: radar-hub
-            file: radar-hub/api/Dockerfile
           - image: radar-frontend-vue
             context: frontend-vue
             file: frontend-vue/Dockerfile

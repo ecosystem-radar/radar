@@ -13,22 +13,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Small read-only API for unit sources stored inside extension jars.
+"""Read-only extension hub: static files and sources stored inside jars.
 
-The nginx front serves catalogs, jars and the autoindex.  This sidecar exists
-only because nginx cannot read an entry from a jar.  It reads the catalog,
-opens the matching jar and returns the requested resource without extracting
-anything to disk.
+One service replaces the former nginx + sidecar pair. It serves the extension
+catalog and jars directly and reads source entries from those jars for the UI.
 """
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
 import json
 import os
 import re
 import zipfile
 
-ROOT = os.environ.get("HUB_ROOT", "/usr/share/nginx/html/extensions")
-CATALOG = os.path.join(ROOT, "units", "catalog.json")
+ROOT = Path(os.environ.get("HUB_ROOT", "/extensions")).resolve()
+ROOT_STRING = str(ROOT)
+CATALOG = ROOT / "units" / "catalog.json"
 SOURCE_PATH = re.compile(r"^/extensions/units/([^/]+)/([^/]+)/source$")
 STEP_SOURCE_PATH = re.compile(r"^/extensions/steps/([^/]+)/([^/]+)/source$")
 
@@ -39,7 +40,7 @@ def catalog_units():
 
 
 def step_catalog():
-    with open(os.path.join(ROOT, "steps", "catalog.json"), encoding="utf-8") as handle:
+    with open(ROOT / "steps" / "catalog.json", encoding="utf-8") as handle:
         return json.load(handle).get("steps", [])
 
 
@@ -61,25 +62,47 @@ def read_source(entry):
     source = entry.get("source")
     if not source:
         raise KeyError("unit has no source")
-    jar = os.path.join(ROOT, "units", entry.get("file", ""))
+    jar = ROOT / "units" / entry.get("file", "")
     with zipfile.ZipFile(jar) as archive:
         return archive.read(source).decode("utf-8")
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".jar": "application/java-archive",
+        ".json": "application/json",
+    }
+
+    def translate_path(self, path):
+        parsed = urlsplit(path).path
+        if not parsed.startswith("/extensions/"):
+            return str(ROOT / "__not_found__")
+        relative = unquote(parsed[len("/extensions/"):])
+        destination = (ROOT / relative).resolve()
+        if destination != ROOT and ROOT not in destination.parents:
+            return str(ROOT / "__not_found__")
+        return str(destination)
+
     def do_GET(self):
-        if self.path == "/health":
+        path = urlsplit(self.path).path
+        if path == "/health":
             self.respond(200, {"status": "UP"})
             return
-        match = SOURCE_PATH.match(self.path)
-        if not match:
-            step_match = STEP_SOURCE_PATH.match(self.path)
-            if step_match:
-                self.step_source(step_match.group(1), step_match.group(2))
-                return
-            self.respond(404, {"error": "not found"})
+        match = SOURCE_PATH.match(path)
+        if match:
+            self.unit_source(match.group(1), match.group(2))
             return
-        unit_type, version = match.group(1), match.group(2)
+        step_match = STEP_SOURCE_PATH.match(path)
+        if step_match:
+            self.step_source(step_match.group(1), step_match.group(2))
+            return
+        if path.startswith("/extensions/"):
+            super().do_GET()
+            return
+        self.respond(404, {"error": "not found"})
+
+    def unit_source(self, unit_type, version):
         entry = find_unit(unit_type, version)
         if entry is None:
             self.respond(404, {"error": "unit not found"})
@@ -104,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
             file = entry.get("file", "")
             if file.startswith("steps/"):
                 file = file[len("steps/"):]
-            jar = os.path.join(ROOT, "steps", file)
+            jar = ROOT / "steps" / file
             with zipfile.ZipFile(jar) as archive:
                 content = archive.read(entry.get("source")).decode("utf-8")
             self.respond(200, {
@@ -125,9 +148,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def log_message(self, format, *args):
-        # Keep the sidecar quiet; nginx/frontend logs remain useful.
         return
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", int(os.getenv("HUB_PORT", "8080"))), Handler).serve_forever()

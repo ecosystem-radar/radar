@@ -1,6 +1,6 @@
 # radar-hub
 
-Static extension registry served by nginx.
+Read-only extension registry served by one dependency-free Python service.
 
 ## URLs
 
@@ -69,9 +69,9 @@ in the hub:
 GET /extensions/units/{type}/{version}/source
 ```
 
-Nginx proxies only this path to the small `radar_hub_api` Python sidecar. The
-sidecar reads `catalog.json`, opens the indexed jar and returns its
-`description.yaml` as JSON.
+The same Python service reads `catalog.json`, opens the indexed jar and
+returns its `description.yaml` as JSON. Static catalogs and jars are served
+directly from the same process.
 
 ## Unit extensions
 
@@ -91,7 +91,7 @@ Build the unit jars and catalogs from the repository root:
 ./gradlew :ecosystem-core-units:packageUnitExtensions :radar-core-steps:buildStepCatalog :radar-core-steps:packageStepExtensions :radar-core-steps:packageLibraries :radar-core-steps:buildLibraryCatalog
 ```
 
-The generated jars are mounted into the nginx container by Docker Compose.
+The generated jars are baked into the hub image and served from the `radar_extensions` volume.
 
 The jars contain the unit implementation, `description.yaml`, Dockerfile and
 resources. Shared radar unit APIs and the Spring/Jackson runtime are provided by

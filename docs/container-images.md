@@ -7,7 +7,6 @@ stack to GitHub Container Registry:
 ghcr.io/rikard-berg/ecosystem-radar/radar-central
 ghcr.io/rikard-berg/ecosystem-radar/radar-execution-orchestrator
 ghcr.io/rikard-berg/ecosystem-radar/radar-hub
-ghcr.io/rikard-berg/ecosystem-radar/radar-hub-api
 ghcr.io/rikard-berg/ecosystem-radar/radar-frontend-vue
 ghcr.io/rikard-berg/ecosystem-radar/radar-ai
 ```

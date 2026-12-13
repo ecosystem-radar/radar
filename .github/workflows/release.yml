@@ -154,7 +154,6 @@ jobs:
             "radar-central"
             "radar-execution-orchestrator"
             "radar-hub"
-            "radar-hub-api"
             "radar-frontend-vue"
             "radar-ai"
           )

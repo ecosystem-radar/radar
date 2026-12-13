@@ -12,6 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY extensions /usr/share/nginx/html/extensions
+# One dependency-free service serves extension files and reads sources from jars.
+FROM python:3.12-alpine
+WORKDIR /app
+COPY server.py /app/server.py
+COPY extensions /extensions
+ENV HUB_ROOT=/extensions \
+    HUB_PORT=80 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+EXPOSE 80
+ENTRYPOINT ["python", "/app/server.py"]
