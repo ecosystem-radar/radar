@@ -57,6 +57,12 @@ public class ProjectRunnerController {
         service.delete(projectId, runnerId);
     }
 
+    @PostMapping("/runners/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProjectRunnerDto register(@RequestBody Map<String, String> body) {
+        return service.register(body.get("name"), body.get("type"));
+    }
+
     @PostMapping("/runners/attach")
     public ProjectRunnerDto attach(@RequestBody Map<String, String> body) {
         try {

@@ -74,6 +74,13 @@ public class ProjectRunnerService {
         runners.delete(runner);
     }
 
+    public ProjectRunnerDto register(String name, String type) {
+        ProjectEntity project = projects.findByName("radar-project")
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "The built-in radar-project is not available"));
+        return create(project.getId(), name, type);
+    }
+
     public ProjectRunnerDto attach(UUID runnerId, String type) {
         ProjectRunnerEntity runner = runners.findById(runnerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));

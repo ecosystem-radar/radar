@@ -18,13 +18,18 @@ import os
 import platform
 import re
 import shutil
+import socket
 import subprocess
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
+from radar_cli import config
 from radar_cli.errors import RadarError
+from radar_cli.http import CLIENT, url as api_url
 from radar_cli.version import __version__
 
 REPOSITORY = "rikard-berg/ecosystem-radar"
@@ -265,6 +270,137 @@ def _install_central(version, target, force, dry_run):
     print(f"Central installed in {target}; open http://localhost:8092")
 
 
+def _wait_for_central(timeout=120):
+    target = api_url(config.CORE_URL, "/api/auth/status")
+    print(f"Waiting for central at {config.CORE_URL} ...")
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(target, timeout=3) as response:
+                if response.status == 200:
+                    return
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        time.sleep(2)
+    raise RadarError(f"central did not become ready at {config.CORE_URL}")
+
+
+def _register_runner():
+    try:
+        result = CLIENT.post(api_url(config.CORE_URL, "/api/runners/register"), {
+            "name": "local-runner",
+            "type": "docker-mac",
+        })
+    except RadarError as error:
+        raise RadarError(f"cannot register runner with central: {error}") from error
+    if not result.get("id") or not result.get("projectId"):
+        raise RadarError("central returned an invalid runner registration")
+    return result
+
+
+def _write_runner_config(runner):
+    home = Path.home() / ".radar" / "runner"
+    path = home / "config.yaml"
+    if path.exists():
+        print(f"Existing runner config kept: {path}")
+        return
+    home.mkdir(parents=True, exist_ok=True)
+    cache = home / "cache"
+    path.write_text(
+        "central:\n"
+        f"  url: {config.CORE_URL}\n"
+        "hub:\n"
+        f"  url: {os.getenv('RADAR_HUB_URL', 'http://localhost:8098')}\n"
+        "runner:\n"
+        f"  id: {runner['id']}\n"
+        "  type: docker-mac\n"
+        "  name: local-runner\n"
+        f"cache: {cache}\n"
+        "server:\n"
+        "  port: 8091\n"
+    )
+    print(f"Runner config: {path}")
+
+
+def _runner_binary(info, target):
+    if info["runner_kind"] == "macos":
+        return target / "runner" / "radar-runner"
+    return Path("/usr/bin/radar-runner")
+
+
+def _port_open(port=8091):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def _start_runner(info, target, runner):
+    binary = _runner_binary(info, target)
+    if not binary.is_file():
+        raise RadarError(f"runner executable not found: {binary}")
+    central = config.CORE_URL
+    hub = os.getenv("RADAR_HUB_URL", "http://localhost:8098")
+    home = Path.home() / ".radar" / "runner"
+    ground = home / "ground"
+    env = os.environ.copy()
+    env.update({
+        "RADAR_RUNNER_ID": runner["id"],
+        "RADAR_CENTRAL_URL": central,
+        "RADAR_HUB_URL": hub,
+        "RADAR_RUNNER_NAME": "local-runner",
+        "RADAR_RUNNER_TYPE": "docker-mac",
+        "GROUND_DIRECTORY": str(ground),
+        "HOST_GROUND_DIRECTORY": str(ground),
+        "LOCAL_RUNNER_HOST_GROUND_DIRECTORY": str(ground),
+    })
+    log_path = home / "install.log"
+    home.mkdir(parents=True, exist_ok=True)
+    with open(log_path, "ab") as log:
+        process = subprocess.Popen(
+            [str(binary)], env=env, stdout=log, stderr=subprocess.STDOUT,
+            start_new_session=True)
+    print(f"Runner started in background (log: {log_path})")
+    return process
+
+
+def _wait_for_runner(project_id, runner_id, process, log_path, timeout=120):
+    deadline = time.monotonic() + timeout
+    print("Waiting for runner to connect to radar-project ...")
+    while time.monotonic() < deadline:
+        if process is not None and process.poll() is not None:
+            tail = ""
+            if log_path.is_file():
+                tail = "\n".join(log_path.read_text(errors="replace").splitlines()[-12:])
+            raise RadarError(f"runner exited before connecting (see {log_path})\n{tail}")
+        try:
+            runners = CLIENT.get(api_url(
+                config.CORE_URL, f"/api/projects/{project_id}/runners"))
+            for item in runners:
+                if item.get("id") == runner_id and item.get("status") == "ATTACHED":
+                    return
+        except (RadarError, urllib.error.URLError, TimeoutError, OSError):
+            pass
+        time.sleep(2)
+    raise RadarError(f"runner did not connect within {timeout}s (see {log_path})")
+
+
+def _connect_runner(info, target):
+    _wait_for_central()
+    if _port_open():
+        raise RadarError(
+            "runner port 8091 is already in use; stop the existing runner before "
+            "installing a new one")
+    runner = _register_runner()
+    _write_runner_config(runner)
+    log_path = Path.home() / ".radar" / "runner" / "install.log"
+    process = _start_runner(info, target, runner)
+    _wait_for_runner(runner["projectId"], runner["id"], process, log_path)
+    print(f"Runner {runner['id']} connected to {runner['projectName']}.")
+    print("Installation complete. Open http://localhost:8092")
+
+
 def run(args):
     info = detect_platform()
     print_platform(info)
@@ -285,3 +421,8 @@ def run(args):
             _install_central(version, target, args.force, args.dry_run)
         else:
             raise RadarError(f"unknown component: {component}")
+    if {"runner", "central"}.issubset(set(components)):
+        if args.dry_run:
+            print("Would register a runner in radar-project and start it.")
+        else:
+            _connect_runner(info, target)

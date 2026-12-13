@@ -54,7 +54,16 @@ radar install runner central
 
 The command detects the distribution, downloads the matching `.deb`, installs
 it with `sudo`, downloads `docker-compose.release.yml` and starts the Compose
-stack. It does not start the runner.
+stack.
+
+When both components are requested, it then:
+
+- registers `local-runner` in the built-in `radar-project`;
+- starts the runner in the background;
+- waits until the runner is attached;
+- prints the runner id and `Installation complete`.
+
+Runner startup output goes to `~/.radar/runner/install.log`.
 
 If you prefer a manual install, use the steps below.
 

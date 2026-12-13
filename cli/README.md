@@ -66,7 +66,7 @@ one `commands/` module per group); `cli/AGENTS.md` describes the layout.
 
 ```text
 radar install --check              show detected OS, architecture and install target
-radar install runner central       install both the runner and central
+radar install runner central       install both, register and connect the runner
 radar install runner                install only the runner
 radar install central               install only central
 

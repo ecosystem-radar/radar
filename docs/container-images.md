@@ -11,7 +11,7 @@ ghcr.io/rikard-berg/ecosystem-radar/radar-frontend-vue
 ghcr.io/rikard-berg/ecosystem-radar/radar-ai
 ```
 
-Images are built for `linux/amd64`. The database remains the official
+Images are built for `linux/amd64` and `linux/arm64`. The database remains the official
 `postgres:17` image and is not republished.
 
 Images are built one at a time to avoid Maven Central rate limits; the

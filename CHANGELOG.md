@@ -210,6 +210,8 @@ All notable changes to radar are documented in this file. The format follows
   and a control-room screenshot in the README.
 
 ### Changed
+- Container images are now published for both `linux/amd64` and `linux/arm64`, so Apple Silicon runs the stack natively instead of through emulation.
+- `radar install runner central` now registers a local runner in `radar-project`, starts it, waits for the runner to attach, and reports a complete installation.
 - Consolidated `radar-hub` into one dependency-free Python service. It now serves extension catalogs, jars and unit/step source endpoints directly from `/extensions`; the separate `radar_hub_api` sidecar and nginx hub image were removed.
 - The project page and the feature, plan and ecosystem editors use a project
   explorer that mirrors the real folder tree: `ecosystems`, `tests/features`,

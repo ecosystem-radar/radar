@@ -51,7 +51,16 @@ radar install runner central
 
 The command downloads the self-contained runner archive for the Mac's
 architecture (`arm64` or `x86_64`), extracts it, downloads the Compose file and
-starts the stack. It does not start the runner.
+starts the stack.
+
+When both components are requested, it then:
+
+- registers `local-runner` in the built-in `radar-project`;
+- starts the runner in the background;
+- waits until the runner is attached;
+- prints the runner id and `Installation complete`.
+
+Runner startup output goes to `~/.radar/runner/install.log`.
 
 If you prefer a manual install, use the steps below.
 

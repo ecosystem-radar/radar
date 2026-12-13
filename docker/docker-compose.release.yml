@@ -15,6 +15,7 @@
 # Release deployment stack. The Release runner workflow replaces
 # __RADAR_VERSION__ with the release tag and attaches this file to the release.
 # It uses only published GHCR images: no source checkout or local build.
+# Images are published for both linux/amd64 and linux/arm64.
 name: radar
 
 services:
