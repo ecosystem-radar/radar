@@ -244,10 +244,6 @@ def _install_runner(info, version, dry_run, target, force=False):
     print("Runner installed. Configure /etc/radar-runner/radar-runner.env before starting it.")
 
 
-def _compose_ready(target):
-    return (target / "docker-compose.yml").is_file()
-
-
 def _install_central(version, target, force, dry_run):
     target = target / "central"
     if not shutil.which("docker"):
@@ -264,8 +260,9 @@ def _install_central(version, target, force, dry_run):
         return
     target.mkdir(parents=True, exist_ok=True)
     compose = target / "docker-compose.yml"
-    if force or not _compose_ready(target):
-        _download(compose_url, compose)
+    with tempfile.TemporaryDirectory(prefix="radar-compose-") as temporary:
+        downloaded = _download(compose_url, Path(temporary) / "docker-compose.yml")
+        shutil.move(str(downloaded), compose)
     _run(["docker", "compose", "up", "-d"], cwd=target)
     print(f"Central installed in {target}; open http://localhost:8092")
 

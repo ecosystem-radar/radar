@@ -41,7 +41,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthSession status(String userId) {
         AuthSession session = new AuthSession();
-        session.setNeedsRegistration(organizationRepository.count() == 0);
+        session.setNeedsRegistration(userRepository.count() == 0);
         UUID id = parse(userId);
         if (id == null) {
             return session;
@@ -50,7 +50,7 @@ public class AuthService {
     }
 
     public AuthSession register(RegisterRequest request) {
-        if (organizationRepository.count() > 0) {
+        if (userRepository.count() > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Registration is already complete");
         }
         OrganizationEntity organization = new OrganizationEntity();

@@ -68,8 +68,15 @@ public class ProjectService {
     @Transactional(readOnly = true)
     public List<Project> findAllForOrganization(UUID organizationId) {
         List<Project> projects = new java.util.ArrayList<>();
-        repository.findByName("radar-project").map(this::withStats).ifPresent(projects::add);
-        repository.findByOrganization_Id(organizationId).stream().map(this::withStats).forEach(projects::add);
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        repository.findByName("radar-project").map(this::withStats).ifPresent(project -> {
+            projects.add(project);
+            seen.add(project.getId());
+        });
+        repository.findByOrganization_Id(organizationId).stream()
+                .filter(entity -> !seen.contains(entity.getId()))
+                .map(this::withStats)
+                .forEach(projects::add);
         return projects;
     }
 

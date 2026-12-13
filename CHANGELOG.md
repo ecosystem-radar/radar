@@ -318,6 +318,7 @@ All notable changes to radar are documented in this file. The format follows
   illustrated feature example.
 
 ### Fixed
+- The first user can now register on a fresh installation even though the built-in system organization already exists; registration is gated by the user count, not the organization count.
 - Grounds now report `UP` only after the test runner is attached to the ground
   network, and the runner detaches from stale ground networks before a plan runs.
 - A plan now stops its final ecosystem ground after the last feature, so the
