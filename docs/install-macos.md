@@ -16,7 +16,7 @@
 
 # Install radar on macOS
 
-Latest release: **0.0.7**. Docker Desktop is required. The macOS runner is
+Latest release: **0.0.8**. Docker Desktop is required. The macOS runner is
 distributed as a self-contained archive with Temurin 21 JRE included; no Java
 installation is required.
 
@@ -122,7 +122,7 @@ The release contains a ready-to-run Compose file for the published images. No
 source checkout or local image build is required:
 
 ```bash
-RADAR_VERSION=0.0.7
+RADAR_VERSION=0.0.8
 curl -fL "https://github.com/rikard-berg/ecosystem-radar/releases/download/v${RADAR_VERSION}/docker-compose.release.yml" \
   -o docker-compose.yml
 docker compose -f docker-compose.yml up -d
@@ -146,7 +146,7 @@ extensions and database data. Back up the volumes before upgrading.
 Choose the archive for your Mac:
 
 ```bash
-RADAR_VERSION=0.0.7
+RADAR_VERSION=0.0.8
 # Apple Silicon: arm64
 # Intel:         x86_64
 ARCH=arm64
