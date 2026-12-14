@@ -331,6 +331,7 @@ All notable changes to radar are documented in this file. The format follows
   illustrated feature example.
 
 ### Fixed
+- Switching between files in the editor now reloads the selected feature, plan, ecosystem or resource instead of leaving the previous file on screen.
 - The first user can now register on a fresh installation even though the built-in system organization already exists; registration is gated by the user count, not the organization count.
 - Grounds now report `UP` only after the test runner is attached to the ground
   network, and the runner detaches from stale ground networks before a plan runs.

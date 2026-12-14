@@ -27,7 +27,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
@@ -49,6 +49,7 @@ const kind = computed(() => file.value?.kind || '')
 const size = computed(() => formatSize(file.value?.size))
 const editable = computed(() => Boolean(file.value?.editable))
 async function load() {
+  error.value = ''
   try {
     file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value) : await getTestResource(project.value, resourcePath.value)
     content.value = file.value.content || ''
@@ -67,4 +68,5 @@ async function save() {
   finally { busy.value = false }
 }
 onMounted(load)
+watch([project, scope, ecosystem, resourcePath], load)
 </script>

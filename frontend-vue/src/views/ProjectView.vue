@@ -53,7 +53,7 @@
   <dialog ref="draftDialog" class="create-dialog add-project-dialog"><div class="create-dialog-body"><div class="create-dialog-head"><div><div class="eyebrow">DRAFT</div><h2>New draft</h2></div><button class="icon-button" type="button" @click="draftDialog?.close()"><AppIcon name="x" /></button></div><div class="vue-form" style="padding:0"><label>Draft name<input v-model="draftName"></label></div><div v-if="draftError" class="page-error">{{ draftError }}</div><div class="vue-dialog-actions"><button class="btn btn-ghost" type="button" @click="draftDialog?.close()">Cancel</button><button class="btn btn-primary" type="button" @click="createDraft">Create draft</button></div></div></dialog>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
@@ -148,4 +148,5 @@ async function runPlan(path: string) {
   try { await api(`/tests-api/api/feature/plan/start?plan=${encodeURIComponent(path)}`, { method: 'POST' }); runMessage.value = 'Plan started.' } catch (e) { runMessage.value = `Could not start plan: ${e instanceof Error ? e.message : e}` }
 }
 onMounted(load)
+watch(projectName, load)
 </script>

@@ -22,7 +22,7 @@
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
@@ -42,6 +42,7 @@ const title = computed(() => {
 })
 const displayPath = computed(() => planPath.value)
 async function load() {
+  loadError.value = ''
   try { const data = await getPlanSource(planPath.value); content.value = data.content || ''; status.value = 'saved' }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
@@ -52,4 +53,5 @@ async function save() {
   finally { busy.value = false }
 }
 onMounted(load)
+watch(planPath, load)
 </script>

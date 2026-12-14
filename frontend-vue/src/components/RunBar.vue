@@ -43,7 +43,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import {
   ensureFeatureRunProfile, ensurePlanRunProfile, finishRunProfile, getEcosystems,
@@ -139,5 +139,6 @@ async function poll(profileId: string) {
 }
 
 onMounted(load)
+watch(() => [props.mode, props.feature, props.project, props.initialPlan], () => { profile.value = null; error.value = ''; void load() })
 onBeforeUnmount(() => { stopped = true })
 </script>
