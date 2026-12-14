@@ -147,9 +147,22 @@ public class FeaturePlanRepository {
         return new FeaturePlan(projectId, name, displayName, description, List.copyOf(features));
     }
 
+    public boolean exists(String relativePath) {
+        try {
+            sourceFile(paths.resolve(relativePath, "radar-project"));
+            return true;
+        } catch (TestFailureException error) {
+            return false;
+        }
+    }
+
     public List<FeaturePlanSummary> list() {
         List<FeaturePlanSummary> plans = new ArrayList<>();
         for (ProjectPathService.ResolvedPath resolved : paths.all("plans", ".yaml")) {
+            String path = resolved.getRelativePath();
+            if (path.contains("/tmp/") || path.endsWith("-tmp-plan.yaml")) {
+                continue;
+            }
             FeaturePlan plan = load(resolved.path());
             plans.add(new FeaturePlanSummary(resolved.getProjectId(), resolved.path(),
                     plan.getName(), plan.getDisplayName(), plan.getDescription(), plan.getFeatures()));

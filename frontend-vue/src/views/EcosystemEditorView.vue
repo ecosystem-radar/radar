@@ -16,6 +16,7 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="JSON" hint="Ecosystem source · edit and save" footer="ecosystem source" @update:content="content = $event" @save="save">
+    <template #runbar><RunBar mode="plan" :project="project" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
@@ -24,6 +25,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
+import RunBar from '../components/RunBar.vue'
 import { getEcosystemSource, saveEcosystemSource } from '../api/catalog'
 const route = useRoute()
 const ecosystem = computed(() => String(route.query.ecosystem || ''))

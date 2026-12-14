@@ -16,7 +16,7 @@
 
 <template>
   <div class="content vue-tree-page">
-    <section class="editor-head"><div><h1>{{ title }}</h1><p>{{ path }}</p></div></section>
+    <slot name="runbar" />
     <section class="panel editor-panel">
       <div class="editor-toolbar"><div class="editor-toolbar-left"><span class="editor-mode">{{ mode }}</span><span class="editor-hint">{{ hint }}</span></div><div class="editor-toolbar-right"><span class="editor-status">{{ status }}</span><button class="btn btn-ghost editor-save" type="button" :disabled="busy || readonly" @click="$emit('save')"><AppIcon name="save" :size="12" /><span>{{ busy ? 'Saving…' : 'Save' }}</span></button></div></div>
       <div class="vue-source-body"><CodeEditor v-model="model" :path="path" :readonly="readonly" /></div>

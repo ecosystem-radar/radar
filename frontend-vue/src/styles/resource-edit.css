@@ -15,9 +15,6 @@
  */
 
 .resource-editor-page { max-width: 1450px; }
-.resource-head { padding: 0 2px 20px; }
-.resource-head h1 { margin: 0 0 5px; color: #f1f6ff; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -.045em; }
-.resource-head p { margin: 0; color: var(--muted-2); font-family: var(--mono); font-size: 10px; }
 .resource-meta { color: var(--muted); }
 .resource-file-panel { overflow: hidden; }
 .resource-file-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 16px; border-bottom: 1px solid var(--line-soft); }
@@ -26,7 +23,7 @@
 .resource-file-kind { padding: 4px 7px; border: 1px solid rgba(76, 158, 255, .25); border-radius: 5px; color: var(--blue); background: rgba(76, 158, 255, .07); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
 .resource-file-status { color: var(--muted); font-family: var(--mono); font-size: 9px; }
 .resource-file-body { background: #101820; }
-.resource-file-text { display: block; width: 100%; min-height: min(62vh, 680px); padding: 16px 18px; resize: vertical; border: 0; outline: 0; color: #dbe7f7; background: #101820; font-family: var(--mono); font-size: 14px; line-height: 1.75; tab-size: 2; }
+.resource-file-text { display: block; width: 100%; min-height: min(62vh, 680px); padding: 16px 18px; resize: vertical; border: 0; outline: 0; color: #dbe7f7; background: #101820; font-family: var(--mono); font-size: 12px; line-height: 1.7; tab-size: 2; }
 .resource-file-text:disabled { color: var(--muted); cursor: not-allowed; }
 .resource-file-note { margin: 10px 16px 14px; color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; line-height: 1.5; }
 .resource-file-note.is-warn { color: #ffb0b0; }

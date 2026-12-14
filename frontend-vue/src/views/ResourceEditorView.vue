@@ -16,7 +16,7 @@
 
 <template>
   <div class="content resource-editor-page">
-    <section class="resource-head"><h1>{{ name }}</h1><p>{{ displayPath }}</p></section>
+    <RunBar mode="plan" :project="project" />
     <section v-if="!error" class="panel resource-file-panel">
       <div class="resource-file-toolbar"><div class="resource-file-toolbar-left"><span class="resource-file-kind">{{ kind || 'FILE' }}</span><span class="resource-file-status">{{ status }}</span></div><div class="resource-file-toolbar-right"><span class="resource-meta">{{ size }}</span><button class="btn btn-primary" type="button" :disabled="busy || !editable" @click="save"><AppIcon name="save" :size="12" /><span>Save</span></button></div></div>
       <div class="resource-file-body"><textarea v-model="content" class="resource-file-text" spellcheck="false" :disabled="!editable" :placeholder="editable ? '' : 'Preview is not available for this file.'"></textarea></div>
@@ -30,6 +30,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
+import RunBar from '../components/RunBar.vue'
 import { api, formatSize } from '../api/client'
 import { getEcosystemResource, getTestResource, saveEcosystemResource, saveTestResource } from '../api/catalog'
 import type { ResourceFile } from '../api/types'
@@ -38,8 +39,6 @@ const project = computed(() => String(route.query.project || ''))
 const scope = computed(() => String(route.query.scope || 'test') === 'ecosystem' ? 'ecosystem' : 'test')
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const resourcePath = computed(() => String(route.query.path || ''))
-const name = computed(() => resourcePath.value.split('/').pop() || 'Resource')
-const displayPath = computed(() => scope.value === 'ecosystem' ? `${project.value}/ecosystems/${ecosystem.value}/resources/${resourcePath.value}` : `${project.value}/tests/resources/${resourcePath.value}`)
 const content = ref('')
 const file = ref<ResourceFile | null>(null)
 const status = ref('loading…')

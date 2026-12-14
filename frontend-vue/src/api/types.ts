@@ -72,3 +72,25 @@ export interface RuntimeEntry {
   source?: string
   builtIn?: boolean
 }
+
+export interface RunProfile {
+  id: string
+  kind: 'FEATURE' | 'PLAN'
+  featurePath?: string | null
+  ecosystem?: string | null
+  planPath: string
+  temporaryPlanPath?: string | null
+  lastRunAt?: string | null
+  lastRunSuccess?: boolean | null
+}
+
+export interface RunProfileRun {
+  profile: RunProfile
+  runId: string
+}
+
+export interface PlanRunState {
+  id: string
+  status: string
+  totalFeatures?: number
+}

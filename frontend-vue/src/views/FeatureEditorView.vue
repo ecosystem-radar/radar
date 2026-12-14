@@ -16,6 +16,7 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="RADAR FEATURE" hint="Feature source · edit and save" footer="feature source" @update:content="content = $event" @save="save">
+    <template #runbar><RunBar mode="feature" :feature="featurePath" :project="project" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
@@ -24,6 +25,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
+import RunBar from '../components/RunBar.vue'
 import { getFeatureSource, saveFeatureSource } from '../api/catalog'
 const route = useRoute()
 const featurePath = computed(() => String(route.query.feature || ''))
