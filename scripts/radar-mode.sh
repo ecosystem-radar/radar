@@ -34,21 +34,25 @@ AGENT_LABEL="com.radar.runner"
 AGENT_PLIST="$HOME/Library/LaunchAgents/$AGENT_LABEL.plist"
 RUNNER_ID_FILE="$HOME/.radar/runner/config.yaml"
 CLEAN=1
+WITH_CLI=0
 
 mkdir -p "$RUN_DIR"
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/radar-mode.sh <dev|release|status> [--clean|--keep-data]
+Usage: scripts/radar-mode.sh <dev|release|status|clean> [--clean|--keep-data] [--with-cli]
 
   dev          stop the installed release, build and start the local source stack
   release      stop the local source stack, start the installed release
   status       show which stack and runner are currently active
+  clean        remove Radar stacks, images, volumes, ~/radar, ~/.radar and the launch agent
 
   --clean      delete radar_dbdata, radar_projects and radar_extensions (default)
   --keep-data  preserve the existing Docker volumes and runner id
+  --with-cli   also uninstall radar-cli with pipx (clean only)
 
---clean is the default. It removes projects, extensions and the database.
+--clean is the default for mode switches. clean is a full uninstall and never
+keeps volumes. It does not remove the repository or unrelated Docker images.
 USAGE
 }
 
@@ -123,6 +127,86 @@ remove_volumes() {
     echo "Removing radar volumes..."
     docker volume rm -f radar_dbdata radar_projects radar_extensions >/dev/null 2>&1 || true
   fi
+}
+
+remove_radar_containers() {
+  local name
+  while IFS= read -r name; do
+    [ -n "$name" ] && docker rm -f "$name" >/dev/null 2>&1 || true
+  done < <(docker ps -a --format '{{.Names}}' | grep -E '^radar($|_|-)' || true)
+}
+
+remove_radar_networks() {
+  local name
+  while IFS= read -r name; do
+    [ -n "$name" ] && docker network rm "$name" >/dev/null 2>&1 || true
+  done < <(docker network ls --format '{{.Name}}' | grep -E '^radar($|_|-)' || true)
+}
+
+remove_radar_volumes() {
+  local name
+  while IFS= read -r name; do
+    [ -n "$name" ] && docker volume rm -f "$name" >/dev/null 2>&1 || true
+  done < <(docker volume ls --format '{{.Name}}' | grep -E '^radar($|_|-)' || true)
+}
+
+remove_radar_images() {
+  local image
+  echo "Removing Radar images..."
+  while IFS= read -r image; do
+    [ -n "$image" ] && docker rmi -f "$image" >/dev/null 2>&1 || true
+  done < <(docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '^(ghcr\.io/(ecosystem-radar/radar/|ecosystem-radar/radar-)|ghcr\.io/rikard-berg/ecosystem-radar/|radar[_-])' || true)
+}
+
+clean_all() {
+  if [ "$CLEAN" -eq 0 ]; then
+    echo "clean always removes the volumes; do not combine it with --keep-data." >&2
+    exit 2
+  fi
+  if [ "$WITH_CLI" -eq 1 ] && [ "$MODE" != "clean" ]; then
+    echo "--with-cli is only valid with clean." >&2
+    exit 2
+  fi
+  echo "Full Radar clean..."
+  stop_release_runner
+  pkill -f 'radar-runner.jar' >/dev/null 2>&1 || true
+  stop_dev_runner
+  stop_dev_stack
+  stop_release_stack
+  remove_radar_containers
+  remove_radar_networks
+  remove_volumes
+  remove_radar_volumes
+  remove_radar_images
+
+  if [ -f "$AGENT_PLIST" ] && command -v launchctl >/dev/null 2>&1; then
+    launchctl bootout "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1 || true
+  fi
+  rm -f "$AGENT_PLIST"
+
+  if [ -n "$RELEASE_ROOT" ] && [ "$RELEASE_ROOT" != "/" ] && [ "$RELEASE_ROOT" != "$HOME" ]; then
+    echo "Removing installed release at $RELEASE_ROOT..."
+    rm -rf -- "$RELEASE_ROOT"
+  else
+    echo "Refusing to remove unsafe release root: $RELEASE_ROOT" >&2
+    exit 1
+  fi
+  echo "Removing runner configuration and cache at $HOME/.radar..."
+  rm -rf -- "$HOME/.radar"
+  if [ -d "$ROOT/docker/ground" ]; then
+    find "$ROOT/docker/ground" -mindepth 1 ! -name .gitkeep -exec rm -rf -- {} +
+  fi
+  rm -rf -- "$ROOT/.run"
+
+  if [ "$WITH_CLI" -eq 1 ]; then
+    if command -v pipx >/dev/null 2>&1; then
+      echo "Uninstalling radar-cli with pipx..."
+      pipx uninstall radar-cli >/dev/null 2>&1 || true
+    else
+      echo "pipx is not installed; skipping radar-cli removal." >&2
+    fi
+  fi
+  echo "Radar clean complete. Docker, the repository and unrelated images were kept."
 }
 
 register_runner() {
@@ -237,15 +321,21 @@ status() {
 MODE=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    dev|release|status) MODE="$1" ;;
+    dev|release|status|clean) MODE="$1" ;;
     --clean) CLEAN=1 ;;
     --keep-data|--no-clean) CLEAN=0 ;;
+    --with-cli) WITH_CLI=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
   shift
 done
 MODE="${MODE:-status}"
+
+if [ "$WITH_CLI" -eq 1 ] && [ "$MODE" != "clean" ]; then
+  echo "--with-cli is only valid with clean." >&2
+  exit 2
+fi
 
 case "$MODE" in
   dev)
@@ -266,5 +356,8 @@ case "$MODE" in
     ;;
   status)
     status
+    ;;
+  clean)
+    clean_all
     ;;
 esac

@@ -33,6 +33,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.1.0] - 2026-12-14
 
 ### Added
+- Added `./scripts/radar-mode.sh clean` for a full local uninstall: Radar stacks, images, volumes, `~/radar`, `~/.radar`, the launch agent and generated data are removed, with an optional `--with-cli` to uninstall the CLI.
 - Added RunProfile launchers: feature files select an ecosystem and run through an automatically maintained temporary plan, while other files and project pages run an existing plan; the launcher uses compact feature/ecosystem fields and an icon-only play action, and each profile remembers its last run time and result.
 - The file-editor project tree now starts collapsed and has collapse-all and expand-all controls next to the project name; file editors no longer repeat the file title and path above the run panel.
 - The UI now blocks every page until the first account is registered or an existing user logs in. Registration/Login is a narrow gate with required-field validation and per-field errors.

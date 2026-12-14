@@ -19,3 +19,18 @@ installed release from `~/radar/central`.
 `radar_projects` and `radar_extensions`. Use `--keep-data` to preserve them.
 Runtime logs are written to `.run/`.
 
+### Full clean
+
+```bash
+./scripts/radar-mode.sh clean
+./scripts/radar-mode.sh clean --with-cli
+```
+
+`clean` stops and removes the Radar Compose stacks, Radar Images, all Radar
+Docker volumes, the installed release in `~/radar`, the runner configuration
+and cache in `~/.radar`, the macOS launch agent and generated ground/log data.
+It keeps the repository, Docker itself, `postgres:17` and unrelated images.
+
+`--with-cli` additionally uninstalls `radar-cli` through `pipx`. The command is
+intentionally destructive; there is no undo.
+
