@@ -20,6 +20,11 @@ All notable changes to radar are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+- Republished the release after correcting the PyPI trusted-publisher setup; the CLI package is now published together with the installers and container images.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
