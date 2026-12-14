@@ -31,9 +31,9 @@ unless you intend to delete the working data.
 From the repository root:
 
 ```bash
-RADAR_VERSION=0.0.9 ./release/debian_12_amd64/build.sh
-RADAR_VERSION=0.0.9 ./release/rocky_9_amd64/build.sh
-RADAR_VERSION=0.0.9 ./release/macos/build.sh
+RADAR_VERSION=0.1.0 ./release/debian_12_amd64/build.sh
+RADAR_VERSION=0.1.0 ./release/rocky_9_amd64/build.sh
+RADAR_VERSION=0.1.0 ./release/macos/build.sh
 ```
 
 `RADAR_VERSION` defaults to `0.0.1` if omitted. The Linux scripts build the

@@ -20,7 +20,7 @@ All notable changes to radar are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.9] - 2026-12-13
+## [0.1.0] - 2026-12-14
 
 ### Added
 - Added RunProfile launchers: feature files select an ecosystem and run through an automatically maintained temporary plan, while other files and project pages run an existing plan; the launcher uses compact feature/ecosystem fields and an icon-only play action, and each profile remembers its last run time and result.
@@ -29,6 +29,23 @@ All notable changes to radar are documented in this file. The format follows
 - Added the macOS `scripts/radar-mode.sh` switch between the installed release and the local development stack.
 - Added the radar brand mark and logo lockups, plus a favicon and social preview for the project.
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
+
+### Changed
+- Removed the duplicate resource title/path header; the file editor relies on the left project tree to show the current file.
+- Reduced the resource editor monospace text size for easier scanning of large JSON files.
+- The macOS mode switcher is now clean by default: switching stacks deletes the radar Docker volumes, while `--keep-data` preserves them.
+- Reorganized documentation into `documentation/install`, `documentation/operations` and `documentation/images`, with a documentation index.
+- Moved release/development switching and extension hub details into the operations documentation before the Roadmap.
+- Updated the product branding to the pulse radar mark: dark rounded tile, cyan rings and a bright core without the amber contact.
+- On macOS, `radar install runner` now installs and loads a `com.radar.runner` LaunchAgent so the local runner starts at login and is restarted if it exits.
+
+### Fixed
+- Switching between files in the editor now reloads the selected feature, plan, ecosystem or resource instead of leaving the previous file on screen.
+- The first user can now register on a fresh installation even though the built-in system organization already exists; registration is gated by the user count, not the organization count.
+
+## [0.0.9] - 2026-12-13
+
+### Added
 - Replaced the classic static UI with the Vue 3 + Vite + TypeScript frontend in
   `frontend-vue`, served on port 8092. It reuses one shell, navigation, project
   tree and source editor across its routes and proxies the same backend APIs.
@@ -216,13 +233,6 @@ All notable changes to radar are documented in this file. The format follows
   and a control-room screenshot in the README.
 
 ### Changed
-- Removed the duplicate resource title/path header; the file editor relies on the left project tree to show the current file.
-- Reduced the resource editor monospace text size for easier scanning of large JSON files.
-- The macOS mode switcher is now clean by default: switching stacks deletes the radar Docker volumes, while `--keep-data` preserves them.
-- Reorganized documentation into `documentation/install`, `documentation/operations` and `documentation/images`, with a documentation index.
-- Moved release/development switching and extension hub details into the operations documentation before the Roadmap.
-- Updated the product branding to the pulse radar mark: dark rounded tile, cyan rings and a bright core without the amber contact.
-- On macOS, `radar install runner` now installs and loads a `com.radar.runner` LaunchAgent so the local runner starts at login and is restarted if it exits.
 - Container images are now published for both `linux/amd64` and `linux/arm64`, so Apple Silicon runs the stack natively instead of through emulation.
 - `radar install runner central` now registers a local runner in `radar-project`, starts it, waits for the runner to attach, and reports a complete installation.
 - Consolidated `radar-hub` into one dependency-free Python service. It now serves extension catalogs, jars and unit/step source endpoints directly from `/extensions`; the separate `radar_hub_api` sidecar and nginx hub image were removed.
@@ -331,8 +341,6 @@ All notable changes to radar are documented in this file. The format follows
   illustrated feature example.
 
 ### Fixed
-- Switching between files in the editor now reloads the selected feature, plan, ecosystem or resource instead of leaving the previous file on screen.
-- The first user can now register on a fresh installation even though the built-in system organization already exists; registration is gated by the user count, not the organization count.
 - Grounds now report `UP` only after the test runner is attached to the ground
   network, and the runner detaches from stale ground networks before a plan runs.
 - A plan now stops its final ecosystem ground after the last feature, so the
