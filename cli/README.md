@@ -41,7 +41,7 @@ python -m pip install --user radar-cli
 ```
 
 The same wheel is attached to every GitHub Release for offline installation.
-See `docs/python-cli.md`.
+See `documentation/install/python-cli.md`.
 
 ## Start
 

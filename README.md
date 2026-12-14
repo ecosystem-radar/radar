@@ -25,7 +25,7 @@ finally shown in the frontend. Unit tests can't see that chain, and a shared dev
 result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
 it as an isolated **ground** with its own Docker network, and verifies it with human-readable scenarios.
 
-![The radar control room](docs/control-room.png)
+![The radar control room](documentation/images/control-room.png)
 
 *A project in the control room: drafts, plans and features, ready to run against an isolated ground.*
 
@@ -44,7 +44,7 @@ it as an isolated **ground** with its own Docker network, and verifies it with h
 - **Readable checks.** Radar Feature Language (RFL) — close to human language — used in `.rfl` files, with a reusable step library
   and assertions for HTTP, GraphQL, SQL, Kafka, JSON and XML.
 
-![A ground: services in their own isolated network, with a scenario asserting every hop](docs/ground-flow.png)
+![A ground: services in their own isolated network, with a scenario asserting every hop](documentation/images/ground-flow.png)
 
 *A ground follows the real flow — message in, enriched answer out — and the scenario checks each step,
 not just the final response.*
@@ -58,7 +58,7 @@ pipx install radar-cli
 radar install runner central
 ```
 
-[Full Debian / Ubuntu guide](docs/install-debian.md)
+[Full Debian / Ubuntu guide](documentation/install/debian.md)
 
 ### macOS
 
@@ -67,7 +67,7 @@ pipx install radar-cli
 radar install runner central
 ```
 
-[Full macOS guide](docs/install-macos.md)
+[Full macOS guide](documentation/install/macos.md)
 
 ## Release and development switching (macOS)
 
@@ -216,7 +216,7 @@ The language is called **Radar Feature Language (RFL)** and is used in `.rfl` fi
 [documentation/standard/radar_language.md](documentation/standard/radar_language.md) — covering
 imports, aliases, background, scenarios, steps and step matching.
 
-![The Vue feature editor with syntax highlighting for scenarios and steps](docs/scenario-example.png)
+![The Vue feature editor with syntax highlighting for scenarios and steps](documentation/images/scenario-example.png)
 
 ## Step library
 

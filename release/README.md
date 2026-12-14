@@ -44,7 +44,7 @@ the two JRE-bundled archives.
 Both builds require Docker with Compose v2. The builders use pinned
 `linux/amd64` images, so they also work on an Apple Silicon host.
 
-The same version tag also publishes the application container images to GHCR. See `docs/container-images.md`.
+The same version tag also publishes the application container images to GHCR. See `documentation/operations/container-images.md`.
 
 ## Automatic release from a tag
 
@@ -64,8 +64,8 @@ git push origin v0.0.1
 4. The Linux installers, macOS runner archives, `docker-compose.release.yml`
    and `SHA256SUMS` appear in **Releases** for that tag.
 5. Update the `RADAR_VERSION`, artifact names and release links in the
-   **Install** section of `README.md`, `docs/install-debian.md` and
-   `docs/install-macos.md` as soon as the new tag is published, then commit and
+   **Install** section of `README.md`, `documentation/install/debian.md` and
+   `documentation/install/macos.md` as soon as the new tag is published, then commit and
    push the documentation update. Users must see the latest installation
    commands there. The release workflow validates these version strings and
    fails before publishing when they are stale.

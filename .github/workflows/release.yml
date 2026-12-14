@@ -66,10 +66,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          grep -F "Latest release: **${VERSION}**" docs/install-debian.md
-          grep -F "Latest release: **${VERSION}**" docs/install-macos.md
-          grep -F "RADAR_VERSION=${VERSION}" docs/install-debian.md
-          grep -F "RADAR_VERSION=${VERSION}" docs/install-macos.md
+          grep -F "Latest release: **${VERSION}**" documentation/install/debian.md
+          grep -F "Latest release: **${VERSION}**" documentation/install/macos.md
+          grep -F "RADAR_VERSION=${VERSION}" documentation/install/debian.md
+          grep -F "RADAR_VERSION=${VERSION}" documentation/install/macos.md
 
       - name: Build Debian 12 package
         env:
