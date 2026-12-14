@@ -21,9 +21,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted } from 'vue'
 import Sidebar from './Sidebar.vue'
 import Topbar from './Topbar.vue'
-import { loadAuth } from '../api/auth'
-onMounted(loadAuth)
 </script>

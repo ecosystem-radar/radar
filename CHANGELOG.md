@@ -23,6 +23,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.0.9] - 2026-12-13
 
 ### Added
+- The UI now blocks every page until the first account is registered or an existing user logs in. Registration/Login is a narrow gate with required-field validation and per-field errors.
 - Added the macOS `scripts/radar-mode.sh` switch between the installed release and the local development stack.
 - Added the radar brand mark and logo lockups, plus a favicon and social preview for the project.
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
