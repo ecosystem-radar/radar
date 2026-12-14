@@ -69,46 +69,6 @@ radar install runner central
 
 [Full macOS guide](documentation/install/macos.md)
 
-## Release and development switching (macOS)
-
-The installed release and the local source stack use the same container names,
-ports and Docker volumes, so they cannot run at the same time. Switch between
-them with:
-
-```bash
-./scripts/radar-mode.sh dev
-./scripts/radar-mode.sh release
-./scripts/radar-mode.sh status
-```
-
-`dev` stops the release runner and stack, builds the local Compose stack and
-starts the source runner. `release` stops the local stack and starts the
-installed release from `~/radar/central`.
-
-The script preserves Docker volumes. Runtime logs are written to `.run/`.
-
-## Extension hub
-
-The extension registry is available at **http://localhost:8098**. It publishes the unit jars and
-catalogs under `/extensions`:
-
-```text
-/extensions/units/catalog.json
-/extensions/units/docker/kafka-docker-v_3_9_0.jar
-/extensions/steps/catalog.json
-/extensions/steps/kafka/kafka-produce-v_1_0_0.jar
-```
-
-Rebuild the unit extensions and both catalogs with:
-
-```bash
-./radar-hub/scripts/build.sh
-```
-
-radar ships with **`radar-project`, its own self-testing project**. It uses the same building blocks as
-any user project, so you can browse its ecosystems, features and plans, start a ground, run the
-scenarios and copy it as an example.
-
 ## Create your own project
 
 ```bash
@@ -260,6 +220,11 @@ Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed w
 ```bash
 ./start-cli.sh plan run my-project/example/example-full-cover-check.yaml
 ```
+
+## Documentation
+
+- [Release and development switching (macOS)](documentation/operations/release-and-development.md)
+- [Extension hub](documentation/operations/extension-hub.md)
 
 ## Roadmap
 

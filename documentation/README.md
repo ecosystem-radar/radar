@@ -9,6 +9,8 @@
 ## Operations
 
 - [Container images](operations/container-images.md)
+- [Release and development switching (macOS)](operations/release-and-development.md)
+- [Extension hub](operations/extension-hub.md)
 
 ## Images
 

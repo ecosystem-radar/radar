@@ -33,18 +33,22 @@ RELEASE_LOG="$HOME/.radar/runner/runner.log"
 AGENT_LABEL="com.radar.runner"
 AGENT_PLIST="$HOME/Library/LaunchAgents/$AGENT_LABEL.plist"
 RUNNER_ID_FILE="$HOME/.radar/runner/config.yaml"
+CLEAN=1
 
 mkdir -p "$RUN_DIR"
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/radar-mode.sh <dev|release|status>
+Usage: scripts/radar-mode.sh <dev|release|status> [--clean|--keep-data]
 
-  dev      stop the installed release, build and start the local source stack
-  release  stop the local source stack, start the installed release
-  status   show which stack and runner are currently active
+  dev          stop the installed release, build and start the local source stack
+  release      stop the local source stack, start the installed release
+  status       show which stack and runner are currently active
 
-The script never deletes Docker volumes.
+  --clean      delete radar_dbdata, radar_projects and radar_extensions (default)
+  --keep-data  preserve the existing Docker volumes and runner id
+
+--clean is the default. It removes projects, extensions and the database.
 USAGE
 }
 
@@ -65,7 +69,7 @@ wait_central() {
 
 runner_id() {
   if [ -f "$RUNNER_ID_FILE" ]; then
-    awk '/^[[:space:]]*id:/ {print $2; exit}' "$RUNNER_ID_FILE"
+    awk '/^[[:space:]]*id:/ {print $2; exit}' "$RUNNER_ID_FILE" | tr -d '"'
   fi
 }
 
@@ -90,8 +94,13 @@ stop_dev_runner() {
 
 stop_release_stack() {
   if [ -f "$RELEASE_COMPOSE" ]; then
-    echo "Stopping release stack..."
-    docker compose -f "$RELEASE_COMPOSE" down --remove-orphans
+    if [ "$CLEAN" -eq 1 ]; then
+      echo "Stopping release stack and deleting its volumes..."
+      docker compose -f "$RELEASE_COMPOSE" down -v --remove-orphans
+    else
+      echo "Stopping release stack..."
+      docker compose -f "$RELEASE_COMPOSE" down --remove-orphans
+    fi
   else
     echo "Release compose not found at $RELEASE_COMPOSE; skipping stack stop."
   fi
@@ -99,9 +108,46 @@ stop_release_stack() {
 
 stop_dev_stack() {
   if [ -f "$DEV_COMPOSE" ]; then
-    echo "Stopping development stack..."
-    docker compose -f "$DEV_COMPOSE" down --remove-orphans
+    if [ "$CLEAN" -eq 1 ]; then
+      echo "Stopping development stack and deleting its volumes..."
+      docker compose -f "$DEV_COMPOSE" down -v --remove-orphans
+    else
+      echo "Stopping development stack..."
+      docker compose -f "$DEV_COMPOSE" down --remove-orphans
+    fi
   fi
+}
+
+remove_volumes() {
+  if [ "$CLEAN" -eq 1 ]; then
+    echo "Removing radar volumes..."
+    docker volume rm -f radar_dbdata radar_projects radar_extensions >/dev/null 2>&1 || true
+  fi
+}
+
+register_runner() {
+  local response id
+  echo "Registering a fresh local runner in radar-project..."
+  response="$(curl -fsS --max-time 15 -X POST \
+    http://localhost:8090/api/runners/register \
+    -H 'Content-Type: application/json' \
+    -d '{"name":"local-runner","type":"docker-mac"}')" || return 1
+  id="$(printf '%s' "$response" | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' 2>/dev/null)" || return 1
+  mkdir -p "$(dirname "$RUNNER_ID_FILE")"
+  cat >"$RUNNER_ID_FILE" <<EOF
+central:
+  url: "http://localhost:8090"
+hub:
+  url: "http://localhost:8098"
+runner:
+  id: $id
+  type: "docker-mac"
+  name: "local-runner"
+cache: "$HOME/.radar/runner/cache"
+server:
+  port: 8091
+EOF
+  echo "Runner id: $id"
 }
 
 start_release_runner() {
@@ -152,6 +198,9 @@ start_release_stack() {
     echo "Release central did not become ready on http://localhost:8090" >&2
     exit 1
   fi
+  if [ "$CLEAN" -eq 1 ]; then
+    register_runner || { echo "Could not register the runner." >&2; exit 1; }
+  fi
   start_release_runner
   echo "Release mode ready: http://localhost:8092"
 }
@@ -162,6 +211,9 @@ start_dev_stack() {
   if ! wait_central; then
     echo "Development central did not become ready on http://localhost:8090" >&2
     exit 1
+  fi
+  if [ "$CLEAN" -eq 1 ]; then
+    register_runner || { echo "Could not register the runner." >&2; exit 1; }
   fi
   start_dev_runner
   echo "Development mode ready: http://localhost:8092"
@@ -182,25 +234,37 @@ status() {
   echo "Dev log:         $DEV_LOG"
 }
 
-case "${1:-status}" in
+MODE=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    dev|release|status) MODE="$1" ;;
+    --clean) CLEAN=1 ;;
+    --keep-data|--no-clean) CLEAN=0 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+MODE="${MODE:-status}"
+
+case "$MODE" in
   dev)
     stop_release_runner
     stop_release_stack
     stop_dev_runner
     stop_dev_stack
+    remove_volumes
     start_dev_stack
     ;;
   release)
     stop_dev_runner
     stop_dev_stack
     stop_release_runner
+    stop_release_stack
+    remove_volumes
     start_release_stack
     ;;
   status)
     status
-    ;;
-  *)
-    usage
-    exit 2
     ;;
 esac

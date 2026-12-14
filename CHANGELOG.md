@@ -213,7 +213,9 @@ All notable changes to radar are documented in this file. The format follows
   and a control-room screenshot in the README.
 
 ### Changed
+- The macOS mode switcher is now clean by default: switching stacks deletes the radar Docker volumes, while `--keep-data` preserves them.
 - Reorganized documentation into `documentation/install`, `documentation/operations` and `documentation/images`, with a documentation index.
+- Moved release/development switching and extension hub details into the operations documentation before the Roadmap.
 - Updated the product branding to the pulse radar mark: dark rounded tile, cyan rings and a bright core without the amber contact.
 - On macOS, `radar install runner` now installs and loads a `com.radar.runner` LaunchAgent so the local runner starts at login and is restarted if it exits.
 - Container images are now published for both `linux/amd64` and `linux/arm64`, so Apple Silicon runs the stack natively instead of through emulation.
