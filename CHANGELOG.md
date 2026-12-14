@@ -20,6 +20,11 @@ All notable changes to radar are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-14
+
+### Fixed
+- Corrected the GHCR image paths in `docker-compose.release.yml`; the release stack now pulls the published images from `ghcr.io/ecosystem-radar/radar/*`.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

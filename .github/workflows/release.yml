@@ -112,7 +112,9 @@ jobs:
         run: |
           set -euo pipefail
           sed "s|__RADAR_VERSION__|v${VERSION}|g" docker/docker-compose.release.yml > release/artifacts/docker-compose.release.yml
-          grep -q "radar-central:v${VERSION}" release/artifacts/docker-compose.release.yml
+          grep -q "ghcr.io/${GITHUB_REPOSITORY}/radar-central:v${VERSION}" release/artifacts/docker-compose.release.yml
+          grep -q "ghcr.io/${GITHUB_REPOSITORY}/radar-hub:v${VERSION}" release/artifacts/docker-compose.release.yml
+          grep -q "ghcr.io/${GITHUB_REPOSITORY}/radar-ai:v${VERSION}" release/artifacts/docker-compose.release.yml
           grep -q "radar-hub:__RADAR_VERSION__" release/artifacts/docker-compose.release.yml && exit 1 || true
           docker compose -f release/artifacts/docker-compose.release.yml config >/dev/null
 

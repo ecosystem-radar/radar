@@ -4,11 +4,11 @@ Version tags publish the application images used by the main Docker Compose
 stack to GitHub Container Registry:
 
 ```text
-ghcr.io/ecosystem-radar/radar-central
-ghcr.io/ecosystem-radar/radar-execution-orchestrator
-ghcr.io/ecosystem-radar/radar-hub
-ghcr.io/ecosystem-radar/radar-frontend-vue
-ghcr.io/ecosystem-radar/radar-ai
+ghcr.io/ecosystem-radar/radar/radar-central
+ghcr.io/ecosystem-radar/radar/radar-execution-orchestrator
+ghcr.io/ecosystem-radar/radar/radar-hub
+ghcr.io/ecosystem-radar/radar/radar-frontend-vue
+ghcr.io/ecosystem-radar/radar/radar-ai
 ```
 
 Images are built for `linux/amd64` and `linux/arm64`. The database remains the official
@@ -22,8 +22,8 @@ job itself still uses the standard free `ubuntu-latest` runner.
 Each release tag creates matching image tags:
 
 ```text
-v0.1.1  -> ghcr.io/.../radar-central:v0.1.1
-v0.1.1  -> ghcr.io/.../radar-central:latest
+v0.1.2  -> ghcr.io/.../radar-central:v0.1.2
+v0.1.2  -> ghcr.io/.../radar-central:latest
 ```
 
 Only the exact release tag and `latest` are published.
@@ -35,7 +35,7 @@ Pin an exact version in deployments. `latest` is for local experiments.
 For public repositories, public GHCR packages need no authentication:
 
 ```bash
-docker pull ghcr.io/ecosystem-radar/radar-central:0.1.1
+docker pull ghcr.io/ecosystem-radar/radar/radar-central:0.1.2
 ```
 
 If a package is private, authenticate first:
