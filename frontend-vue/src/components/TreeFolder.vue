@@ -15,14 +15,14 @@
 -->
 
 <template>
-  <div class="editor-tree-node editor-tree-folder" :class="{ 'is-collapsed': collapsed }">
+  <div class="editor-tree-node editor-tree-folder" :class="{ 'is-collapsed': isCollapsed }">
     <div class="editor-tree-folder-row" :style="{ '--depth': depth }" @click="$emit('menu', { event: $event, node })">
-      <button class="editor-tree-toggle" type="button" :aria-expanded="!collapsed" @click.stop="collapsed = !collapsed"><svg class="editor-tree-chevron" viewBox="0 0 16 16"><path d="M3.5 5.8 8 10.3l4.5-4.5" /></svg></button>
+      <button class="editor-tree-toggle" type="button" :aria-expanded="!isCollapsed" @click.stop="isCollapsed = !isCollapsed"><svg class="editor-tree-chevron" viewBox="0 0 16 16"><path d="M3.5 5.8 8 10.3l4.5-4.5" /></svg></button>
       <AppIcon name="folder" :size="17" tree />
       <span class="editor-tree-folder-name">{{ node.name }}</span>
     </div>
     <div class="editor-tree-children"><div class="editor-tree-children-inner">
-      <TreeFolder v-for="dir in node.dirs" :key="dir.path" :node="dir" :depth="depth + 1" :current="current" @menu="$emit('menu', $event)" />
+      <TreeFolder v-for="dir in node.dirs" :key="dir.path" :node="dir" :depth="depth + 1" :current="current" :collapsed="collapsed" :revision="revision" @menu="$emit('menu', $event)" />
       <RouterLink v-for="file in node.files" :key="file.path" class="project-tree-item editor-tree-file" :class="{ 'is-current': file.current }" :style="{ '--depth': depth + 1 }" :to="file.href" :title="file.title">
         <AppIcon :name="file.icon" :size="13" tree />
         <span class="editor-tree-file-name">{{ file.name }}</span>
@@ -32,11 +32,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { formatSize } from '../api/client'
 import type { TreeEntry, TreeNode } from './projectTree'
-defineProps<{ node: TreeNode; depth: number; current: string }>()
+const props = defineProps<{ node: TreeNode; depth: number; current: string; collapsed: boolean; revision: number }>()
 defineEmits<{ menu: [{ event: MouseEvent; node: TreeNode }] }>()
-const collapsed = ref(false)
+const isCollapsed = ref(props.collapsed)
+watch(() => props.revision, () => { isCollapsed.value = props.collapsed })
 </script>

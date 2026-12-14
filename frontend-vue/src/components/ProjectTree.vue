@@ -19,6 +19,10 @@
     <div class="editor-tree-project-row">
       <button class="editor-tree-toggle" type="button" :aria-expanded="!actionsCollapsed" @click="actionsCollapsed = !actionsCollapsed"><svg class="editor-tree-chevron" viewBox="0 0 16 16"><path d="M3.5 5.8 8 10.3l4.5-4.5" /></svg></button>
       <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { project } }" :title="project"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ project }}</span></RouterLink>
+      <div class="editor-tree-bulk-actions">
+        <button class="editor-tree-bulk" type="button" title="Collapse all" aria-label="Collapse all" @click.stop="collapseAll"><AppIcon name="chevrons-up" :size="12" /></button>
+        <button class="editor-tree-bulk" type="button" title="Expand all" aria-label="Expand all" @click.stop="expandAll"><AppIcon name="chevrons-down" :size="12" /></button>
+      </div>
     </div>
     <div class="editor-tree-children" :class="{ collapsed: actionsCollapsed }"><div class="editor-tree-children-inner"><div class="editor-tree-actions">
       <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-settings', query: { project } }"><span class="editor-tree-action-mark">↳</span>Settings</RouterLink>
@@ -27,7 +31,7 @@
     <div v-if="loading" class="editor-tree-loading">Loading project files…</div>
     <div v-else-if="error" class="editor-tree-empty">{{ error }}</div>
     <div v-else class="editor-tree-children"><div class="editor-tree-children-inner">
-      <TreeFolder v-for="dir in tree.dirs" :key="dir.path" :node="dir" :depth="0" :current="current" @menu="openMenu" />
+      <TreeFolder v-for="dir in tree.dirs" :key="dir.path" :node="dir" :depth="0" :current="current" :collapsed="allCollapsed" :revision="treeRevision" @menu="openMenu" />
     </div></div>
   </div>
   <Teleport to="body">
@@ -53,7 +57,9 @@ const route = useRoute()
 const tree = ref<TreeNode>(makeNode('', props.project))
 const loading = ref(true)
 const error = ref('')
-const actionsCollapsed = ref(false)
+const actionsCollapsed = ref(true)
+const allCollapsed = ref(true)
+const treeRevision = ref(0)
 const activeRoot = () => props.draft || props.project
 const current = ref('')
 const menu = ref<{ x: number; y: number; node: TreeNode } | null>(null)
@@ -148,6 +154,18 @@ async function removeFolder(node: TreeNode) {
     else await api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(activeRoot())}&path=${encodeURIComponent(node.resourcePath || '')}`, { method: 'DELETE' })
     await load()
   } catch (e) { window.alert(`Could not remove folder: ${e instanceof Error ? e.message : e}`) }
+}
+
+function collapseAll() {
+  allCollapsed.value = true
+  actionsCollapsed.value = true
+  treeRevision.value += 1
+}
+
+function expandAll() {
+  allCollapsed.value = false
+  actionsCollapsed.value = false
+  treeRevision.value += 1
 }
 
 function closeMenu(event: MouseEvent) { if (menu.value && !(event.target as Element)?.closest?.('.editor-tree-menu')) menu.value = null }

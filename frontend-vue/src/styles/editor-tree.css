@@ -367,3 +367,8 @@ body.is-resizing * {
     margin-bottom: 8px;
   }
 }
+
+.editor-tree-bulk-actions { display: flex; flex: none; align-items: center; gap: 2px; margin-left: 4px; }
+.editor-tree-bulk { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid transparent; border-radius: 5px; color: var(--muted-2); background: transparent; cursor: pointer; }
+.editor-tree-bulk:hover { color: var(--text-2); border-color: var(--line); background: rgba(76, 158, 255, .06); }
+.editor-tree-bulk .icon { width: 13px; height: 13px; }

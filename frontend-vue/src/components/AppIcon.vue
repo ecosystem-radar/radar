@@ -16,6 +16,8 @@ const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string 
   minus: { paths: ['M5 12h14'] },
   x: { paths: ['M6 6l12 12M18 6L6 18'] },
   arrow: { paths: ['M19 12H5M11 18l-6-6 6-6'] },
+  'chevrons-up': { paths: ['M6 4l6 6 6-6', 'M6 20l6-6 6 6'] },
+  'chevrons-down': { paths: ['M6 10l6-6 6 6', 'M6 14l6 6 6-6'] },
   'arrow-right': { paths: ['M5 12h14M13 6l6 6-6 6'] },
   play: { fill: true, paths: ['M8 5.5v13l11-6.5-11-6.5z'] },
   save: { paths: ['M5 4h11l3 3v13H5z', 'M8 4v6h8V4M8 20v-6h8v6'] },
