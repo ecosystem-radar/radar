@@ -55,3 +55,6 @@ frontend-vue/dist/
 cli/dist/
 cli/build/
 cli/*.egg-info/
+
+# Local mode-switch logs and pid files
+.run/

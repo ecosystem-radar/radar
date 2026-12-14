@@ -23,6 +23,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.0.9] - 2026-12-13
 
 ### Added
+- Added the macOS `scripts/radar-mode.sh` switch between the installed release and the local development stack.
 - Added the radar brand mark and logo lockups, plus a favicon and social preview for the project.
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 - Replaced the classic static UI with the Vue 3 + Vite + TypeScript frontend in

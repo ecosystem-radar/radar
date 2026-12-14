@@ -69,6 +69,24 @@ radar install runner central
 
 [Full macOS guide](docs/install-macos.md)
 
+## Release and development switching (macOS)
+
+The installed release and the local source stack use the same container names,
+ports and Docker volumes, so they cannot run at the same time. Switch between
+them with:
+
+```bash
+./scripts/radar-mode.sh dev
+./scripts/radar-mode.sh release
+./scripts/radar-mode.sh status
+```
+
+`dev` stops the release runner and stack, builds the local Compose stack and
+starts the source runner. `release` stops the local stack and starts the
+installed release from `~/radar/central`.
+
+The script preserves Docker volumes. Runtime logs are written to `.run/`.
+
 ## Extension hub
 
 The extension registry is available at **http://localhost:8098**. It publishes the unit jars and
