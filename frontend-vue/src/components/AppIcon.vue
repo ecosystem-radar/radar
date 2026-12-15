@@ -23,6 +23,7 @@ const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string 
   check: { paths: ['M5 12.5l4.5 4.5L19 6.5'] },
   chevron: { paths: ['M9 5l7 7-7 7'] },
   save: { paths: ['M5 4h11l3 3v13H5z', 'M8 4v6h8V4M8 20v-6h8v6'] },
+  pin: { paths: ['M9 3h6l-1 5 3 3v2h-5v7l-1 1-1-1v-7H5v-2l3-3z'] },
   folder: { paths: ['M2.5 5.5h4l1.4 1.5h5.6v7h-11z'] },
   file: { paths: ['M5 2.5h6l3 3v10H5z', 'M11 2.5v3h3'] },
   feature: { paths: ['M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z'] },

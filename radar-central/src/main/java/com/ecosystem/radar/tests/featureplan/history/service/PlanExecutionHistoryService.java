@@ -28,16 +28,27 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
 
     @Override
     public void started(FeaturePlanRunState state) {
-        persist(state);
+        persist(state, true);
     }
 
     @Override
     public void updated(FeaturePlanRunState state) {
-        persist(state);
+        persist(state, false);
     }
 
-    private void persist(FeaturePlanRunState state) {
+    private void persist(FeaturePlanRunState state, boolean start) {
         try {
+            if (temporary(state.getPlanPath())) {
+                if (start) {
+                    repository.deleteTemporaryExcept(state.getPlanPath());
+                } else {
+                    repository.updateForRun(state.getPlanPath(), state.getId(), state.getStatus(),
+                            instant(state.getStartedAt(), Instant.now()),
+                            state.getFinishedAt() == null ? null : instant(state.getFinishedAt(), null),
+                            state.getDurationMs(), json.writeValueAsString(state), Instant.now());
+                    return;
+                }
+            }
             repository.upsert(UUID.randomUUID(), state.getPlanPath(), project(state.getPlanPath()),
                     state.getName() == null ? state.getPlanPath() : state.getName(), state.getStatus(),
                     instant(state.getStartedAt(), Instant.now()),
@@ -46,6 +57,10 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
         } catch (com.fasterxml.jackson.core.JsonProcessingException error) {
             throw new IllegalStateException("Could not serialize plan execution history", error);
         }
+    }
+
+    private static boolean temporary(String planPath) {
+        return planPath != null && (planPath.contains("/tmp/") || planPath.endsWith("-tmp-plan.yaml"));
     }
 
     @Transactional(readOnly = true)

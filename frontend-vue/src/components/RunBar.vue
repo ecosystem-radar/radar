@@ -14,8 +14,7 @@
   limitations under the License.
 -->
 <template>
-  <section class="run-bar">
-    <div class="run-bar-head"><span class="eyebrow run-bar-title">DEV TOOLS</span><span v-if="profile?.lastRunAt" class="run-bar-last">{{ lastRun }}</span></div>
+  <section class="run-bar" :class="{ 'is-floating': !pinned }">
     <div class="run-bar-fields">
       <label v-if="mode === 'feature'" class="run-bar-field run-bar-feature-field">
         <span>Feature</span>
@@ -38,6 +37,7 @@
       <button class="btn run-bar-run" type="button" :disabled="busy || !canRun" title="Run" aria-label="Run" @click="run">
         <AppIcon name="play" :size="14" />
       </button>
+      <button class="run-bar-toggle" :class="{ 'is-pinned': pinned }" type="button" :title="pinned ? 'Unpin' : 'Pin'" :aria-label="pinned ? 'Unpin dev tools' : 'Pin dev tools'" @click="pinned = !pinned"><AppIcon name="pin" :size="12" /></button>
     </div>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
     <PlanRunMenu v-if="showPanel && showPlanPanel" :project="project || ''" :reveal="panelReveal" :focus-plan="panelFocus" />
@@ -65,17 +65,13 @@ const busy = ref(false)
 const error = ref('')
 const showPlanPanel = ref(false)
 const panelReveal = ref(0)
+const pinned = ref(false)
 const panelFocus = ref('')
 let stopped = false
 let runId = ''
 
 const featureName = computed(() => (props.feature || '').split('/').pop() || 'Feature')
 const canRun = computed(() => Boolean(props.mode === 'feature' ? ecosystem.value : plan.value))
-const lastRun = computed(() => {
-  if (!profile.value?.lastRunAt) return ''
-  const date = new Date(profile.value.lastRunAt).toLocaleString()
-  return profile.value.lastRunSuccess == null ? `Last run ${date}` : `Last run ${date} · ${profile.value.lastRunSuccess ? 'passed' : 'failed'}`
-})
 
 async function load() {
   try {
@@ -150,6 +146,6 @@ async function poll(profileId: string) {
 }
 
 onMounted(load)
-watch(() => [props.mode, props.feature, props.project, props.initialPlan], () => { profile.value = null; error.value = ''; void load() })
+watch(() => [props.mode, props.feature, props.project, props.initialPlan], () => { profile.value = null; error.value = ''; pinned.value = false; void load() })
 onBeforeUnmount(() => { stopped = true })
 </script>

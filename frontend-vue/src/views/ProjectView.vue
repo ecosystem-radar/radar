@@ -15,9 +15,9 @@
 -->
 
 <template>
-  <div class="content">
-    <section class="project-heading"><div><h1>{{ projectName }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
+  <div class="content project-page">
     <RunBar mode="plan" :project="projectName" :show-panel="false" @started="openPlanPanel" />
+    <section class="project-heading"><div><h1>{{ projectName }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">DRAFTS</div><h2>Project drafts</h2></div><div class="vue-actions"><span class="soft-pill">{{ drafts.length }} draft{{ drafts.length === 1 ? '' : 's' }}</span><button class="btn btn-primary" type="button" @click="draftDialog?.showModal()">New draft</button></div></div>

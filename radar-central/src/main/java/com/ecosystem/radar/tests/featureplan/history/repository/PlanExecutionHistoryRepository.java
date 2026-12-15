@@ -44,4 +44,28 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
                 @Param("status") String status, @Param("startedAt") Instant startedAt,
                 @Param("finishedAt") Instant finishedAt, @Param("durationMs") Long durationMs,
                 @Param("state") String state, @Param("runId") String runId, @Param("now") Instant now);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            delete from PlanExecutionHistoryEntity history
+            where (history.planPath like '%/tmp/%' or history.planPath like '%-tmp-plan.yaml')
+              and history.planPath <> :planPath
+            """)
+    int deleteTemporaryExcept(@Param("planPath") String planPath);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE plan_execution_history
+            SET status = :status,
+                started_at = :startedAt,
+                finished_at = :finishedAt,
+                duration_ms = :durationMs,
+                state = CAST(:state AS jsonb),
+                updated_at = :now
+            WHERE plan_path = :planPath AND run_id = :runId
+            """, nativeQuery = true)
+    int updateForRun(@Param("planPath") String planPath, @Param("runId") String runId,
+                     @Param("status") String status, @Param("startedAt") Instant startedAt,
+                     @Param("finishedAt") Instant finishedAt, @Param("durationMs") Long durationMs,
+                     @Param("state") String state, @Param("now") Instant now);
 }

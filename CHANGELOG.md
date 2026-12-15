@@ -23,6 +23,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.1.2] - 2026-12-14
 
 ### Fixed
+- Starting a temporary plan now removes all other temporary-plan execution histories, so the dock keeps at most one temporary plan record and stale temp-run updates cannot recreate old records.
 - Plan execution history now uses an atomic PostgreSQL upsert per plan, so starting a plan while an older run is still running cannot violate the unique plan-path constraint; stale run callbacks are ignored by run id.
 - Corrected the GHCR image paths in `docker-compose.release.yml`; the release stack now pulls the published images from `ghcr.io/ecosystem-radar/radar/*`.
 
@@ -46,6 +47,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- The Dev tools launcher spans the full content width without side gaps and keeps its labels in both floating and pinned states; floating uses a right-side pin/unpin control, while pinning returns it to the normal in-page position and the bottom history dock stays independent.
 - The main navigation width no longer changes between pages, stays user-resizable on all screens and persists across reloads. Editor pages no longer zoom the sidebar.
 - Removed the duplicate resource title/path header; the file editor relies on the left project tree to show the current file.
 - Reduced the resource editor monospace text size for easier scanning of large JSON files.
