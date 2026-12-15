@@ -96,7 +96,7 @@ public class FeatureController {
     }
 
     private FeatureRunStateDto toDto(FeatureRunState state) {
-        return new FeatureRunStateDto(state.getId(), state.getFeaturePath(), state.getStatus(),
+        return new FeatureRunStateDto(state.getId(), state.getFeatureId(), state.getStatus(),
                 state.getStartedAt(), state.getCurrentScenario(), state.getCurrentStep(),
                 state.getTotalScenarios(), state.getCompletedScenarios(), state.getError(),
                 state.getSteps().stream()

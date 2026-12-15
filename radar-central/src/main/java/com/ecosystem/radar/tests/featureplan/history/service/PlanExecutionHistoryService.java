@@ -38,19 +38,19 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
 
     private void persist(FeaturePlanRunState state, boolean start) {
         try {
-            if (temporary(state.getPlanPath())) {
+            if (temporary(state.getPlanId())) {
                 if (start) {
-                    repository.deleteTemporaryExcept(state.getPlanPath());
+                    repository.deleteTemporaryExcept(state.getPlanId());
                 } else {
-                    repository.updateForRun(state.getPlanPath(), state.getId(), state.getStatus(),
+                    repository.updateForRun(state.getPlanId(), state.getId(), state.getStatus(),
                             instant(state.getStartedAt(), Instant.now()),
                             state.getFinishedAt() == null ? null : instant(state.getFinishedAt(), null),
                             state.getDurationMs(), json.writeValueAsString(state), Instant.now());
                     return;
                 }
             }
-            repository.upsert(UUID.randomUUID(), state.getPlanPath(), project(state.getPlanPath()),
-                    state.getName() == null ? state.getPlanPath() : state.getName(), state.getStatus(),
+            repository.upsert(UUID.randomUUID(), state.getPlanId(), project(state.getPlanId()),
+                    state.getName() == null ? state.getPlanId() : state.getName(), state.getStatus(),
                     instant(state.getStartedAt(), Instant.now()),
                     state.getFinishedAt() == null ? null : instant(state.getFinishedAt(), null),
                     state.getDurationMs(), json.writeValueAsString(state), state.getId(), Instant.now());
@@ -72,7 +72,7 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
         PlanExecutionHistoryDto dto = new PlanExecutionHistoryDto();
         dto.setId(entity.getId());
         dto.setProjectId(entity.getProjectId());
-        dto.setPlanPath(entity.getPlanPath());
+        dto.setPlanId(entity.getPlanId());
         dto.setPlanName(entity.getPlanName());
         dto.setStatus(entity.getStatus());
         dto.setStartedAt(entity.getStartedAt());

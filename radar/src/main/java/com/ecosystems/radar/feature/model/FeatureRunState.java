@@ -23,7 +23,7 @@ import lombok.Data;
 @Data
 public class FeatureRunState {
     private String id;
-    private String featurePath;
+    private String featureId;
     private String status;
     private String startedAt;
     private String currentScenario;

@@ -37,7 +37,7 @@ public class FeatureRunRegistry {
     public FeatureRunState start(String featurePath) {
         FeatureRunState state = new FeatureRunState();
         state.setId(UUID.randomUUID().toString());
-        state.setFeaturePath(featurePath);
+        state.setFeatureId(featurePath);
         state.setStatus("RUNNING");
         state.setStartedAt(Instant.now().toString());
         runs.put(state.getId(), state);

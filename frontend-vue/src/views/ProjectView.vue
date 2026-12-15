@@ -32,15 +32,15 @@
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">PLANS</div><h2>Plans</h2></div><div class="vue-actions"><span class="soft-pill">{{ plans.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('plan')">New plan</button></div></div>
       <div v-if="!plans.length" class="vue-empty">No plans in this project yet.</div>
-      <div v-for="plan in plans" :key="plan.path || plan.plan" class="project-item">
-        <code class="project-plan-name">{{ plan.displayName || plan.name || plan.path }}</code><span class="project-badge">features: {{ plan.features?.length || 0 }}</span>
-        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { planId: plan.path || plan.plan, projectId: projectName } }">{{ projectRelativePath(String(plan.path || plan.plan || ''), projectName) }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.path || plan.plan || '')"><AppIcon name="play" :size="11" /></button></span>
+      <div v-for="plan in plans" :key="plan.planId" class="project-item">
+        <code class="project-plan-name">{{ plan.displayName || plan.name || plan.planId }}</code><span class="project-badge">features: {{ plan.features?.length || 0 }}</span>
+        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { planId: plan.planId, projectId: projectName } }">{{ projectRelativePath(String(plan.planId || ''), projectName) }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.planId || '')"><AppIcon name="play" :size="11" /></button></span>
       </div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">FEATURES</div><h2>Features</h2></div><div class="vue-actions"><span class="soft-pill">{{ features.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('feature')">New feature</button></div></div>
       <div v-if="!features.length" class="vue-empty">No features in this project yet.</div>
-      <RouterLink v-for="feature in features" :key="feature.feature" class="project-item" :to="{ path: '/feature-edit', query: { featureId: feature.feature, projectId: projectName } }"><code class="project-feature-name">{{ feature.name || feature.feature }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.feature, projectName) }}</span></RouterLink>
+      <RouterLink v-for="feature in features" :key="feature.featureId" class="project-item" :to="{ path: '/feature-edit', query: { featureId: feature.featureId, projectId: projectName } }"><code class="project-feature-name">{{ feature.name || feature.featureId }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.featureId, projectName) }}</span></RouterLink>
     </section>
     <section class="panel project-section">
       <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('ecosystem')">New ecosystem</button></div></div>
@@ -102,8 +102,8 @@ async function load() {
     const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<FeatureSummary[]>('/tests-api/api/feature/catalog'), api<PlanSummary[]>('/tests-api/api/feature/plan/plans'), api<EcosystemSummary[]>('/launcher-api/api/ecosystems')])
     projects.value = p
     await loadDrafts()
-    features.value = f.filter((item) => visiblePath(String(item.feature || '')))
-    plans.value = pl.filter((item) => visiblePath(String(item.path || item.plan || '')))
+    features.value = f.filter((item) => visiblePath(String(item.featureId || '')))
+    plans.value = pl.filter((item) => visiblePath(String(item.planId || '')))
     ecosystems.value = e.filter((item) => item.ecosystemId === `${activeRoot.value}/${item.name}`)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }

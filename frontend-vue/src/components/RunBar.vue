@@ -31,7 +31,7 @@
         <span>Plan</span>
         <select v-model="plan" :disabled="busy || !plans.length">
           <option v-if="!plans.length" value="">No existing plans</option>
-          <option v-for="item in plans" :key="item.path || item.plan" :value="item.path || item.plan">{{ item.displayName || item.name || item.path || item.plan }}</option>
+          <option v-for="item in plans" :key="item.planId" :value="item.planId">{{ item.displayName || item.name || item.planId }}</option>
         </select>
       </label>
       <button class="btn run-bar-run" type="button" :disabled="busy || !canRun" title="Run" aria-label="Run" @click="run">
@@ -53,7 +53,7 @@ import type { EcosystemSummary, PlanSummary, RunProfile } from '../api/types'
 import { showPlanPanel } from '../ui/planPanel'
 
 
-const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; feature?: string; project?: string; initialPlan?: string }>(), {})
+const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; featureId?: string; project?: string; initialPlan?: string }>(), {})
 const ecosystems = ref<EcosystemSummary[]>([])
 const plans = ref<PlanSummary[]>([])
 const ecosystem = ref('')
@@ -65,13 +65,13 @@ const pinned = ref(false)
 let stopped = false
 let runId = ''
 
-const featureName = computed(() => (props.feature || '').split('/').pop() || 'Feature')
+const featureName = computed(() => (props.featureId || '').split('/').pop() || 'Feature')
 const canRun = computed(() => Boolean(props.mode === 'feature' ? ecosystem.value : plan.value))
 
 async function load() {
   try {
     const [allPlans, allEcosystems] = await Promise.all([getPlans(), getEcosystems()])
-    plans.value = allPlans.filter((item) => (item.path || item.plan) && !String(item.path || item.plan).includes('/.drafts/'))
+    plans.value = allPlans.filter((item) => (item.planId) && !String(item.planId).includes('/.drafts/'))
     ecosystems.value = allEcosystems.filter((item) => !props.project || item.ecosystemId?.startsWith(`${props.project}/`))
     if (!ecosystems.value.length) ecosystems.value = allEcosystems
     if (props.mode === 'feature') await loadFeature()
@@ -82,23 +82,23 @@ async function load() {
 }
 
 function relativeFeature() {
-  const parts = (props.feature || '').split('/')
-  return parts.length > 1 ? parts.slice(1).join('/') : (props.feature || '')
+  const parts = (props.featureId || '').split('/')
+  return parts.length > 1 ? parts.slice(1).join('/') : (props.featureId || '')
 }
 
 async function loadFeature() {
   try {
-    profile.value = await getFeatureRunProfile(props.feature || '')
+    profile.value = await getFeatureRunProfile(props.featureId || '')
     ecosystem.value = profile.value.ecosystem || ''
   } catch { /* no profile yet */ }
   if (!ecosystem.value) {
-    const match = plans.value.find((item) => (item.features || []).some((feature) => feature.feature === relativeFeature()))
-    ecosystem.value = match?.features?.find((feature) => feature.feature === relativeFeature())?.ecosystem || ecosystems.value[0]?.name || ''
+    const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === relativeFeature()))
+    ecosystem.value = match?.features?.find((feature) => feature.featureId === relativeFeature())?.ecosystem || ecosystems.value[0]?.name || ''
   }
 }
 
 async function loadPlan() {
-  const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.projectId === props.project || item.path?.startsWith(`${props.project}/`))?.path || plans.value[0]?.path || ''
+  const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.projectId === props.project || item.planId?.startsWith(`${props.project}/`))?.planId || plans.value[0]?.planId || ''
   plan.value = preferred
   if (!preferred) return
   try { profile.value = await getPlanRunProfile(preferred) } catch { /* no profile yet */ }
@@ -111,13 +111,13 @@ async function run() {
   stopped = false
   try {
     const ensured = props.mode === 'feature'
-      ? await ensureFeatureRunProfile(props.feature || '', ecosystem.value)
+      ? await ensureFeatureRunProfile(props.featureId || '', ecosystem.value)
       : await ensurePlanRunProfile(plan.value)
     profile.value = ensured
     const started = await startRunProfile(ensured.id)
     profile.value = started.profile
     runId = started.runId
-    showPlanPanel({ project: props.project || '', onlyPlan: ensured.planPath, includeTemporary: props.mode === 'feature', focusPlan: ensured.planPath, open: true, unfold: true })
+    showPlanPanel({ project: props.project || '', onlyPlan: ensured.planId, includeTemporary: props.mode === 'feature', focusPlan: ensured.planId, open: true, unfold: true })
     await poll(ensured.id)
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)
@@ -138,6 +138,6 @@ async function poll(profileId: string) {
 }
 
 onMounted(load)
-watch(() => [props.mode, props.feature, props.project, props.initialPlan], () => { profile.value = null; error.value = ''; pinned.value = false; void load() })
+watch(() => [props.mode, props.featureId, props.project, props.initialPlan], () => { profile.value = null; error.value = ''; pinned.value = false; void load() })
 onBeforeUnmount(() => { stopped = true })
 </script>

@@ -25,7 +25,7 @@ def ls(_args):
     rows = []
     for plan in CLIENT.get(url(config.TESTS_URL, "/api/feature/plan/plans")):
         features = plan.get("features")
-        rows.append([plan.get("displayName") or plan.get("name", ""), plan.get("path", ""),
+        rows.append([plan.get("displayName") or plan.get("name", ""), plan.get("planId", ""),
                      len(features) if isinstance(features, list) else 0])
     if not rows:
         print("No plans found.")
@@ -37,14 +37,14 @@ def start(args):
     state = CLIENT.post(url(config.TESTS_URL, "/api/feature/plan/start?planId=" + urllib.parse.quote(args.plan)))
     print("Plan run started.")
     print(f"Run id:  {state.get('id', '')}")
-    print(f"Plan:    {state.get('planPath', '')}")
+    print(f"Plan:    {state.get('planId', '')}")
     print(f"Status:  {state.get('status', '')}")
     print(f"\nFollow it with: radar plan status {state.get('id', '')}")
 
 
 def status(args):
     state = CLIENT.get(url(config.TESTS_URL, f"/api/feature/plan/runs/{urllib.parse.quote(args.run_id)}"))
-    print(f"Plan:    {state.get('planPath', '')}")
+    print(f"Plan:    {state.get('planId', '')}")
     print(f"Status:  {state.get('status', '')}")
     print(f"Progress: {state.get('completedFeatures', 0)}/{state.get('totalFeatures', 0)}")
     if state.get("currentFeature"):
@@ -53,7 +53,7 @@ def status(args):
     if features:
         print()
         table(["FEATURE", "ECOSYSTEM", "STATUS", "DURATION"],
-              [[item.get("feature", ""), item.get("ecosystem", ""), item.get("status", ""),
+              [[item.get("featureId", ""), item.get("ecosystem", ""), item.get("status", ""),
                 f"{item.get('durationMs', 0)} ms"] for item in features])
     if state.get("error"):
         print(f"\nError: {state['error']}")
@@ -68,5 +68,5 @@ def run(args):
     if features:
         print()
         table(["FEATURE", "ECOSYSTEM", "STATUS", "DURATION"],
-              [[item.get("feature", ""), item.get("ecosystem", ""), item.get("status", ""),
+              [[item.get("featureId", ""), item.get("ecosystem", ""), item.get("status", ""),
                 f"{item.get('durationMs', 0)} ms"] for item in features])

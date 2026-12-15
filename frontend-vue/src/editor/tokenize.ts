@@ -27,7 +27,7 @@ export type TokenizerKey =
 const RFL_STEP = /^(Given|When|Then|And|But)\b/
 const RFL_HEADER = /^(Feature|Scenario Outline|Scenario|Background|Aliases|Before every feature)\b/
 const RFL_HEADER_SCOPES: Record<string, string> = {
-  Feature: 'keyword.control.feature.rfl',
+  Feature: 'keyword.control.featureId.rfl',
   Scenario: 'keyword.control.scenario.rfl',
   'Scenario Outline': 'keyword.control.scenario.rfl',
   Background: 'keyword.control.background.rfl',

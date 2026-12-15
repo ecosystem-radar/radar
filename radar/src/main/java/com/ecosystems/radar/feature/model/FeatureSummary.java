@@ -25,7 +25,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class FeatureSummary {
     private String projectId;
-    private String feature;
+    private String featureId;
     private String name;
     private String description;
     private List<ScenarioSummary> scenarios;

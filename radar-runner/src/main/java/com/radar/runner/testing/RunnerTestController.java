@@ -56,7 +56,7 @@ public class RunnerTestController {
     public JsonNode run(@RequestBody Map<String, String> body) {
         GroundSessionService.GroundSession ground = grounds.require(body.get("groundId"));
         Path runRoot = home.getTempDirectory().resolve("features").resolve(UUID.randomUUID().toString());
-        return tests.run(ground, body.get("projectId"), body.get("feature"), runRoot);
+        return tests.run(ground, body.get("projectId"), body.get("featureId"), runRoot);
     }
 
     @GetMapping("/grounds/{id}")

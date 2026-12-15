@@ -31,7 +31,7 @@ public class PlanExecutionHistoryEntity {
     private UUID id;
 
     @Column(name = "plan_path", nullable = false, unique = true, length = 1024)
-    private String planPath;
+    private String planId;
 
     @Column(name = "project_id", nullable = false, length = 255)
     private String projectId;

@@ -26,33 +26,33 @@
       </div>
     </header>
     <div v-if="panelOpen" class="plan-run-tree">
-      <div v-for="entry in entries" :key="entry.planPath" class="plan-run-node">
-        <button class="plan-run-row plan-run-plan-row" type="button" :aria-expanded="isOpen(entry.planPath)" @click="togglePlan(entry.planPath)">
-          <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isOpen(entry.planPath) }" />
+      <div v-for="entry in entries" :key="entry.planId" class="plan-run-node">
+        <button class="plan-run-row plan-run-plan-row" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
+          <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isOpen(entry.planId) }" />
           <span class="plan-run-status" :class="statusClass(planStatus(entry))"><AppIcon v-if="planStatus(entry) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="planStatus(entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
           <AppIcon name="plan" :size="14" />
           <span class="plan-run-name">{{ entry.planName }}</span>
           <span class="plan-run-when">{{ historyMeta(entry) }}</span>
           <span class="plan-run-count">{{ entry.state?.completedFeatures ?? 0 }}/{{ entry.state?.totalFeatures ?? entry.features.length }}</span>
         </button>
-        <div v-if="isOpen(entry.planPath)" class="plan-run-children">
+        <div v-if="isOpen(entry.planId)" class="plan-run-children">
           <div v-if="!entry.history" class="plan-run-note">Not run yet. Press play to execute this plan.</div>
           <template v-else>
-            <div v-for="(item, index) in entry.features" :key="`${entry.planPath}-${item.feature}`" class="plan-run-node">
-              <button class="plan-run-row" type="button" :aria-expanded="isFeatureOpen(entry.planPath, item.feature)" @click="toggleFeature(entry.planPath, item.feature)">
-                <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isFeatureOpen(entry.planPath, item.feature) }" />
+            <div v-for="(item, index) in entry.features" :key="`${entry.planId}-${item.featureId}`" class="plan-run-node">
+              <button class="plan-run-row" type="button" :aria-expanded="isFeatureOpen(entry.planId, item.featureId)" @click="toggleFeature(entry.planId, item.featureId)">
+                <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isFeatureOpen(entry.planId, item.featureId) }" />
                 <span class="plan-run-status" :class="statusClass(featureStatus(item))"><AppIcon v-if="featureStatus(item) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="featureStatus(item) === 'FAILED'" name="x" :size="11" /><span v-else-if="featureStatus(item) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
                 <AppIcon name="feature" :size="13" />
-                <span class="plan-run-name">{{ featureName(item.feature) }}</span>
+                <span class="plan-run-name">{{ featureName(item.featureId) }}</span>
                 <span class="plan-run-feature-meta">
                   <span v-if="item.ecosystem" class="plan-run-count">{{ item.ecosystem }}</span>
                   <span class="plan-run-time">{{ durationText(item.durationMs) }}</span>
                 </span>
               </button>
-              <div v-if="isFeatureOpen(entry.planPath, item.feature)" class="plan-run-children">
+              <div v-if="isFeatureOpen(entry.planId, item.featureId)" class="plan-run-children">
                 <div v-if="featureStatus(item) === 'RUNNING'" class="plan-run-note">Running…</div>
                 <div v-else-if="!stepsFor(item).length" class="plan-run-note">{{ featureStatus(item) === 'NOT_RUN' ? 'Waiting…' : 'No steps' }}</div>
-                <RouterLink v-for="(step, stepIndex) in stepsFor(item)" :key="`${entry.planPath}-${index}-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
+                <RouterLink v-for="(step, stepIndex) in stepsFor(item)" :key="`${entry.planId}-${index}-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
                   <span class="plan-run-step-space"></span>
                   <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
                   <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
@@ -75,7 +75,7 @@ import type { PlanExecutionHistory, PlanFeatureResult, PlanRunState, PlanSummary
 const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 interface Entry {
-  planPath: string
+  planId: string
   planName: string
   history: PlanExecutionHistory | null
   state: PlanRunState | null
@@ -93,12 +93,12 @@ let timer: ReturnType<typeof setTimeout> | null = null
 let alive = true
 
 function matchesProject(plan: PlanSummary) {
-  const path = plan.path || plan.plan || ''
+  const path = plan.planId || ''
   return plan.projectId === props.project || path.startsWith(`${props.project}/`)
 }
 
 function featuresFor(plan: PlanSummary): PlanFeatureResult[] {
-  return (plan.features || []).map((feature) => ({ feature: feature.feature, ecosystem: feature.ecosystem, status: 'NOT_RUN', featureResult: null, error: null }))
+  return (plan.features || []).map((feature) => ({ featureId: feature.featureId, ecosystem: feature.ecosystem, status: 'NOT_RUN', featureResult: null, error: null }))
 }
 
 const entries = computed<Entry[]>(() => {
@@ -106,24 +106,24 @@ const entries = computed<Entry[]>(() => {
   const selected = props.onlyPlan || props.plan || ''
   if (!selected || !props.onlyPlan) {
     for (const plan of plans.value.filter(matchesProject)) {
-      const path = plan.path || plan.plan || ''
+      const path = plan.planId || ''
       if (!path) continue
       if (props.onlyPlan && path !== props.onlyPlan) continue
-      map.set(path, { planPath: path, planName: plan.displayName || plan.name || path, history: null, state: null, features: featuresFor(plan) })
+      map.set(path, { planId: path, planName: plan.displayName || plan.name || path, history: null, state: null, features: featuresFor(plan) })
     }
   }
   for (const history of histories.value) {
     if (history.projectId !== props.project) continue
-    if (!props.includeTemporary && !props.onlyPlan && (history.planPath.includes('/tmp/') || history.planPath.endsWith('-tmp-plan.yaml'))) continue
-    if (selected && history.planPath !== selected) continue
-    const plan = plans.value.find((item) => (item.path || item.plan) === history.planPath)
+    if (!props.includeTemporary && !props.onlyPlan && (history.planId.includes('/tmp/') || history.planId.endsWith('-tmp-plan.yaml'))) continue
+    if (selected && history.planId !== selected) continue
+    const plan = plans.value.find((item) => (item.planId) === history.planId)
     const state = history.state || null
     const features = state?.featureStatuses || state?.features || (plan ? featuresFor(plan) : [])
-    map.set(history.planPath, { planPath: history.planPath, planName: history.planName || state?.name || plan?.displayName || plan?.name || history.planPath, history, state, features })
+    map.set(history.planId, { planId: history.planId, planName: history.planName || state?.name || plan?.displayName || plan?.name || history.planId, history, state, features })
   }
   if (props.onlyPlan && !map.has(props.onlyPlan)) {
     const name = props.onlyPlanName || props.onlyPlan.split('/').pop() || props.onlyPlan
-    map.set(props.onlyPlan, { planPath: props.onlyPlan, planName: name, history: null, state: null, features: [] })
+    map.set(props.onlyPlan, { planId: props.onlyPlan, planName: name, history: null, state: null, features: [] })
   }
   if (props.plan) return map.has(props.plan) ? [map.get(props.plan)!] : []
   if (props.onlyPlan) return map.has(props.onlyPlan) ? [map.get(props.onlyPlan)!] : []
@@ -143,13 +143,13 @@ function togglePlan(path: string) {
   openPlans[path] = !isOpen(path)
 }
 
-function isFeatureOpen(planPath: string, feature: string) {
-  return openFeatures[`${planPath}:${feature}`] !== false
+function isFeatureOpen(planId: string, feature: string) {
+  return openFeatures[`${planId}:${feature}`] !== false
 }
 
-function toggleFeature(planPath: string, feature: string) {
-  const key = `${planPath}:${feature}`
-  openFeatures[key] = !isFeatureOpen(planPath, feature)
+function toggleFeature(planId: string, feature: string) {
+  const key = `${planId}:${feature}`
+  openFeatures[key] = !isFeatureOpen(planId, feature)
 }
 
 function featureName(path: string) {
@@ -157,11 +157,11 @@ function featureName(path: string) {
 }
 
 function featureLink(entry: Entry, item: PlanFeatureResult) {
-  const project = entry.planPath.split('/')[0] || props.project
-  const parts = entry.planPath.split('/')
+  const project = entry.planId.split('/')[0] || props.project
+  const parts = entry.planId.split('/')
   const workspace = parts[1] === '.drafts' && parts.length > 3 ? `${parts[1]}/${parts[2]}` : ''
   const prefix = workspace ? `${project}/${workspace}` : project
-  const feature = item.feature.startsWith(`${prefix}/`) ? item.feature : `${prefix}/${item.feature}`
+  const feature = item.featureId.startsWith(`${prefix}/`) ? item.featureId : `${prefix}/${item.featureId}`
   return { path: '/feature-edit', query: { featureId: feature, projectId: project, ...(workspace ? { draft: workspace } : {}), from: 'plan' } }
 }
 

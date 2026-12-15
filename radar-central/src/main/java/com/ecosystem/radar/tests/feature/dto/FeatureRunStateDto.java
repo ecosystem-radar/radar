@@ -24,7 +24,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class FeatureRunStateDto {
     private String id;
-    private String featurePath;
+    private String featureId;
     private String status;
     private String startedAt;
     private String currentScenario;

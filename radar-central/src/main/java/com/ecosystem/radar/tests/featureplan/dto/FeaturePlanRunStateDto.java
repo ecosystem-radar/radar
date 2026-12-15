@@ -22,7 +22,7 @@ import lombok.Data;
 @Data
 public class FeaturePlanRunStateDto {
     private String id;
-    private String planPath;
+    private String planId;
     private String name;
     private String status;
     private String startedAt;

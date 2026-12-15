@@ -24,7 +24,7 @@ import lombok.Data;
 @Data
 public class FeaturePlanRunState {
     private String id;
-    private String planPath;
+    private String planId;
     private String name;
     private String status;
     private String startedAt;

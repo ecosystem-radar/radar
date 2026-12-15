@@ -53,7 +53,7 @@ public class RunnerPlanFeatureExecutor implements PlanFeatureExecutor {
                 this.ecosystem = ecosystem;
             }
             JsonNode result = post("/internal/runner/features/run",
-                    Map.of("groundId", groundId, "projectId", projectId, "feature", feature));
+                    Map.of("groundId", groundId, "projectId", projectId, "featureId", feature));
             return json.treeToValue(result, FeatureResult.class);
         } catch (Exception error) {
             reset();

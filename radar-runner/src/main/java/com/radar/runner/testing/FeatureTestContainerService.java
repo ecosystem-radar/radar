@@ -58,19 +58,19 @@ public class FeatureTestContainerService {
     private String centralUrl;
 
     public JsonNode run(GroundSessionService.GroundSession ground, String projectId,
-                        String feature, Path runRoot) {
+                        String featureId, Path runRoot) {
         String runId = UUID.randomUUID().toString();
         String container = "radar-feature-" + runId;
         Path work = runRoot.resolve("work");
         Path result = runRoot.resolve("result");
         RuntimeHandle runtime = null;
         try {
-            String relativeFeature = feature.startsWith(projectId + "/")
-                    ? feature.substring(projectId.length() + 1) : feature;
+            String relativeFeature = featureId.startsWith(projectId + "/")
+                    ? featureId.substring(projectId.length() + 1) : featureId;
             String workspace = "";
             if (relativeFeature.startsWith(".drafts/")) {
                 int end = relativeFeature.indexOf('/', ".drafts/".length());
-                if (end < 0) throw new IOException("invalid draft feature path: " + feature);
+                if (end < 0) throw new IOException("invalid draft feature path: " + featureId);
                 workspace = relativeFeature.substring(0, end);
                 relativeFeature = relativeFeature.substring(end + 1);
             }
@@ -81,7 +81,7 @@ public class FeatureTestContainerService {
             Files.createDirectories(featureRoot);
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
-            downloadFeature(projectId, feature, relativeFeature, workspaceId, featureRoot, resourceDir);
+            downloadFeature(projectId, featureId, relativeFeature, workspaceId, featureRoot, resourceDir);
 
             runtime = startRuntime(featureRoot.resolve(relativeFeature).normalize(), ground.network(), runId);
 
@@ -92,7 +92,7 @@ public class FeatureTestContainerService {
                     "-v", result.toAbsolutePath() + ":/result",
                     "-v", home.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
                     "-v", home.getCacheDirectory().resolve("libraries").toAbsolutePath() + ":/libraries:ro",
-                    "-e", "FEATURE=" + feature,
+                    "-e", "FEATURE=" + featureId,
                     "-e", "STEPS=/steps",
                     "-e", "LIBRARIES=/libraries",
                     "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/"));
@@ -101,7 +101,7 @@ public class FeatureTestContainerService {
                 command.add("RADAR_RUNTIME_URL=" + runtime.url());
             }
             command.add("radar-feature-executor:local");
-            log.info("starting feature container for {} on {}: {}", feature, ground.network(), container);
+            log.info("starting feature container for {} on {}: {}", featureId, ground.network(), container);
             Path containerLog = result.resolve("container.log");
             Process process = new ProcessBuilder(command)
                     .redirectErrorStream(true)
@@ -199,10 +199,10 @@ public class FeatureTestContainerService {
     private record RuntimeHandle(String name, String url) {
     }
 
-    private void downloadFeature(String projectId, String feature, String relativeFeature, String workspaceId,
+    private void downloadFeature(String projectId, String featureId, String relativeFeature, String workspaceId,
                                  Path featureRoot, Path resourceRoot)
             throws IOException, InterruptedException {
-        String source = get(centralUrl + "/api/feature/source?featureId=" + encode(feature));
+        String source = get(centralUrl + "/api/feature/source?featureId=" + encode(featureId));
         JsonNode sourceJson = json.readTree(source);
         Path target = featureRoot.resolve(relativeFeature).normalize();
         if (!target.startsWith(featureRoot)) throw new IllegalStateException("invalid feature path");
@@ -221,7 +221,7 @@ public class FeatureTestContainerService {
             Files.createDirectories(file.getParent());
             Files.writeString(file, content);
         }
-        log.info("downloaded feature {} and resources for {}", feature, projectId);
+        log.info("downloaded feature {} and resources for {}", featureId, projectId);
     }
 
     private String get(String url) throws IOException, InterruptedException {

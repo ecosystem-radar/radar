@@ -29,7 +29,7 @@ export interface Project {
 
 export interface FeatureSummary {
   projectId?: string
-  feature: string
+  featureId: string
   name?: string
   description?: string
   scenarios?: Array<{ name?: string; steps?: number }>
@@ -37,12 +37,11 @@ export interface FeatureSummary {
 
 export interface PlanSummary {
   projectId?: string
-  path?: string
-  plan?: string
+  planId?: string
   name?: string
   displayName?: string
   description?: string
-  features?: Array<{ feature: string; ecosystem: string }>
+  features?: Array<{ featureId: string; ecosystem: string }>
 }
 
 export interface EcosystemSummary {
@@ -76,10 +75,10 @@ export interface RuntimeEntry {
 export interface RunProfile {
   id: string
   kind: 'FEATURE' | 'PLAN'
-  featurePath?: string | null
+  featureId?: string | null
   ecosystem?: string | null
-  planPath: string
-  temporaryPlanPath?: string | null
+  planId: string
+  temporaryPlanId?: string | null
   lastRunAt?: string | null
   lastRunSuccess?: boolean | null
 }
@@ -106,14 +105,14 @@ export interface ScenarioResult {
 
 export interface FeatureResult {
   projectId?: string
-  feature?: string
+  featureId?: string
   status: string
   durationMs?: number
   scenarios: ScenarioResult[]
 }
 
 export interface PlanFeatureResult {
-  feature: string
+  featureId: string
   ecosystem: string
   status: string
   durationMs?: number
@@ -123,7 +122,7 @@ export interface PlanFeatureResult {
 
 export interface PlanRunState {
   id: string
-  planPath?: string
+  planId?: string
   name?: string
   status: string
   startedAt?: string
@@ -142,7 +141,7 @@ export interface PlanRunState {
 export interface PlanExecutionHistory {
   id: string
   projectId: string
-  planPath: string
+  planId: string
   planName?: string
   status: string
   startedAt?: string

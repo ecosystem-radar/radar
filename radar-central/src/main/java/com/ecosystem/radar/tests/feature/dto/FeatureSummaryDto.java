@@ -22,7 +22,7 @@ import lombok.Data;
 @Data
 public class FeatureSummaryDto {
     private String projectId;
-    private String feature;
+    private String featureId;
     private String name;
     private String description;
     private List<ScenarioSummaryDto> scenarios;

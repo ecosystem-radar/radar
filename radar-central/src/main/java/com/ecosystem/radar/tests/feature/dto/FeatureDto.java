@@ -22,5 +22,5 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class FeatureDto {
-    private String feature;
+    private String featureId;
 }

@@ -87,10 +87,10 @@ public class RunProfileService {
             profile.setKind("FEATURE");
             profile.setCreatedAt(Instant.now());
         }
-        profile.setFeaturePath(featureId);
+        profile.setFeatureId(featureId);
         profile.setEcosystem(ecosystem);
-        profile.setPlanPath(temporaryPlan);
-        profile.setTemporaryPlanPath(temporaryPlan);
+        profile.setPlanId(temporaryPlan);
+        profile.setTemporaryPlanId(temporaryPlan);
         profile.setUpdatedAt(Instant.now());
         return toDto(profiles.save(profile));
     }
@@ -110,17 +110,17 @@ public class RunProfileService {
             profile.setKind("PLAN");
             profile.setCreatedAt(Instant.now());
         }
-        profile.setFeaturePath(null);
+        profile.setFeatureId(null);
         profile.setEcosystem(null);
-        profile.setPlanPath(planId);
-        profile.setTemporaryPlanPath(null);
+        profile.setPlanId(planId);
+        profile.setTemporaryPlanId(null);
         profile.setUpdatedAt(Instant.now());
         return toDto(profiles.save(profile));
     }
 
     public RunProfileRunDto run(UUID userId, UUID profileId) {
         RunProfileEntity profile = profile(userId, profileId);
-        String runId = executions.start(profile.getPlanPath()).getId();
+        String runId = executions.start(profile.getPlanId()).getId();
         profile.setLastRunAt(Instant.now());
         profile.setLastRunSuccess(null);
         profile.setUpdatedAt(Instant.now());
@@ -182,10 +182,10 @@ public class RunProfileService {
         RunProfileDto dto = new RunProfileDto();
         dto.setId(entity.getId());
         dto.setKind(entity.getKind());
-        dto.setFeaturePath(entity.getFeaturePath());
+        dto.setFeatureId(entity.getFeatureId());
         dto.setEcosystem(entity.getEcosystem());
-        dto.setPlanPath(entity.getPlanPath());
-        dto.setTemporaryPlanPath(entity.getTemporaryPlanPath());
+        dto.setPlanId(entity.getPlanId());
+        dto.setTemporaryPlanId(entity.getTemporaryPlanId());
         dto.setLastRunAt(entity.getLastRunAt());
         dto.setLastRunSuccess(entity.getLastRunSuccess());
         return dto;

@@ -15,7 +15,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecutionHistoryEntity, UUID> {
-    Optional<PlanExecutionHistoryEntity> findByPlanPath(String planPath);
 
     List<PlanExecutionHistoryEntity> findByProjectIdOrderByStartedAtDesc(String projectId);
 
@@ -48,8 +47,8 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             delete from PlanExecutionHistoryEntity history
-            where (history.planPath like '%/tmp/%' or history.planPath like '%-tmp-plan.yaml')
-              and history.planPath <> :planPath
+            where (history.planId like '%/tmp/%' or history.planId like '%-tmp-plan.yaml')
+              and history.planId <> :planPath
             """)
     int deleteTemporaryExcept(@Param("planPath") String planPath);
 

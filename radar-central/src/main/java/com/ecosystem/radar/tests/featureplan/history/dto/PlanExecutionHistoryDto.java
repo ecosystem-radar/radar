@@ -13,7 +13,7 @@ import lombok.Data;
 public class PlanExecutionHistoryDto {
     private UUID id;
     private String projectId;
-    private String planPath;
+    private String planId;
     private String planName;
     private String status;
     private Instant startedAt;

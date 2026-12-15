@@ -43,7 +43,7 @@ export const SCOPES = [
   'constant.language.yaml',
   'keyword',
   'keyword.control',
-  'keyword.control.feature.rfl',
+  'keyword.control.featureId.rfl',
   'keyword.control.scenario.rfl',
   'keyword.control.background.rfl',
   'keyword.control.aliases.rfl',

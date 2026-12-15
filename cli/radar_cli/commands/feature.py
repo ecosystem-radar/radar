@@ -22,7 +22,7 @@ from radar_cli.output import table
 
 
 def ls(_args):
-    rows = [[item.get("feature", "")] for item in CLIENT.get(url(config.TESTS_URL, "/api/feature/features"))]
+    rows = [[item.get("featureId", "")] for item in CLIENT.get(url(config.TESTS_URL, "/api/feature/features"))]
     if not rows:
         print("No features found.")
         return
@@ -32,7 +32,7 @@ def ls(_args):
 def run(args):
     target = url(config.TESTS_URL, "/api/feature/run?featureId=" + urllib.parse.quote(args.rfl))
     result = CLIENT.request("POST", target, timeout=1800)
-    print(f"Feature: {result.get('feature', args.rfl)}")
+    print(f"Feature: {result.get('featureId', args.rfl)}")
     print(f"Status:  {result.get('status', 'unknown')} ({result.get('durationMs', 0)} ms)")
     scenarios = result.get("scenarios") or []
     if scenarios:

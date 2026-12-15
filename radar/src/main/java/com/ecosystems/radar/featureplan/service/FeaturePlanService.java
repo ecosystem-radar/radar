@@ -59,7 +59,7 @@ public class FeaturePlanService {
             for (FeaturePlanItem item : plan.getFeatures()) {
                 String fullFeaturePath = plan.getProjectId() + "/"
                         + (plan.getWorkspace() == null || plan.getWorkspace().isBlank() ? "" : plan.getWorkspace() + "/")
-                        + item.getFeature();
+                        + item.getFeatureId();
                 listener.featureStarted(index, item);
                 long itemStart = System.nanoTime();
                 String status;
@@ -84,7 +84,7 @@ public class FeaturePlanService {
                     if (remoteExecutor != null) remoteExecutor.reset(); else grounds.reset();
                 }
                 FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
-                        item.getFeature(),
+                        item.getFeatureId(),
                         item.getEcosystem(),
                         status,
                         elapsedMillis(itemStart),

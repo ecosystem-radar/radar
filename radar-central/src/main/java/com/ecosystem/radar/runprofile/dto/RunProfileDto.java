@@ -24,10 +24,10 @@ import lombok.Data;
 public class RunProfileDto {
     private UUID id;
     private String kind;
-    private String featurePath;
+    private String featureId;
     private String ecosystem;
-    private String planPath;
-    private String temporaryPlanPath;
+    private String planId;
+    private String temporaryPlanId;
     private Instant lastRunAt;
     private Boolean lastRunSuccess;
 }

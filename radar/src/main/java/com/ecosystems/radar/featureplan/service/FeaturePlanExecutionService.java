@@ -56,14 +56,14 @@ public class FeaturePlanExecutionService {
         FeaturePlan plan = repository.load(planPath);
         FeaturePlanRunState state = new FeaturePlanRunState();
         state.setId(UUID.randomUUID().toString());
-        state.setPlanPath(planPath);
+        state.setPlanId(planPath);
         state.setName(plan.getName());
         state.setStatus("RUNNING");
         state.setStartedAt(Instant.now().toString());
         state.setTotalFeatures(plan.getFeatures().size());
         state.setFeatureStatuses(new java.util.ArrayList<>(plan.getFeatures().stream()
                 .map(item -> new com.ecosystems.radar.featureplan.model.FeaturePlanItemResult(
-                        item.getFeature(), item.getEcosystem(), "NOT_RUN", 0, null, null))
+                        item.getFeatureId(), item.getEcosystem(), "NOT_RUN", 0, null, null))
                 .toList()));
         runs.put(state.getId(), state);
         notifyStarted(state);
@@ -94,7 +94,7 @@ public class FeaturePlanExecutionService {
                 @Override
                 public void featureStarted(int index, FeaturePlanItem item) {
                     state.setCurrentFeatureIndex(index);
-                    state.setCurrentFeature(item.getFeature());
+                    state.setCurrentFeature(item.getFeatureId());
                     state.setCurrentEcosystem(item.getEcosystem());
                     if (index >= 0 && index < state.getFeatureStatuses().size()) {
                         state.getFeatureStatuses().get(index).setStatus("RUNNING");
