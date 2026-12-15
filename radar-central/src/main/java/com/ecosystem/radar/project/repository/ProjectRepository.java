@@ -20,7 +20,7 @@ import com.ecosystem.radar.project.entity.ProjectEntity;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ProjectRepository extends JpaRepository<ProjectEntity, UUID> {
+public interface ProjectRepository extends JpaRepository<ProjectEntity, String> {
     java.util.List<ProjectEntity> findByOrganization_Id(UUID organizationId);
     java.util.Optional<ProjectEntity> findByName(String name);
     java.util.Optional<ProjectEntity> findByOrganization_IdAndName(UUID organizationId, String name);

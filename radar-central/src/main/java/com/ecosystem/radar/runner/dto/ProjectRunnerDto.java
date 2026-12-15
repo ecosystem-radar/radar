@@ -25,7 +25,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class ProjectRunnerDto {
     private UUID id;
-    private UUID projectId;
+    private String projectId;
     private String projectName;
     private String name;
     private String type;

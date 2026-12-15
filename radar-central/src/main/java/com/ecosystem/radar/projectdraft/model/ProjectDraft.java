@@ -23,7 +23,7 @@ import lombok.Data;
 @Data
 public class ProjectDraft {
     private UUID id;
-    private UUID projectId;
+    private String projectId;
     private String name;
     private String folder;
     private Instant createdAt;

@@ -50,7 +50,7 @@ public class ProjectSettingsService {
     private final GitProjectService gitProjectService;
 
     @Transactional(readOnly = true)
-    public ProjectSettingsDto get(UUID projectId) {
+    public ProjectSettingsDto get(String projectId) {
         ProjectEntity project = project(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         ObjectNode parameters = gitProjectService.parameters(integration);
@@ -72,7 +72,7 @@ public class ProjectSettingsService {
         return dto;
     }
 
-    public ProjectSettingsDto update(UUID projectId, UpdateProjectSettingsRequest request) {
+    public ProjectSettingsDto update(String projectId, UpdateProjectSettingsRequest request) {
         ProjectEntity project = project(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         ObjectNode parameters = gitProjectService.parameters(integration);
@@ -114,7 +114,7 @@ public class ProjectSettingsService {
         return get(projectId);
     }
 
-    public ProjectSettingsDto checkout(UUID projectId) {
+    public ProjectSettingsDto checkout(String projectId) {
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"git".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Checkout is only available for Git projects");
@@ -151,12 +151,12 @@ public class ProjectSettingsService {
         parameters.put("link", newLink.toString());
     }
 
-    private ProjectEntity project(UUID id) {
+    private ProjectEntity project(String id) {
         return projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
     }
 
-    private ProjectIntegrationEntity integration(UUID id) {
+    private ProjectIntegrationEntity integration(String id) {
         return integrationRepository.findByProject_Id(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
     }

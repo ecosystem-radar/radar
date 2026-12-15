@@ -25,7 +25,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class ProjectDraftDto {
     private UUID id;
-    private UUID projectId;
+    private String projectId;
     private String name;
     private String folder;
     private Instant createdAt;

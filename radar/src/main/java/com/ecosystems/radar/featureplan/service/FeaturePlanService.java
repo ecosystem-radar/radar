@@ -57,6 +57,9 @@ public class FeaturePlanService {
         int index = 0;
         try {
             for (FeaturePlanItem item : plan.getFeatures()) {
+                String fullFeaturePath = plan.getProjectId() + "/"
+                        + (plan.getWorkspace() == null || plan.getWorkspace().isBlank() ? "" : plan.getWorkspace() + "/")
+                        + item.getFeature();
                 listener.featureStarted(index, item);
                 long itemStart = System.nanoTime();
                 String status;
@@ -65,10 +68,10 @@ public class FeaturePlanService {
                 try {
                     if (remoteExecutor != null) {
                         featureResult = remoteExecutor.run(plan.getProjectId(), item.getEcosystem(),
-                                plan.getProjectId() + "/" + item.getFeature());
+                                fullFeaturePath);
                     } else {
                         grounds.prepare(item.getEcosystem());
-                        featureResult = features.run(plan.getProjectId() + "/" + item.getFeature());
+                        featureResult = features.run(fullFeaturePath);
                     }
                     status = featureResult.getStatus();
                     if (!TestStatus.PASSED.equals(status)) {

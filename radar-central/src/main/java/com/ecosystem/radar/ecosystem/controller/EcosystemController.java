@@ -100,31 +100,31 @@ public class EcosystemController {
     }
 
     @GetMapping("/{ecosystem}/resources")
-    public List<ResourceEntryDto> resources(@PathVariable String ecosystem) {
-        return ecosystemService.resources(ecosystem).stream().map(mapper::fromModelToDto).toList();
+    public List<ResourceEntryDto> resources(@PathVariable String ecosystem, @RequestParam(required = false) String projectId) {
+        return ecosystemService.resources(ecosystem, projectId).stream().map(mapper::fromModelToDto).toList();
     }
 
     @GetMapping("/{ecosystem}/resource")
-    public ResourceFileDto resource(@PathVariable String ecosystem, @RequestParam String path) {
-        return mapper.fromModelToDto(ecosystemService.resource(ecosystem, path));
+    public ResourceFileDto resource(@PathVariable String ecosystem, @RequestParam String path, @RequestParam(required = false) String projectId) {
+        return mapper.fromModelToDto(ecosystemService.resource(ecosystem, path, projectId));
     }
 
     @PostMapping("/{ecosystem}/resources")
     public Map<String, String> saveResource(@PathVariable String ecosystem,
                                              @RequestBody SaveEcosystemResourceRequest request) {
-        String path = ecosystemService.saveResource(ecosystem, request.getPath(), request.getContent());
+        String path = ecosystemService.saveResource(ecosystem, request.getPath(), request.getContent(), request.getProjectId());
         return Map.of("ecosystem", ecosystem, "path", path);
     }
 
     @PostMapping("/{ecosystem}/resources/folder")
     public void createResourceFolder(@PathVariable String ecosystem,
                                      @RequestBody SaveEcosystemResourceRequest request) {
-        ecosystemService.createResourceFolder(ecosystem, request.getPath());
+        ecosystemService.createResourceFolder(ecosystem, request.getPath(), request.getProjectId());
     }
 
     @DeleteMapping("/{ecosystem}/resources/folder")
-    public void deleteResourceFolder(@PathVariable String ecosystem, @RequestParam String path) {
-        ecosystemService.deleteResourceFolder(ecosystem, path);
+    public void deleteResourceFolder(@PathVariable String ecosystem, @RequestParam String path, @RequestParam(required = false) String projectId) {
+        ecosystemService.deleteResourceFolder(ecosystem, path, projectId);
     }
 
     @PostMapping("/source")

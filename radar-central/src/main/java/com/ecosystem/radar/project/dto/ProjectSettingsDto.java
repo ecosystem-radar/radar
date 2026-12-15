@@ -21,7 +21,7 @@ import lombok.Data;
 
 @Data
 public class ProjectSettingsDto {
-    private UUID id;
+    private String id;
     private String name;
     private String integrationType;
     private String folderPath;

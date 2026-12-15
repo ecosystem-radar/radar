@@ -17,7 +17,7 @@
 <template>
   <aside class="sidebar">
     <RouterLink class="brand" to="/projects" aria-label="Radar projects"><img class="brand-mark" src="/radar-icon.svg" alt=""><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
-    <ProjectTree v-if="projectTree" :project="project" :draft="draft" />
+    <ProjectTree v-if="projectTree" :project="project" :draft="draft" :project-label="projectName" />
     <nav v-else class="nav">
       <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
     </nav>
@@ -26,13 +26,17 @@
   </aside>
 </template>
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import ProjectTree from './ProjectTree.vue'
+import { getProjects } from '../api/catalog'
+import type { Project } from '../api/types'
 const route = useRoute()
 const project = computed(() => String(route.query.project || ''))
 const draft = computed(() => String(route.query.draft || ''))
+const projects = ref<Project[]>([])
+const projectName = computed(() => projects.value.find((item) => item.projectId === project.value || item.id === project.value)?.name || project.value)
 
 const MIN_WIDTH = 200
 const MAX_WIDTH = 460
@@ -57,7 +61,7 @@ function resizeKey(event: KeyboardEvent) {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
   event.preventDefault(); applyWidth(currentWidth() + (event.key === 'ArrowRight' ? 10 : -10)); persistWidth()
 }
-onMounted(() => { const stored = Number.parseFloat(localStorage.getItem('radar.vue.sidebar.width') ?? ''); if (Number.isFinite(stored)) applyWidth(stored) })
+onMounted(async () => { const stored = Number.parseFloat(localStorage.getItem('radar.vue.sidebar.width') ?? ''); if (Number.isFinite(stored)) applyWidth(stored); try { projects.value = await getProjects() } catch { /* keep id */ } })
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
 const navigation = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },

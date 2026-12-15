@@ -12,16 +12,16 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- The latest assistant chat session per user; a new session replaces the previous one.
 CREATE TABLE chat_sessions (
     id UUID PRIMARY KEY,
     user_id UUID NOT NULL,
     session_id VARCHAR(255) NOT NULL,
     name VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-    CONSTRAINT uq_chat_sessions_user UNIQUE (user_id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ecosystem VARCHAR(255),
     CONSTRAINT uq_chat_sessions_session UNIQUE (session_id),
+    CONSTRAINT uq_chat_sessions_user UNIQUE (user_id),
     CONSTRAINT fk_chat_sessions_user
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );

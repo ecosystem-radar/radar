@@ -40,20 +40,20 @@ public class ProjectRunnerController {
     private final ProjectRunnerService service;
 
     @GetMapping("/projects/{projectId}/runners")
-    public List<ProjectRunnerDto> list(@PathVariable UUID projectId) {
+    public List<ProjectRunnerDto> list(@PathVariable String projectId) {
         return service.list(projectId);
     }
 
     @PostMapping("/projects/{projectId}/runners")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectRunnerDto create(@PathVariable UUID projectId,
+    public ProjectRunnerDto create(@PathVariable String projectId,
                                    @RequestBody Map<String, String> body) {
         return service.create(projectId, body.get("name"), body.get("type"));
     }
 
     @DeleteMapping("/projects/{projectId}/runners/{runnerId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID projectId, @PathVariable UUID runnerId) {
+    public void delete(@PathVariable String projectId, @PathVariable UUID runnerId) {
         service.delete(projectId, runnerId);
     }
 

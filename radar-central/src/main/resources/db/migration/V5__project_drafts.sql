@@ -12,8 +12,15 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Indexing bookkeeping: when the file was last indexed and how many times in total.
--- A value above 1 means the file was re-indexed because its content changed.
-ALTER TABLE indexed_files
-    ADD COLUMN last_indexed TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-    ADD COLUMN indexed_times INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE project_drafts (
+    id UUID PRIMARY KEY,
+    project_id VARCHAR(36) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    folder VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_project_drafts_project_name UNIQUE (project_id, name),
+    CONSTRAINT uq_project_drafts_folder UNIQUE (project_id, folder),
+    CONSTRAINT fk_project_drafts_project
+        FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+);

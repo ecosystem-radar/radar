@@ -24,23 +24,3 @@ CREATE TABLE editor_theme (
     updated_at TIMESTAMPTZ NOT NULL,
     CONSTRAINT uk_editor_theme_slug UNIQUE (slug)
 );
-
-CREATE TABLE editor_theme_setting (
-    id UUID PRIMARY KEY,
-    active_theme_id UUID NOT NULL REFERENCES editor_theme(id)
-);
-
-CREATE TABLE editor_language (
-    id VARCHAR(32) PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    extensions VARCHAR(255) NOT NULL,
-    tokenizer_key VARCHAR(32) NOT NULL,
-    builtin BOOLEAN NOT NULL DEFAULT TRUE
-);
-
-INSERT INTO editor_language (id, name, extensions, tokenizer_key, builtin) VALUES
-    ('rfl', 'Radar Feature Language', '.rfl', 'rfl', TRUE),
-    ('json', 'JSON', '.json', 'json', TRUE),
-    ('yaml', 'YAML', '.yaml,.yml', 'yaml', TRUE),
-    ('python', 'Python', '.py', 'python', TRUE),
-    ('txt', 'Plain text', '.txt', 'plain', TRUE);

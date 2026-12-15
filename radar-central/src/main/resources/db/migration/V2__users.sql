@@ -12,8 +12,13 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Provider settings live with the user instead of config.toml.
-ALTER TABLE openapi_tokens
-    ADD COLUMN provider_type VARCHAR(64) NOT NULL DEFAULT 'openai',
-    ADD COLUMN model VARCHAR(255) NOT NULL DEFAULT 'deepseek-chat',
-    ADD COLUMN temperature DOUBLE PRECISION NOT NULL DEFAULT 0;
+CREATE TABLE users (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(320) NOT NULL,
+    organization_id UUID NOT NULL,
+    default_project VARCHAR(36),
+    CONSTRAINT uq_users_email UNIQUE (email),
+    CONSTRAINT fk_users_organization
+        FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE
+);

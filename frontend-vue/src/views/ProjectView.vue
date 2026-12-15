@@ -17,12 +17,12 @@
 <template>
   <div class="content project-page">
     <RunBar mode="plan" :project="projectName" />
-    <section class="project-heading"><div><h1>{{ projectName }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
+    <section class="project-heading"><div><h1>{{ projectTitle }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">DRAFTS</div><h2>Project drafts</h2></div><div class="vue-actions"><span class="soft-pill">{{ drafts.length }} draft{{ drafts.length === 1 ? '' : 's' }}</span><button class="btn btn-primary" type="button" @click="draftDialog?.showModal()">New draft</button></div></div>
       <div v-if="!drafts.length" class="vue-empty">No drafts yet. Create a draft to edit the project without touching its files.</div>
-      <div v-for="draft in drafts" :key="draft.id" class="project-draft-row" :class="{ 'is-selected': draft.folder === selectedDraft?.folder }"><div class="project-draft-copy"><strong>{{ draft.name }}</strong><small class="vue-meta">{{ draft.folder }}</small></div><div class="vue-actions"><button v-if="draft.folder !== selectedDraft?.folder" class="btn btn-ghost" type="button" @click="openDraft(draft)">Open</button><button class="btn btn-ghost" type="button" @click="renameDraft(draft)">Rename</button><button class="btn btn-ghost" type="button" @click="applyDraft(draft)">Create MR</button><button class="btn btn-ghost" type="button" @click="deleteDraft(draft)">Remove</button></div></div>
+      <div v-for="draft in drafts" :key="draft.id" class="project-draft-row" :class="{ 'is-selected': draft.folder === selectedDraft?.folder }"><div class="project-draft-copy"><strong>{{ draft.name }}</strong><small class="vue-meta">draft</small></div><div class="vue-actions"><button v-if="draft.folder !== selectedDraft?.folder" class="btn btn-ghost" type="button" @click="openDraft(draft)">Open</button><button class="btn btn-ghost" type="button" @click="renameDraft(draft)">Rename</button><button class="btn btn-ghost" type="button" @click="applyDraft(draft)">Create MR</button><button class="btn btn-ghost" type="button" @click="deleteDraft(draft)">Remove</button></div></div>
       <div v-if="selectedDraft" class="vue-empty">Editing “{{ selectedDraft.name }}”. Changes are applied from this draft.</div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
@@ -64,8 +64,14 @@ import type { EcosystemSummary, FeatureSummary, PlanSummary, Project } from '../
 const route = useRoute()
 const router = useRouter()
 const projectName = computed(() => String(route.query.project || ''))
+const projectTitle = computed(() => project.value?.name || projectName.value)
 const draftParam = computed(() => String(route.query.draft || ''))
-const activeRoot = computed(() => selectedDraft.value?.folder || projectName.value)
+const activeRoot = computed(() => selectedDraft.value ? `${projectName.value}/${selectedDraft.value.folder}` : projectName.value)
+function visiblePath(path: string) {
+  const prefix = `${activeRoot.value}/`
+  if (!path.startsWith(prefix)) return false
+  return !path.slice(prefix.length).split('/').some((part) => part.startsWith('.'))
+}
 interface Draft { id: string; projectId: string; name: string; folder: string }
 const projects = ref<Project[]>([])
 const drafts = ref<Draft[]>([])
@@ -95,8 +101,8 @@ async function load() {
     const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<FeatureSummary[]>('/tests-api/api/feature/catalog'), api<PlanSummary[]>('/tests-api/api/feature/plan/plans'), api<EcosystemSummary[]>('/launcher-api/api/ecosystems')])
     projects.value = p
     await loadDrafts()
-    features.value = f.filter((item) => String(item.feature || '').startsWith(`${activeRoot.value}/`))
-    plans.value = pl.filter((item) => (item.projectId || String(item.path || item.plan || '').split('/')[0]) === activeRoot.value)
+    features.value = f.filter((item) => visiblePath(String(item.feature || '')))
+    plans.value = pl.filter((item) => visiblePath(String(item.path || item.plan || '')))
     ecosystems.value = e.filter((item) => item.projectId === activeRoot.value)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
@@ -132,7 +138,7 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
   const raw = window.prompt(`New ${kind} name`, '')
   const name = (raw || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
   if (!name) return
-  const root = selectedDraft.value.folder
+  const root = activeRoot.value
   try {
     if (kind === 'feature') {
       await api('/tests-api/api/feature/source', jsonRequest({ feature: `${root}/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n` }))

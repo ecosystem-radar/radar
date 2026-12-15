@@ -44,7 +44,7 @@ from factory.ecosystem.graph import run_graph
 from factory.ecosystem.tools import EcosystemTools
 from integrations.config import load_provider
 
-PROJECT_ID = os.getenv("RADAR_PROJECT_ID", "radar-project")
+PROJECT_ID = os.getenv("RADAR_PROJECT_ID", "00000000-0000-0000-0000-000000000001")
 POSTGRES_URL = os.getenv(
     "POSTGRES_URL", "postgresql://radar:radar@localhost:5434/radar")
 MCP_PORT = 8097

@@ -22,7 +22,8 @@ import lombok.Data;
 
 @Data
 public class ProjectDto {
-    private UUID id;
+    private String id;
+    private String projectId;
     @NotBlank
     private String name;
     private String description;

@@ -38,7 +38,7 @@ import { api, jsonRequest } from '../api/client'
 import type { Project } from '../api/types'
 interface Message { role: 'user' | 'assistant'; text: string; agent?: string }
 const projects = ref<Project[]>([])
-const projectId = ref('radar-project')
+const projectId = ref('00000000-0000-0000-0000-000000000001')
 const messages = ref<Message[]>([])
 const text = ref('')
 const busy = ref(false)

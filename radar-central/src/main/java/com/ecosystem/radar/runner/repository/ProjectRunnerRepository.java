@@ -23,7 +23,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectRunnerRepository extends JpaRepository<ProjectRunnerEntity, UUID> {
-    List<ProjectRunnerEntity> findByProject_IdOrderByCreatedAtAsc(UUID projectId);
+    List<ProjectRunnerEntity> findByProject_IdOrderByCreatedAtAsc(String projectId);
 
-    Optional<ProjectRunnerEntity> findByIdAndProject_Id(UUID id, UUID projectId);
+    Optional<ProjectRunnerEntity> findByIdAndProject_Id(UUID id, String projectId);
 }

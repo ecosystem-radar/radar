@@ -75,7 +75,7 @@ public class ProjectIntegrationService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
     }
 
-    private ProjectEntity findProject(UUID id) {
+    private ProjectEntity findProject(String id) {
         return projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
     }

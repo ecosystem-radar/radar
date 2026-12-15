@@ -56,7 +56,7 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ProjectDto findById(@PathVariable UUID id) {
+    public ProjectDto findById(@PathVariable String id) {
         return mapper.fromModelToDto(service.findById(id));
     }
 
@@ -76,13 +76,13 @@ public class ProjectController {
     }
 
     @PutMapping("/{id}")
-    public ProjectDto update(@PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
+    public ProjectDto update(@PathVariable String id, @Valid @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
+    public void delete(@PathVariable String id) {
         service.delete(id);
     }
 }

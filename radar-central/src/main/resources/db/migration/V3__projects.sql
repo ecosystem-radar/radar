@@ -12,5 +12,15 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Organizations can own more than one project.
-ALTER TABLE projects DROP CONSTRAINT IF EXISTS uq_projects_organization;
+CREATE TABLE projects (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    organization_id UUID NOT NULL,
+    CONSTRAINT fk_projects_organization
+        FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE
+);
+
+INSERT INTO projects (id, name, description, organization_id) VALUES
+    ('00000000-0000-0000-0000-000000000001', 'radar-project', 'Built-in radar project',
+     '00000000-0000-0000-0000-000000000002');

@@ -43,37 +43,37 @@ public class ProjectDraftController {
     private final ProjectDraftService service;
 
     @GetMapping
-    public List<ProjectDraftDto> list(@PathVariable UUID projectId) {
+    public List<ProjectDraftDto> list(@PathVariable String projectId) {
         return service.list(projectId).stream().map(this::toDto).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDraftDto create(@PathVariable UUID projectId,
+    public ProjectDraftDto create(@PathVariable String projectId,
                                   @RequestBody(required = false) ProjectDraftRequest request) {
         return toDto(service.create(projectId, request == null ? null : request.getName()));
     }
 
     @PutMapping("/{draftId}")
-    public ProjectDraftDto rename(@PathVariable UUID projectId,
+    public ProjectDraftDto rename(@PathVariable String projectId,
                                   @PathVariable UUID draftId,
                                   @RequestBody ProjectDraftRequest request) {
         return toDto(service.rename(projectId, draftId, request == null ? null : request.getName()));
     }
 
     @GetMapping("/{draftId}/changes")
-    public List<ProjectDraftChangeDto> changes(@PathVariable UUID projectId, @PathVariable UUID draftId) {
+    public List<ProjectDraftChangeDto> changes(@PathVariable String projectId, @PathVariable UUID draftId) {
         return service.changes(projectId, draftId);
     }
 
     @DeleteMapping("/{draftId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID projectId, @PathVariable UUID draftId) {
+    public void delete(@PathVariable String projectId, @PathVariable UUID draftId) {
         service.delete(projectId, draftId);
     }
 
     @PostMapping("/{draftId}/apply")
-    public java.util.Map<String, String> apply(@PathVariable UUID projectId, @PathVariable UUID draftId) {
+    public java.util.Map<String, String> apply(@PathVariable String projectId, @PathVariable UUID draftId) {
         String mergeRequest = service.apply(projectId, draftId);
         return mergeRequest == null ? java.util.Map.of() : java.util.Map.of("mergeRequestUrl", mergeRequest);
     }

@@ -12,14 +12,17 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- The first attached project becomes the user's default project/filter.
-ALTER TABLE users ADD COLUMN default_project VARCHAR(255);
-
-UPDATE users u
-SET default_project = (
-    SELECT p.name FROM projects p
-    WHERE p.organization_id = u.organization_id
-    ORDER BY p.name
-    LIMIT 1
-)
-WHERE u.default_project IS NULL;
+CREATE TABLE openapi_tokens (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL,
+    token TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    base_url VARCHAR(1000) NOT NULL DEFAULT '',
+    provider_type VARCHAR(64) NOT NULL DEFAULT 'openai',
+    model VARCHAR(255) NOT NULL DEFAULT 'deepseek-chat',
+    temperature DOUBLE PRECISION NOT NULL DEFAULT 0,
+    CONSTRAINT uq_openapi_tokens_user UNIQUE (user_id),
+    CONSTRAINT fk_openapi_tokens_user
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);

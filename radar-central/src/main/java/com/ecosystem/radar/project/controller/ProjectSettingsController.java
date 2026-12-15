@@ -42,24 +42,24 @@ public class ProjectSettingsController {
     private final GitProjectService gitProjectService;
 
     @GetMapping("/settings")
-    public ProjectSettingsDto settings(@PathVariable UUID projectId) {
+    public ProjectSettingsDto settings(@PathVariable String projectId) {
         return settingsService.get(projectId);
     }
 
     @PutMapping("/settings")
-    public ProjectSettingsDto update(@PathVariable UUID projectId,
+    public ProjectSettingsDto update(@PathVariable String projectId,
                                       @RequestBody UpdateProjectSettingsRequest request) {
         return settingsService.update(projectId, request);
     }
 
     @PostMapping("/checkout")
-    public ProjectSettingsDto checkout(@PathVariable UUID projectId) {
+    public ProjectSettingsDto checkout(@PathVariable String projectId) {
         return settingsService.checkout(projectId);
     }
 
     @PostMapping("/git-webhook")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void webhook(@PathVariable UUID projectId,
+    public void webhook(@PathVariable String projectId,
                         @RequestHeader(value = "X-Gitlab-Token", required = false) String token) {
         if (!gitProjectService.webhookMatches(projectId, token)) {
             throw new org.springframework.web.server.ResponseStatusException(

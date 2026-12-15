@@ -70,7 +70,7 @@ def resolve_target(tools: EcosystemTools, request: str, ecosystem: str) -> tuple
     return name, content if isinstance(content, dict) else None
 
 
-def build_graph(project_id: str = "radar-project",
+def build_graph(project_id: str = "00000000-0000-0000-0000-000000000001",
                 provider: dict | None = None,
                 tools: EcosystemTools | None = None,
                 checkpointer=None):

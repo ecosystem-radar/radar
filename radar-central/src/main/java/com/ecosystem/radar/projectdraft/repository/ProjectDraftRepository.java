@@ -23,7 +23,8 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectDraftRepository extends JpaRepository<ProjectDraftEntity, UUID> {
-    List<ProjectDraftEntity> findByProject_IdOrderByUpdatedAtDesc(UUID projectId);
-    Optional<ProjectDraftEntity> findByIdAndProject_Id(UUID id, UUID projectId);
-    boolean existsByProject_IdAndName(UUID projectId, String name);
+    List<ProjectDraftEntity> findByProject_IdOrderByUpdatedAtDesc(String projectId);
+    Optional<ProjectDraftEntity> findByIdAndProject_Id(UUID id, String projectId);
+    boolean existsByProject_IdAndName(String projectId, String name);
+    Optional<ProjectDraftEntity> findByFolder(String folder);
 }

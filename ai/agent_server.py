@@ -106,7 +106,7 @@ async def health() -> dict:
 @app.post("/sessions")
 async def create_session(body: dict) -> dict:
     request = str(body.get("request") or "").strip()
-    project_id = str(body.get("projectId") or "radar-project").strip()
+    project_id = str(body.get("projectId") or "00000000-0000-0000-0000-000000000001").strip()
     ecosystem = str(body.get("ecosystem") or "").strip()
     provider = body.get("provider")
     thread_id = str(body.get("threadId") or "").strip()

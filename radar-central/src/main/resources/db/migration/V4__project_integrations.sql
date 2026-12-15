@@ -12,33 +12,18 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Organization, user, project and project-integration slices.
-CREATE TABLE organizations (
-    id UUID PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    description TEXT
-);
-
-CREATE TABLE users (
-    id UUID PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    email VARCHAR(320) NOT NULL,
-    CONSTRAINT uq_users_email UNIQUE (email)
-);
-
-CREATE TABLE projects (
-    id UUID PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    description TEXT
-);
-
 CREATE TABLE project_integrations (
     id UUID PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     type VARCHAR(255) NOT NULL,
     integration_parameters JSONB NOT NULL,
-    project_id UUID NOT NULL,
+    project_id VARCHAR(36) NOT NULL,
     CONSTRAINT uq_project_integrations_project UNIQUE (project_id),
     CONSTRAINT fk_project_integrations_project
         FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
 );
+
+INSERT INTO project_integrations (id, name, type, integration_parameters, project_id) VALUES
+    ('00000000-0000-0000-0000-000000000003', 'radar-project', 'built_in',
+     '{"path": "radar-project"}'::jsonb,
+     '00000000-0000-0000-0000-000000000001');

@@ -70,8 +70,15 @@ public class FeatureExecutorService {
         // The feature path is project-relative; resolve it under tests/features.
         String project = featurePath.contains("/") ? featurePath.substring(0, featurePath.indexOf('/')) : featurePath;
         String relative = featurePath.contains("/") ? featurePath.substring(featurePath.indexOf('/') + 1) : "";
+        String workspace = "";
+        if (relative.startsWith(".drafts/")) {
+            int end = relative.indexOf('/', ".drafts/".length());
+            if (end < 0) throw new IOException("invalid draft feature path: " + featurePath);
+            workspace = relative.substring(0, end);
+            relative = relative.substring(end + 1);
+        }
         Path resolved = Path.of(env("WORK", "/work")).resolve("projects").resolve(project)
-                .resolve("tests/features").resolve(relative).normalize();
+                .resolve(workspace).resolve("tests/features").resolve(relative).normalize();
         Feature feature = parser.parse(resolved);
         loadSteps(feature);
 

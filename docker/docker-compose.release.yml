@@ -47,7 +47,7 @@ services:
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-central:8080
       ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
-      RADAR_PROJECT_ID: radar-project
+      RADAR_PROJECT_ID: 00000000-0000-0000-0000-000000000001
     depends_on:
       radar_db:
         condition: service_healthy
@@ -66,7 +66,7 @@ services:
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-central:8080
       ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
-      RADAR_PROJECT_ID: radar-project
+      RADAR_PROJECT_ID: 00000000-0000-0000-0000-000000000001
     ports:
       - "8097:8097"
     depends_on:

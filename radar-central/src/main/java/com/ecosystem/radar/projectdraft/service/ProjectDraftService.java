@@ -63,11 +63,11 @@ public class ProjectDraftService {
     private final GitProjectService gitProjectService;
 
     @Transactional(readOnly = true)
-    public List<ProjectDraft> list(UUID projectId) {
+    public List<ProjectDraft> list(String projectId) {
         return repository.findByProject_IdOrderByUpdatedAtDesc(projectId).stream().map(this::toModel).toList();
     }
 
-    public ProjectDraft create(UUID projectId, String requestedName) {
+    public ProjectDraft create(String projectId, String requestedName) {
         ProjectEntity project = findProject(projectId);
         String name = name(requestedName, nextName(projectId));
         if (repository.existsByProject_IdAndName(projectId, name)) {
@@ -78,10 +78,9 @@ public class ProjectDraftService {
         if (!Files.isDirectory(source)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project folder does not exist");
         }
-        Path projectsRoot = projectsRoot();
-        String folder = "draft-" + safe(project.getName()) + "-" + UUID.randomUUID().toString().substring(0, 8);
-        Path target = projectsRoot.resolve(folder).normalize();
-        if (!projectsRoot.equals(target.getParent())) {
+        String folder = ".drafts/" + UUID.randomUUID();
+        Path target = draftRoot(project, folder);
+        if (!target.startsWith(source)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid draft folder");
         }
         try {
@@ -106,7 +105,7 @@ public class ProjectDraftService {
         }
     }
 
-    public ProjectDraft rename(UUID projectId, UUID draftId, String requestedName) {
+    public ProjectDraft rename(String projectId, UUID draftId, String requestedName) {
         ProjectDraftEntity entity = findDraft(projectId, draftId);
         String name = name(requestedName, entity.getName());
         if (!name.equals(entity.getName()) && repository.existsByProject_IdAndName(projectId, name)) {
@@ -118,11 +117,11 @@ public class ProjectDraftService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProjectDraftChangeDto> changes(UUID projectId, UUID draftId) {
+    public List<ProjectDraftChangeDto> changes(String projectId, UUID draftId) {
         ProjectDraftEntity entity = findDraft(projectId, draftId);
         ProjectEntity project = findProject(projectId);
         Path source = projectSource(project);
-        Path draft = projectsRoot().resolve(entity.getFolder()).normalize();
+        Path draft = draftRoot(findProject(projectId), entity.getFolder());
         Map<String, Path> before = files(source);
         Map<String, Path> after = files(draft);
         Set<String> paths = new java.util.TreeSet<>();
@@ -149,17 +148,17 @@ public class ProjectDraftService {
         return changes;
     }
 
-    public void delete(UUID projectId, UUID draftId) {
+    public void delete(String projectId, UUID draftId) {
         ProjectDraftEntity entity = findDraft(projectId, draftId);
-        deleteTree(projectsRoot().resolve(entity.getFolder()).normalize());
+        deleteTree(draftRoot(findProject(projectId), entity.getFolder()));
         repository.delete(entity);
     }
 
-    public String apply(UUID projectId, UUID draftId) {
+    public String apply(String projectId, UUID draftId) {
         ProjectDraftEntity entity = findDraft(projectId, draftId);
         ProjectEntity project = findProject(projectId);
         Path source = projectSource(project);
-        Path draft = projectsRoot().resolve(entity.getFolder()).normalize();
+        Path draft = draftRoot(findProject(projectId), entity.getFolder());
         if (!Files.isDirectory(draft)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft folder does not exist");
         }
@@ -182,17 +181,17 @@ public class ProjectDraftService {
         return mergeRequest;
     }
 
-    private ProjectEntity findProject(UUID projectId) {
+    private ProjectEntity findProject(String projectId) {
         return projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
     }
 
-    private ProjectDraftEntity findDraft(UUID projectId, UUID draftId) {
+    private ProjectDraftEntity findDraft(String projectId, UUID draftId) {
         return repository.findByIdAndProject_Id(draftId, projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Draft not found"));
     }
 
-    private String nextName(UUID projectId) {
+    private String nextName(String projectId) {
         return "Draft " + (repository.findByProject_IdOrderByUpdatedAtDesc(projectId).size() + 1);
     }
 
@@ -206,6 +205,15 @@ public class ProjectDraftService {
 
     private Path projectsRoot() {
         return Path.of(properties.getDirectory()).toAbsolutePath().normalize();
+    }
+
+    private Path draftRoot(ProjectEntity project, String folder) {
+        Path source = projectSource(project);
+        Path target = source.resolve(folder).normalize();
+        if (!target.startsWith(source)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid draft folder");
+        }
+        return target;
     }
 
     private Path projectSource(ProjectEntity project) {
@@ -306,7 +314,8 @@ public class ProjectDraftService {
 
     private boolean skipped(Path relative) {
         for (Path part : relative) {
-            if (SKIP.contains(part.toString())) return true;
+            String name = part.toString();
+            if (SKIP.contains(name) || name.startsWith(".")) return true;
         }
         return false;
     }

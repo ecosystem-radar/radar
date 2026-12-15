@@ -12,5 +12,11 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Baseline migration. Add further changes as V2__*.sql, V3__*.sql, ...
--- Hibernate runs with ddl-auto=validate, so every entity must match this schema.
+CREATE TABLE organizations (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT
+);
+
+INSERT INTO organizations (id, name, description) VALUES
+    ('00000000-0000-0000-0000-000000000002', 'Radar system', 'System organization for built-in radar projects');

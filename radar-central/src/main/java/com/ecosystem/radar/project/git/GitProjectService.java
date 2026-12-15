@@ -123,11 +123,11 @@ public class GitProjectService {
     }
 
     @Async
-    public void refreshAsync(UUID projectId) {
+    public void refreshAsync(String projectId) {
         refresh(projectId);
     }
 
-    public void refresh(UUID projectId) {
+    public void refresh(String projectId) {
         ProjectEntity project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
         ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
@@ -182,7 +182,7 @@ public class GitProjectService {
         }
     }
 
-    public String applyDraftAndCreateMergeRequest(UUID projectId, UUID draftId, Path draft,
+    public String applyDraftAndCreateMergeRequest(String projectId, UUID draftId, Path draft,
                                                    Path radar, String draftName) {
         ProjectEntity project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
@@ -304,7 +304,7 @@ public class GitProjectService {
         return false;
     }
 
-    public boolean webhookMatches(UUID projectId, String providedSecret) {
+    public boolean webhookMatches(String projectId, String providedSecret) {
         ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
         String expected = text(parameters(integration).get("webhookSecret"), "");

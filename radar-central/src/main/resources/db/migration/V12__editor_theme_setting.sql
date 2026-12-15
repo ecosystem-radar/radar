@@ -12,15 +12,7 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Files scanned and indexed by adapter-worker's PdfFileIndexRoute.
--- The hash column stores the SHA-256 of the file content, so the worker can
--- tell a new or changed file from an already indexed one.
-CREATE TABLE indexed_files (
+CREATE TABLE editor_theme_setting (
     id UUID PRIMARY KEY,
-    company_id VARCHAR(255) NOT NULL,
-    filename VARCHAR(255) NOT NULL,
-    filepath VARCHAR(1024) NOT NULL,
-    filetype VARCHAR(32) NOT NULL,
-    hash VARCHAR(64) NOT NULL,
-    CONSTRAINT uq_indexed_files_company_filepath UNIQUE (company_id, filepath)
+    active_theme_id UUID NOT NULL REFERENCES editor_theme(id)
 );

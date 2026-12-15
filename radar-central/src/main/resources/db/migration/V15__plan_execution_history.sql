@@ -12,16 +12,18 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
-CREATE TABLE project_runners (
+CREATE TABLE plan_execution_history (
     id UUID PRIMARY KEY,
-    project_id UUID NOT NULL,
-    name VARCHAR(255) NOT NULL,
-    type VARCHAR(64) NOT NULL,
+    plan_path VARCHAR(1024) NOT NULL UNIQUE,
+    project_id VARCHAR(36) NOT NULL,
+    plan_name VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL,
-    attached_at TIMESTAMPTZ,
-    last_seen_at TIMESTAMPTZ,
-    CONSTRAINT fk_project_runners_project
-        FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    started_at TIMESTAMPTZ NOT NULL,
+    finished_at TIMESTAMPTZ,
+    duration_ms BIGINT,
+    state JSONB NOT NULL,
+    run_id VARCHAR(64),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_project_runners_project ON project_runners (project_id);
+CREATE INDEX idx_plan_execution_history_project ON plan_execution_history(project_id);

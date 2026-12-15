@@ -16,6 +16,8 @@
 
 package com.ecosystems.radar.resource.service;
 
+import com.ecosystems.radar.BuiltinProject;
+
 import com.ecosystems.radar.ProjectPathService;
 import com.ecosystems.radar.resource.model.ResourceEntry;
 import com.ecosystems.radar.resource.model.ResourceFile;
@@ -154,7 +156,7 @@ public class TestResourceService {
     }
 
     private Path resourcesRoot(String projectId) {
-        String project = projectId == null || projectId.isBlank() ? "radar-project" : projectId.trim();
+        String project = projectId == null || projectId.isBlank() ? BuiltinProject.ID : projectId.trim();
         return paths.testsRoot(project).resolve("resources").normalize();
     }
 

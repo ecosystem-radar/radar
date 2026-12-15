@@ -21,5 +21,5 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectIntegrationRepository extends JpaRepository<ProjectIntegrationEntity, UUID> {
-    java.util.Optional<ProjectIntegrationEntity> findByProject_Id(UUID projectId);
+    java.util.Optional<ProjectIntegrationEntity> findByProject_Id(String projectId);
 }

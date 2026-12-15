@@ -65,15 +65,24 @@ public class FeatureTestContainerService {
         Path result = runRoot.resolve("result");
         RuntimeHandle runtime = null;
         try {
-            Path featureRoot = work.resolve("projects/" + projectId + "/tests/features");
-            Path resourceDir = work.resolve("projects/" + projectId + "/tests/resources");
+            String relativeFeature = feature.startsWith(projectId + "/")
+                    ? feature.substring(projectId.length() + 1) : feature;
+            String workspace = "";
+            if (relativeFeature.startsWith(".drafts/")) {
+                int end = relativeFeature.indexOf('/', ".drafts/".length());
+                if (end < 0) throw new IOException("invalid draft feature path: " + feature);
+                workspace = relativeFeature.substring(0, end);
+                relativeFeature = relativeFeature.substring(end + 1);
+            }
+            String workspaceId = workspace.isBlank() ? projectId : projectId + "/" + workspace;
+            Path projectRoot = work.resolve("projects").resolve(projectId);
+            Path featureRoot = projectRoot.resolve(workspace).resolve("tests/features").normalize();
+            Path resourceDir = projectRoot.resolve(workspace).resolve("tests/resources").normalize();
             Files.createDirectories(featureRoot);
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
-            downloadFeature(projectId, feature, featureRoot, resourceDir);
+            downloadFeature(projectId, feature, relativeFeature, workspaceId, featureRoot, resourceDir);
 
-            String relativeFeature = feature.startsWith(projectId + "/")
-                    ? feature.substring(projectId.length() + 1) : feature;
             runtime = startRuntime(featureRoot.resolve(relativeFeature).normalize(), ground.network(), runId);
 
             List<String> command = new ArrayList<>(List.of(
@@ -190,18 +199,17 @@ public class FeatureTestContainerService {
     private record RuntimeHandle(String name, String url) {
     }
 
-    private void downloadFeature(String projectId, String feature, Path featureRoot, Path resourceRoot)
+    private void downloadFeature(String projectId, String feature, String relativeFeature, String workspaceId,
+                                 Path featureRoot, Path resourceRoot)
             throws IOException, InterruptedException {
         String source = get(centralUrl + "/api/feature/source?feature=" + encode(feature));
         JsonNode sourceJson = json.readTree(source);
-        String relative = feature;
-        if (relative.startsWith(projectId + "/")) relative = relative.substring(projectId.length() + 1);
-        Path target = featureRoot.resolve(relative).normalize();
+        Path target = featureRoot.resolve(relativeFeature).normalize();
         if (!target.startsWith(featureRoot)) throw new IllegalStateException("invalid feature path");
         Files.createDirectories(target.getParent());
         Files.writeString(target, sourceJson.path("content").asText(""));
 
-        String resources = get(centralUrl + "/api/resources?projectId=" + encode(projectId));
+        String resources = get(centralUrl + "/api/resources?projectId=" + encode(workspaceId));
         for (JsonNode entry : json.readTree(resources)) {
             if (!entry.path("editable").asBoolean(false)) continue;
             String path = entry.path("path").asText("");
@@ -209,7 +217,7 @@ public class FeatureTestContainerService {
             Path file = resourceRoot.resolve(path).normalize();
             if (!file.startsWith(resourceRoot)) continue;
             String content = json.readTree(get(centralUrl + "/api/resources/file?projectId="
-                    + encode(projectId) + "&path=" + encode(path))).path("content").asText("");
+                    + encode(workspaceId) + "&path=" + encode(path))).path("content").asText("");
             Files.createDirectories(file.getParent());
             Files.writeString(file, content);
         }

@@ -37,7 +37,7 @@ public class FeatureExecutorApplication {
         Path result = Path.of(env("RESULT", "/result/result.json"));
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
-                work.resolve("projects/radar-project/tests").toString());
+                work.resolve("projects/00000000-0000-0000-0000-000000000001/tests").toString());
         System.setProperty("radar.graphql-url", env("GRAPHQL_URL", "http://radar-graphql-router:4000/"));
         System.setProperty("radar.orchestrator-url", "http://unused");
         System.setProperty("radar.ecosystem-url", "http://unused");
@@ -46,7 +46,7 @@ public class FeatureExecutorApplication {
                 .web(WebApplicationType.NONE).run(args)) {
             FeatureExecutorService executor = new FeatureExecutorService(context, context.getBean(ObjectMapper.class));
             try {
-                FeatureResult featureResult = executor.run(env("FEATURE", "radar-project/radar/http.rfl"));
+                FeatureResult featureResult = executor.run(env("FEATURE", "00000000-0000-0000-0000-000000000001/radar/http.rfl"));
                 write(result, featureResult);
             } finally {
                 executor.close();

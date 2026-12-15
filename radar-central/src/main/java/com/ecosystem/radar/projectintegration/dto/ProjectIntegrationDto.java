@@ -26,5 +26,5 @@ public class ProjectIntegrationDto {
     private String name;
     private String type;
     private JsonNode integrationParameters;
-    private UUID projectId;
+    private String projectId;
 }

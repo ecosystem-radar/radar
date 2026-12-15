@@ -36,7 +36,7 @@ class EcosystemTools:
             "ECOSYSTEM_API_URL", DEFAULT_ECOSYSTEM_API)).rstrip("/")
         self.orchestrator_api = (orchestrator_api or os.getenv(
             "ORCHESTRATOR_API_URL", DEFAULT_ORCHESTRATOR_API)).rstrip("/")
-        self.project_id = project_id or os.getenv("RADAR_PROJECT_ID", "radar-project")
+        self.project_id = project_id or os.getenv("RADAR_PROJECT_ID", "00000000-0000-0000-0000-000000000001")
         self.client = httpx.Client(timeout=30.0)
 
     def close(self) -> None:

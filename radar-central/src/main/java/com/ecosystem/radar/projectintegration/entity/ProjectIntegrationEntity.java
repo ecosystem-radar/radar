@@ -59,7 +59,7 @@ public class ProjectIntegrationEntity {
     @JoinColumn(name = "project_id", nullable = false, unique = true)
     private ProjectEntity project;
 
-    public UUID getProjectId() {
+    public String getProjectId() {
         return project == null ? null : project.getId();
     }
 }

@@ -12,15 +12,13 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Transcript for the user's stored chat session.
 CREATE TABLE chat_messages (
     id UUID PRIMARY KEY,
     session_id UUID NOT NULL,
     role VARCHAR(64) NOT NULL,
     text TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT fk_chat_messages_session
         FOREIGN KEY (session_id) REFERENCES chat_sessions (id) ON DELETE CASCADE
 );
-
 CREATE INDEX idx_chat_messages_session ON chat_messages (session_id, created_at);

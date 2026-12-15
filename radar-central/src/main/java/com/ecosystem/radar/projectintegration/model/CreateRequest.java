@@ -31,5 +31,5 @@ public class CreateRequest {
     @NotNull
     private JsonNode integrationParameters;
     @NotNull
-    private UUID projectId;
+    private String projectId;
 }

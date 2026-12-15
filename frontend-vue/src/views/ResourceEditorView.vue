@@ -36,6 +36,7 @@ import { getEcosystemResource, getTestResource, saveEcosystemResource, saveTestR
 import type { ResourceFile } from '../api/types'
 const route = useRoute()
 const project = computed(() => String(route.query.project || ''))
+const workspace = computed(() => route.query.draft ? `${project.value}/${String(route.query.draft)}` : project.value)
 const scope = computed(() => String(route.query.scope || 'test') === 'ecosystem' ? 'ecosystem' : 'test')
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const resourcePath = computed(() => String(route.query.path || ''))
@@ -51,7 +52,7 @@ const editable = computed(() => Boolean(file.value?.editable))
 async function load() {
   error.value = ''
   try {
-    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value) : await getTestResource(project.value, resourcePath.value)
+    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value, workspace.value) : await getTestResource(workspace.value, resourcePath.value)
     content.value = file.value.content || ''
     status.value = file.value.editable ? 'editable' : 'read-only'
     note.value = file.value.editable ? `${file.value.kind} · ${formatSize(file.value.size)} · edit and save` : `Preview is not available for ${file.value.kind || 'this file'}.`
@@ -60,13 +61,13 @@ async function load() {
 async function save() {
   busy.value = true; note.value = 'saving…'
   try {
-    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value) : await getTestResource(project.value, resourcePath.value)
-    if (scope.value === 'ecosystem') await saveEcosystemResource(ecosystem.value, resourcePath.value, content.value)
-    else await saveTestResource(project.value, resourcePath.value, content.value)
+    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystem.value, resourcePath.value, workspace.value) : await getTestResource(workspace.value, resourcePath.value)
+    if (scope.value === 'ecosystem') await saveEcosystemResource(ecosystem.value, resourcePath.value, content.value, workspace.value)
+    else await saveTestResource(workspace.value, resourcePath.value, content.value)
     await load(); note.value = 'Saved.'
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }
 onMounted(load)
-watch([project, scope, ecosystem, resourcePath], load)
+watch([project, workspace, scope, ecosystem, resourcePath], load)
 </script>

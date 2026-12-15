@@ -16,6 +16,8 @@
 
 package com.ecosystems.radar.feature.service;
 
+import com.ecosystems.radar.BuiltinProject;
+
 import com.ecosystems.radar.ProjectPathService;
 import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
 import com.ecosystems.radar.feature.exception.TestFailureException;
@@ -71,8 +73,8 @@ public class TestFeatureService {
     }
 
     public FeatureResult run(String featurePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
-        Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
+        Path root = paths.testsRoot(resolved).resolve("features").normalize();
         Path file = root.resolve(resolved.getRelativePath()).normalize();
         if (!file.startsWith(root) || file.equals(root)
                 || !file.getFileName().toString().endsWith(".rfl")) {
@@ -83,9 +85,9 @@ public class TestFeatureService {
         }
 
         FeatureRunState run = runs.start(featurePath);
-        resources.setTestsRoot(paths.testsRoot(resolved.getProjectId()));
+        resources.setTestsRoot(paths.testsRoot(resolved));
         try {
-            FeatureResult result = execute(resolved.getProjectId(), resolved.getRelativePath(), file, run.getId());
+            FeatureResult result = execute(resolved.getProjectId(), resolved.path(), file, run.getId());
             runs.finish(run.getId(), result);
             return result;
         } catch (RuntimeException error) {
@@ -149,7 +151,7 @@ public class TestFeatureService {
                 : scenarioResults.isEmpty() ? TestStatus.SKIPPED : TestStatus.PASSED;
         return new FeatureResult(
                 projectId,
-                projectId + "/" + featurePath,
+                featurePath,
                 status,
                 elapsedMillis(featureStart),
                 List.copyOf(scenarioResults));
@@ -186,7 +188,7 @@ public class TestFeatureService {
         List<FeatureSummary> catalog = new ArrayList<>();
         for (ProjectPathService.ResolvedPath resolved : paths.all("features", ".rfl")) {
             String featurePath = resolved.path();
-            Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
+            Path root = paths.testsRoot(resolved).resolve("features").normalize();
             Feature feature = parser.parse(root.resolve(resolved.getRelativePath()).normalize());
             List<ScenarioSummary> scenarios = feature.getScenarios().stream()
                     .map(scenario -> new ScenarioSummary(
@@ -213,7 +215,7 @@ public class TestFeatureService {
     }
 
     public List<String> listResources() {
-        Path root = paths.testsRoot("radar-project").resolve("resources").toAbsolutePath().normalize();
+        Path root = paths.testsRoot(BuiltinProject.ID).resolve("resources").toAbsolutePath().normalize();
         if (!Files.isDirectory(root)) {
             return List.of();
         }
@@ -228,7 +230,7 @@ public class TestFeatureService {
     }
 
     public FeatureSource source(String featurePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
         Path file = resolveFeature(resolved);
         try {
             return new FeatureSource(resolved.getProjectId(), resolved.path(),
@@ -239,7 +241,7 @@ public class TestFeatureService {
     }
 
     public FeatureSource save(String featurePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
         Path file = resolveFeature(resolved);
         try {
             Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
@@ -251,7 +253,7 @@ public class TestFeatureService {
     }
 
     public void delete(String featurePath) {
-        Path file = resolveFeature(paths.resolve(featurePath, "radar-project"));
+        Path file = resolveFeature(paths.resolve(featurePath, BuiltinProject.ID));
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -260,7 +262,7 @@ public class TestFeatureService {
     }
 
     public FeatureSource create(String featurePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, "radar-project");
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
         Path file = resolveFeature(resolved, true);
         try {
             Files.createDirectories(file.getParent());
@@ -277,7 +279,7 @@ public class TestFeatureService {
     }
 
     private Path resolveFeature(ProjectPathService.ResolvedPath resolved, boolean allowCreate) {
-        Path root = paths.testsRoot(resolved.getProjectId()).resolve("features").normalize();
+        Path root = paths.testsRoot(resolved).resolve("features").normalize();
         Path file = root.resolve(resolved.getRelativePath()).normalize();
         if (!file.startsWith(root) || file.equals(root)
                 || !file.getFileName().toString().endsWith(".rfl")) {

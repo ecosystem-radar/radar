@@ -30,6 +30,7 @@ import com.ecosystem.radar.project.repository.ProjectRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.ecosystem.radar.user.entity.UserEntity;
+import com.ecosystems.radar.BuiltinProject;
 import com.ecosystem.radar.user.repository.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -68,8 +69,8 @@ public class ProjectService {
     @Transactional(readOnly = true)
     public List<Project> findAllForOrganization(UUID organizationId) {
         List<Project> projects = new java.util.ArrayList<>();
-        java.util.Set<UUID> seen = new java.util.HashSet<>();
-        repository.findByName("radar-project").map(this::withStats).ifPresent(project -> {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        repository.findById(BuiltinProject.ID).map(this::withStats).ifPresent(project -> {
             projects.add(project);
             seen.add(project.getId());
         });
@@ -81,15 +82,16 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Project findById(UUID id) {
+    public Project findById(String id) {
         return withStats(findEntity(id));
     }
 
     public Project create(CreateRequest request) {
         Project project = mapper.fromCreateRequestToModel(request);
         ProjectEntity entity = mapper.fromModelToEntity(project);
+        entity.setId(UUID.randomUUID().toString());
         entity.setOrganization(findOrganization(request.getOrganizationId()));
-        return mapper.fromEntityToModel(repository.save(entity));
+        return withStats(repository.save(entity));
     }
 
     public Project attachRemoteGitProject(AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
@@ -116,6 +118,7 @@ public class ProjectService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Project id is already attached");
             }
             ProjectEntity entity = new ProjectEntity();
+            entity.setId(UUID.randomUUID().toString());
             entity.setName(checkout.name());
             entity.setOrganization(findOrganization(organizationId));
             entity = repository.save(entity);
@@ -143,7 +146,7 @@ public class ProjectService {
             UserEntity user = userRepository.findById(userId).orElseThrow(
                     () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required"));
             if (user.getDefaultProject() == null || user.getDefaultProject().isBlank()) {
-                user.setDefaultProject(checkout.name());
+                user.setDefaultProject(entity.getId());
                 userRepository.save(user);
             }
             return withStats(entity);
@@ -153,7 +156,7 @@ public class ProjectService {
         }
     }
 
-    public Project update(UUID id, UpdateRequest request) {
+    public Project update(String id, UpdateRequest request) {
         ProjectEntity entity = findEntity(id);
         Project incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
@@ -161,9 +164,9 @@ public class ProjectService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(UUID id) {
+    public void delete(String id) {
         ProjectEntity entity = findEntity(id);
-        if ("radar-project".equals(entity.getName())) {
+        if (BuiltinProject.ID.equals(entity.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be deleted");
         }
         integrationRepository.findByProject_Id(id).ifPresent(integration -> {
@@ -201,7 +204,7 @@ public class ProjectService {
 
     private Project withStats(ProjectEntity entity) {
         Project project = mapper.fromEntityToModel(entity);
-        project.setProjectId(entity.getName());
+        project.setProjectId(entity.getId());
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
             project.setBuiltIn("built_in".equals(integration.getType()));
@@ -259,7 +262,7 @@ public class ProjectService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
     }
 
-    private ProjectEntity findEntity(UUID id) {
+    private ProjectEntity findEntity(String id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
     }

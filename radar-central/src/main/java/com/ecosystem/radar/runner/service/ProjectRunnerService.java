@@ -43,12 +43,12 @@ public class ProjectRunnerService {
     private final ProjectRepository projects;
 
     @Transactional(readOnly = true)
-    public List<ProjectRunnerDto> list(UUID projectId) {
+    public List<ProjectRunnerDto> list(String projectId) {
         project(projectId);
         return runners.findByProject_IdOrderByCreatedAtAsc(projectId).stream().map(this::dto).toList();
     }
 
-    public ProjectRunnerDto create(UUID projectId, String name, String type) {
+    public ProjectRunnerDto create(String projectId, String name, String type) {
         ProjectEntity project = project(projectId);
         String cleanName = name == null ? "" : name.trim();
         String cleanType = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
@@ -68,14 +68,14 @@ public class ProjectRunnerService {
         return dto(runners.save(runner));
     }
 
-    public void delete(UUID projectId, UUID runnerId) {
+    public void delete(String projectId, UUID runnerId) {
         ProjectRunnerEntity runner = runners.findByIdAndProject_Id(runnerId, projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         runners.delete(runner);
     }
 
     public ProjectRunnerDto register(String name, String type) {
-        ProjectEntity project = projects.findByName("radar-project")
+        ProjectEntity project = projects.findById(com.ecosystems.radar.BuiltinProject.ID)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "The built-in radar-project is not available"));
         return create(project.getId(), name, type);
@@ -100,7 +100,7 @@ public class ProjectRunnerService {
         runners.save(runner);
     }
 
-    private ProjectEntity project(UUID projectId) {
+    private ProjectEntity project(String projectId) {
         return projects.findById(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
     }
