@@ -65,7 +65,7 @@ public class LocalDockerRunnerService implements RunnerService {
     @Override
     public RunnerCommandResult execute(Runner runner, RunnerCommand command) {
         return switch (command.getAction()) {
-            case START -> start(ecosystemName(command.getEcosystemId()));
+            case START -> startCommand(command.getEcosystemId());
             case STOP -> stop(ecosystemName(command.getEcosystemId()));
             case STATUS -> status(ecosystemName(command.getEcosystemId()));
             case LOGS -> logs(command);
@@ -78,8 +78,9 @@ public class LocalDockerRunnerService implements RunnerService {
         return new RunnerHealth(LocalDockerRunner.ID, LocalDockerRunner.TYPE, "UP", "");
     }
 
-    private RunnerCommandResult start(String ecosystem) {
-        renderer.render(ecosystem, "00000000-0000-0000-0000-000000000001");
+    private RunnerCommandResult startCommand(String ecosystemId) {
+        String ecosystem = ecosystemName(ecosystemId);
+        renderer.render(ecosystemId);
         ComposeResult result = compose.start(ecosystem);
         if (result.getExitCode() == 0) {
             linker.attach(ecosystem);

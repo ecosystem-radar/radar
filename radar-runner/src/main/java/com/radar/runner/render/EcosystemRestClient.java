@@ -54,7 +54,12 @@ public class EcosystemRestClient {
     private String ecosystemUrl;
 
     public Downloaded download(String name, String projectIdRequest) {
-        String ecosystemId = projectIdRequest + "/" + name;
+        return download(projectIdRequest + "/" + name);
+    }
+
+    public Downloaded download(String ecosystemId) {
+        int lastSlash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        String name = lastSlash >= 0 ? ecosystemId.substring(lastSlash + 1) : ecosystemId;
         Path root = home.getTempDirectory().resolve("ecosystems").resolve(name).normalize();
         try {
             delete(root);

@@ -54,8 +54,18 @@ public class GroundRenderer {
     private final EcosystemRestClient ecosystems;
 
     public void render(String name, String projectId) {
+        renderInternal(projectId + "/" + name, name);
+    }
+
+    public void render(String ecosystemId) {
+        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        String name = slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
+        renderInternal(ecosystemId, name);
+    }
+
+    private void renderInternal(String ecosystemId, String name) {
         long started = System.nanoTime();
-        EcosystemRestClient.Downloaded downloaded = ecosystems.download(name, projectId);
+        EcosystemRestClient.Downloaded downloaded = ecosystems.download(ecosystemId);
         AnnotationConfigApplicationContext child = null;
         URLClassLoader loader = null;
         ClassLoader previous = Thread.currentThread().getContextClassLoader();
