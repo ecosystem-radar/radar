@@ -33,7 +33,7 @@ import ProjectTree from './ProjectTree.vue'
 import { getProjects } from '../api/catalog'
 import type { Project } from '../api/types'
 const route = useRoute()
-const project = computed(() => String(route.query.project || ''))
+const project = computed(() => String(route.query.projectId || ''))
 const draft = computed(() => String(route.query.draft || ''))
 const projects = ref<Project[]>([])
 const projectName = computed(() => projects.value.find((item) => item.projectId === project.value || item.id === project.value)?.name || project.value)

@@ -34,7 +34,7 @@ def ls(_args):
 
 
 def start(args):
-    state = CLIENT.post(url(config.TESTS_URL, "/api/feature/plan/start?plan=" + urllib.parse.quote(args.plan)))
+    state = CLIENT.post(url(config.TESTS_URL, "/api/feature/plan/start?planId=" + urllib.parse.quote(args.plan)))
     print("Plan run started.")
     print(f"Run id:  {state.get('id', '')}")
     print(f"Plan:    {state.get('planPath', '')}")
@@ -61,7 +61,7 @@ def status(args):
 
 def run(args):
     result = CLIENT.request(
-        "POST", url(config.TESTS_URL, "/api/feature/plan/run?plan=" + urllib.parse.quote(args.plan)), timeout=3600)
+        "POST", url(config.TESTS_URL, "/api/feature/plan/run?planId=" + urllib.parse.quote(args.plan)), timeout=3600)
     print(f"Plan:    {result.get('name', args.plan)}")
     print(f"Status:  {result.get('status', '')} ({result.get('durationMs', 0)} ms)")
     features = result.get("features") or []

@@ -24,6 +24,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SaveFeatureRequest {
-    private String feature;
+    private String featureId;
     private String content;
 }

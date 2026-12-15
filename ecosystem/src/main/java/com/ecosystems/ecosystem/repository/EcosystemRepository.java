@@ -98,22 +98,9 @@ public class EcosystemRepository {
         }
     }
 
-    /** Resolves the owning project without constructing the unit graph. */
-    public String projectIdFor(String name) {
-        return projectId(sourceFile(name));
-    }
-
-    public String source(String name) {
-        return source(name, null);
-    }
-
     public String source(String name, String projectId) {
         try { return Files.readString(sourceFile(name, projectId)); }
         catch (IOException error) { throw new RuntimeException("cannot read ecosystem " + name + ": " + error.getMessage(), error); }
-    }
-
-    public String saveSource(String name, String content) {
-        return saveSource(name, content, null);
     }
 
     public String saveSource(String name, String content, String projectId) {
@@ -125,19 +112,6 @@ public class EcosystemRepository {
             return next;
         } catch (IOException error) {
             throw new RuntimeException("cannot save ecosystem " + name + ": " + error.getMessage(), error);
-        }
-    }
-
-    public void delete(String name) {
-        Path file = sourceFile(name);
-        Path directory = file.getParent();
-        try (Stream<Path> paths = Files.walk(directory)) {
-            paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
-                try { Files.delete(path); }
-                catch (IOException e) { throw new RuntimeException("cannot delete ecosystem " + name + ": " + e.getMessage(), e); }
-            });
-        } catch (IOException e) {
-            throw new RuntimeException("cannot delete ecosystem " + name + ": " + e.getMessage(), e);
         }
     }
 
@@ -162,10 +136,6 @@ public class EcosystemRepository {
         }
     }
 
-    public void createResourceFolder(String ecosystem, String path) {
-        createResourceFolder(ecosystem, path, null);
-    }
-
     public void createResourceFolder(String ecosystem, String path, String projectId) {
         Path directory = resourcesDirectory(ecosystem, projectId);
         Path target = directory.resolve(path == null ? "" : path).normalize();
@@ -180,10 +150,6 @@ public class EcosystemRepository {
         } catch (IOException error) {
             throw new RuntimeException("cannot create resource folder " + path + ": " + error.getMessage(), error);
         }
-    }
-
-    public void deleteResourceFolder(String ecosystem, String path) {
-        deleteResourceFolder(ecosystem, path, null);
     }
 
     public void deleteResourceFolder(String ecosystem, String path, String projectId) {
@@ -203,10 +169,6 @@ public class EcosystemRepository {
         } catch (IOException error) {
             throw new RuntimeException("cannot delete resource folder " + path + ": " + error.getMessage(), error);
         }
-    }
-
-    public String saveResource(String ecosystem, String path, String content) {
-        return saveResource(ecosystem, path, content, null);
     }
 
     public String saveResource(String ecosystem, String path, String content, String projectId) {
@@ -231,10 +193,6 @@ public class EcosystemRepository {
         }
     }
 
-    private Path sourceFile(String name) {
-        return sourceFile(name, null);
-    }
-
     private Path sourceFile(String name, String projectId) {
         if (projectId != null && !projectId.isBlank()) {
             Path root = workspaceRoot(projectId).resolve("ecosystems").normalize();
@@ -252,30 +210,6 @@ public class EcosystemRepository {
         throw new RuntimeException("ecosystem not found: " + name);
     }
 
-    private String projectId(Path file) {
-        Path absolute = file.toAbsolutePath().normalize();
-        if (resolver != null) {
-            for (String project : resolver.projectIds()) {
-                Path projectRoot = resolver.projectRoot(project).orElse(null);
-                if (projectRoot == null) continue;
-                Path normalizedRoot = projectRoot.toAbsolutePath().normalize();
-                if (!absolute.startsWith(normalizedRoot)) continue;
-                Path relative = normalizedRoot.relativize(absolute);
-                if (relative.getNameCount() >= 3 && relative.getName(0).toString().equals(".drafts")) {
-                    return project + "/.drafts/" + relative.getName(1);
-                }
-                return project;
-            }
-        }
-        Path root = properties.getEcosystemsDirectory().toAbsolutePath().normalize();
-        Path relative = root.relativize(absolute);
-        return relative.getName(0).toString();
-    }
-
-    public List<ResourceEntry> listResources(String ecosystem) {
-        return listResources(ecosystem, null);
-    }
-
     public List<ResourceEntry> listResources(String ecosystem, String projectId) {
         Path directory = resourcesDirectory(ecosystem, projectId);
         if (!Files.isDirectory(directory)) {
@@ -289,10 +223,6 @@ public class EcosystemRepository {
         } catch (IOException error) {
             throw new RuntimeException("cannot list ecosystem resources: " + error.getMessage(), error);
         }
-    }
-
-    public ResourceFile readResource(String ecosystem, String path) {
-        return readResource(ecosystem, path, null);
     }
 
     public ResourceFile readResource(String ecosystem, String path, String projectId) {
@@ -319,10 +249,6 @@ public class EcosystemRepository {
             }
         }
         return result;
-    }
-
-    private Path resourcesDirectory(String ecosystem) {
-        return resourcesDirectory(ecosystem, null);
     }
 
     private Path resourcesDirectory(String ecosystem, String projectId) {

@@ -49,8 +49,8 @@ public class FeatureController {
     private final FeatureRunRegistry runs;
 
     @PostMapping("/run")
-    public ResponseEntity<FeatureResultDto> run(@RequestParam(required = false) String feature) {
-        return ResponseEntity.ok(summaryMapper.toDto(runner.run(feature)));
+    public ResponseEntity<FeatureResultDto> run(@RequestParam String featureId) {
+        return ResponseEntity.ok(summaryMapper.toDto(runner.run(featureId)));
     }
 
     @GetMapping("/runs")
@@ -70,29 +70,24 @@ public class FeatureController {
         return runner.listFeatures().stream().map(summaryMapper::toFeatureDto).toList();
     }
 
-    @GetMapping("/resources")
-    public List<String> resources() {
-        return runner.listResources();
-    }
-
     @GetMapping("/source")
-    public FeatureSourceDto source(@RequestParam String feature) {
-        return summaryMapper.fromModelToDto(runner.source(feature));
+    public FeatureSourceDto source(@RequestParam String featureId) {
+        return summaryMapper.fromModelToDto(runner.source(featureId));
     }
 
     @PutMapping("/source")
     public FeatureSourceDto save(@RequestBody SaveFeatureRequest request) {
-        return summaryMapper.fromModelToDto(runner.save(request.getFeature(), request.getContent()));
+        return summaryMapper.fromModelToDto(runner.save(request.getFeatureId(), request.getContent()));
     }
 
     @DeleteMapping("/source")
-    public void delete(@RequestParam String feature) {
-        runner.delete(feature);
+    public void delete(@RequestParam String featureId) {
+        runner.delete(featureId);
     }
 
     @PostMapping("/source")
     public FeatureSourceDto create(@RequestBody SaveFeatureRequest request) {
-        return summaryMapper.fromModelToDto(runner.create(request.getFeature(), request.getContent()));
+        return summaryMapper.fromModelToDto(runner.create(request.getFeatureId(), request.getContent()));
     }
 
     @GetMapping("/catalog")

@@ -41,27 +41,27 @@ public class RunProfileController {
     private final AuthService auth;
 
     @GetMapping("/feature")
-    public RunProfileDto feature(@RequestParam String feature,
+    public RunProfileDto feature(@RequestParam String featureId,
                                  @CookieValue(value = "radar_user", required = false) String userId) {
-        return service.getFeature(auth.userId(userId), feature);
+        return service.getFeature(auth.userId(userId), featureId);
     }
 
     @GetMapping("/plan")
-    public RunProfileDto plan(@RequestParam String plan,
+    public RunProfileDto plan(@RequestParam String planId,
                               @CookieValue(value = "radar_user", required = false) String userId) {
-        return service.getPlan(auth.userId(userId), plan);
+        return service.getPlan(auth.userId(userId), planId);
     }
 
     @PostMapping("/feature")
     public RunProfileDto ensureFeature(@RequestBody Map<String, String> body,
                                        @CookieValue(value = "radar_user", required = false) String userId) {
-        return service.ensureFeature(auth.userId(userId), body.get("feature"), body.get("ecosystem"));
+        return service.ensureFeature(auth.userId(userId), body.get("featureId"), body.get("ecosystem"));
     }
 
     @PostMapping("/plan")
     public RunProfileDto ensurePlan(@RequestBody Map<String, String> body,
                                     @CookieValue(value = "radar_user", required = false) String userId) {
-        return service.ensurePlan(auth.userId(userId), body.get("plan"));
+        return service.ensurePlan(auth.userId(userId), body.get("planId"));
     }
 
     @PostMapping("/{id}/run")

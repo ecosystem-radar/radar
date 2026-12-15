@@ -18,15 +18,15 @@
   <div class="project-tree editor-project-tree editor-tree-project-node">
     <div class="editor-tree-project-row">
       <button class="editor-tree-toggle" type="button" :aria-expanded="!actionsCollapsed" @click="actionsCollapsed = !actionsCollapsed"><svg class="editor-tree-chevron" viewBox="0 0 16 16"><path d="M3.5 5.8 8 10.3l4.5-4.5" /></svg></button>
-      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { project } }" :title="projectDisplay"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
+      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { projectId: project } }" :title="projectDisplay"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
       <div class="editor-tree-bulk-actions">
         <button class="editor-tree-bulk" type="button" title="Collapse all" aria-label="Collapse all" @click.stop="collapseAll"><AppIcon name="chevrons-up" :size="12" /></button>
         <button class="editor-tree-bulk" type="button" title="Expand all" aria-label="Expand all" @click.stop="expandAll"><AppIcon name="chevrons-down" :size="12" /></button>
       </div>
     </div>
     <div class="editor-tree-children" :class="{ collapsed: actionsCollapsed }"><div class="editor-tree-children-inner"><div class="editor-tree-actions">
-      <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-settings', query: { project } }"><span class="editor-tree-action-mark">↳</span>Settings</RouterLink>
-      <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-cicd', query: { project } }"><span class="editor-tree-action-mark">↳</span>CI/CD</RouterLink>
+      <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-settings', query: { projectId: project } }"><span class="editor-tree-action-mark">↳</span>Settings</RouterLink>
+      <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-cicd', query: { projectId: project } }"><span class="editor-tree-action-mark">↳</span>CI/CD</RouterLink>
     </div></div></div>
     <div v-if="loading" class="editor-tree-loading">Loading project files…</div>
     <div v-else-if="error" class="editor-tree-empty">{{ error }}</div>
@@ -82,8 +82,8 @@ function refreshCurrent() {
 }
 
 function currentPath() {
-  if (route.name === 'feature-edit') return `tests/features/${String(route.query.feature || '').slice(activeRoot().length + 1)}`
-  if (route.name === 'plan-edit') return `tests/plans/${String(route.query.plan || '').slice(activeRoot().length + 1)}`
+  if (route.name === 'feature-edit') return `tests/features/${String(route.query.featureId || '').slice(activeRoot().length + 1)}`
+  if (route.name === 'plan-edit') return `tests/plans/${String(route.query.planId || '').slice(activeRoot().length + 1)}`
   if (route.name === 'ecosystem-edit') return `ecosystems/${String(route.query.ecosystem || '')}/${String(route.query.ecosystem || '')}.json`
   if (route.name === 'resource-edit') {
     const scope = String(route.query.scope || 'test')
@@ -94,11 +94,11 @@ function currentPath() {
   return ''
 }
 
-function featureHref(feature: string) { return { path: '/feature-edit', query: { feature, project: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
-function planHref(plan: string) { return { path: '/plan-edit', query: { plan, project: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
-function ecosystemHref(name: string) { return { path: '/ecosystem-edit', query: { ecosystem: name, workspace: activeRoot(), project: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
+function featureHref(featureId: string) { return { path: '/feature-edit', query: { featureId: featureId, projectId: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
+function planHref(planId: string) { return { path: '/plan-edit', query: { planId: planId, projectId: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
+function ecosystemHref(name: string) { return { path: '/ecosystem-edit', query: { ecosystem: name, workspace: activeRoot(), projectId: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
 function resourceHref(scope: 'test' | 'ecosystem', path: string, ecosystem = '') {
-  return { path: '/resource-edit', query: { project: props.project, scope, path, ...(ecosystem ? { ecosystem } : {}), ...(props.draft ? { draft: props.draft } : {}) } }
+  return { path: '/resource-edit', query: { projectId: props.project, scope, path, ...(ecosystem ? { ecosystem } : {}), ...(props.draft ? { draft: props.draft } : {}) } }
 }
 
 async function load() {

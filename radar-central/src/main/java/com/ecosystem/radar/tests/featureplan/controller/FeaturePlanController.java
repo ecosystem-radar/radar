@@ -57,35 +57,35 @@ public class FeaturePlanController {
     }
 
     @GetMapping("/source")
-    public FeaturePlanSourceDto source(@RequestParam String plan) {
-        return new FeaturePlanSourceDto(repository.projectId(plan), plan, repository.source(plan));
+    public FeaturePlanSourceDto source(@RequestParam String planId) {
+        return new FeaturePlanSourceDto(repository.projectId(planId), planId, repository.source(planId));
     }
 
     @PutMapping("/source")
     public FeaturePlanSourceDto saveSource(@RequestBody SaveFeaturePlanRequest request) {
-        return new FeaturePlanSourceDto(repository.projectId(request.getPlan()), request.getPlan(),
-                repository.save(request.getPlan(), request.getContent()));
+        return new FeaturePlanSourceDto(repository.projectId(request.getPlanId()), request.getPlanId(),
+                repository.save(request.getPlanId(), request.getContent()));
     }
 
     @DeleteMapping("/source")
-    public void deleteSource(@RequestParam String plan) {
-        repository.delete(plan);
+    public void deleteSource(@RequestParam String planId) {
+        repository.delete(planId);
     }
 
     @PostMapping("/source")
     public FeaturePlanSourceDto createSource(@RequestBody SaveFeaturePlanRequest request) {
-        return new FeaturePlanSourceDto(repository.projectId(request.getPlan()), request.getPlan(),
-                repository.create(request.getPlan(), request.getContent()));
+        return new FeaturePlanSourceDto(repository.projectId(request.getPlanId()), request.getPlanId(),
+                repository.create(request.getPlanId(), request.getContent()));
     }
 
     @PostMapping("/run")
-    public ResponseEntity<FeaturePlanResultDto> run(@RequestParam String plan) {
-        return ResponseEntity.ok(mapper.toDto(service.run(plan)));
+    public ResponseEntity<FeaturePlanResultDto> run(@RequestParam String planId) {
+        return ResponseEntity.ok(mapper.toDto(service.run(planId)));
     }
 
     @PostMapping("/start")
-    public ResponseEntity<FeaturePlanRunStateDto> start(@RequestParam String plan) {
-        return ResponseEntity.ok(mapper.toDto(executionService.start(plan)));
+    public ResponseEntity<FeaturePlanRunStateDto> start(@RequestParam String planId) {
+        return ResponseEntity.ok(mapper.toDto(executionService.start(planId)));
     }
 
     @GetMapping("/runs")

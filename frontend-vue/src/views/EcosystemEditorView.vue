@@ -30,8 +30,8 @@ import { getEcosystemSource, saveEcosystemSource } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
 const route = useRoute()
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
-const project = computed(() => String(route.query.project || route.query.workspace || ''))
-const workspace = computed(() => String(route.query.workspace || route.query.project || ''))
+const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
+const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)

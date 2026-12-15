@@ -44,28 +44,28 @@ public class RunProfileService {
     private final FeaturePlanExecutionService executions;
 
     @Transactional(readOnly = true)
-    public RunProfileDto getFeature(UUID userId, String feature) {
-        return profiles.findByUser_IdAndTargetKey(userId, targetKey("FEATURE", feature))
+    public RunProfileDto getFeature(UUID userId, String featureId) {
+        return profiles.findByUser_IdAndTargetKey(userId, targetKey("FEATURE", featureId))
                 .map(this::toDto)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Run profile not found"));
     }
 
     @Transactional(readOnly = true)
-    public RunProfileDto getPlan(UUID userId, String plan) {
-        return profiles.findByUser_IdAndTargetKey(userId, targetKey("PLAN", plan))
+    public RunProfileDto getPlan(UUID userId, String planId) {
+        return profiles.findByUser_IdAndTargetKey(userId, targetKey("PLAN", planId))
                 .map(this::toDto)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Run profile not found"));
     }
 
-    public RunProfileDto ensureFeature(UUID userId, String feature, String ecosystem) {
-        if (feature == null || !feature.contains("/")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feature path is required");
+    public RunProfileDto ensureFeature(UUID userId, String featureId, String ecosystem) {
+        if (featureId == null || !featureId.contains("/")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feature id is required");
         }
         if (ecosystem == null || ecosystem.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecosystem is required");
         }
-        String project = feature.substring(0, feature.indexOf('/'));
-        String relativeFeature = feature.substring(feature.indexOf('/') + 1);
+        String project = featureId.substring(0, featureId.indexOf('/'));
+        String relativeFeature = featureId.substring(featureId.indexOf('/') + 1);
         String featureName = relativeFeature.substring(relativeFeature.lastIndexOf('/') + 1)
                 .replaceFirst("\\.rfl$", "")
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
@@ -73,21 +73,21 @@ public class RunProfileService {
         if (!plans.exists(temporaryPlan)) {
             String yaml = "name: " + yaml(featureName + "-tmp-plan") + "\n"
                     + "displayName: " + yaml(featureName + " temporary plan") + "\n"
-                    + "description: " + yaml("Temporary plan for " + feature) + "\n"
+                    + "description: " + yaml("Temporary plan for " + featureId) + "\n"
                     + "features:\n"
                     + "  - feature: " + yaml(relativeFeature) + "\n"
                     + "    ecosystem: " + yaml(ecosystem) + "\n";
             plans.create(temporaryPlan, yaml);
         }
-        RunProfileEntity profile = profiles.findByUser_IdAndTargetKey(userId, targetKey("FEATURE", feature))
+        RunProfileEntity profile = profiles.findByUser_IdAndTargetKey(userId, targetKey("FEATURE", featureId))
                 .orElseGet(RunProfileEntity::new);
         if (profile.getId() == null) {
             profile.setUser(user(userId));
-            profile.setTargetKey(targetKey("FEATURE", feature));
+            profile.setTargetKey(targetKey("FEATURE", featureId));
             profile.setKind("FEATURE");
             profile.setCreatedAt(Instant.now());
         }
-        profile.setFeaturePath(feature);
+        profile.setFeaturePath(featureId);
         profile.setEcosystem(ecosystem);
         profile.setPlanPath(temporaryPlan);
         profile.setTemporaryPlanPath(temporaryPlan);
@@ -95,24 +95,24 @@ public class RunProfileService {
         return toDto(profiles.save(profile));
     }
 
-    public RunProfileDto ensurePlan(UUID userId, String plan) {
-        if (plan == null || plan.isBlank() || !plans.exists(plan)) {
+    public RunProfileDto ensurePlan(UUID userId, String planId) {
+        if (planId == null || planId.isBlank() || !plans.exists(planId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Plan not found");
         }
-        if (plan.contains("/tmp/") || plan.endsWith("-tmp-plan.yaml")) {
+        if (planId.contains("/tmp/") || planId.endsWith("-tmp-plan.yaml")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Temporary plans are not selectable");
         }
-        RunProfileEntity profile = profiles.findByUser_IdAndTargetKey(userId, targetKey("PLAN", plan))
+        RunProfileEntity profile = profiles.findByUser_IdAndTargetKey(userId, targetKey("PLAN", planId))
                 .orElseGet(RunProfileEntity::new);
         if (profile.getId() == null) {
             profile.setUser(user(userId));
-            profile.setTargetKey(targetKey("PLAN", plan));
+            profile.setTargetKey(targetKey("PLAN", planId));
             profile.setKind("PLAN");
             profile.setCreatedAt(Instant.now());
         }
         profile.setFeaturePath(null);
         profile.setEcosystem(null);
-        profile.setPlanPath(plan);
+        profile.setPlanPath(planId);
         profile.setTemporaryPlanPath(null);
         profile.setUpdatedAt(Instant.now());
         return toDto(profiles.save(profile));

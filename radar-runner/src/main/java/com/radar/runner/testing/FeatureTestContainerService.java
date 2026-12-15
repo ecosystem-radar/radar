@@ -202,7 +202,7 @@ public class FeatureTestContainerService {
     private void downloadFeature(String projectId, String feature, String relativeFeature, String workspaceId,
                                  Path featureRoot, Path resourceRoot)
             throws IOException, InterruptedException {
-        String source = get(centralUrl + "/api/feature/source?feature=" + encode(feature));
+        String source = get(centralUrl + "/api/feature/source?featureId=" + encode(feature));
         JsonNode sourceJson = json.readTree(source);
         Path target = featureRoot.resolve(relativeFeature).normalize();
         if (!target.startsWith(featureRoot)) throw new IllegalStateException("invalid feature path");

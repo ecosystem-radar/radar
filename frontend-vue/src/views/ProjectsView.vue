@@ -27,7 +27,7 @@
       <div v-else-if="!projects.length" class="empty-inline">No projects yet. Add your first project.</div>
       <div v-else class="project-list">
         <article v-for="project in projects" :key="project.id" class="project-row is-openable" tabindex="0" @click="openProject(project)" @keydown.enter="openProject(project)">
-          <div class="project-main"><div class="project-icon"><AppIcon name="boxes" :size="18" /></div><div><strong><RouterLink class="project-link" :to="{ path: '/project', query: { project: project.projectId || project.name } }">{{ project.name }}</RouterLink></strong><small>{{ project.builtIn ? 'built-in' : project.integrationType || 'not configured' }}</small></div></div>
+          <div class="project-main"><div class="project-icon"><AppIcon name="boxes" :size="18" /></div><div><strong><RouterLink class="project-link" :to="{ path: '/project', query: { projectId: project.projectId || project.name } }">{{ project.name }}</RouterLink></strong><small>{{ project.builtIn ? 'built-in' : project.integrationType || 'not configured' }}</small></div></div>
           <div class="project-stats"><span><b>{{ project.ecosystems ?? 0 }}</b> ecosystems</span><span><b>{{ project.plans ?? 0 }}</b> plans</span><span><b>{{ project.features ?? 0 }}</b> features</span></div>
           <span v-if="project.builtIn" class="project-builtin">built-in</span>
           <button v-else class="project-delete" type="button" title="Remove project" @click.stop="askRemove(project)"><AppIcon name="minus" :size="12" /></button>
@@ -83,7 +83,7 @@ async function load() {
   try { projects.value = await api<Project[]>('/api/projects') } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { loading.value = false }
 }
-function openProject(project: Project) { router.push({ path: '/project', query: { project: project.projectId || project.name } }) }
+function openProject(project: Project) { router.push({ path: '/project', query: { projectId: project.projectId || project.id || project.name } }) }
 function openAdd() { url.value = ''; token.value = ''; branch.value = 'main'; addError.value = ''; addDialog.value?.showModal() }
 async function addProject() {
   busy.value = true; addError.value = ''
@@ -93,7 +93,7 @@ async function addProject() {
     if (!response.ok) throw new Error(text || `HTTP ${response.status}`)
     const project = JSON.parse(text) as Project
     addDialog.value?.close()
-    router.push({ path: '/project', query: { project: project.name } })
+    router.push({ path: '/project', query: { projectId: project.projectId || project.id || project.name } })
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e)
     if (/radar-config|radar project structure/i.test(message)) { addDialog.value?.close(); missingDialog.value?.showModal() }

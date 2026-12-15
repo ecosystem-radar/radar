@@ -23,6 +23,6 @@ import lombok.Data;
 @AllArgsConstructor
 public class FeatureSource {
     private String projectId;
-    private String feature;
+    private String featureId;
     private String content;
 }

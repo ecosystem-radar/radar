@@ -65,8 +65,6 @@ public class FeatureExecutorService {
 
     public FeatureResult run(String featurePath) throws IOException {
         FeatureParserService parser = root.getBean(FeatureParserService.class);
-        Path file = Path.of(env("WORK", "/work")).resolve("projects")
-                .resolve(featurePath).resolveSibling(featurePath.isEmpty() ? "" : "");
         // The feature path is project-relative; resolve it under tests/features.
         String project = featurePath.contains("/") ? featurePath.substring(0, featurePath.indexOf('/')) : featurePath;
         String relative = featurePath.contains("/") ? featurePath.substring(featurePath.indexOf('/') + 1) : "";

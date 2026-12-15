@@ -73,7 +73,7 @@ public class TestFeatureService {
     }
 
     public FeatureResult run(String featurePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
         Path root = paths.testsRoot(resolved).resolve("features").normalize();
         Path file = root.resolve(resolved.getRelativePath()).normalize();
         if (!file.startsWith(root) || file.equals(root)
@@ -214,23 +214,8 @@ public class TestFeatureService {
         }
     }
 
-    public List<String> listResources() {
-        Path root = paths.testsRoot(BuiltinProject.ID).resolve("resources").toAbsolutePath().normalize();
-        if (!Files.isDirectory(root)) {
-            return List.of();
-        }
-        try (Stream<Path> paths = Files.walk(root)) {
-            return paths.filter(Files::isRegularFile)
-                    .map(path -> root.relativize(path).toString().replace('\\', '/'))
-                    .sorted()
-                    .toList();
-        } catch (IOException e) {
-            throw new TestFailureException("cannot list resources: " + e.getMessage());
-        }
-    }
-
     public FeatureSource source(String featurePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
         Path file = resolveFeature(resolved);
         try {
             return new FeatureSource(resolved.getProjectId(), resolved.path(),
@@ -241,7 +226,7 @@ public class TestFeatureService {
     }
 
     public FeatureSource save(String featurePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
         Path file = resolveFeature(resolved);
         try {
             Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
@@ -253,7 +238,7 @@ public class TestFeatureService {
     }
 
     public void delete(String featurePath) {
-        Path file = resolveFeature(paths.resolve(featurePath, BuiltinProject.ID));
+        Path file = resolveFeature(paths.resolve(featurePath));
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -262,7 +247,7 @@ public class TestFeatureService {
     }
 
     public FeatureSource create(String featurePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
         Path file = resolveFeature(resolved, true);
         try {
             Files.createDirectories(file.getParent());

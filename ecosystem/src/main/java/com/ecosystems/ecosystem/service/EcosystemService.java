@@ -29,68 +29,32 @@ public class EcosystemService {
 
     private final EcosystemRepository repository;
 
-    public String projectId(String ecosystem) {
-        return repository.projectIdFor(ecosystem);
-    }
-
-    public String source(String ecosystem) {
-        return repository.source(ecosystem);
-    }
-
     public String source(String ecosystem, String projectId) {
         return repository.source(ecosystem, projectId);
-    }
-
-    public String saveSource(String ecosystem, String content) {
-        return repository.saveSource(ecosystem, content);
     }
 
     public String saveSource(String ecosystem, String content, String projectId) {
         return repository.saveSource(ecosystem, content, projectId);
     }
 
-    public void delete(String ecosystem) {
-        repository.delete(ecosystem);
-    }
-
     public String create(String ecosystem, String content, String projectId) {
         return repository.create(ecosystem, content, projectId);
-    }
-
-    public List<ResourceEntry> resources(String ecosystem) {
-        return repository.listResources(ecosystem);
     }
 
     public List<ResourceEntry> resources(String ecosystem, String projectId) {
         return repository.listResources(ecosystem, projectId);
     }
 
-    public ResourceFile resource(String ecosystem, String path) {
-        return repository.readResource(ecosystem, path);
-    }
-
     public ResourceFile resource(String ecosystem, String path, String projectId) {
         return repository.readResource(ecosystem, path, projectId);
-    }
-
-    public String saveResource(String ecosystem, String path, String content) {
-        return repository.saveResource(ecosystem, path, content);
     }
 
     public String saveResource(String ecosystem, String path, String content, String projectId) {
         return repository.saveResource(ecosystem, path, content, projectId);
     }
 
-    public void createResourceFolder(String ecosystem, String path) {
-        repository.createResourceFolder(ecosystem, path);
-    }
-
     public void createResourceFolder(String ecosystem, String path, String projectId) {
         repository.createResourceFolder(ecosystem, path, projectId);
-    }
-
-    public void deleteResourceFolder(String ecosystem, String path) {
-        repository.deleteResourceFolder(ecosystem, path);
     }
 
     public void deleteResourceFolder(String ecosystem, String path, String projectId) {

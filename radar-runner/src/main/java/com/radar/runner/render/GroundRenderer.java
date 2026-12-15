@@ -53,9 +53,9 @@ public class GroundRenderer {
     private final LocalRunnerProperties runnerProperties;
     private final EcosystemRestClient ecosystems;
 
-    public void render(String name) {
+    public void render(String name, String projectId) {
         long started = System.nanoTime();
-        EcosystemRestClient.Downloaded downloaded = ecosystems.download(name);
+        EcosystemRestClient.Downloaded downloaded = ecosystems.download(name, projectId);
         AnnotationConfigApplicationContext child = null;
         URLClassLoader loader = null;
         ClassLoader previous = Thread.currentThread().getContextClassLoader();

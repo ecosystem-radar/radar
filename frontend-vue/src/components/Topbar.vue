@@ -16,7 +16,7 @@
 
 <template>
   <header class="topbar">
-    <div class="crumbs"><span>Workspace</span><template v-if="showProjects"><span class="crumb-sep">/</span><RouterLink to="/projects">Projects</RouterLink></template><template v-if="project"><span class="crumb-sep">/</span><RouterLink :to="{ path: '/project', query: { project } }">{{ projectLabel }}</RouterLink></template><template v-for="(crumb, index) in tail" :key="crumb + index"><span class="crumb-sep">/</span><strong v-if="index === tail.length - 1">{{ crumb }}</strong><span v-else>{{ crumb }}</span></template></div>
+    <div class="crumbs"><span>Workspace</span><template v-if="showProjects"><span class="crumb-sep">/</span><RouterLink to="/projects">Projects</RouterLink></template><template v-if="project"><span class="crumb-sep">/</span><RouterLink :to="{ path: '/project', query: { projectId: project } }">{{ projectLabel }}</RouterLink></template><template v-for="(crumb, index) in tail" :key="crumb + index"><span class="crumb-sep">/</span><strong v-if="index === tail.length - 1">{{ crumb }}</strong><span v-else>{{ crumb }}</span></template></div>
     <div class="topbar-actions"><RouterLink v-if="back && route.name !== 'projects'" class="btn btn-ghost" :to="back"><AppIcon name="arrow" :size="12" /><span>Back</span></RouterLink><AuthBadge /></div>
   </header>
 </template>
@@ -28,12 +28,12 @@ import AuthBadge from './AuthBadge.vue'
 import { getProjects } from '../api/catalog'
 import type { Project } from '../api/types'
 const route = useRoute()
-const project = computed(() => String(route.query.project || ''))
+const project = computed(() => String(route.query.projectId || ''))
 const projects = ref<Project[]>([])
 const projectLabel = computed(() => projects.value.find((item) => item.projectId === project.value || item.id === project.value)?.name || project.value)
 onMounted(async () => { try { projects.value = await getProjects() } catch { /* keep id */ } })
 const crumbs = computed(() => (route.meta.crumbs as string[] | undefined) || [])
 const showProjects = computed(() => Boolean(project.value) || crumbs.value.includes('Projects'))
 const tail = computed(() => route.name === 'projects' ? [] : crumbs.value.filter((crumb) => crumb !== 'Projects'))
-const back = computed(() => project.value ? { path: '/project', query: { project: project.value } } : { path: '/projects' })
+const back = computed(() => project.value ? { path: '/project', query: { projectId: project.value } } : { path: '/projects' })
 </script>

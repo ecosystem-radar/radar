@@ -34,7 +34,6 @@ The unit catalog/source API is served by radar-central backed by radar-hub.
 
 ```text
 GET  /api/ecosystems
-GET  /api/ecosystems/{ecosystem}/definition
 GET  /api/ecosystems/{ecosystem}/resources     resource map (path, size, kind, editable)
 GET  /api/ecosystems/{ecosystem}/resource?path= one resource; content only when editable
 POST /api/ecosystems/{ecosystem}/resources     save a resource (editor and engineer)

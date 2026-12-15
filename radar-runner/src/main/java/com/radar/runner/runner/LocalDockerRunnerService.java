@@ -79,7 +79,7 @@ public class LocalDockerRunnerService implements RunnerService {
     }
 
     private RunnerCommandResult start(String ecosystem) {
-        renderer.render(ecosystem);
+        renderer.render(ecosystem, "00000000-0000-0000-0000-000000000001");
         ComposeResult result = compose.start(ecosystem);
         if (result.getExitCode() == 0) {
             linker.attach(ecosystem);

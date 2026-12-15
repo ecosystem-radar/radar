@@ -36,11 +36,11 @@ GET  /api/feature/resources
 GET  /api/resources?projectId=...            resource map (path, size, kind, editable)
 GET  /api/resources/file?projectId=&path=    one resource; content only when editable
 PUT  /api/resources/file                     save a resource (text, existing file only)
-GET  /api/feature/source?feature=radar/database.rfl
+GET  /api/feature/source?featureId=00000000-0000-0000-0000-000000000001/radar/database.rfl
 POST /api/feature/source
 PUT  /api/feature/source
-DELETE /api/feature/source?feature=radar/database.rfl
-POST /api/feature/run?feature=radar/database.rfl
+DELETE /api/feature/source?featureId=00000000-0000-0000-0000-000000000001/radar/database.rfl
+POST /api/feature/run?featureId=00000000-0000-0000-0000-000000000001/radar/database.rfl
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
@@ -110,12 +110,12 @@ Endpoints:
 
 ```text
 GET  /api/feature/plan/plans
-GET  /api/feature/plan/source?plan=radar/radar-full-testing.yaml
+GET  /api/feature/plan/source?planId=00000000-0000-0000-0000-000000000001/radar/radar-full-testing.yaml
 POST /api/feature/plan/source
 PUT  /api/feature/plan/source
-DELETE /api/feature/plan/source?plan=radar/radar-full-testing.yaml
-POST /api/feature/plan/run?plan=radar/radar-full-testing.yaml
-POST /api/feature/plan/start?plan=radar/radar-full-testing.yaml
+DELETE /api/feature/plan/source?planId=00000000-0000-0000-0000-000000000001/radar/radar-full-testing.yaml
+POST /api/feature/plan/run?planId=00000000-0000-0000-0000-000000000001/radar/radar-full-testing.yaml
+POST /api/feature/plan/start?planId=00000000-0000-0000-0000-000000000001/radar/radar-full-testing.yaml
 GET  /api/feature/plan/runs/{id}
 ```
 

@@ -43,7 +43,7 @@ public class FeaturePlanRepository {
 
     @SuppressWarnings("unchecked")
     public FeaturePlan load(String relativePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath);
         Path file = sourceFile(resolved);
         try {
             return parse(Files.readString(file), resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
@@ -53,11 +53,11 @@ public class FeaturePlanRepository {
     }
 
     public String projectId(String relativePath) {
-        return paths.resolve(relativePath, BuiltinProject.ID).getProjectId();
+        return paths.resolve(relativePath).getProjectId();
     }
 
     public String source(String relativePath) {
-        Path file = sourceFile(paths.resolve(relativePath, BuiltinProject.ID));
+        Path file = sourceFile(paths.resolve(relativePath));
         try {
             return Files.readString(file);
         } catch (IOException e) {
@@ -66,7 +66,7 @@ public class FeaturePlanRepository {
     }
 
     public String save(String relativePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath);
         Path file = sourceFile(resolved);
         String next = content == null ? "" : content;
         parse(next, resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
@@ -79,7 +79,7 @@ public class FeaturePlanRepository {
     }
 
     public void delete(String relativePath) {
-        Path file = sourceFile(paths.resolve(relativePath, BuiltinProject.ID));
+        Path file = sourceFile(paths.resolve(relativePath));
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -88,7 +88,7 @@ public class FeaturePlanRepository {
     }
 
     public String create(String relativePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath, BuiltinProject.ID);
+        ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath);
         Path root = paths.testsRoot(resolved).resolve("plans").normalize();
         Path file = root.resolve(resolved.getRelativePath()).normalize();
         if (!file.startsWith(root) || file.equals(root)
@@ -151,7 +151,7 @@ public class FeaturePlanRepository {
 
     public boolean exists(String relativePath) {
         try {
-            sourceFile(paths.resolve(relativePath, BuiltinProject.ID));
+            sourceFile(paths.resolve(relativePath));
             return true;
         } catch (TestFailureException error) {
             return false;

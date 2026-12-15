@@ -48,7 +48,7 @@ public class GroundSessionService {
             stopActive();
             testContainer.abortAll();
             log.info("starting ground {} for project {}", ecosystem, projectId);
-            renderer.render(ecosystem);
+            renderer.render(ecosystem, projectId);
             var result = compose.start(ecosystem);
             if (result.getExitCode() != 0) {
                 throw new IllegalStateException("ground " + ecosystem + " failed to start: "

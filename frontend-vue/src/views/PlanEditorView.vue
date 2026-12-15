@@ -30,7 +30,7 @@ import { getPlanSource, savePlanSource } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
 import { projectRelativePath } from '../api/display'
 const route = useRoute()
-const planPath = computed(() => String(route.query.plan || ''))
+const planPath = computed(() => String(route.query.planId || ''))
 const project = computed(() => planPath.value.split('/')[0] || '')
 const content = ref('')
 const status = ref('loading…')

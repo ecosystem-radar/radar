@@ -578,12 +578,12 @@ GET    /api/grounds/{name}/units/{unit}/logs</pre>
             <h3>radar_tests</h3>
             <pre class="faq-code">GET    /api/feature/features
 GET    /api/feature/catalog
-POST   /api/feature/run?feature=...
+POST   /api/feature/run?featureId=...
 GET    /api/scansteps/steps
 GET    /api/feature/plan/plans
-POST   /api/feature/plan/start?plan=...
+POST   /api/feature/plan/start?planId=...
 GET    /api/feature/plan/runs/{id}
-POST   /api/feature/plan/run?plan=...</pre>
+POST   /api/feature/plan/run?planId=...</pre>
 
             <h3>Typical ground flow</h3>
             <pre class="faq-code">curl -X POST http://localhost:8093/api/ecosystems/radar-http/createGround

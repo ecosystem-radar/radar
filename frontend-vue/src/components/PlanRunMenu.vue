@@ -162,7 +162,7 @@ function featureLink(entry: Entry, item: PlanFeatureResult) {
   const workspace = parts[1] === '.drafts' && parts.length > 3 ? `${parts[1]}/${parts[2]}` : ''
   const prefix = workspace ? `${project}/${workspace}` : project
   const feature = item.feature.startsWith(`${prefix}/`) ? item.feature : `${prefix}/${item.feature}`
-  return { path: '/feature-edit', query: { feature, project, ...(workspace ? { draft: workspace } : {}), from: 'plan' } }
+  return { path: '/feature-edit', query: { featureId: feature, projectId: project, ...(workspace ? { draft: workspace } : {}), from: 'plan' } }
 }
 
 function stepsFor(item: PlanFeatureResult): StepResult[] {

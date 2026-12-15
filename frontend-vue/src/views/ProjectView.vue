@@ -26,7 +26,7 @@
       <div v-if="selectedDraft" class="vue-empty">Editing “{{ selectedDraft.name }}”. Changes are applied from this draft.</div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
-      <div class="project-section-head"><div><div class="eyebrow">PROJECT FILES</div><h2>Open a file</h2></div><RouterLink class="btn btn-ghost" :to="{ path: '/project-settings', query: { project: projectName } }">Settings</RouterLink></div>
+      <div class="project-section-head"><div><div class="eyebrow">PROJECT FILES</div><h2>Open a file</h2></div><RouterLink class="btn btn-ghost" :to="{ path: '/project-settings', query: { projectId: projectName } }">Settings</RouterLink></div>
       <div class="vue-empty">Use the project tree on the left to open features, plans, ecosystems and resources.</div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
@@ -34,18 +34,18 @@
       <div v-if="!plans.length" class="vue-empty">No plans in this project yet.</div>
       <div v-for="plan in plans" :key="plan.path || plan.plan" class="project-item">
         <code class="project-plan-name">{{ plan.displayName || plan.name || plan.path }}</code><span class="project-badge">features: {{ plan.features?.length || 0 }}</span>
-        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { plan: plan.path || plan.plan, project: projectName } }">{{ projectRelativePath(String(plan.path || plan.plan || ''), projectName) }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.path || plan.plan || '')"><AppIcon name="play" :size="11" /></button></span>
+        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { planId: plan.path || plan.plan, projectId: projectName } }">{{ projectRelativePath(String(plan.path || plan.plan || ''), projectName) }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.path || plan.plan || '')"><AppIcon name="play" :size="11" /></button></span>
       </div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">FEATURES</div><h2>Features</h2></div><div class="vue-actions"><span class="soft-pill">{{ features.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('feature')">New feature</button></div></div>
       <div v-if="!features.length" class="vue-empty">No features in this project yet.</div>
-      <RouterLink v-for="feature in features" :key="feature.feature" class="project-item" :to="{ path: '/feature-edit', query: { feature: feature.feature, project: projectName } }"><code class="project-feature-name">{{ feature.name || feature.feature }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.feature, projectName) }}</span></RouterLink>
+      <RouterLink v-for="feature in features" :key="feature.feature" class="project-item" :to="{ path: '/feature-edit', query: { featureId: feature.feature, projectId: projectName } }"><code class="project-feature-name">{{ feature.name || feature.feature }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.feature, projectName) }}</span></RouterLink>
     </section>
     <section class="panel project-section">
       <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('ecosystem')">New ecosystem</button></div></div>
       <div v-if="!ecosystems.length" class="vue-empty">No ecosystems in this project yet.</div>
-      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, project: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
+      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, projectId: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
     </section>
     <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
@@ -64,7 +64,7 @@ import { projectRelativePath } from '../api/display'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, Project } from '../api/types'
 const route = useRoute()
 const router = useRouter()
-const projectName = computed(() => String(route.query.project || ''))
+const projectName = computed(() => String(route.query.projectId || ''))
 const projectTitle = computed(() => project.value?.name || projectName.value)
 const draftParam = computed(() => String(route.query.draft || ''))
 const activeRoot = computed(() => selectedDraft.value ? `${projectName.value}/${selectedDraft.value.folder}` : projectName.value)
@@ -108,7 +108,7 @@ async function load() {
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 function openPlanPanel(path: string) { showPlanPanel({ project: projectName.value, onlyPlan: path, focusPlan: path, open: true, unfold: true }) }
-function openDraft(draft: Draft) { router.push({ path: '/project', query: { project: projectName.value, draft: draft.folder } }) }
+function openDraft(draft: Draft) { router.push({ path: '/project', query: { projectId: projectName.value, draft: draft.folder } }) }
 async function createDraft() {
   const project = projects.value.find((item) => (item.projectId || item.name) === projectName.value)
   if (!project || !draftName.value.trim()) { draftError.value = 'Draft name is required.'; return }
@@ -143,13 +143,13 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
   try {
     if (kind === 'feature') {
       await api('/tests-api/api/feature/source', jsonRequest({ feature: `${root}/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n` }))
-      router.push({ path: '/feature-edit', query: { feature: `${root}/${name}.rfl`, project: projectName.value, draft: root } })
+      router.push({ path: '/feature-edit', query: { featureId: `${root}/${name}.rfl`, projectId: projectName.value, draft: root } })
     } else if (kind === 'plan') {
       await api('/tests-api/api/feature/plan/source', jsonRequest({ plan: `${root}/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))
-      router.push({ path: '/plan-edit', query: { plan: `${root}/${name}.yaml`, project: projectName.value, draft: root } })
+      router.push({ path: '/plan-edit', query: { planId: `${root}/${name}.yaml`, projectId: projectName.value, draft: root } })
     } else {
       await api('/launcher-api/api/ecosystems/source', jsonRequest({ projectId: root, name, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
-      router.push({ path: '/ecosystem-edit', query: { ecosystem: name, workspace: root, project: projectName.value, draft: root } })
+      router.push({ path: '/ecosystem-edit', query: { ecosystem: name, workspace: root, projectId: projectName.value, draft: root } })
     }
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }

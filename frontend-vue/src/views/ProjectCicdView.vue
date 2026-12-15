@@ -31,7 +31,7 @@ import { api, jsonRequest } from '../api/client'
 import type { Project } from '../api/types'
 interface Runner { id: string; name: string; type: string; status: string; lastSeenAt?: string }
 const route = useRoute()
-const projectName = computed(() => String(route.query.project || ''))
+const projectName = computed(() => String(route.query.projectId || ''))
 const project = ref<Project | null>(null)
 const runners = ref<Runner[]>([])
 const error = ref('')

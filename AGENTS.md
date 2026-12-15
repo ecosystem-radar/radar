@@ -150,7 +150,7 @@ Endpoints:
 ```text
 GET  /api/feature/features
 GET  /api/feature/catalog
-POST /api/feature/run?feature=...
+POST /api/feature/run?featureId=...
 GET  /api/scansteps/steps
 ```
 
@@ -220,10 +220,10 @@ files do not require an image rebuild.
 curl -X POST http://localhost:8090/api/ecosystems/radar-selftesting/createGround
 curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
 curl http://localhost:8095/api/grounds/radar-selftesting/status
-curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/database.rfl'
-curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/graphq.rfl'
-curl -X POST 'http://localhost:8094/api/feature/run?feature=radar/http.rfl'
-curl -X POST 'http://localhost:8094/api/feature/plan/run?plan=radar/radar-full-testing.yaml'
+curl -X POST 'http://localhost:8094/api/feature/run?featureId=00000000-0000-0000-0000-000000000001/radar/database.rfl'
+curl -X POST 'http://localhost:8094/api/feature/run?featureId=00000000-0000-0000-0000-000000000001/radar/graphq.rfl'
+curl -X POST 'http://localhost:8094/api/feature/run?featureId=00000000-0000-0000-0000-000000000001/radar/http.rfl'
+curl -X POST 'http://localhost:8094/api/feature/plan/run?planId=00000000-0000-0000-0000-000000000001/radar/radar-full-testing.yaml'
 curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 ```
 

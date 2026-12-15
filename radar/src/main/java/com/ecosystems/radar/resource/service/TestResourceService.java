@@ -156,8 +156,10 @@ public class TestResourceService {
     }
 
     private Path resourcesRoot(String projectId) {
-        String project = projectId == null || projectId.isBlank() ? BuiltinProject.ID : projectId.trim();
-        return paths.testsRoot(project).resolve("resources").normalize();
+        if (projectId == null || projectId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectId is required");
+        }
+        return paths.testsRoot(projectId.trim()).resolve("resources").normalize();
     }
 
     private Path resolve(Path root, String relative) {

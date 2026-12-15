@@ -30,8 +30,8 @@ import { getFeatureSource, saveFeatureSource } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
 import { projectRelativePath } from '../api/display'
 const route = useRoute()
-const featurePath = computed(() => String(route.query.feature || ''))
-const project = computed(() => String(route.query.project || ''))
+const featurePath = computed(() => String(route.query.featureId || ''))
+const project = computed(() => String(route.query.projectId || ''))
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)

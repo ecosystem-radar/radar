@@ -35,7 +35,7 @@ import { api, formatSize } from '../api/client'
 import { getEcosystemResource, getTestResource, saveEcosystemResource, saveTestResource } from '../api/catalog'
 import type { ResourceFile } from '../api/types'
 const route = useRoute()
-const project = computed(() => String(route.query.project || ''))
+const project = computed(() => String(route.query.projectId || ''))
 const workspace = computed(() => route.query.draft ? `${project.value}/${String(route.query.draft)}` : project.value)
 const scope = computed(() => String(route.query.scope || 'test') === 'ecosystem' ? 'ecosystem' : 'test')
 const ecosystem = computed(() => String(route.query.ecosystem || ''))

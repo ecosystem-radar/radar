@@ -106,11 +106,11 @@ public class ProjectPathService {
         return workspace.isBlank() ? projectRoot(projectId) : projectRoot(projectId).resolve(workspace).normalize();
     }
 
-    public ResolvedPath resolve(String path, String defaultProject) {
+    public ResolvedPath resolve(String path) {
         String normalized = path == null ? "" : path.replace('\\', '/');
-        String project = defaultProject == null || defaultProject.isBlank() ? DEFAULT_PROJECT : defaultProject;
         List<String> projects = projectIds();
         int slash = normalized.indexOf('/');
+        String project = null;
         if (slash > 0) {
             String candidate = normalized.substring(0, slash);
             boolean known = projects.contains(candidate)
@@ -119,6 +119,9 @@ public class ProjectPathService {
                 project = candidate;
                 normalized = normalized.substring(slash + 1);
             }
+        }
+        if (project == null) {
+            throw new TestFailureException("project id is required in path: " + path);
         }
         String workspace = "";
         if (normalized.startsWith(".drafts/")) {

@@ -57,7 +57,7 @@ class EcosystemTools:
     def read_ecosystem(self, ecosystem: str) -> dict | None:
         """Return the stored source of an ecosystem, or None when it does not exist."""
         response = self.client.get(
-            f"{self.ecosystem_api}/api/ecosystems/{quote(ecosystem)}/source")
+            f"{self.ecosystem_api}/api/ecosystems/{quote(ecosystem)}/source?projectId={quote(self.project_id)}")
         if response.status_code >= 400:
             # The ecosystem service reports a missing ecosystem as an error, not 404.
             return None
@@ -74,7 +74,7 @@ class EcosystemTools:
     def save_resource(self, ecosystem: str, path: str, content: str) -> dict:
         response = self.client.post(
             f"{self.ecosystem_api}/api/ecosystems/{ecosystem}/resources",
-            json={"path": path, "content": content},
+            json={"projectId": self.project_id, "path": path, "content": content},
         )
         response.raise_for_status()
         return response.json()
