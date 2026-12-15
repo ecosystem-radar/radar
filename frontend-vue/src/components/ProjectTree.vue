@@ -63,6 +63,7 @@ const actionsCollapsed = ref(true)
 const allCollapsed = ref(true)
 const treeRevision = ref(0)
 const activeRoot = () => props.draft ? `${props.project}/${props.draft}` : props.project
+function ecosystemIdFor(name: string) { return `${activeRoot()}/${name}` }
 function visible(path: string) {
   const prefix = `${activeRoot()}/`
   if (!path.startsWith(prefix)) return false
@@ -115,14 +116,14 @@ async function load() {
     ;['ecosystems', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
     const ownFeatures = features.filter((item) => visible(String(item.feature || '')))
     const ownPlans = plans.filter((item) => visible(String(item.path || item.plan || '')))
-    const ownEcosystems = ecosystems.filter((item) => item.projectId === activeRoot())
+    const ownEcosystems = ecosystems.filter((item) => item.ecosystemId === `${activeRoot()}/${item.name}`)
     ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.feature.slice(activeRoot().length + 1)}`, name: item.feature.split('/').pop() || '', href: featureHref(item.feature), icon: 'feature', title: projectRelativePath(item.feature, props.project), current: false }))
     ownPlans.forEach((item) => { const plan = item.path || item.plan || ''; addFile(root, { path: `tests/plans/${plan.slice(activeRoot().length + 1)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: projectRelativePath(plan, props.project), current: false }) })
     ownEcosystems.forEach((item) => addFile(root, { path: `ecosystems/${item.name}/${item.name}.json`, name: `${item.name}.json`, href: ecosystemHref(item.name), icon: 'ecosystem', title: `ecosystems/${item.name}/${item.name}.json`, current: false }))
     resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `tests/resources/${item.path}`, size: item.size, current: false }))
     ownEcosystems.forEach((item) => ensureDir(root, `ecosystems/${item.name}/resources`))
     for (const eco of ownEcosystems) {
-      const entries = await api<ResourceEntry[]>(`/launcher-api/api/ecosystems/${encodeURIComponent(eco.name)}/resources?projectId=${encodeURIComponent(activeRoot())}`).catch(() => [])
+      const entries = await api<ResourceEntry[]>(`/launcher-api/api/ecosystems/resources?ecosystemId=${encodeURIComponent(eco.ecosystemId)}`).catch(() => [])
       entries.filter((entry) => !entry.path.split('/').some((part) => part.startsWith('.'))).forEach((entry) => addFile(root, { path: `ecosystems/${eco.name}/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path, eco.name), icon: 'file', title: `ecosystems/${eco.name}/resources/${entry.path}`, size: entry.size, current: false }))
     }
     markResourceRoot(root, 'tests/resources', 'test')
@@ -148,7 +149,7 @@ async function createFolder(node: TreeNode) {
   if (!trimmed || !/^[A-Za-z0-9._-]+$/.test(trimmed)) { window.alert('Use letters, digits, dots, underscores or hyphens.'); return }
   const path = node.resourcePath ? `${node.resourcePath}/${trimmed}` : trimmed
   try {
-    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/${encodeURIComponent(node.resourceEcosystem || '')}/resources/folder`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, projectId: activeRoot() }) })
+    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/${encodeURIComponent(node.resourceEcosystem || '')}/resources/folder`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, ecosystemId: ecosystemIdFor(node.resourceEcosystem || '') }) })
     else await api('/tests-api/api/resources/folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: activeRoot(), path }) })
     await load()
   } catch (e) { window.alert(`Could not create folder: ${e instanceof Error ? e.message : e}`) }
@@ -158,7 +159,7 @@ async function removeFolder(node: TreeNode) {
   menu.value = null
   if (!window.confirm(`Remove folder “${node.resourcePath}” and all files inside it?`)) return
   try {
-    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/${encodeURIComponent(node.resourceEcosystem || '')}/resources/folder?path=${encodeURIComponent(node.resourcePath || '')}&projectId=${encodeURIComponent(activeRoot())}`, { method: 'DELETE' })
+    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/resources/folder?ecosystemId=${encodeURIComponent(ecosystemIdFor(node.resourceEcosystem || ''))}&path=${encodeURIComponent(node.resourcePath || '')}`, { method: 'DELETE' })
     else await api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(activeRoot())}&path=${encodeURIComponent(node.resourcePath || '')}`, { method: 'DELETE' })
     await load()
   } catch (e) { window.alert(`Could not remove folder: ${e instanceof Error ? e.message : e}`) }

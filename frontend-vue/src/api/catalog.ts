@@ -36,10 +36,10 @@ export const getPlanSource = (planId: string) =>
 export const savePlanSource = (planId: string, content: string) =>
   api(`/tests-api/api/feature/plan/source`, jsonRequest({ planId, content }, 'PUT'))
 
-export const getEcosystemSource = (ecosystem: string, projectId: string) =>
-  api<{ ecosystem: string; projectId: string; content: string }>(`/launcher-api/api/ecosystems/source?ecosystem=${encodeURIComponent(ecosystem)}&projectId=${encodeURIComponent(projectId)}`)
-export const saveEcosystemSource = (ecosystem: string, projectId: string, content: string) =>
-  api(`/launcher-api/api/ecosystems/source`, jsonRequest({ name: ecosystem, projectId, content }, 'PUT'))
+export const getEcosystemSource = (ecosystemId: string) =>
+  api<{ ecosystemId: string; name: string; content: string }>(`/launcher-api/api/ecosystems/source?ecosystemId=${encodeURIComponent(ecosystemId)}`)
+export const saveEcosystemSource = (ecosystemId: string, content: string) =>
+  api(`/launcher-api/api/ecosystems/source`, jsonRequest({ ecosystemId, content }, 'PUT'))
 
 export const getTestResources = (project: string) =>
   api<ResourceEntry[]>(`/tests-api/api/resources?projectId=${encodeURIComponent(project)}`)
@@ -48,21 +48,21 @@ export const getTestResource = (project: string, path: string) =>
 export const saveTestResource = (project: string, path: string, content: string) =>
   api(`/tests-api/api/resources/file`, jsonRequest({ projectId: project, path, content }, 'PUT'))
 
-export const getEcosystemResources = (ecosystem: string, projectId: string) =>
-  api<ResourceEntry[]>(`/launcher-api/api/ecosystems/${encodeURIComponent(ecosystem)}/resources?projectId=${encodeURIComponent(projectId)}`)
-export const getEcosystemResource = (ecosystem: string, path: string, projectId: string) =>
-  api<ResourceFile>(`/launcher-api/api/ecosystems/${encodeURIComponent(ecosystem)}/resource?path=${encodeURIComponent(path)}&projectId=${encodeURIComponent(projectId)}`)
-export const saveEcosystemResource = (ecosystem: string, path: string, content: string, projectId: string) =>
-  api(`/launcher-api/api/ecosystems/${encodeURIComponent(ecosystem)}/resources`, jsonRequest({ path, content, projectId }))
+export const getEcosystemResources = (ecosystemId: string) =>
+  api<ResourceEntry[]>(`/launcher-api/api/ecosystems/resources?ecosystemId=${encodeURIComponent(ecosystemId)}`)
+export const getEcosystemResource = (ecosystemId: string, path: string) =>
+  api<ResourceFile>(`/launcher-api/api/ecosystems/resource?ecosystemId=${encodeURIComponent(ecosystemId)}&path=${encodeURIComponent(path)}`)
+export const saveEcosystemResource = (ecosystemId: string, path: string, content: string) =>
+  api(`/launcher-api/api/ecosystems/resources`, jsonRequest({ ecosystemId, path, content }))
 
 export const createTestFolder = (project: string, path: string) =>
   api('/tests-api/api/resources/folder', jsonRequest({ projectId: project, path }))
 export const deleteTestFolder = (project: string, path: string) =>
   api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(project)}&path=${encodeURIComponent(path)}`, { method: 'DELETE' })
-export const createEcosystemFolder = (ecosystem: string, path: string, projectId: string) =>
-  api(`/launcher-api/api/ecosystems/${encodeURIComponent(ecosystem)}/resources/folder`, jsonRequest({ path, projectId }))
-export const deleteEcosystemFolder = (ecosystem: string, path: string, projectId: string) =>
-  api(`/launcher-api/api/ecosystems/${encodeURIComponent(ecosystem)}/resources/folder?path=${encodeURIComponent(path)}&projectId=${encodeURIComponent(projectId)}`, { method: 'DELETE' })
+export const createEcosystemFolder = (ecosystemId: string, path: string) =>
+  api(`/launcher-api/api/ecosystems/resources/folder`, jsonRequest({ ecosystemId, path }))
+export const deleteEcosystemFolder = (ecosystemId: string, path: string) =>
+  api(`/launcher-api/api/ecosystems/resources/folder?ecosystemId=${encodeURIComponent(ecosystemId)}&path=${encodeURIComponent(path)}`, { method: 'DELETE' })
 
 export const getFeatureRunProfile = (featureId: string) =>
   api<import('./types').RunProfile>(`/api/run-profiles/feature?featureId=${encodeURIComponent(featureId)}`)

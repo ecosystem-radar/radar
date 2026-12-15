@@ -26,5 +26,5 @@ import lombok.NoArgsConstructor;
 public class SaveEcosystemResourceRequest {
     private String path;
     private String content;
-    private String projectId;
+    private String ecosystemId;
 }

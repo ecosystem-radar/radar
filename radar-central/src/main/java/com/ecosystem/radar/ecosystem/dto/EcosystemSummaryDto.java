@@ -25,7 +25,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class EcosystemSummaryDto {
-    private String projectId;
+    private String ecosystemId;
     private String name;
     private Map<String, Long> tags;
 }

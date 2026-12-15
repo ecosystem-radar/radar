@@ -54,19 +54,18 @@ public class EcosystemRestClient {
     private String ecosystemUrl;
 
     public Downloaded download(String name, String projectIdRequest) {
+        String ecosystemId = projectIdRequest + "/" + name;
         Path root = home.getTempDirectory().resolve("ecosystems").resolve(name).normalize();
         try {
             delete(root);
             Files.createDirectories(root.resolve("resources"));
-            String sourceResponse = get(ecosystemUrl + "/api/ecosystems/"
-                    + encode(name) + "/source?projectId=" + encode(projectIdRequest));
+            String sourceResponse = get(ecosystemUrl + "/api/ecosystems/source?ecosystemId=" + encode(ecosystemId));
             JsonNode sourceJson = json.readTree(sourceResponse);
             String projectId = sourceJson.path("projectId").asText("unknown");
             String source = sourceJson.path("content").asText("");
             Files.writeString(root.resolve(name + ".json"), source);
 
-            String resourcesResponse = get(ecosystemUrl + "/api/ecosystems/"
-                    + encode(name) + "/resources?projectId=" + encode(projectIdRequest));
+            String resourcesResponse = get(ecosystemUrl + "/api/ecosystems/resources?ecosystemId=" + encode(ecosystemId));
             JsonNode resourcesJson = json.readTree(resourcesResponse);
             int downloaded = 0;
             long bytes = source.getBytes(StandardCharsets.UTF_8).length;
@@ -80,8 +79,7 @@ public class EcosystemRestClient {
                 if (!target.startsWith(root.resolve("resources"))) {
                     throw new IllegalStateException("resource escapes ecosystem directory: " + path);
                 }
-                String resourceResponse = get(ecosystemUrl + "/api/ecosystems/"
-                        + encode(name) + "/resource?projectId=" + encode(projectIdRequest) + "&path=" + encode(path));
+                String resourceResponse = get(ecosystemUrl + "/api/ecosystems/resource?ecosystemId=" + encode(ecosystemId) + "&path=" + encode(path));
                 String content = json.readTree(resourceResponse).path("content").asText("");
                 Files.createDirectories(target.getParent());
                 Files.writeString(target, content);

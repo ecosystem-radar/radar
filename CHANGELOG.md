@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Ecosystem APIs now address an ecosystem by its full `ecosystemId` (`projectId/name`); projectId is no longer repeated in ecosystem service/resource methods and ecosystem DTO fields use IDs.
 - Removed the name-based ecosystem `definition` endpoint and other legacy scans; project, plan and feature request parameters are now named `projectId`, `planId` and `featureId` across API, UI and CLI.
 - Projects use a stable UUID string as their identity, their physical folder under `/projects` is the UUID, and the stored DB path is resolved before every file operation. Feature, plan, resource and history paths start with that id; drafts live under `.drafts`; dot-prefixed folders are hidden from the UI; project panels show the project name, not the UUID.
 - Plan history rows now show the execution time per feature and per step, and steps use a pointer cursor because they open the feature editor.

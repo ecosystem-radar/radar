@@ -104,7 +104,7 @@ async function load() {
     await loadDrafts()
     features.value = f.filter((item) => visiblePath(String(item.feature || '')))
     plans.value = pl.filter((item) => visiblePath(String(item.path || item.plan || '')))
-    ecosystems.value = e.filter((item) => item.projectId === activeRoot.value)
+    ecosystems.value = e.filter((item) => item.ecosystemId === `${activeRoot.value}/${item.name}`)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 function openPlanPanel(path: string) { showPlanPanel({ project: projectName.value, onlyPlan: path, focusPlan: path, open: true, unfold: true }) }
@@ -148,7 +148,7 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
       await api('/tests-api/api/feature/plan/source', jsonRequest({ plan: `${root}/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))
       router.push({ path: '/plan-edit', query: { planId: `${root}/${name}.yaml`, projectId: projectName.value, draft: root } })
     } else {
-      await api('/launcher-api/api/ecosystems/source', jsonRequest({ projectId: root, name, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
+      await api('/launcher-api/api/ecosystems/source', jsonRequest({ ecosystemId: `${root}/${name}`, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
       router.push({ path: '/ecosystem-edit', query: { ecosystem: name, workspace: root, projectId: projectName.value, draft: root } })
     }
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }

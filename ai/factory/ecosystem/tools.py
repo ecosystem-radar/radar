@@ -44,7 +44,7 @@ class EcosystemTools:
 
     def create_ecosystem_with_file(self, name: str, content: str) -> dict:
         """Write the ecosystem JSON through the ecosystem REST API."""
-        body = {"projectId": self.project_id, "name": name, "content": content}
+        body = {"ecosystemId": f"{self.project_id}/{name}", "content": content}
         response = self.client.post(f"{self.ecosystem_api}/api/ecosystems/source", json=body)
         if response.status_code >= 400:
             # Update an existing source instead of failing the whole run.
@@ -57,7 +57,7 @@ class EcosystemTools:
     def read_ecosystem(self, ecosystem: str) -> dict | None:
         """Return the stored source of an ecosystem, or None when it does not exist."""
         response = self.client.get(
-            f"{self.ecosystem_api}/api/ecosystems/{quote(ecosystem)}/source?projectId={quote(self.project_id)}")
+            f"{self.ecosystem_api}/api/ecosystems/source?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
         if response.status_code >= 400:
             # The ecosystem service reports a missing ecosystem as an error, not 404.
             return None
@@ -73,8 +73,8 @@ class EcosystemTools:
 
     def save_resource(self, ecosystem: str, path: str, content: str) -> dict:
         response = self.client.post(
-            f"{self.ecosystem_api}/api/ecosystems/{ecosystem}/resources",
-            json={"projectId": self.project_id, "path": path, "content": content},
+            f"{self.ecosystem_api}/api/ecosystems/resources",
+            json={"ecosystemId": f"{self.project_id}/{ecosystem}", "path": path, "content": content},
         )
         response.raise_for_status()
         return response.json()

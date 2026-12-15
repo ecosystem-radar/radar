@@ -32,6 +32,7 @@ const route = useRoute()
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
 const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
+const ecosystemId = computed(() => `${workspace.value}/${ecosystem.value}`)
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
@@ -41,12 +42,12 @@ const title = computed(() => ecosystem.value || 'Ecosystem')
 const displayPath = computed(() => projectRelativePath(`${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`, project.value))
 async function load() {
   loadError.value = ''
-  try { const data = await getEcosystemSource(ecosystem.value, workspace.value); content.value = data.content || ''; status.value = 'saved' }
+  try { const data = await getEcosystemSource(ecosystemId.value); content.value = data.content || ''; status.value = 'saved' }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
   busy.value = true; message.value = ''
-  try { await saveEcosystemSource(ecosystem.value, workspace.value, content.value); status.value = 'saved' }
+  try { await saveEcosystemSource(ecosystemId.value, content.value); status.value = 'saved' }
   catch (e) { message.value = `Could not save ecosystem: ${e instanceof Error ? e.message : e}` }
   finally { busy.value = false }
 }

@@ -22,7 +22,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class EcosystemSourceDto {
-    private String projectId;
-    private String ecosystem;
+    private String ecosystemId;
+    private String name;
     private String content;
 }

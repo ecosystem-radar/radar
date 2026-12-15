@@ -61,75 +61,62 @@ public class EcosystemController {
                 document.fields().forEachRemaining(entry -> {
                     if (entry.getValue().isArray()) tags.put(entry.getKey(), (long) entry.getValue().size());
                 });
-                return new EcosystemSummaryDto(item.getProjectId(), item.getName(), tags);
+                return new EcosystemSummaryDto(item.getProjectId() + "/" + item.getName(), item.getName(), tags);
             } catch (Exception error) {
                 throw new IllegalStateException("cannot read ecosystem " + item.getName(), error);
             }
         }).toList();
     }
 
-    @GetMapping("/{ecosystem}/source")
-    public EcosystemSourceDto source(@PathVariable String ecosystem, @RequestParam String projectId) {
-        return new EcosystemSourceDto(projectId, ecosystem, ecosystemService.source(ecosystemId(projectId, ecosystem)));
+    @GetMapping("/source")
+    public EcosystemSourceDto source(@RequestParam String ecosystemId) {
+        return new EcosystemSourceDto(ecosystemId, ecosystemName(ecosystemId), ecosystemService.source(ecosystemId));
     }
 
-    @PutMapping("/{ecosystem}/source")
-    public EcosystemSourceDto save(@PathVariable String ecosystem,
-                                   @RequestBody SaveEcosystemSourceRequest request) {
-        return new EcosystemSourceDto(request.getProjectId(), ecosystem,
-                ecosystemService.saveSource(ecosystemId(request.getProjectId(), ecosystem), request.getContent()));
-    }
-
-    @GetMapping("/{ecosystem}/resources")
-    public List<ResourceEntryDto> resources(@PathVariable String ecosystem, @RequestParam String projectId) {
-        return ecosystemService.resources(ecosystemId(projectId, ecosystem)).stream().map(mapper::fromModelToDto).toList();
-    }
-
-    @GetMapping("/{ecosystem}/resource")
-    public ResourceFileDto resource(@PathVariable String ecosystem, @RequestParam String path, @RequestParam String projectId) {
-        return mapper.fromModelToDto(ecosystemService.resource(ecosystemId(projectId, ecosystem), path));
-    }
-
-    @PostMapping("/{ecosystem}/resources")
-    public Map<String, String> saveResource(@PathVariable String ecosystem,
-                                             @RequestBody SaveEcosystemResourceRequest request) {
-        String path = ecosystemService.saveResource(ecosystemId(request.getProjectId(), ecosystem), request.getPath(), request.getContent());
-        return Map.of("ecosystem", ecosystem, "path", path);
-    }
-
-    @PostMapping("/{ecosystem}/resources/folder")
-    public void createResourceFolder(@PathVariable String ecosystem,
-                                     @RequestBody SaveEcosystemResourceRequest request) {
-        ecosystemService.createResourceFolder(ecosystemId(request.getProjectId(), ecosystem), request.getPath());
-    }
-
-    @DeleteMapping("/{ecosystem}/resources/folder")
-    public void deleteResourceFolder(@PathVariable String ecosystem, @RequestParam String path, @RequestParam String projectId) {
-        ecosystemService.deleteResourceFolder(ecosystemId(projectId, ecosystem), path);
+    @PutMapping("/source")
+    public EcosystemSourceDto save(@RequestBody SaveEcosystemSourceRequest request) {
+        return new EcosystemSourceDto(request.getEcosystemId(), ecosystemName(request.getEcosystemId()),
+                ecosystemService.saveSource(request.getEcosystemId(), request.getContent()));
     }
 
     @PostMapping("/source")
     public EcosystemSourceDto create(@RequestBody SaveEcosystemSourceRequest request) {
-        String content = ecosystemService.create(ecosystemId(request.getProjectId(), request.getName()), request.getContent());
-        return new EcosystemSourceDto(request.getProjectId(), request.getName(), content);
+        return new EcosystemSourceDto(request.getEcosystemId(), ecosystemName(request.getEcosystemId()),
+                ecosystemService.create(request.getEcosystemId(), request.getContent()));
     }
 
-    @GetMapping("/source")
-    public EcosystemSourceDto sourceQuery(@RequestParam String ecosystem, @RequestParam String projectId) {
-        return new EcosystemSourceDto(projectId, ecosystem, ecosystemService.source(ecosystemId(projectId, ecosystem)));
+    @GetMapping("/resources")
+    public List<ResourceEntryDto> resources(@RequestParam String ecosystemId) {
+        return ecosystemService.resources(ecosystemId).stream().map(mapper::fromModelToDto).toList();
     }
 
-    @PutMapping("/source")
-    public EcosystemSourceDto saveQuery(@RequestBody SaveEcosystemSourceRequest request) {
-        return new EcosystemSourceDto(request.getProjectId(), request.getName(),
-                ecosystemService.saveSource(ecosystemId(request.getProjectId(), request.getName()), request.getContent()));
+    @GetMapping("/resource")
+    public ResourceFileDto resource(@RequestParam String ecosystemId, @RequestParam String path) {
+        return mapper.fromModelToDto(ecosystemService.resource(ecosystemId, path));
     }
 
-    private static String ecosystemId(String projectId, String ecosystem) {
-        if (projectId == null || projectId.isBlank() || ecosystem == null || ecosystem.isBlank()) {
+    @PostMapping("/resources")
+    public Map<String, String> saveResource(@RequestBody SaveEcosystemResourceRequest request) {
+        String path = ecosystemService.saveResource(request.getEcosystemId(), request.getPath(), request.getContent());
+        return Map.of("ecosystemId", request.getEcosystemId(), "path", path);
+    }
+
+    @PostMapping("/resources/folder")
+    public void createResourceFolder(@RequestBody SaveEcosystemResourceRequest request) {
+        ecosystemService.createResourceFolder(request.getEcosystemId(), request.getPath());
+    }
+
+    @DeleteMapping("/resources/folder")
+    public void deleteResourceFolder(@RequestParam String ecosystemId, @RequestParam String path) {
+        ecosystemService.deleteResourceFolder(ecosystemId, path);
+    }
+
+    private static String ecosystemName(String ecosystemId) {
+        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        if (slash <= 0 || slash == ecosystemId.length() - 1) {
             throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.BAD_REQUEST, "projectId and ecosystem are required");
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "invalid ecosystemId");
         }
-        return projectId + "/" + ecosystem;
+        return ecosystemId.substring(slash + 1);
     }
 }

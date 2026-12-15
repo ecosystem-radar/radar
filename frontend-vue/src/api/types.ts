@@ -46,7 +46,7 @@ export interface PlanSummary {
 }
 
 export interface EcosystemSummary {
-  projectId: string
+  ecosystemId: string
   name: string
   tags?: Record<string, number>
 }

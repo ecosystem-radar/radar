@@ -34,7 +34,7 @@ def generated_grounds():
 def ls(_args):
     ground_names = generated_grounds()
     rows = []
-    for ecosystem in sorted(ecosystems(), key=lambda item: (item.get("projectId", ""), item.get("name", ""))):
+    for ecosystem in sorted(ecosystems(), key=lambda item: (item.get("ecosystemId", ""), item.get("name", ""))):
         name = ecosystem.get("name", "")
         tags = ecosystem.get("tags") or {}
         units = sum(tags.values()) if isinstance(tags, dict) else 0
@@ -44,11 +44,11 @@ def ls(_args):
                 state = CLIENT.get(url(config.ORCHESTRATOR_URL, f"/api/grounds/{name}/status")).get("overall") or "UNKNOWN"
             except RadarError:
                 state = "UNKNOWN"
-        rows.append([name, ecosystem.get("projectId", ""), units, state])
+        rows.append([name, ecosystem.get("ecosystemId", ""), units, state])
     if not rows:
         print("No ecosystems found.")
         return
-    table(["ECOSYSTEM", "PROJECT", "UNITS", "GROUND"], rows)
+    table(["ECOSYSTEM", "ID", "UNITS", "GROUND"], rows)
 
 
 def status(args):
