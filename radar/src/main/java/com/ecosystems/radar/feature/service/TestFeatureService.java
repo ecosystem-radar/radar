@@ -18,7 +18,6 @@ package com.ecosystems.radar.feature.service;
 
 import com.ecosystems.radar.BuiltinProject;
 
-import com.ecosystems.radar.ProjectPathService;
 import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.scansteps.model.ScanContext;
@@ -26,6 +25,7 @@ import com.ecosystems.radar.scansteps.model.StepDefinition;
 import com.ecosystems.radar.scansteps.registry.ScanStepRegistry;
 import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
 import com.ecosystems.radar.feature.model.Feature;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureResult;
 import com.ecosystems.radar.feature.model.FeatureRunState;
 import com.ecosystems.radar.feature.model.FeatureSource;
@@ -56,38 +56,36 @@ public class TestFeatureService {
 
     private final FeatureParserService parser;
     private final StepExecutorService stepExecutor;
-    private final ProjectPathService paths;
+    private final ProjectRepository projects;
     private final TestStepResourcesRepository resources;
     private final ScanStepRegistry registry;
     private final FeatureRunRegistry runs;
 
-    public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectPathService paths,
+    public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectRepository projects,
                               TestStepResourcesRepository resources, ScanStepRegistry registry,
                               FeatureRunRegistry runs) {
         this.parser = parser;
         this.stepExecutor = stepExecutor;
-        this.paths = paths;
+        this.projects = projects;
         this.resources = resources;
         this.registry = registry;
         this.runs = runs;
     }
 
     public FeatureResult run(String featurePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
-        Path root = paths.testsRoot(resolved).resolve("features").normalize();
-        Path file = root.resolve(resolved.getRelativePath()).normalize();
+        String projectId = projects.projectId(featurePath);
+        String relative = projects.relativePath(featurePath);
+        Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
+        Path file = resolveFeature(projectId, relative);
         if (!file.startsWith(root) || file.equals(root)
                 || !file.getFileName().toString().endsWith(".rfl")) {
             throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
-        if (!Files.isRegularFile(file)) {
-            throw new FeatureNotFoundException("feature not found: " + featurePath);
-        }
 
         FeatureRunState run = runs.start(featurePath);
-        resources.setTestsRoot(paths.testsRoot(resolved));
+        resources.setTestsRoot(projects.projectRoot(projectId).resolve("tests"));
         try {
-            FeatureResult result = execute(resolved.getProjectId(), resolved.path(), file, run.getId());
+            FeatureResult result = execute(projectId, featurePath, file, run.getId());
             runs.finish(run.getId(), result);
             return result;
         } catch (RuntimeException error) {
@@ -186,21 +184,30 @@ public class TestFeatureService {
 
     public List<FeatureSummary> catalog() {
         List<FeatureSummary> catalog = new ArrayList<>();
-        for (ProjectPathService.ResolvedPath resolved : paths.all("features", ".rfl")) {
-            String featurePath = resolved.path();
-            Path root = paths.testsRoot(resolved).resolve("features").normalize();
-            Feature feature = parser.parse(root.resolve(resolved.getRelativePath()).normalize());
-            List<ScenarioSummary> scenarios = feature.getScenarios().stream()
-                    .map(scenario -> new ScenarioSummary(
-                            scenario.getName(),
-                            scenario.getSteps().size(),
-                            scenario.getSteps().stream()
-                                    .map(step -> new StepSummary(step.getKeyword(), step.getText()))
-                                    .toList()))
-                    .toList();
-            Path featureFile = root.resolve(resolved.getRelativePath()).normalize();
-            catalog.add(new FeatureSummary(resolved.getProjectId(), resolved.path(),
-                    feature.getName(), feature.getDescription(), scenarios, sha256(featureFile)));
+        for (String projectId : projects.projectIds()) {
+            Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
+            if (!Files.isDirectory(root)) continue;
+            try (Stream<Path> paths = Files.walk(root)) {
+                paths.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".rfl"))
+                        .sorted()
+                        .forEach(file -> {
+                            String relative = root.relativize(file).toString().replace('\\', '/');
+                            Feature feature = parser.parse(file);
+                            List<ScenarioSummary> scenarios = feature.getScenarios().stream()
+                                    .map(scenario -> new ScenarioSummary(
+                                            scenario.getName(),
+                                            scenario.getSteps().size(),
+                                            scenario.getSteps().stream()
+                                                    .map(step -> new StepSummary(step.getKeyword(), step.getText()))
+                                                    .toList()))
+                                    .toList();
+                            catalog.add(new FeatureSummary(projectId, projectId + "/" + relative,
+                                    feature.getName(), feature.getDescription(), scenarios, sha256(file)));
+                        });
+            } catch (IOException e) {
+                throw new TestFailureException("cannot list features: " + e.getMessage());
+            }
         }
         return List.copyOf(catalog);
     }
@@ -215,30 +222,32 @@ public class TestFeatureService {
     }
 
     public FeatureSource source(String featurePath) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
-        Path file = resolveFeature(resolved);
+        String projectId = projects.projectId(featurePath);
+        String relative = projects.relativePath(featurePath);
+        Path file = resolveFeature(projectId, relative);
         try {
-            return new FeatureSource(resolved.getProjectId(), resolved.path(),
-                    Files.readString(file, StandardCharsets.UTF_8));
+            return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new TestFailureException("cannot read feature: " + e.getMessage());
         }
     }
 
     public FeatureSource save(String featurePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
-        Path file = resolveFeature(resolved);
+        String projectId = projects.projectId(featurePath);
+        String relative = projects.relativePath(featurePath);
+        Path file = resolveFeature(projectId, relative);
         try {
             Files.writeString(file, content, StandardCharsets.UTF_8);
-            return new FeatureSource(resolved.getProjectId(), resolved.path(),
-                    Files.readString(file, StandardCharsets.UTF_8));
+            return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new TestFailureException("cannot save feature: " + e.getMessage());
         }
     }
 
     public void delete(String featurePath) {
-        Path file = resolveFeature(paths.resolve(featurePath));
+        String projectId = projects.projectId(featurePath);
+        String relative = projects.relativePath(featurePath);
+        Path file = resolveFeature(projectId, relative);
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -247,40 +256,53 @@ public class TestFeatureService {
     }
 
     public FeatureSource create(String featurePath, String content) {
-        ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
-        Path file = resolveFeature(resolved, true);
+        String projectId = projects.projectId(featurePath);
+        String relative = projects.relativePath(featurePath);
+        Path file = resolveFeature(projectId, relative, true);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, content, StandardCharsets.UTF_8);
-            return new FeatureSource(resolved.getProjectId(), resolved.path(),
-                    Files.readString(file, StandardCharsets.UTF_8));
+            return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new TestFailureException("cannot create feature: " + e.getMessage());
         }
     }
 
-    private Path resolveFeature(ProjectPathService.ResolvedPath resolved) {
-        return resolveFeature(resolved, false);
+    private Path resolveFeature(String projectId, String relative) {
+        return resolveFeature(projectId, relative, false);
     }
 
-    private Path resolveFeature(ProjectPathService.ResolvedPath resolved, boolean allowCreate) {
-        Path root = paths.testsRoot(resolved).resolve("features").normalize();
-        Path file = root.resolve(resolved.getRelativePath()).normalize();
+    private Path resolveFeature(String projectId, String relative, boolean allowCreate) {
+        Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
+        Path file = root.resolve(relative).normalize();
         if (!file.startsWith(root) || file.equals(root)
                 || !file.getFileName().toString().endsWith(".rfl")) {
-            throw new FeatureNotFoundException("invalid feature path: " + resolved.path());
+            throw new FeatureNotFoundException("invalid feature path: " + projectId + "/" + relative);
         }
         if (!allowCreate && !Files.isRegularFile(file)) {
-            throw new FeatureNotFoundException("feature not found: " + resolved.path());
+            throw new FeatureNotFoundException("feature not found: " + projectId + "/" + relative);
         }
         if (allowCreate && Files.exists(file)) {
-            throw new TestFailureException("feature already exists: " + resolved.path());
+            throw new TestFailureException("feature already exists: " + projectId + "/" + relative);
         }
         return file;
     }
 
     public List<String> listFeatures() {
-        return paths.all("features", ".rfl").stream().map(ProjectPathService.ResolvedPath::path).toList();
+        List<String> result = new ArrayList<>();
+        for (String projectId : projects.projectIds()) {
+            Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
+            if (!Files.isDirectory(root)) continue;
+            try (Stream<Path> paths = Files.walk(root)) {
+                paths.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".rfl"))
+                        .sorted()
+                        .forEach(file -> result.add(projectId + "/" + root.relativize(file).toString().replace('\\', '/')));
+            } catch (IOException e) {
+                throw new TestFailureException("cannot list features: " + e.getMessage());
+            }
+        }
+        return List.copyOf(result);
     }
 
 

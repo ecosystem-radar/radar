@@ -71,7 +71,7 @@ const canRun = computed(() => Boolean(props.mode === 'feature' ? ecosystem.value
 async function load() {
   try {
     const [allPlans, allEcosystems] = await Promise.all([getPlans(), getEcosystems()])
-    plans.value = allPlans.filter((item) => (item.planId) && !String(item.planId).includes('/.drafts/'))
+    plans.value = allPlans.filter((item) => item.planId)
     ecosystems.value = allEcosystems.filter((item) => !props.project || item.ecosystemId?.startsWith(`${props.project}/`))
     if (!ecosystems.value.length) ecosystems.value = allEcosystems
     if (props.mode === 'feature') await loadFeature()

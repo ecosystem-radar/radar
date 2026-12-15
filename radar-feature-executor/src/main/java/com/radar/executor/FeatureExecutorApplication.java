@@ -16,9 +16,8 @@
 
 package com.radar.executor;
 
-import com.ecosystems.radar.FilesystemProjectDirectoryResolver;
-import com.ecosystems.radar.ProjectDirectoryResolver;
 import com.ecosystems.radar.RadarProperties;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
@@ -36,8 +35,8 @@ import org.springframework.context.annotation.Bean;
 public class FeatureExecutorApplication {
 
     @Bean
-    ProjectDirectoryResolver projectDirectoryResolver(RadarProperties properties) {
-        return new FilesystemProjectDirectoryResolver(properties);
+    ProjectRepository projectRepository(RadarProperties properties) {
+        return new ProjectRepository(properties.getProjectsDirectory());
     }
 
     public static void main(String[] args) {

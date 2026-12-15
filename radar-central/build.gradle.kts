@@ -34,6 +34,7 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":radar-projects"))
     implementation(project(":ecosystem"))
     implementation(project(":radar"))
     runtimeOnly(project(":radar-core-steps"))

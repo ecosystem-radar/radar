@@ -16,8 +16,8 @@
 
 package com.radar.executor;
 
-import com.ecosystems.radar.ProjectPathService;
 import com.ecosystems.radar.feature.model.Feature;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureResult;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.service.FeatureParserService;
@@ -65,25 +65,17 @@ public class FeatureExecutorService {
 
     public FeatureResult run(String featurePath) throws IOException {
         FeatureParserService parser = root.getBean(FeatureParserService.class);
-        // The feature path is project-relative; resolve it under tests/features.
-        String project = featurePath.contains("/") ? featurePath.substring(0, featurePath.indexOf('/')) : featurePath;
-        String relative = featurePath.contains("/") ? featurePath.substring(featurePath.indexOf('/') + 1) : "";
-        String workspace = "";
-        if (relative.startsWith(".drafts/")) {
-            int end = relative.indexOf('/', ".drafts/".length());
-            if (end < 0) throw new IOException("invalid draft feature path: " + featurePath);
-            workspace = relative.substring(0, end);
-            relative = relative.substring(end + 1);
-        }
-        Path resolved = Path.of(env("WORK", "/work")).resolve("projects").resolve(project)
-                .resolve(workspace).resolve("tests/features").resolve(relative).normalize();
+        ProjectRepository projects = root.getBean(ProjectRepository.class);
+        String projectId = projects.projectId(featurePath);
+        String relative = projects.relativePath(featurePath);
+        Path resolved = projects.projectRoot(projectId).resolve("tests/features")
+                .resolve(relative).normalize();
         Feature feature = parser.parse(resolved);
         loadSteps(feature);
 
         ScanStepRegistry registry = new ScanStepRegistry(loadedSteps.stream().map(step -> (ScanStep) step).toList());
         StepExecutorService executor = new StepExecutorService(registry);
-        TestFeatureService service = new TestFeatureService(parser, executor,
-                root.getBean(ProjectPathService.class),
+        TestFeatureService service = new TestFeatureService(parser, executor, projects,
                 root.getBean(TestStepResourcesRepository.class),
                 registry, root.getBean(FeatureRunRegistry.class));
         return service.run(featurePath);

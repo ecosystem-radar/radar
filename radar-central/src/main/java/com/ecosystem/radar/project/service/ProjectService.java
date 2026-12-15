@@ -18,7 +18,6 @@ package com.ecosystem.radar.project.service;
 
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
 import com.ecosystem.radar.organization.repository.OrganizationRepository;
-import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.mapper.ProjectMapper;
@@ -26,11 +25,12 @@ import com.ecosystem.radar.project.model.AttachRemoteGitProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
 import com.ecosystem.radar.project.model.UpdateRequest;
-import com.ecosystem.radar.project.repository.ProjectRepository;
+import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.ecosystem.radar.user.entity.UserEntity;
 import com.ecosystems.radar.BuiltinProject;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystem.radar.user.repository.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -53,11 +53,11 @@ public class ProjectService {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9._ -]+");
 
-    private final ProjectRepository repository;
+    private final ProjectEntityRepository repository;
     private final ProjectIntegrationRepository integrationRepository;
     private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
-    private final ProjectsProperties properties;
+    private final ProjectRepository projectFiles;
     private final ProjectMapper mapper;
     private final GitProjectService gitProjectService;
 
@@ -171,23 +171,19 @@ public class ProjectService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be deleted");
         }
         integrationRepository.findByProject_Id(id).ifPresent(integration -> {
-            JsonNode linkNode = integration.getIntegrationParameters() == null
-                    ? null : integration.getIntegrationParameters().get("link");
-            if (linkNode != null && linkNode.isTextual()) {
-                Path link = Path.of(linkNode.asText());
-                try {
-                    if (Files.isSymbolicLink(link)) {
-                        Files.deleteIfExists(link);
-                    }
-                } catch (IOException ignored) {
-                    // The database delete must still proceed.
+            Path link = projectFiles.root().resolve(entity.getId());
+            try {
+                if (Files.isSymbolicLink(link)) {
+                    Files.deleteIfExists(link);
                 }
+            } catch (IOException ignored) {
+                // The database delete must still proceed.
             }
             JsonNode checkoutNode = integration.getIntegrationParameters() == null
                     ? null : integration.getIntegrationParameters().get("checkoutPath");
             if (checkoutNode != null && checkoutNode.isTextual()) {
                 Path checkout = Path.of(checkoutNode.asText()).toAbsolutePath().normalize();
-                Path checkouts = Path.of(properties.getDirectory()).toAbsolutePath().normalize().resolve(".checkouts");
+                Path checkouts = projectFiles.root().resolve(".checkouts");
                 if (checkout.startsWith(checkouts)) {
                     try (var stream = Files.walk(checkout)) {
                         stream.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
@@ -209,19 +205,11 @@ public class ProjectService {
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
             project.setBuiltIn("built_in".equals(integration.getType()));
-            JsonNode path = integration.getIntegrationParameters() == null
-                    ? null : integration.getIntegrationParameters().get("path");
-            if (path != null && path.isTextual()) {
-                Path configured = Path.of(path.asText());
-                Path root = configured.isAbsolute()
-                        ? configured
-                        : Path.of(properties.getDirectory()).toAbsolutePath().normalize().resolve(configured);
-                root = root.toAbsolutePath().normalize();
-                project.setFolderPath(root.toString());
-                project.setEcosystems(countDirectories(root.resolve("ecosystems")));
-                project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
-                project.setFeatures(countFiles(root.resolve("tests/features"), ".rfl"));
-            }
+            Path root = projectFiles.projectRoot(entity.getId());
+            project.setFolderPath(root.toString());
+            project.setEcosystems(countDirectories(root.resolve("ecosystems")));
+            project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
+            project.setFeatures(countFiles(root.resolve("tests/features"), ".rfl"));
         });
         return project;
     }

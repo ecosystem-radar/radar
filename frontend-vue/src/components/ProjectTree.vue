@@ -53,7 +53,7 @@ import { api } from '../api/client'
 import { projectRelativePath } from '../api/display'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, ResourceEntry } from '../api/types'
 
-const props = defineProps<{ project: string; draft?: string; projectLabel?: string }>()
+const props = defineProps<{ project: string; projectLabel?: string }>()
 const projectDisplay = computed(() => props.projectLabel || props.project)
 const route = useRoute()
 const tree = ref<TreeNode>(makeNode('', props.project))
@@ -62,7 +62,7 @@ const error = ref('')
 const actionsCollapsed = ref(true)
 const allCollapsed = ref(true)
 const treeRevision = ref(0)
-const activeRoot = () => props.draft ? `${props.project}/${props.draft}` : props.project
+const activeRoot = () => props.project
 function ecosystemIdFor(name: string) { return `${activeRoot()}/${name}` }
 function visible(path: string) {
   const prefix = `${activeRoot()}/`
@@ -95,11 +95,11 @@ function currentPath() {
   return ''
 }
 
-function featureHref(featureId: string) { return { path: '/feature-edit', query: { featureId: featureId, projectId: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
-function planHref(planId: string) { return { path: '/plan-edit', query: { planId: planId, projectId: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
-function ecosystemHref(name: string) { return { path: '/ecosystem-edit', query: { ecosystem: name, workspace: activeRoot(), projectId: props.project, ...(props.draft ? { draft: props.draft } : {}) } } }
+function featureHref(featureId: string) { return { path: '/feature-edit', query: { featureId: featureId, projectId: props.project } } }
+function planHref(planId: string) { return { path: '/plan-edit', query: { planId: planId, projectId: props.project } } }
+function ecosystemHref(name: string) { return { path: '/ecosystem-edit', query: { ecosystem: name, workspace: props.project, projectId: props.project } } }
 function resourceHref(scope: 'test' | 'ecosystem', path: string, ecosystem = '') {
-  return { path: '/resource-edit', query: { projectId: props.project, scope, path, ...(ecosystem ? { ecosystem } : {}), ...(props.draft ? { draft: props.draft } : {}) } }
+  return { path: '/resource-edit', query: { projectId: props.project, scope, path, ...(ecosystem ? { ecosystem } : {}) } }
 }
 
 async function load() {
@@ -180,6 +180,6 @@ function expandAll() {
 function closeMenu(event: MouseEvent) { if (menu.value && !(event.target as Element)?.closest?.('.editor-tree-menu')) menu.value = null }
 onMounted(() => { load(); document.addEventListener('pointerdown', closeMenu) })
 onBeforeUnmount(() => document.removeEventListener('pointerdown', closeMenu))
-watch(() => [props.project, props.draft], load)
+watch(() => props.project, load)
 watch(() => route.fullPath, refreshCurrent)
 </script>

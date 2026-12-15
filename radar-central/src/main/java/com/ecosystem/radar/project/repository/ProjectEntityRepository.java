@@ -14,15 +14,14 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar;
+package com.ecosystem.radar.project.repository;
 
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Optional;
+import com.ecosystem.radar.project.entity.ProjectEntity;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-/** Resolves a string project id to its actual workspace directory using the database. */
-public interface ProjectDirectoryResolver {
-    List<String> projectIds();
-
-    Optional<Path> projectRoot(String projectId);
+public interface ProjectEntityRepository extends JpaRepository<ProjectEntity, String> {
+    java.util.List<ProjectEntity> findByOrganization_Id(UUID organizationId);
+    java.util.Optional<ProjectEntity> findByName(String name);
+    java.util.Optional<ProjectEntity> findByOrganization_IdAndName(UUID organizationId, String name);
 }

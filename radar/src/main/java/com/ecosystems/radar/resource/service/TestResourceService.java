@@ -16,9 +16,7 @@
 
 package com.ecosystems.radar.resource.service;
 
-import com.ecosystems.radar.BuiltinProject;
-
-import com.ecosystems.radar.ProjectPathService;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.resource.model.ResourceEntry;
 import com.ecosystems.radar.resource.model.ResourceFile;
 import java.io.IOException;
@@ -54,7 +52,7 @@ public class TestResourceService {
             "so", "dylib", "woff", "woff2", "ttf", "otf", "eot", "doc", "docx", "xls", "xlsx",
             "ppt", "pptx", "mp4", "mov", "avi", "webm");
 
-    private final ProjectPathService paths;
+    private final ProjectRepository projects;
 
     public List<ResourceEntry> list(String projectId) {
         Path root = resourcesRoot(projectId);
@@ -160,7 +158,7 @@ public class TestResourceService {
         if (projectId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectId is required");
         }
-        return paths.testsRoot(projectId.trim()).resolve("resources").normalize();
+        return projects.projectRoot(projectId).resolve("tests/resources").normalize();
     }
 
     private Path resolve(Path root, String relative) {

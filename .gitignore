@@ -58,6 +58,3 @@ cli/*.egg-info/
 
 # Local mode-switch logs and pid files
 .run/
-
-# Local project drafts live inside a project workspace.
-.drafts/

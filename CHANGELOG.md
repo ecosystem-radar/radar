@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Project files are resolved by one filesystem project repository shared by central, the runner and the feature executor; the database is no longer consulted for project paths.
 - Feature plan repositories no longer carry a separate workspace field; entity IDs are built from the project-scoped ID prefix supplied by the path resolver.
 - Ecosystem listings now expose the full `ecosystemId`; repositories no longer model a separate workspace prefix internally.
 - Ecosystem repository now derives the project from the ecosystem ID through the project repository, then resolves the entity file inside that project; the separate workspace lookup layer was removed.
@@ -60,7 +61,7 @@ All notable changes to radar are documented in this file. The format follows
 - Feature and plan APIs/UI now use `featureId`/`planId` fields consistently, including summaries, run states, history and run profiles.
 - Ecosystem APIs now address an ecosystem by its full `ecosystemId` (`projectId/name`); projectId is no longer repeated in ecosystem service/resource methods and ecosystem DTO fields use IDs.
 - Removed the name-based ecosystem `definition` endpoint and other legacy scans; project, plan and feature request parameters are now named `projectId`, `planId` and `featureId` across API, UI and CLI.
-- Projects use a stable UUID string as their identity, their physical folder under `/projects` is the UUID, and the stored DB path is resolved before every file operation. Feature, plan, resource and history paths start with that id; drafts live under `.drafts`; dot-prefixed folders are hidden from the UI; project panels show the project name, not the UUID.
+- Projects use a stable UUID string as their identity, their physical folder under `/projects` is the UUID, and the stored DB path is resolved before every file operation. Feature, plan, resource and history paths start with that id; dot-prefixed folders are hidden from the UI; project panels show the project name, not the UUID.
 - Plan history rows now show the execution time per feature and per step, and steps use a pointer cursor because they open the feature editor.
 - The plan history dock filters to the launched plan on the project page and to the feature temporary plan on feature editors; other plans are hidden in those contexts.
 - The Dev tools launcher spans the full content width without side gaps and keeps its labels in both floating and pinned states; floating uses a right-side pin/unpin control, while pinning returns it to the normal in-page position and the bottom history dock stays independent.
@@ -72,6 +73,9 @@ All notable changes to radar are documented in this file. The format follows
 - Moved release/development switching and extension hub details into the operations documentation before the Roadmap.
 - Updated the product branding to the pulse radar mark: dark rounded tile, cyan rings and a bright core without the amber contact.
 - On macOS, `radar install runner` now installs and loads a `com.radar.runner` LaunchAgent so the local runner starts at login and is restarted if it exits.
+
+### Removed
+- Project drafts, draft workspaces and the draft UI/API were removed; files are edited directly in the project folder.
 
 ### Fixed
 - Switching between files in the editor now reloads the selected feature, plan, ecosystem or resource instead of leaving the previous file on screen.

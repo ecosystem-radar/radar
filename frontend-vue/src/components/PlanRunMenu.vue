@@ -162,11 +162,8 @@ function featureName(path: string) {
 
 function featureLink(entry: Entry, item: PlanFeatureResult) {
   const project = entry.planId.split('/')[0] || props.project
-  const parts = entry.planId.split('/')
-  const workspace = parts[1] === '.drafts' && parts.length > 3 ? `${parts[1]}/${parts[2]}` : ''
-  const prefix = workspace ? `${project}/${workspace}` : project
-  const feature = item.featureId.startsWith(`${prefix}/`) ? item.featureId : `${prefix}/${item.featureId}`
-  return { path: '/feature-edit', query: { featureId: feature, projectId: project, ...(workspace ? { draft: workspace } : {}), from: 'plan' } }
+  const feature = item.featureId.startsWith(`${project}/`) ? item.featureId : `${project}/${item.featureId}`
+  return { path: '/feature-edit', query: { featureId: feature, projectId: project, from: 'plan' } }
 }
 
 function stepsFor(item: PlanFeatureResult): StepResult[] {

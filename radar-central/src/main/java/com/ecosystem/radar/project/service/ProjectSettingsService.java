@@ -16,16 +16,16 @@
 
 package com.ecosystem.radar.project.service;
 
-import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.dto.ProjectSettingsDto;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.model.UpdateProjectSettingsRequest;
-import com.ecosystem.radar.project.repository.ProjectRepository;
+import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ecosystems.radar.project.ProjectRepository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,9 +44,9 @@ public class ProjectSettingsService {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9._ -]+");
 
-    private final ProjectRepository projectRepository;
+    private final ProjectEntityRepository projectRepository;
     private final ProjectIntegrationRepository integrationRepository;
-    private final ProjectsProperties properties;
+    private final ProjectRepository projectFiles;
     private final GitProjectService gitProjectService;
 
     @Transactional(readOnly = true)
@@ -58,7 +58,7 @@ public class ProjectSettingsService {
         dto.setId(project.getId());
         dto.setName(project.getName());
         dto.setIntegrationType(integration.getType());
-        dto.setFolderPath(text(parameters.get("path")));
+        dto.setFolderPath(projectFiles.projectRoot(projectId).toString());
         dto.setExternalId(text(parameters.get("id")));
         dto.setGitUrl(text(parameters.get("url")));
         dto.setHasToken(!text(parameters.get("token")).isBlank());
@@ -124,30 +124,6 @@ public class ProjectSettingsService {
         integrationRepository.save(integration);
         gitProjectService.refreshAsync(projectId);
         return get(projectId);
-    }
-
-    private void renameLink(String oldName, String newName, ObjectNode parameters) {
-        Path root = Path.of(properties.getDirectory()).toAbsolutePath().normalize();
-        Path oldLink = root.resolve(oldName);
-        Path newLink = root.resolve(newName);
-        if (Files.exists(newLink, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project folder already exists");
-        }
-        Path target = null;
-        if (Files.isSymbolicLink(oldLink)) {
-            try {
-                target = Files.readSymbolicLink(oldLink);
-            } catch (IOException error) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot read project link", error);
-            }
-        }
-        try {
-            if (Files.isSymbolicLink(oldLink)) Files.delete(oldLink);
-            if (target != null) Files.createSymbolicLink(newLink, target);
-        } catch (IOException error) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot rename project link", error);
-        }
-        parameters.put("link", newLink.toString());
     }
 
     private ProjectEntity project(String id) {

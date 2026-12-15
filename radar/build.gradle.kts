@@ -44,6 +44,7 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":radar-projects"))
     implementation("org.springframework.boot:spring-boot-starter-web")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")

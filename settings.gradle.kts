@@ -15,4 +15,4 @@
  */
 
 rootProject.name = "radar"
-include("radar-central", "ecosystem", "ecosystem-core-units", "radar", "radar-core-steps", "radar-core-runtimes", "radar-feature-executor", "execution-orchestrator", "radar-runner")
+include("radar-central", "radar-projects", "ecosystem", "ecosystem-core-units", "radar", "radar-core-steps", "radar-core-runtimes", "radar-feature-executor", "execution-orchestrator", "radar-runner")

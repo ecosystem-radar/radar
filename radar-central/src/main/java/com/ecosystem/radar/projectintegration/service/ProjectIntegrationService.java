@@ -17,7 +17,7 @@
 package com.ecosystem.radar.projectintegration.service;
 
 import com.ecosystem.radar.project.entity.ProjectEntity;
-import com.ecosystem.radar.project.repository.ProjectRepository;
+import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.mapper.ProjectIntegrationMapper;
 import com.ecosystem.radar.projectintegration.model.CreateRequest;
@@ -38,7 +38,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProjectIntegrationService {
 
     private final ProjectIntegrationRepository repository;
-    private final ProjectRepository projectRepository;
+    private final ProjectEntityRepository projectRepository;
     private final ProjectIntegrationMapper mapper;
 
     @Transactional(readOnly = true)

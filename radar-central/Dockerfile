@@ -17,6 +17,7 @@ FROM gradle:8.14-jdk21 AS build
 USER root
 WORKDIR /home/gradle/src
 COPY settings.gradle.kts ./
+COPY radar-projects/build.gradle.kts radar-projects/build.gradle.kts
 COPY ecosystem/build.gradle.kts ecosystem/build.gradle.kts
 COPY radar-central/build.gradle.kts radar-central/build.gradle.kts
 COPY ecosystem-core-units/build.gradle.kts ecosystem-core-units/build.gradle.kts
@@ -38,6 +39,7 @@ RUN set -eux; \
         sleep $((attempt * 30)); \
     done
 COPY ecosystem/src ecosystem/src
+COPY radar-projects/src radar-projects/src
 COPY radar/src radar/src
 COPY radar-core-steps/src radar-core-steps/src
 COPY radar-central/src radar-central/src

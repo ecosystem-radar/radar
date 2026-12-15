@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/** Removes project id and draft workspace from a logical path for display only. */
+/** Removes the project id from a logical path for display only. */
 export function projectRelativePath(path: string, projectId?: string) {
   let relative = path || ''
   if (projectId && relative.startsWith(`${projectId}/`)) {
@@ -22,10 +22,6 @@ export function projectRelativePath(path: string, projectId?: string) {
   } else {
     const slash = relative.indexOf('/')
     if (slash > 0 && relative.slice(0, slash).length === 36) relative = relative.slice(slash + 1)
-  }
-  if (relative.startsWith('.drafts/')) {
-    const end = relative.indexOf('/', '.drafts/'.length)
-    relative = end > 0 ? relative.slice(end + 1) : ''
   }
   return relative
 }

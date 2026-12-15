@@ -27,7 +27,7 @@ it as an isolated **ground** with its own Docker network, and verifies it with h
 
 ![The radar control room](documentation/images/control-room.png)
 
-*A project in the control room: drafts, plans and features, ready to run against an isolated ground.*
+*A project in the control room: plans and features, ready to run against an isolated ground.*
 
 ## Why radar
 

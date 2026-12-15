@@ -109,7 +109,6 @@ html[data-ui-theme="light"] .vue-dialog::backdrop {
 
 html[data-ui-theme="light"] .hero h1,
 html[data-ui-theme="light"] .project-heading h1,
-html[data-ui-theme="light"] .project-draft-title h2,
 html[data-ui-theme="light"] .project-section-head h2,
 html[data-ui-theme="light"] .editor-head h1,
 html[data-ui-theme="light"] .resource-head h1,
@@ -397,8 +396,6 @@ html[data-ui-theme="light"] .rfls-search,
 html[data-ui-theme="light"] .project-dropdown,
 html[data-ui-theme="light"] .project-filter,
 html[data-ui-theme="light"] .step-template,
-html[data-ui-theme="light"] .draft-panel,
-html[data-ui-theme="light"] .draft-row,
 html[data-ui-theme="light"] .project-item {
   background: var(--panel);
   border-color: var(--line);
@@ -407,9 +404,7 @@ html[data-ui-theme="light"] .project-item {
 html[data-ui-theme="light"] .meta-item strong,
 html[data-ui-theme="light"] .result-title h3,
 html[data-ui-theme="light"] .ground-running-head h2,
-html[data-ui-theme="light"] .project-item strong,
-html[data-ui-theme="light"] .draft-panel h2,
-html[data-ui-theme="light"] .draft-panel h3 {
+html[data-ui-theme="light"] .project-item strong {
   color: var(--text);
 }
 

@@ -4,10 +4,9 @@
  */
 package com.radar.runner.config;
 
-import com.ecosystems.ecosystem.ProjectDirectoryResolver;
+import com.ecosystems.radar.project.ProjectRepository;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Optional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,17 +15,7 @@ import org.springframework.context.annotation.Configuration;
 public class ProjectDirectoryConfiguration {
 
     @Bean
-    ProjectDirectoryResolver projectDirectoryResolver() {
-        return new ProjectDirectoryResolver() {
-            @Override
-            public List<String> projectIds() {
-                throw new IllegalStateException("project lookup is not available in the runner");
-            }
-
-            @Override
-            public Optional<Path> projectRoot(String projectId) {
-                throw new IllegalStateException("project lookup is not available in the runner: " + projectId);
-            }
-        };
+    ProjectRepository projectRepository(@Value("${radar.projects-directory:/projects}") Path projectsDirectory) {
+        return new ProjectRepository(projectsDirectory);
     }
 }

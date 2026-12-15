@@ -16,9 +16,8 @@
 
 package com.ecosystem.radar.project.git;
 
-import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
-import com.ecosystem.radar.project.repository.ProjectRepository;
+import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -26,9 +25,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +45,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.yaml.snakeyaml.Yaml;
+import com.ecosystems.radar.project.ProjectRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -56,10 +53,9 @@ public class GitProjectService {
 
     private static final Logger log = LoggerFactory.getLogger(GitProjectService.class);
     private static final Duration GIT_TIMEOUT = Duration.ofMinutes(3);
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
 
-    private final ProjectsProperties properties;
-    private final ProjectRepository projectRepository;
+    private final ProjectRepository projectFiles;
+    private final ProjectEntityRepository projectRepository;
     private final ProjectIntegrationRepository integrationRepository;
 
     public record CheckoutResult(Path repository, Path radar, Path link, String name, String externalId,
@@ -108,7 +104,7 @@ public class GitProjectService {
                         "radar project structure not found in " + radarPath
                                 + ". Run `radar gitlab-init` in the project, commit it and try again.");
             }
-            Path link = linkFor(first(requestedName, name));
+            Path link = linkFor(externalId);
             createLink(link, radar);
             return new CheckoutResult(target, radar, link, safe(name), externalId, branch, radarPath,
                     first(string(config, "email"), email, ""), targetUrl);
@@ -182,128 +178,6 @@ public class GitProjectService {
         }
     }
 
-    public String applyDraftAndCreateMergeRequest(String projectId, UUID draftId, Path draft,
-                                                   Path radar, String draftName) {
-        ProjectEntity project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
-        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project integration not found"));
-        ObjectNode parameters = parameters(integration);
-        String repoPath = text(parameters.get("checkoutPath"), "");
-        String url = text(parameters.get("url"), "");
-        String token = text(parameters.get("token"), "");
-        String target = text(parameters.get("branch"), "main");
-        if (repoPath.isBlank() || url.isBlank() || token.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git URL and token are required to create a merge request");
-        }
-        Path repo = Path.of(repoPath);
-        if (!Files.isDirectory(repo.resolve(".git"))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git checkout is missing");
-        }
-        if (!Files.isDirectory(draft)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft folder does not exist");
-        }
-        String source = "radar/draft-" + draftId.toString().substring(0, 8);
-        String authUrl = authenticatedUrl(url, token);
-        boolean pushed = false;
-        try {
-            if (!git(repo, "status", "--porcelain", "--untracked-files=no").isBlank()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Checkout has local changes");
-            }
-            git(repo, "fetch", "--quiet", authUrl, target);
-            git(repo, "checkout", "-B", source, "FETCH_HEAD");
-            replaceDraft(draft, radar, repo);
-            git(repo, "add", "-A");
-            if (git(repo, "status", "--porcelain").isBlank()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft has no changes to create a merge request");
-            }
-            String email = text(parameters.get("email"), "radar@localhost");
-            git(repo, "-c", "user.name=radar", "-c", "user.email=" + email,
-                    "commit", "-m", "Apply radar draft: " + draftName);
-            git(repo, "push", "--quiet", authUrl, "HEAD:" + source);
-            pushed = true;
-            String mergeRequest = createGitLabMergeRequest(url, token, source, target, draftName);
-            // The MR exists now; switching back is best effort and must not roll it back.
-            try {
-                git(repo, "checkout", "-f", "-B", target, "FETCH_HEAD");
-                git(repo, "branch", "-D", source);
-            } catch (Exception ignored) {
-                // Leave the checkout on the draft branch if target cannot be restored.
-            }
-            return mergeRequest;
-        } catch (ResponseStatusException error) {
-            restoreCheckout(repo, authUrl, target, source, pushed);
-            throw error;
-        } catch (Exception error) {
-            restoreCheckout(repo, authUrl, target, source, pushed);
-            if (pushed) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                        "Merge request failed; remote draft branch was removed: " + clean(error.getMessage()), error);
-            }
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "Could not create merge request: " + clean(error.getMessage()), error);
-        } finally {
-            if (pushed) {
-                try { git(repo, "branch", "-D", source); } catch (Exception ignored) { }
-            }
-        }
-    }
-
-    private void restoreCheckout(Path repo, String authUrl, String target, String source, boolean pushed) {
-        try {
-            git(repo, "checkout", "-f", "-B", target, "FETCH_HEAD");
-            git(repo, "branch", "-D", source);
-        } catch (Exception ignored) {
-            // Keep the original failure; the checkout is managed and can be refreshed.
-        }
-        if (pushed) {
-            try {
-                git(repo, "push", "--quiet", authUrl, "--delete", source);
-            } catch (Exception ignored) {
-                // Best effort; a stale remote branch can be removed on retry.
-            }
-        }
-    }
-
-    private void replaceDraft(Path draft, Path radar, Path repo) throws IOException {
-        if (!Files.isDirectory(radar)) Files.createDirectories(radar);
-        java.util.Set<Path> desired = new java.util.HashSet<>();
-        try (var stream = Files.walk(draft)) {
-            stream.forEach(path -> {
-                Path relative = draft.relativize(path);
-                if (!relative.toString().isEmpty()) desired.add(relative);
-            });
-        }
-        try (var stream = Files.walk(radar)) {
-            stream.sorted(Comparator.reverseOrder()).forEach(path -> {
-                Path relative = radar.relativize(path);
-                if (relative.toString().isEmpty() || skipped(relative) || desired.contains(relative)) return;
-                try { Files.deleteIfExists(path); } catch (IOException ignored) { }
-            });
-        }
-        try (var stream = Files.walk(draft)) {
-            for (Path path : stream.toList()) {
-                Path relative = draft.relativize(path);
-                if (relative.toString().isEmpty() || skipped(relative)) continue;
-                Path destination = radar.resolve(relative).normalize();
-                if (Files.isDirectory(path)) {
-                    Files.createDirectories(destination);
-                } else if (Files.isRegularFile(path) && !Files.isSymbolicLink(path)) {
-                    Files.createDirectories(destination.getParent());
-                    Files.copy(path, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                            java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
-                }
-            }
-        }
-    }
-
-    private boolean skipped(Path relative) {
-        for (Path part : relative) {
-            if (part.toString().equals(".git")) return true;
-        }
-        return false;
-    }
-
     public boolean webhookMatches(String projectId, String providedSecret) {
         ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
@@ -336,7 +210,7 @@ public class GitProjectService {
     }
 
     public Path checkoutsRoot() {
-        return Path.of(properties.getDirectory()).toAbsolutePath().normalize().resolve(".checkouts");
+        return projectFiles.root().resolve(".checkouts");
     }
 
     private void createLink(Path link, Path radar) {
@@ -355,7 +229,7 @@ public class GitProjectService {
     }
 
     private Path linkFor(String name) {
-        return Path.of(properties.getDirectory()).toAbsolutePath().normalize().resolve(safe(name));
+        return projectFiles.root().resolve(safe(name));
     }
 
     private Path resolveRadar(Path repo, String radarPath) {
@@ -387,34 +261,6 @@ public class GitProjectService {
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read radar-config.yaml", error);
         }
-    }
-
-    private String createGitLabMergeRequest(String repositoryUrl, String token, String source,
-                                            String target, String title) throws IOException, InterruptedException {
-        URI uri = URI.create(repositoryUrl);
-        String path = uri.getPath() == null ? "" : uri.getPath();
-        if (path.endsWith(".git")) path = path.substring(0, path.length() - 4);
-        path = path.replaceFirst("^/+", "");
-        if (path.isBlank()) throw new IllegalArgumentException("Git repository URL has no project path");
-        String base = uri.getScheme() + "://" + uri.getHost()
-                + (uri.getPort() < 0 ? "" : ":" + uri.getPort());
-        String api = base + "/api/v4/projects/" + URLEncoder.encode(path, StandardCharsets.UTF_8)
-                + "/merge_requests";
-        String body = "{\"source_branch\":\"" + json(source) + "\",\"target_branch\":\"" + json(target)
-                + "\",\"title\":\"" + json("Apply radar draft: " + title) + "\",\"remove_source_branch\":false}";
-        HttpRequest request = HttpRequest.newBuilder(URI.create(api))
-                .timeout(Duration.ofSeconds(30))
-                .header("PRIVATE-TOKEN", token)
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
-        HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new IllegalStateException("GitLab returned HTTP " + response.statusCode());
-        }
-        JsonNode json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
-        if (json.hasNonNull("web_url")) return json.get("web_url").asText();
-        return base + "/" + path + "/-/merge_requests";
     }
 
     private String containerUrl(String url) {

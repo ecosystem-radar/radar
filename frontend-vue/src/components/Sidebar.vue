@@ -17,7 +17,7 @@
 <template>
   <aside class="sidebar">
     <RouterLink class="brand" to="/projects" aria-label="Radar projects"><img class="brand-mark" src="/radar-icon.svg" alt=""><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
-    <ProjectTree v-if="projectTree" :project="project" :draft="draft" :project-label="projectName" />
+    <ProjectTree v-if="projectTree" :project="project" :project-label="projectName" />
     <nav v-else class="nav">
       <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
     </nav>
@@ -34,7 +34,6 @@ import { getProjects } from '../api/catalog'
 import type { Project } from '../api/types'
 const route = useRoute()
 const project = computed(() => String(route.query.projectId || ''))
-const draft = computed(() => String(route.query.draft || ''))
 const projects = ref<Project[]>([])
 const projectName = computed(() => projects.value.find((item) => item.projectId === project.value || item.id === project.value)?.name || project.value)
 

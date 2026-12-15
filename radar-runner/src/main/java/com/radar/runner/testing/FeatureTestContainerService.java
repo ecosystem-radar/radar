@@ -65,23 +65,19 @@ public class FeatureTestContainerService {
         Path result = runRoot.resolve("result");
         RuntimeHandle runtime = null;
         try {
-            String relativeFeature = featureId.startsWith(projectId + "/")
-                    ? featureId.substring(projectId.length() + 1) : featureId;
-            String workspace = "";
-            if (relativeFeature.startsWith(".drafts/")) {
-                int end = relativeFeature.indexOf('/', ".drafts/".length());
-                if (end < 0) throw new IOException("invalid draft feature path: " + featureId);
-                workspace = relativeFeature.substring(0, end);
-                relativeFeature = relativeFeature.substring(end + 1);
+            int slash = featureId.indexOf('/');
+            if (slash <= 0 || slash == featureId.length() - 1) {
+                throw new IOException("invalid feature id: " + featureId);
             }
-            String workspaceId = workspace.isBlank() ? projectId : projectId + "/" + workspace;
-            Path projectRoot = work.resolve("projects").resolve(projectId);
-            Path featureRoot = projectRoot.resolve(workspace).resolve("tests/features").normalize();
-            Path resourceDir = projectRoot.resolve(workspace).resolve("tests/resources").normalize();
+            String featureProjectId = featureId.substring(0, slash);
+            String relativeFeature = featureId.substring(slash + 1);
+            Path projectRoot = work.resolve("projects").resolve(featureProjectId);
+            Path featureRoot = projectRoot.resolve("tests/features").normalize();
+            Path resourceDir = projectRoot.resolve("tests/resources").normalize();
             Files.createDirectories(featureRoot);
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
-            downloadFeature(projectId, featureId, relativeFeature, workspaceId, featureRoot, resourceDir);
+            downloadFeature(featureProjectId, featureId, relativeFeature, featureProjectId, featureRoot, resourceDir);
 
             runtime = startRuntime(featureRoot.resolve(relativeFeature).normalize(), ground.network(), runId);
 

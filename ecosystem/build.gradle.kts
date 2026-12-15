@@ -28,6 +28,7 @@ java {
 repositories { mavenCentral() }
 
 dependencies {
+    implementation(project(":radar-projects"))
     implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.0"))
     implementation("org.springframework.boot:spring-boot")
     implementation("org.springframework:spring-context")

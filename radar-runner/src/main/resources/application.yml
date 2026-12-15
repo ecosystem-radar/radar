@@ -30,6 +30,7 @@ ecosystem:
   url: ${ECOSYSTEM_URL:http://localhost:8090}
 
 radar:
+  projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}
   runner:
     central-url: ${RADAR_CENTRAL_URL:http://localhost:8090}
     hub-url: ${RADAR_HUB_URL:http://localhost:8098}

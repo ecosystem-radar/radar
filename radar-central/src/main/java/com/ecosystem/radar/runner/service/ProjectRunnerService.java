@@ -17,7 +17,7 @@
 package com.ecosystem.radar.runner.service;
 
 import com.ecosystem.radar.project.entity.ProjectEntity;
-import com.ecosystem.radar.project.repository.ProjectRepository;
+import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.runner.dto.ProjectRunnerDto;
 import com.ecosystem.radar.runner.entity.ProjectRunnerEntity;
 import com.ecosystem.radar.runner.repository.ProjectRunnerRepository;
@@ -40,7 +40,7 @@ public class ProjectRunnerService {
     private static final Set<String> TYPES = Set.of("docker-mac", "docker-windows", "kubernetes");
 
     private final ProjectRunnerRepository runners;
-    private final ProjectRepository projects;
+    private final ProjectEntityRepository projects;
 
     @Transactional(readOnly = true)
     public List<ProjectRunnerDto> list(String projectId) {

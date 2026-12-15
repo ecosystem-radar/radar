@@ -16,6 +16,7 @@ FROM gradle:8.14-jdk21 AS build
 USER root
 WORKDIR /home/gradle/src
 COPY settings.gradle.kts ./
+COPY radar-projects/build.gradle.kts radar-projects/build.gradle.kts
 COPY radar-central/build.gradle.kts radar-central/
 COPY ecosystem/build.gradle.kts ecosystem/
 COPY radar/build.gradle.kts radar/
@@ -24,6 +25,7 @@ COPY radar-runner/build.gradle.kts radar-runner/
 RUN gradle --no-daemon :radar-runner:dependencies > /dev/null
 COPY execution-orchestrator/src execution-orchestrator/src
 COPY ecosystem/src ecosystem/src
+COPY radar-projects/src radar-projects/src
 COPY radar-runner/src radar-runner/src
 RUN gradle --no-daemon :radar-runner:bootJar
 
