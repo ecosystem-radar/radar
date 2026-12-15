@@ -53,15 +53,16 @@ public class RunProfileEntity {
     @Column(nullable = false, length = 16)
     private String kind;
 
-    @Column(name = "feature_path", length = 1024)
+    @Column(name = "feature_id", length = 1024)
     private String featureId;
 
-    private String ecosystem;
+    @Column(name = "ecosystem_id")
+    private String ecosystemId;
 
-    @Column(name = "plan_path", nullable = false, length = 1024)
+    @Column(name = "plan_id", nullable = false, length = 1024)
     private String planId;
 
-    @Column(name = "temporary_plan_path", length = 1024)
+    @Column(name = "temporary_plan_id", length = 1024)
     private String temporaryPlanId;
 
     @Column(name = "last_run_at")

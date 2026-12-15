@@ -76,7 +76,7 @@ export interface RunProfile {
   id: string
   kind: 'FEATURE' | 'PLAN'
   featureId?: string | null
-  ecosystem?: string | null
+  ecosystemId?: string | null
   planId: string
   temporaryPlanId?: string | null
   lastRunAt?: string | null

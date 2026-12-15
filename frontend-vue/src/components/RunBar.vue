@@ -24,7 +24,7 @@
         <span>Ecosystem</span>
         <select v-model="ecosystem" :disabled="busy || !ecosystems.length">
           <option v-if="!ecosystems.length" value="">Loading ecosystems…</option>
-          <option v-for="item in ecosystems" :key="item.name" :value="item.name">{{ item.name }}</option>
+          <option v-for="item in ecosystems" :key="item.ecosystemId" :value="item.ecosystemId">{{ item.name }}</option>
         </select>
       </label>
       <label v-else class="run-bar-field run-bar-plan">
@@ -89,11 +89,11 @@ function relativeFeature() {
 async function loadFeature() {
   try {
     profile.value = await getFeatureRunProfile(props.featureId || '')
-    ecosystem.value = profile.value.ecosystem || ''
+    ecosystem.value = profile.value.ecosystemId || ''
   } catch { /* no profile yet */ }
   if (!ecosystem.value) {
     const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === props.featureId))
-    ecosystem.value = match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId?.split('/').pop() || ecosystems.value[0]?.name || ''
+    ecosystem.value = match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId || ecosystems.value[0]?.ecosystemId || ''
   }
 }
 

@@ -57,11 +57,11 @@ public class RunProfileService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Run profile not found"));
     }
 
-    public RunProfileDto ensureFeature(UUID userId, String featureId, String ecosystem) {
+    public RunProfileDto ensureFeature(UUID userId, String featureId, String ecosystemId) {
         if (featureId == null || !featureId.contains("/")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feature id is required");
         }
-        if (ecosystem == null || ecosystem.isBlank()) {
+        if (ecosystemId == null || ecosystemId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecosystem is required");
         }
         String project = featureId.substring(0, featureId.indexOf('/'));
@@ -76,7 +76,7 @@ public class RunProfileService {
                     + "description: " + yaml("Temporary plan for " + featureId) + "\n"
                     + "features:\n"
                     + "  - feature: " + yaml(relativeFeature) + "\n"
-                    + "    ecosystem: " + yaml(ecosystem) + "\n";
+                    + "    ecosystem: " + yaml(ecosystemName(ecosystemId)) + "\n";
             plans.create(temporaryPlan, yaml);
         }
         RunProfileEntity profile = profiles.findByUser_IdAndTargetKey(userId, targetKey("FEATURE", featureId))
@@ -88,7 +88,7 @@ public class RunProfileService {
             profile.setCreatedAt(Instant.now());
         }
         profile.setFeatureId(featureId);
-        profile.setEcosystem(ecosystem);
+        profile.setEcosystemId(ecosystemId);
         profile.setPlanId(temporaryPlan);
         profile.setTemporaryPlanId(temporaryPlan);
         profile.setUpdatedAt(Instant.now());
@@ -111,7 +111,7 @@ public class RunProfileService {
             profile.setCreatedAt(Instant.now());
         }
         profile.setFeatureId(null);
-        profile.setEcosystem(null);
+        profile.setEcosystemId(null);
         profile.setPlanId(planId);
         profile.setTemporaryPlanId(null);
         profile.setUpdatedAt(Instant.now());
@@ -183,11 +183,16 @@ public class RunProfileService {
         dto.setId(entity.getId());
         dto.setKind(entity.getKind());
         dto.setFeatureId(entity.getFeatureId());
-        dto.setEcosystem(entity.getEcosystem());
+        dto.setEcosystemId(entity.getEcosystemId());
         dto.setPlanId(entity.getPlanId());
         dto.setTemporaryPlanId(entity.getTemporaryPlanId());
         dto.setLastRunAt(entity.getLastRunAt());
         dto.setLastRunSuccess(entity.getLastRunSuccess());
         return dto;
+    }
+
+    private static String ecosystemName(String ecosystemId) {
+        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
     }
 }

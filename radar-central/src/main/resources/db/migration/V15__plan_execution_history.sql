@@ -14,7 +14,7 @@
 
 CREATE TABLE plan_execution_history (
     id UUID PRIMARY KEY,
-    plan_path VARCHAR(1024) NOT NULL UNIQUE,
+    plan_id VARCHAR(1024) NOT NULL UNIQUE,
     project_id VARCHAR(36) NOT NULL,
     plan_name VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL,

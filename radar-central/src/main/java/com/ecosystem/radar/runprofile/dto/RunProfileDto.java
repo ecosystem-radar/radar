@@ -25,7 +25,7 @@ public class RunProfileDto {
     private UUID id;
     private String kind;
     private String featureId;
-    private String ecosystem;
+    private String ecosystemId;
     private String planId;
     private String temporaryPlanId;
     private Instant lastRunAt;

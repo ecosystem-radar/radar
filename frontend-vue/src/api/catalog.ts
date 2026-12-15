@@ -68,8 +68,8 @@ export const getFeatureRunProfile = (featureId: string) =>
   api<import('./types').RunProfile>(`/api/run-profiles/feature?featureId=${encodeURIComponent(featureId)}`)
 export const getPlanRunProfile = (planId: string) =>
   api<import('./types').RunProfile>(`/api/run-profiles/plan?planId=${encodeURIComponent(planId)}`)
-export const ensureFeatureRunProfile = (featureId: string, ecosystem: string) =>
-  api<import('./types').RunProfile>('/api/run-profiles/feature', jsonRequest({ featureId, ecosystem }))
+export const ensureFeatureRunProfile = (featureId: string, ecosystemId: string) =>
+  api<import('./types').RunProfile>('/api/run-profiles/feature', jsonRequest({ featureId, ecosystemId }))
 export const ensurePlanRunProfile = (planId: string) =>
   api<import('./types').RunProfile>('/api/run-profiles/plan', jsonRequest({ planId }))
 export const startRunProfile = (id: string) =>

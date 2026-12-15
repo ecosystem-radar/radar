@@ -55,7 +55,7 @@ public class RunProfileController {
     @PostMapping("/feature")
     public RunProfileDto ensureFeature(@RequestBody Map<String, String> body,
                                        @CookieValue(value = "radar_user", required = false) String userId) {
-        return service.ensureFeature(auth.userId(userId), body.get("featureId"), body.get("ecosystem"));
+        return service.ensureFeature(auth.userId(userId), body.get("featureId"), body.get("ecosystemId"));
     }
 
     @PostMapping("/plan")

@@ -30,7 +30,7 @@ public class PlanExecutionHistoryEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "plan_path", nullable = false, unique = true, length = 1024)
+    @Column(name = "plan_id", nullable = false, unique = true, length = 1024)
     private String planId;
 
     @Column(name = "project_id", nullable = false, length = 255)
