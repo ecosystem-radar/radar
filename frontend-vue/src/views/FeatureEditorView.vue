@@ -16,19 +16,18 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="RADAR FEATURE" hint="Feature source · edit and save" footer="feature source" @update:content="content = $event" @save="save">
-    <template #runbar><RunBar mode="feature" :feature="featurePath" :project="project" :show-panel="false" @started="openPlanPanel" /></template>
+    <template #runbar><RunBar mode="feature" :feature="featurePath" :project="project" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
-  <PlanRunMenu :key="featurePath" :project="project" :include-temporary="true" :reveal="planPanelReveal" :focus-plan="planPanelFocus" />
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
-import PlanRunMenu from '../components/PlanRunMenu.vue'
 import { getFeatureSource, saveFeatureSource } from '../api/catalog'
+import { showPlanPanel } from '../ui/planPanel'
 const route = useRoute()
 const featurePath = computed(() => String(route.query.feature || ''))
 const project = computed(() => String(route.query.project || ''))
@@ -37,8 +36,13 @@ const status = ref('loading…')
 const busy = ref(false)
 const message = ref('')
 const loadError = ref('')
-const planPanelReveal = ref(0)
-const planPanelFocus = ref('')
+const temporaryPlanPath = computed(() => {
+  const parts = featurePath.value.split('/')
+  const file = parts[parts.length - 1] || ''
+  const name = file.replace(/\.rfl$/, '').replace(/[^A-Za-z0-9._-]+/g, '-')
+  return parts[0] ? `${parts[0]}/tmp/${name}-tmp-plan.yaml` : ''
+})
+const temporaryPlanName = computed(() => temporaryPlanPath.value.split('/').pop()?.replace(/\.yaml$/, '') || '')
 const title = computed(() => {
   const match = content.value.match(/^\s*Feature:\s*(.+)$/m)
   return match ? match[1].trim() : (featurePath.value.split('/').pop() || 'Feature').replace(/\.rfl$/, '')
@@ -55,7 +59,10 @@ async function save() {
   catch (e) { message.value = `Could not save feature: ${e instanceof Error ? e.message : e}` }
   finally { busy.value = false }
 }
-function openPlanPanel(path: string) { planPanelFocus.value = path; planPanelReveal.value += 1 }
-onMounted(load)
-watch([featurePath, project], load)
+function configurePlanPanel() {
+  if (String(route.query.from || '') === 'plan') return
+  showPlanPanel({ project: project.value, onlyPlan: temporaryPlanPath.value, onlyPlanName: temporaryPlanName.value, includeTemporary: true, focusPlan: temporaryPlanPath.value, open: false })
+}
+onMounted(() => { configurePlanPanel(); void load() })
+watch([featurePath, project], () => { configurePlanPanel(); void load() })
 </script>

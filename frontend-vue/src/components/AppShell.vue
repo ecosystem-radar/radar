@@ -18,9 +18,12 @@
   <div class="app-shell">
     <Sidebar />
     <main class="main"><Topbar /><slot /></main>
+    <PlanRunMenu v-if="planPanel.visible" :project="planPanel.project" :only-plan="planPanel.onlyPlan" :only-plan-name="planPanel.onlyPlanName" :include-temporary="planPanel.includeTemporary" :open="planPanel.open" :reveal="planPanel.reveal" :focus-plan="planPanel.focusPlan" :context="planPanel.context" @update:open="planPanel.open = $event" />
   </div>
 </template>
 <script setup lang="ts">
 import Sidebar from './Sidebar.vue'
 import Topbar from './Topbar.vue'
+import PlanRunMenu from './PlanRunMenu.vue'
+import { planPanel } from '../ui/planPanel'
 </script>

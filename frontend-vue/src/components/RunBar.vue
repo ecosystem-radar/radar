@@ -40,22 +40,20 @@
       <button class="run-bar-toggle" :class="{ 'is-pinned': pinned }" type="button" :title="pinned ? 'Unpin' : 'Pin'" :aria-label="pinned ? 'Unpin dev tools' : 'Pin dev tools'" @click="pinned = !pinned"><AppIcon name="pin" :size="12" /></button>
     </div>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
-    <PlanRunMenu v-if="showPanel && showPlanPanel" :project="project || ''" :reveal="panelReveal" :focus-plan="panelFocus" />
   </section>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import PlanRunMenu from './PlanRunMenu.vue'
 import {
   ensureFeatureRunProfile, ensurePlanRunProfile, finishRunProfile, getEcosystems,
   getFeatureRunProfile, getPlanRun, getPlanRunProfile, getPlans, startRunProfile,
 } from '../api/catalog'
 import type { EcosystemSummary, PlanSummary, RunProfile } from '../api/types'
+import { showPlanPanel } from '../ui/planPanel'
 
 
-const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; feature?: string; project?: string; initialPlan?: string; showPanel?: boolean }>(), { showPanel: true })
-const emit = defineEmits<{ started: [planPath: string] }>()
+const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; feature?: string; project?: string; initialPlan?: string }>(), {})
 const ecosystems = ref<EcosystemSummary[]>([])
 const plans = ref<PlanSummary[]>([])
 const ecosystem = ref('')
@@ -63,10 +61,7 @@ const plan = ref('')
 const profile = ref<RunProfile | null>(null)
 const busy = ref(false)
 const error = ref('')
-const showPlanPanel = ref(false)
-const panelReveal = ref(0)
 const pinned = ref(false)
-const panelFocus = ref('')
 let stopped = false
 let runId = ''
 
@@ -122,10 +117,7 @@ async function run() {
     const started = await startRunProfile(ensured.id)
     profile.value = started.profile
     runId = started.runId
-    panelFocus.value = ensured.planPath
-    panelReveal.value += 1
-    showPlanPanel.value = true
-    emit('started', ensured.planPath)
+    showPlanPanel({ project: props.project || '', onlyPlan: ensured.planPath, includeTemporary: props.mode === 'feature', focusPlan: ensured.planPath, open: true, unfold: true })
     await poll(ensured.id)
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)

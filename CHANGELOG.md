@@ -35,6 +35,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.1.0] - 2026-12-14
 
 ### Added
+- Plan history steps now link to their feature file in the editor; the history dock is global and stays open with the same statuses after the step navigation.
 - Added `PlanExecutionHistory`, persisted one row per plan, storing the project, plan path, start/end time, duration, plan status and the complete feature/step execution state as JSON. Starting a plan replaces the old history, and the dock lists every plan in the project as a folded tree of features and steps; its header collapses the whole dock, shows the running plan name or `Running plans: N`, and the dock height is resizable. The dock starts folded on project pages, unfolds when a plan or feature is launched, and feature pages include the generated temporary plan.
 - Added a reusable bottom plan-run status dock showing the plan, features and steps as a collapsible tree with green checks for passed items and red crosses for failed items; feature and plan failures are derived from their steps. The dock is used by the project page and every RunBar launcher.
 - Dev mode now rebuilds the `radar-feature-executor:local` image, so feature execution still works after a full clean and the plan status dock shows live step results.
@@ -47,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- The plan history dock filters to the launched plan on the project page and to the feature temporary plan on feature editors; other plans are hidden in those contexts.
 - The Dev tools launcher spans the full content width without side gaps and keeps its labels in both floating and pinned states; floating uses a right-side pin/unpin control, while pinning returns it to the normal in-page position and the bottom history dock stays independent.
 - The main navigation width no longer changes between pages, stays user-resizable on all screens and persists across reloads. Editor pages no longer zoom the sidebar.
 - Removed the duplicate resource title/path header; the file editor relies on the left project tree to show the current file.

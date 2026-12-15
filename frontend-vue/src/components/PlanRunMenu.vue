@@ -49,11 +49,11 @@
               <div v-if="isFeatureOpen(entry.planPath, item.feature)" class="plan-run-children">
                 <div v-if="featureStatus(item) === 'RUNNING'" class="plan-run-note">Running…</div>
                 <div v-else-if="!stepsFor(item).length" class="plan-run-note">{{ featureStatus(item) === 'NOT_RUN' ? 'Waiting…' : 'No steps' }}</div>
-                <div v-for="(step, stepIndex) in stepsFor(item)" :key="`${entry.planPath}-${index}-${stepIndex}`" class="plan-run-row plan-run-step">
+                <RouterLink v-for="(step, stepIndex) in stepsFor(item)" :key="`${entry.planPath}-${index}-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
                   <span class="plan-run-step-space"></span>
                   <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
                   <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
-                </div>
+                </RouterLink>
               </div>
             </div>
           </template>
@@ -68,7 +68,8 @@ import AppIcon from './AppIcon.vue'
 import { getPlanHistories, getPlans } from '../api/catalog'
 import type { PlanExecutionHistory, PlanFeatureResult, PlanRunState, PlanSummary, StepResult } from '../api/types'
 
-const props = withDefaults(defineProps<{ project: string; plan?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; startOpen?: boolean }>(), { includeTemporary: false, reveal: 0, startOpen: false })
+const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
+const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 interface Entry {
   planPath: string
   planName: string
@@ -79,7 +80,7 @@ interface Entry {
 const plans = ref<PlanSummary[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
 const error = ref('')
-const panelOpen = ref(props.startOpen)
+const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
 const panelHeight = ref(Number(localStorage.getItem('radar.vue.planPanel.height')) || 340)
 const openPlans = reactive<Record<string, boolean>>({})
 const runningEntries = computed(() => entries.value.filter((entry) => entry.history?.status === 'RUNNING' || entry.state?.status === 'RUNNING'))
@@ -98,23 +99,30 @@ function featuresFor(plan: PlanSummary): PlanFeatureResult[] {
 
 const entries = computed<Entry[]>(() => {
   const map = new Map<string, Entry>()
-  if (!props.plan) {
+  const selected = props.onlyPlan || props.plan || ''
+  if (!selected || !props.onlyPlan) {
     for (const plan of plans.value.filter(matchesProject)) {
       const path = plan.path || plan.plan || ''
       if (!path) continue
+      if (props.onlyPlan && path !== props.onlyPlan) continue
       map.set(path, { planPath: path, planName: plan.displayName || plan.name || path, history: null, state: null, features: featuresFor(plan) })
     }
   }
   for (const history of histories.value) {
     if (history.projectId !== props.project) continue
-    if (!props.includeTemporary && (history.planPath.includes('/tmp/') || history.planPath.endsWith('-tmp-plan.yaml'))) continue
-    if (props.plan && history.planPath !== props.plan) continue
+    if (!props.includeTemporary && !props.onlyPlan && (history.planPath.includes('/tmp/') || history.planPath.endsWith('-tmp-plan.yaml'))) continue
+    if (selected && history.planPath !== selected) continue
     const plan = plans.value.find((item) => (item.path || item.plan) === history.planPath)
     const state = history.state || null
     const features = state?.featureStatuses || state?.features || (plan ? featuresFor(plan) : [])
     map.set(history.planPath, { planPath: history.planPath, planName: history.planName || state?.name || plan?.displayName || plan?.name || history.planPath, history, state, features })
   }
+  if (props.onlyPlan && !map.has(props.onlyPlan)) {
+    const name = props.onlyPlanName || props.onlyPlan.split('/').pop() || props.onlyPlan
+    map.set(props.onlyPlan, { planPath: props.onlyPlan, planName: name, history: null, state: null, features: [] })
+  }
   if (props.plan) return map.has(props.plan) ? [map.get(props.plan)!] : []
+  if (props.onlyPlan) return map.has(props.onlyPlan) ? [map.get(props.onlyPlan)!] : []
   return [...map.values()]
 })
 
@@ -124,7 +132,7 @@ function planStatus(entry: Entry) {
 }
 
 function isOpen(path: string) {
-  return openPlans[path] ?? Boolean(props.plan && path === props.plan)
+  return openPlans[path] ?? Boolean(props.focusPlan && path === props.focusPlan)
 }
 
 function togglePlan(path: string) {
@@ -142,6 +150,12 @@ function toggleFeature(planPath: string, feature: string) {
 
 function featureName(path: string) {
   return path.split('/').pop() || path
+}
+
+function featureLink(entry: Entry, item: PlanFeatureResult) {
+  const project = entry.planPath.split('/')[0] || props.project
+  const feature = item.feature.startsWith(`${project}/`) ? item.feature : `${project}/${item.feature}`
+  return { path: '/feature-edit', query: { feature, project, from: 'plan' } }
 }
 
 function stepsFor(item: PlanFeatureResult): StepResult[] {
@@ -229,9 +243,9 @@ async function refresh() {
   if (alive) timer = setTimeout(refresh, 1000)
 }
 
-watch(() => props.project, () => { panelOpen.value = Boolean(props.startOpen); for (const key of Object.keys(openPlans)) delete openPlans[key]; void loadPlans(); void refresh() })
-watch(() => props.plan, () => { for (const key of Object.keys(openPlans)) delete openPlans[key]; if (props.plan) openPlans[props.plan] = true })
+watch(() => props.project, () => { void loadPlans(); void refresh() })
+watch(() => props.context, () => { for (const key of Object.keys(openPlans)) delete openPlans[key]; if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
 watch(() => props.reveal, () => { if (props.reveal > 0) { panelOpen.value = true; if (props.focusPlan) openPlans[props.focusPlan] = true; void refresh() } }, { immediate: true })
-onMounted(() => { if (props.plan) openPlans[props.plan] = true; void loadPlans(); void refresh() })
+onMounted(() => { if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
 onBeforeUnmount(() => { alive = false; stop() })
 </script>

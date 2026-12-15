@@ -16,7 +16,7 @@
 
 <template>
   <div class="content project-page">
-    <RunBar mode="plan" :project="projectName" :show-panel="false" @started="openPlanPanel" />
+    <RunBar mode="plan" :project="projectName" />
     <section class="project-heading"><div><h1>{{ projectName }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section" style="margin-bottom:14px">
@@ -48,7 +48,6 @@
       <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, project: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectName }}/ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
     </section>
     <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
-    <PlanRunMenu :key="projectName" :project="projectName" :reveal="planPanelReveal" :focus-plan="planPanelFocus" />
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
   </div>
   <dialog ref="draftDialog" class="create-dialog add-project-dialog"><div class="create-dialog-body"><div class="create-dialog-head"><div><div class="eyebrow">DRAFT</div><h2>New draft</h2></div><button class="icon-button" type="button" @click="draftDialog?.close()"><AppIcon name="x" /></button></div><div class="vue-form" style="padding:0"><label>Draft name<input v-model="draftName"></label></div><div v-if="draftError" class="page-error">{{ draftError }}</div><div class="vue-dialog-actions"><button class="btn btn-ghost" type="button" @click="draftDialog?.close()">Cancel</button><button class="btn btn-primary" type="button" @click="createDraft">Create draft</button></div></div></dialog>
@@ -58,9 +57,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
-import PlanRunMenu from '../components/PlanRunMenu.vue'
 import { api, jsonRequest } from '../api/client'
 import { startPlan } from '../api/catalog'
+import { showPlanPanel } from '../ui/planPanel'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, Project } from '../api/types'
 const route = useRoute()
 const router = useRouter()
@@ -79,8 +78,6 @@ const plans = ref<PlanSummary[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
 const runMessage = ref('')
-const planPanelReveal = ref(0)
-const planPanelFocus = ref('')
 const project = computed(() => projects.value.find((item) => (item.projectId || item.name) === projectName.value) || null)
 function steps(feature: FeatureSummary) { return (feature.scenarios || []).reduce((total, scenario) => total + Number(scenario.steps || 0), 0) }
 function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
@@ -93,6 +90,7 @@ async function loadDrafts() {
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 async function load() {
+  showPlanPanel({ project: projectName.value, open: false })
   try {
     const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<FeatureSummary[]>('/tests-api/api/feature/catalog'), api<PlanSummary[]>('/tests-api/api/feature/plan/plans'), api<EcosystemSummary[]>('/launcher-api/api/ecosystems')])
     projects.value = p
@@ -102,7 +100,7 @@ async function load() {
     ecosystems.value = e.filter((item) => item.projectId === activeRoot.value)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
-function openPlanPanel(path: string) { planPanelFocus.value = path; planPanelReveal.value += 1 }
+function openPlanPanel(path: string) { showPlanPanel({ project: projectName.value, onlyPlan: path, focusPlan: path, open: true, unfold: true }) }
 function openDraft(draft: Draft) { router.push({ path: '/project', query: { project: projectName.value, draft: draft.folder } }) }
 async function createDraft() {
   const project = projects.value.find((item) => (item.projectId || item.name) === projectName.value)
