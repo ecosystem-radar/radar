@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Project-scoped paths now require mandatory IDs and resolve strictly through the project repository; silent defaults, legacy draft lookup and filesystem project scanning were removed.
 - Ground lifecycle commands and APIs now address ecosystems by full `ecosystemId`; resource listings expose a full `resourceId` alongside the relative path.
 - Chat sessions now store ecosystem references as `ecosystemId`; the local database was recreated from the clean schema.
 - Run profiles, plan history and their database columns now consistently use `featureId`, `planId` and `ecosystemId`; the dev database is recreated from scratch rather than migrated.

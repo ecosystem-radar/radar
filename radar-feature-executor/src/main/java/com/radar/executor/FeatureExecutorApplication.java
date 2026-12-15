@@ -16,6 +16,8 @@
 
 package com.radar.executor;
 
+import com.ecosystems.radar.FilesystemProjectDirectoryResolver;
+import com.ecosystems.radar.ProjectDirectoryResolver;
 import com.ecosystems.radar.RadarProperties;
 import com.ecosystems.radar.feature.model.FeatureResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,10 +29,16 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication(scanBasePackages = "com.ecosystems.radar")
 @EnableConfigurationProperties(RadarProperties.class)
 public class FeatureExecutorApplication {
+
+    @Bean
+    ProjectDirectoryResolver projectDirectoryResolver(RadarProperties properties) {
+        return new FilesystemProjectDirectoryResolver(properties);
+    }
 
     public static void main(String[] args) {
         Path work = Path.of(env("WORK", "/work"));

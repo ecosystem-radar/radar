@@ -22,7 +22,12 @@ import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import com.ecosystems.ground.model.Ground;
 import com.ecosystems.ground.repository.GroundRepository;
 import com.ecosystems.ground.service.GroundService;
+import com.ecosystems.ecosystem.ProjectDirectoryResolver;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -41,8 +46,21 @@ public class GroundRenderFactory {
         properties.setUnitsDirectory(request.unitsDirectory());
         properties.setEcosystemsDirectory(request.resourcesDirectory());
 
+        ProjectDirectoryResolver resolver = new ProjectDirectoryResolver() {
+            @Override
+            public List<String> projectIds() {
+                return List.of(request.projectId());
+            }
+
+            @Override
+            public Optional<Path> projectRoot(String projectId) {
+                Path root = properties.getEcosystemsDirectory().toAbsolutePath().normalize();
+                return request.projectId().equals(projectId) && Files.isDirectory(root)
+                        ? Optional.of(root) : Optional.empty();
+            }
+        };
         EcosystemRepository repository = new EcosystemRepository(
-                mapper, properties, request.unitServices());
+                mapper, properties, request.unitServices(), resolver);
         Ecosystem ecosystem = repository.fromSource(
                 request.projectId(), request.ecosystemName(), request.source());
         GroundRepository grounds = new GroundRepository(properties);

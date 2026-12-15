@@ -229,7 +229,7 @@ public class TestFeatureService {
         ProjectPathService.ResolvedPath resolved = paths.resolve(featurePath);
         Path file = resolveFeature(resolved);
         try {
-            Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
+            Files.writeString(file, content, StandardCharsets.UTF_8);
             return new FeatureSource(resolved.getProjectId(), resolved.path(),
                     Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
@@ -251,7 +251,7 @@ public class TestFeatureService {
         Path file = resolveFeature(resolved, true);
         try {
             Files.createDirectories(file.getParent());
-            Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
+            Files.writeString(file, content, StandardCharsets.UTF_8);
             return new FeatureSource(resolved.getProjectId(), resolved.path(),
                     Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {

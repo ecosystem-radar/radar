@@ -40,7 +40,6 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Reads ecosystem JSON from every project under the projects root. */
@@ -62,9 +61,7 @@ public class EcosystemRepository {
     private final ObjectMapper mapper;
     private final EcosystemProperties properties;
     private final List<EcosystemUnitService> unitServices;
-
-    @Autowired(required = false)
-    private com.ecosystems.ecosystem.ProjectDirectoryResolver resolver;
+    private final com.ecosystems.ecosystem.ProjectDirectoryResolver resolver;
 
     /** Builds an ecosystem from a REST source document and the registered unit services. */
     public Ecosystem fromSource(String projectId, String name, String source) {
@@ -105,7 +102,7 @@ public class EcosystemRepository {
 
     public String saveSource(String ecosystemId, String content) {
         Path file = sourceFile(ecosystemId);
-        String next = content == null ? "" : content;
+        String next = content;
         try {
             mapper.readTree(next);
             Files.writeString(file, next);
@@ -126,7 +123,7 @@ public class EcosystemRepository {
         }
         Path file = directory.resolve(directory.getFileName() + ".json").normalize();
         if (Files.exists(file)) throw new RuntimeException("ecosystem already exists: " + name);
-        String next = content == null ? "" : content;
+        String next = content;
         try {
             mapper.readTree(next);
             Files.createDirectories(directory);
@@ -139,7 +136,7 @@ public class EcosystemRepository {
 
     public void createResourceFolder(String ecosystemId, String path) {
         Path directory = resourcesDirectory(ecosystemId);
-        Path target = directory.resolve(path == null ? "" : path).normalize();
+        Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + path);
         }
@@ -155,7 +152,7 @@ public class EcosystemRepository {
 
     public void deleteResourceFolder(String ecosystemId, String path) {
         Path directory = resourcesDirectory(ecosystemId);
-        Path target = directory.resolve(path == null ? "" : path).normalize();
+        Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory) || !Files.isDirectory(target)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "folder not found: " + path);
         }
@@ -187,7 +184,7 @@ public class EcosystemRepository {
         }
         try {
             java.nio.file.Files.createDirectories(target.getParent());
-            java.nio.file.Files.writeString(target, content == null ? "" : content);
+            java.nio.file.Files.writeString(target, content);
             return path;
         } catch (IOException error) {
             throw new RuntimeException("cannot save ecosystem resource " + path + ": " + error.getMessage(), error);
@@ -324,20 +321,10 @@ public class EcosystemRepository {
     }
 
     private List<String> workspaceIds() {
-        if (resolver == null) {
-            Path root = properties.getEcosystemsDirectory().toAbsolutePath().normalize();
-            if (!Files.isDirectory(root)) return List.of();
-            try (Stream<Path> paths = Files.list(root)) {
-                return paths.filter(Files::isDirectory).map(path -> path.getFileName().toString()).sorted().toList();
-            } catch (IOException e) {
-                throw new RuntimeException("cannot list projects: " + e.getMessage(), e);
-            }
-        }
         List<String> ids = new ArrayList<>();
         for (String project : resolver.projectIds()) {
             ids.add(project);
-            Path root = resolver.projectRoot(project).orElse(null);
-            if (root == null) continue;
+            Path root = resolver.projectRoot(project).orElseThrow(() -> new RuntimeException("project not found: " + project));
             Path drafts = root.resolve(".drafts").normalize();
             if (!Files.isDirectory(drafts)) continue;
             try (Stream<Path> paths = Files.list(drafts)) {
@@ -351,10 +338,7 @@ public class EcosystemRepository {
     }
 
     private Path workspaceRoot(String workspaceId) {
-        String normalized = workspaceId == null ? "" : workspaceId.replace('\\', '/');
-        if (resolver == null) {
-            return properties.getEcosystemsDirectory().toAbsolutePath().normalize().resolve(normalized).normalize();
-        }
+        String normalized = workspaceId.replace('\\', '/');
         int slash = normalized.indexOf('/');
         String project = slash < 0 ? normalized : normalized.substring(0, slash);
         Path root = resolver.projectRoot(project)

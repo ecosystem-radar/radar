@@ -27,60 +27,41 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Autowired;
 
 /** Resolves project-scoped feature/plan paths under the projects directory. */
 @Component
 @RequiredArgsConstructor
 public class ProjectPathService {
 
-    private static final String DEFAULT_PROJECT = BuiltinProject.ID;
     private final RadarProperties properties;
-
-    @Autowired(required = false)
-    private ProjectDirectoryResolver resolver;
+    private final ProjectDirectoryResolver resolver;
 
     public List<String> projectIds() {
-        if (resolver != null) {
-            List<String> ids = resolver.projectIds();
-            return ids.isEmpty() ? List.of(DEFAULT_PROJECT) : ids;
-        }
-        Path root = projectsRoot();
-        if (!Files.isDirectory(root)) {
-            return List.of(DEFAULT_PROJECT);
-        }
-        try (Stream<Path> paths = Files.list(root)) {
-            List<String> ids = paths.filter(Files::isDirectory)
-                    .map(path -> path.getFileName().toString())
-                    .sorted()
-                    .toList();
-            return ids.isEmpty() ? List.of(DEFAULT_PROJECT) : ids;
-        } catch (IOException e) {
-            throw new TestFailureException("cannot list projects: " + e.getMessage());
-        }
+        return resolver.projectIds();
     }
 
     public Path projectsRoot() {
-        if (properties.getProjectsDirectory() != null) {
-            return properties.getProjectsDirectory().toAbsolutePath().normalize();
-        }
-        Path tests = properties.getTestsDirectory();
-        if (tests == null) {
-            throw new TestFailureException("projects directory is not configured");
-        }
-        return tests.toAbsolutePath().normalize().getParent();
+        return properties.getProjectsDirectory().toAbsolutePath().normalize();
     }
 
     public Path projectRoot(String projectId) {
-        if (resolver != null) {
-            return resolver.projectRoot(projectId)
-                    .orElseThrow(() -> new TestFailureException("project not found: " + projectId));
+        return resolver.projectRoot(projectId)
+                .orElseThrow(() -> new TestFailureException("project not found: " + projectId));
+    }
+
+    public String projectId(String entityId) {
+        String normalized = entityId.replace('\\', '/');
+        int slash = normalized.indexOf('/');
+        if (slash <= 0) {
+            throw new TestFailureException("project id is required in path: " + entityId);
         }
-        return projectsRoot().resolve(projectId).normalize();
+        String projectId = normalized.substring(0, slash);
+        projectRoot(projectId);
+        return projectId;
     }
 
     public Path workspaceRoot(String workspaceId) {
-        String normalized = workspaceId == null ? "" : workspaceId.replace('\\', '/');
+        String normalized = workspaceId.replace('\\', '/');
         int slash = normalized.indexOf('/');
         if (slash < 0) return projectRoot(normalized);
         return workspaceRoot(normalized.substring(0, slash), normalized.substring(slash + 1));
@@ -95,34 +76,22 @@ public class ProjectPathService {
     }
 
     public Path workspaceRoot(ResolvedPath resolved) {
-        Path root = projectRoot(resolved.getProjectId());
-        if (resolved.getWorkspace() != null && !resolved.getWorkspace().isBlank()) {
-            root = root.resolve(resolved.getWorkspace()).normalize();
-        }
-        return root;
+        return projectRoot(resolved.getProjectId()).resolve(resolved.getWorkspace()).normalize();
     }
 
     public Path workspaceRoot(String projectId, String workspace) {
-        return workspace.isBlank() ? projectRoot(projectId) : projectRoot(projectId).resolve(workspace).normalize();
+        return projectRoot(projectId).resolve(workspace).normalize();
     }
 
     public ResolvedPath resolve(String path) {
-        String normalized = path == null ? "" : path.replace('\\', '/');
-        List<String> projects = projectIds();
+        String normalized = path.replace('\\', '/');
         int slash = normalized.indexOf('/');
-        String project = null;
-        if (slash > 0) {
-            String candidate = normalized.substring(0, slash);
-            boolean known = projects.contains(candidate)
-                    || (resolver != null && resolver.projectRoot(candidate).isPresent());
-            if (known) {
-                project = candidate;
-                normalized = normalized.substring(slash + 1);
-            }
-        }
-        if (project == null) {
+        if (slash <= 0) {
             throw new TestFailureException("project id is required in path: " + path);
         }
+        String project = normalized.substring(0, slash);
+        projectRoot(project);
+        normalized = normalized.substring(slash + 1);
         String workspace = "";
         if (normalized.startsWith(".drafts/")) {
             int workspaceEnd = normalized.indexOf('/', ".drafts/".length());
@@ -187,7 +156,7 @@ public class ProjectPathService {
         private String relativePath;
 
         public String path() {
-            return projectId + "/" + (workspace == null || workspace.isBlank() ? "" : workspace + "/") + relativePath;
+            return Path.of(projectId, workspace, relativePath).toString().replace('\\', '/');
         }
     }
 }

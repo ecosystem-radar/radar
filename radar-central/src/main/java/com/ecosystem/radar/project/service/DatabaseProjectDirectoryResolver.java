@@ -19,7 +19,6 @@ package com.ecosystem.radar.project.service;
 import com.ecosystem.radar.project.config.ProjectsProperties;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.repository.ProjectRepository;
-import com.ecosystem.radar.projectdraft.repository.ProjectDraftRepository;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.ecosystems.radar.ProjectDirectoryResolver;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -36,7 +35,6 @@ public class DatabaseProjectDirectoryResolver implements ProjectDirectoryResolve
 
     private final ProjectRepository projects;
     private final ProjectIntegrationRepository integrations;
-    private final ProjectDraftRepository drafts;
     private final ProjectsProperties properties;
 
     @Override
@@ -55,9 +53,7 @@ public class DatabaseProjectDirectoryResolver implements ProjectDirectoryResolve
                     .map(JsonNode::asText)
                     .map(this::resolveDirectory);
         }
-        // Legacy draft addressing by its folder id.
-        return drafts.findByFolder(projectId).flatMap(draft -> projectRoot(draft.getProject().getId())
-                .map(root -> root.resolve(draft.getFolder()).normalize()));
+        return Optional.empty();
     }
 
     private Path resolveDirectory(String configured) {

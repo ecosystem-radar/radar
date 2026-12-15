@@ -104,7 +104,7 @@ public class FeaturePlanService {
     }
 
     private static String ecosystemName(String ecosystemId) {
-        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        int slash = ecosystemId.lastIndexOf('/');
         return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
     }
 

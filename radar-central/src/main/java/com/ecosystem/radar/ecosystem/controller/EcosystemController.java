@@ -112,7 +112,7 @@ public class EcosystemController {
     }
 
     private static String ecosystemName(String ecosystemId) {
-        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        int slash = ecosystemId.lastIndexOf('/');
         if (slash <= 0 || slash == ecosystemId.length() - 1) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST, "invalid ecosystemId");

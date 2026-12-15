@@ -148,7 +148,7 @@ public class TestResourceService {
                     "file is too large or is not a text file: " + relative);
         }
         try {
-            Files.writeString(file, content == null ? "" : content, StandardCharsets.UTF_8);
+            Files.writeString(file, content, StandardCharsets.UTF_8);
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "cannot save resource: " + error.getMessage());

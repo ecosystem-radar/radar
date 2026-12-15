@@ -53,7 +53,7 @@ public class FeaturePlanRepository {
     }
 
     public String projectId(String relativePath) {
-        return paths.resolve(relativePath).getProjectId();
+        return paths.projectId(relativePath);
     }
 
     public String source(String relativePath) {
@@ -68,7 +68,7 @@ public class FeaturePlanRepository {
     public String save(String relativePath, String content) {
         ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath);
         Path file = sourceFile(resolved);
-        String next = content == null ? "" : content;
+        String next = content;
         parse(next, resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
         try {
             Files.writeString(file, next);
@@ -98,7 +98,7 @@ public class FeaturePlanRepository {
         if (Files.exists(file)) {
             throw new TestFailureException("plan already exists: " + resolved.path());
         }
-        String next = content == null ? "" : content;
+        String next = content;
         parse(next, resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
         try {
             Files.createDirectories(file.getParent());
@@ -144,7 +144,7 @@ public class FeaturePlanRepository {
             }
             String feature = text(item.get("feature"), "feature", relativePath);
             String ecosystem = text(item.get("ecosystem"), "ecosystem", relativePath);
-            String prefix = projectId + "/" + (workspace == null || workspace.isBlank() ? "" : workspace + "/");
+            String prefix = Path.of(projectId, workspace).toString().replace('\\', '/') + "/";
             String featureId = feature.startsWith(projectId + "/") ? feature : prefix + feature;
             String ecosystemId = ecosystem.startsWith(projectId + "/") ? ecosystem : prefix + ecosystem;
             features.add(new FeaturePlanItem(featureId, ecosystemId));
