@@ -291,6 +291,10 @@ start_release_stack() {
 
 start_dev_stack() {
   echo "Starting development stack..."
+  if [ -f "$ROOT/radar-feature-executor/Dockerfile" ]; then
+    echo "Building Radar feature executor image..."
+    docker build -f "$ROOT/radar-feature-executor/Dockerfile" -t radar-feature-executor:local "$ROOT"
+  fi
   docker compose -f "$DEV_COMPOSE" up -d --build
   if ! wait_central; then
     echo "Development central did not become ready on http://localhost:8090" >&2

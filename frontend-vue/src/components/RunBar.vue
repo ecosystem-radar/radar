@@ -40,16 +40,19 @@
       </button>
     </div>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
+    <PlanRunMenu v-if="activeRunId" :run-id="activeRunId" @close="activeRunId = ''" />
   </section>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
+import PlanRunMenu from './PlanRunMenu.vue'
 import {
   ensureFeatureRunProfile, ensurePlanRunProfile, finishRunProfile, getEcosystems,
   getFeatureRunProfile, getPlanRun, getPlanRunProfile, getPlans, startRunProfile,
 } from '../api/catalog'
 import type { EcosystemSummary, PlanSummary, RunProfile } from '../api/types'
+
 
 const props = defineProps<{ mode: 'feature' | 'plan'; feature?: string; project?: string; initialPlan?: string }>()
 const ecosystems = ref<EcosystemSummary[]>([])
@@ -59,6 +62,7 @@ const plan = ref('')
 const profile = ref<RunProfile | null>(null)
 const busy = ref(false)
 const error = ref('')
+const activeRunId = ref('')
 let stopped = false
 let runId = ''
 
@@ -119,6 +123,7 @@ async function run() {
     const started = await startRunProfile(ensured.id)
     profile.value = started.profile
     runId = started.runId
+    activeRunId.value = started.runId
     await poll(ensured.id)
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)

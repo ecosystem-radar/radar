@@ -78,3 +78,6 @@ export const finishRunProfile = (id: string, success: boolean) =>
   api<import('./types').RunProfile>(`/api/run-profiles/${encodeURIComponent(id)}/finish?success=${success}`, { method: 'POST' })
 export const getPlanRun = (id: string) =>
   api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/runs/${encodeURIComponent(id)}`)
+
+export const startPlan = (plan: string) =>
+  api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/start?plan=${encodeURIComponent(plan)}`, { method: 'POST' })

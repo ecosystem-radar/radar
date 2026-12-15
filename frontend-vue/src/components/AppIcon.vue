@@ -20,6 +20,8 @@ const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string 
   'chevrons-down': { paths: ['M6 10l6-6 6 6', 'M6 14l6 6 6-6'] },
   'arrow-right': { paths: ['M5 12h14M13 6l6 6-6 6'] },
   play: { fill: true, paths: ['M8 5.5v13l11-6.5-11-6.5z'] },
+  check: { paths: ['M5 12.5l4.5 4.5L19 6.5'] },
+  chevron: { paths: ['M9 5l7 7-7 7'] },
   save: { paths: ['M5 4h11l3 3v13H5z', 'M8 4v6h8V4M8 20v-6h8v6'] },
   folder: { paths: ['M2.5 5.5h4l1.4 1.5h5.6v7h-11z'] },
   file: { paths: ['M5 2.5h6l3 3v10H5z', 'M11 2.5v3h3'] },

@@ -48,6 +48,7 @@
       <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, project: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectName }}/ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
     </section>
     <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
+    <PlanRunMenu v-if="activeRunId" :run-id="activeRunId" @close="activeRunId = ''" />
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
   </div>
   <dialog ref="draftDialog" class="create-dialog add-project-dialog"><div class="create-dialog-body"><div class="create-dialog-head"><div><div class="eyebrow">DRAFT</div><h2>New draft</h2></div><button class="icon-button" type="button" @click="draftDialog?.close()"><AppIcon name="x" /></button></div><div class="vue-form" style="padding:0"><label>Draft name<input v-model="draftName"></label></div><div v-if="draftError" class="page-error">{{ draftError }}</div><div class="vue-dialog-actions"><button class="btn btn-ghost" type="button" @click="draftDialog?.close()">Cancel</button><button class="btn btn-primary" type="button" @click="createDraft">Create draft</button></div></div></dialog>
@@ -57,7 +58,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
+import PlanRunMenu from '../components/PlanRunMenu.vue'
 import { api, jsonRequest } from '../api/client'
+import { startPlan } from '../api/catalog'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, Project } from '../api/types'
 const route = useRoute()
 const router = useRouter()
@@ -76,6 +79,7 @@ const plans = ref<PlanSummary[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
 const runMessage = ref('')
+const activeRunId = ref('')
 const project = computed(() => projects.value.find((item) => (item.projectId || item.name) === projectName.value) || null)
 function steps(feature: FeatureSummary) { return (feature.scenarios || []).reduce((total, scenario) => total + Number(scenario.steps || 0), 0) }
 function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
@@ -145,7 +149,12 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
 async function runPlan(path: string) {
   if (!path) return
   runMessage.value = 'Starting plan…'
-  try { await api(`/tests-api/api/feature/plan/start?plan=${encodeURIComponent(path)}`, { method: 'POST' }); runMessage.value = 'Plan started.' } catch (e) { runMessage.value = `Could not start plan: ${e instanceof Error ? e.message : e}` }
+  activeRunId.value = ''
+  try {
+    const started = await startPlan(path)
+    activeRunId.value = started.id
+    runMessage.value = ''
+  } catch (e) { runMessage.value = `Could not start plan: ${e instanceof Error ? e.message : e}` }
 }
 onMounted(load)
 watch(projectName, load)

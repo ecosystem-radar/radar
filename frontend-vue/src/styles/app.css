@@ -114,3 +114,35 @@ select:not([multiple]) {
   background-position: right 11px center !important;
   background-size: 9px 6px !important;
 }
+
+/* Plan execution status dock */
+.plan-run-panel { position: fixed; right: 0; bottom: 0; left: var(--sidebar-w, 236px); z-index: 90; display: flex; flex-direction: column; max-height: 60vh; border-top: 1px solid var(--line); background: #0b1420; box-shadow: 0 -18px 50px -22px rgba(0, 0, 0, .9); }
+.plan-run-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); }
+.plan-run-panel-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.plan-run-panel-title strong { overflow: hidden; color: var(--text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.plan-run-panel-actions { display: flex; align-items: center; gap: 9px; flex: none; }
+.plan-run-panel-status { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
+.plan-run-tree { overflow: auto; padding: 7px 12px 12px; }
+.plan-run-node { min-width: 0; }
+.plan-run-row { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 25px; padding: 3px 6px; border: 0; border-radius: 5px; color: var(--text-2); background: transparent; font-family: var(--mono); font-size: 9.5px; text-align: left; cursor: pointer; }
+.plan-run-row:hover { background: rgba(76, 158, 255, .06); }
+.plan-run-plan-row { color: var(--text); font-size: 11px; }
+.plan-run-children { margin-left: 14px; padding-left: 8px; border-left: 1px solid var(--line-soft); }
+.plan-run-chevron { flex: none; color: var(--muted-2); transition: transform .15s ease; }
+.plan-run-chevron.is-open { transform: rotate(90deg); }
+.plan-run-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-run-count { margin-left: auto; color: var(--muted-2); font-size: 8px; }
+.plan-run-status { display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; }
+.plan-run-status.is-passed, .plan-run-panel-status.is-passed { color: #63e3a2; }
+.plan-run-status.is-failed, .plan-run-panel-status.is-failed { color: #ff7f8f; }
+.plan-run-status.is-running, .plan-run-panel-status.is-running { color: #ffc66d; }
+.plan-run-panel-status.is-idle { color: var(--muted-2); }
+.plan-run-spinner { width: 9px; height: 9px; border: 1.5px solid rgba(255, 198, 109, .3); border-top-color: #ffc66d; border-radius: 50%; animation: plan-run-spin .8s linear infinite; }
+.plan-run-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .45; }
+.plan-run-note { padding: 4px 6px; color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; }
+.plan-run-step { cursor: default; }
+.plan-run-step-space { width: 11px; flex: none; }
+.plan-run-step-text { min-width: 0; overflow: hidden; color: var(--muted); font-size: 8.5px; text-overflow: ellipsis; white-space: nowrap; }
+.plan-run-step-text b { color: var(--text-2); font-weight: 600; }
+@keyframes plan-run-spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) { .plan-run-panel { left: 0; max-height: 55vh; } }

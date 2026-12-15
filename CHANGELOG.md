@@ -33,6 +33,8 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.1.0] - 2026-12-14
 
 ### Added
+- Added a reusable bottom plan-run status dock showing the plan, features and steps as a collapsible tree with green checks for passed items and red crosses for failed items; feature and plan failures are derived from their steps. The dock is used by the project page and every RunBar launcher.
+- Dev mode now rebuilds the `radar-feature-executor:local` image, so feature execution still works after a full clean and the plan status dock shows live step results.
 - Added `./scripts/radar-mode.sh clean` for a full local uninstall: Radar stacks, images, volumes, `~/radar`, `~/.radar`, the launch agent and generated data are removed, with an optional `--with-cli` to uninstall the CLI.
 - Added RunProfile launchers: feature files select an ecosystem and run through an automatically maintained temporary plan, while other files and project pages run an existing plan; the launcher uses compact feature/ecosystem fields and an icon-only play action, and each profile remembers its last run time and result.
 - The file-editor project tree now starts collapsed and has collapse-all and expand-all controls next to the project name; file editors no longer repeat the file title and path above the run panel.

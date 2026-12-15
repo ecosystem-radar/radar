@@ -89,8 +89,50 @@ export interface RunProfileRun {
   runId: string
 }
 
+export interface StepResult {
+  keyword: string
+  text: string
+  status: string
+  durationMs?: number
+  error?: string | null
+}
+
+export interface ScenarioResult {
+  name: string
+  status: string
+  durationMs?: number
+  steps: StepResult[]
+}
+
+export interface FeatureResult {
+  projectId?: string
+  feature?: string
+  status: string
+  durationMs?: number
+  scenarios: ScenarioResult[]
+}
+
+export interface PlanFeatureResult {
+  feature: string
+  ecosystem: string
+  status: string
+  durationMs?: number
+  featureResult?: FeatureResult | null
+  error?: string | null
+}
+
 export interface PlanRunState {
   id: string
+  planPath?: string
+  name?: string
   status: string
+  startedAt?: string
   totalFeatures?: number
+  completedFeatures?: number
+  currentFeatureIndex?: number
+  currentFeature?: string | null
+  currentEcosystem?: string | null
+  features?: PlanFeatureResult[]
+  featureStatuses?: PlanFeatureResult[]
+  error?: string | null
 }
