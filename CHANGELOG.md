@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Ecosystem repository now derives the project from the ecosystem ID through the project repository, then resolves the entity file inside that project; the separate workspace lookup layer was removed.
 - Required values fail fast instead of being silently defaulted; defensive null/blank guards were removed except where absence is real domain state.
 - Project-scoped paths now require mandatory IDs and resolve strictly through the project repository; silent defaults, legacy draft lookup and filesystem project scanning were removed.
 - Ground lifecycle commands and APIs now address ecosystems by full `ecosystemId`; resource listings expose a full `resourceId` alongside the relative path.
