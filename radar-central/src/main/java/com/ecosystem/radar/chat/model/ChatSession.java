@@ -28,6 +28,6 @@ public class ChatSession {
     private String name;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
-    private String ecosystem;
+    private String ecosystemId;
     private List<ChatMessage> messages;
 }

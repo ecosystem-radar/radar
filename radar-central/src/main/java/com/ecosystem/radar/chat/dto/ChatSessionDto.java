@@ -25,6 +25,6 @@ public class ChatSessionDto {
     private String sessionId;
     private String name;
     private OffsetDateTime updatedAt;
-    private String ecosystem;
+    private String ecosystemId;
     private List<ChatMessageDto> messages;
 }

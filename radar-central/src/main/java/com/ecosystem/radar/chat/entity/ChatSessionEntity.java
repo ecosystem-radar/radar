@@ -59,6 +59,6 @@ public class ChatSessionEntity {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
-    @Column(length = 255)
-    private String ecosystem;
+    @Column(name = "ecosystem_id", length = 255)
+    private String ecosystemId;
 }

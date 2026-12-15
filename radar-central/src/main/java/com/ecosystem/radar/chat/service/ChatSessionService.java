@@ -88,11 +88,11 @@ public class ChatSessionService {
     /**
      * Remembers the ecosystem the session is working on, so follow-up turns can edit it.
      */
-    public void setEcosystem(UUID userId, String sessionId, String ecosystem) {
+    public void setEcosystemId(UUID userId, String sessionId, String ecosystemId) {
         repository.findByUser_Id(userId)
                 .filter(entity -> sessionId.equals(entity.getSessionId()))
                 .ifPresent(entity -> {
-                    entity.setEcosystem(ecosystem);
+                    entity.setEcosystemId(ecosystemId);
                     entity.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
                 });
     }
@@ -118,7 +118,7 @@ public class ChatSessionService {
             checkpoints.delete(entity.getSessionId());
             messageRepository.deleteBySession_Id(entity.getId());
             entity.setCreatedAt(now);
-            entity.setEcosystem(null);
+            entity.setEcosystemId(null);
         }
         entity.setSessionId(sessionId);
         entity.setName(sessionId);

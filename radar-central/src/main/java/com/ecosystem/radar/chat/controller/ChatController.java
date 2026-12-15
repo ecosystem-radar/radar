@@ -67,15 +67,15 @@ public class ChatController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void rememberSession(
             @RequestParam String sessionId,
-            @RequestParam(required = false) String ecosystem,
+            @RequestParam(required = false) String ecosystemId,
             @CookieValue(value = COOKIE, required = false) String userId) {
         UUID user = authService.optionalUserId(userId);
         if (user == null || sessionId.isBlank()) {
             return;
         }
         chatSessions.remember(user, sessionId);
-        if (ecosystem != null && !ecosystem.isBlank()) {
-            chatSessions.setEcosystem(user, sessionId, ecosystem);
+        if (ecosystemId != null && !ecosystemId.isBlank()) {
+            chatSessions.setEcosystemId(user, sessionId, ecosystemId);
         }
     }
 

@@ -19,7 +19,7 @@ CREATE TABLE chat_sessions (
     name VARCHAR(255) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    ecosystem VARCHAR(255),
+    ecosystem_id VARCHAR(255),
     CONSTRAINT uq_chat_sessions_session UNIQUE (session_id),
     CONSTRAINT uq_chat_sessions_user UNIQUE (user_id),
     CONSTRAINT fk_chat_sessions_user
