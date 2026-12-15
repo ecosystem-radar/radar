@@ -21,7 +21,7 @@ Source data for ecosystems and radar feature tests.
 ## Layout
 
 ```text
-projects/radar-project/
+projects/00000000-0000-0000-0000-000000000001/
 ├── ecosystems/
 │   ├── radar-database/
 │   ├── radar-graphql/

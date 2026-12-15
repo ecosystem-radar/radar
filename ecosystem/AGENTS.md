@@ -197,7 +197,7 @@ Generated ground is disposable output; never edit it as source.
 
 ## Test ecosystem
 
-`projects/radar-project/ecosystems/radar-selftesting` defines a PostgreSQL unit. Its
+`projects/00000000-0000-0000-0000-000000000001/ecosystems/radar-selftesting` defines a PostgreSQL unit. Its
 facility Dockerfile initializes the `self_testing` table.
 
 ## Build
@@ -213,7 +213,7 @@ Root project dependency: radar-runner depends on this project.
 
 - Unit files are mounted at `/units`; changing them does not require an image
   rebuild for the running service.
-- Ecosystem JSON is mounted from `projects/radar-project/ecosystems`; changing it does not
+- Ecosystem JSON is mounted from `projects/00000000-0000-0000-0000-000000000001/ecosystems`; changing it does not
   require an ecosystem rebuild.
 - Start/stop/logs are handled by radar-runner; ground state and
   the public status API live in execution-orchestrator.

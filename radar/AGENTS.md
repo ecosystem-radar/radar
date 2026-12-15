@@ -70,7 +70,7 @@ quoted connection paths/resources/values over long one-line paths.
 Feature files live in:
 
 ```text
-projects/radar-project/tests/features/<area>/*.rfl
+projects/00000000-0000-0000-0000-000000000001/tests/features/<area>/*.rfl
 ```
 Place an `Aliases:` block after the `Feature:` line and description:
 
@@ -92,7 +92,7 @@ each scenario. The self-testing feature uses it to clean all database tables.
 
 ## Feature plans
 
-Feature plans live under `projects/radar-project/tests/plans/<area>/*.yaml` and run features
+Feature plans live under `projects/00000000-0000-0000-0000-000000000001/tests/plans/<area>/*.yaml` and run features
 sequentially. Example:
 
 ```yaml
@@ -269,7 +269,7 @@ Redis steps:
 - `sql-database-query-equals-ordered` compares stored rows with JSON in order.
 
 The `database` parameter is an explicit connection YAML path under
-`projects/radar-project/tests/resources`, for example:
+`projects/00000000-0000-0000-0000-000000000001/tests/resources`, for example:
 
 ```text
 services/radar-database/db/radar-database-db-connection.yaml
@@ -291,13 +291,13 @@ There are no global DB/Kafka properties in radar `application.yml`.
 
 ```text
 Features:
-  projects/radar-project/tests/features/radar/database.rfl
-  projects/radar-project/tests/features/radar/graphq.rfl
-  projects/radar-project/tests/features/radar/http.rfl
+  projects/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
+  projects/00000000-0000-0000-0000-000000000001/tests/features/radar/graphq.rfl
+  projects/00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl
 
-Database resources: projects/radar-project/tests/resources/radar/db/
-GraphQL resources:  projects/radar-project/tests/resources/radar/graphql/
-HTTP resources:     projects/radar-project/tests/resources/radar/http/
+Database resources: projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/db/
+GraphQL resources:  projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/graphql/
+HTTP resources:     projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/http/
 Table:              self_testing (created by the Postgres facility init.sql)
 
 Scenarios: SQL read/LIKE/count/equality, GraphQL query/mutation/poll, and HTTP

@@ -28,8 +28,8 @@ spring-shell.log
 # Local project workspaces and their selected desktop sources.
 projects/*
 !projects/.gitkeep
-!projects/radar-project/
-!projects/radar-project/**
+!projects/00000000-0000-0000-0000-000000000001/
+!projects/00000000-0000-0000-0000-000000000001/**
 # Removed per-user file config; provider settings live in openapi_tokens.
 /ai/config.toml
 /docker/config.toml

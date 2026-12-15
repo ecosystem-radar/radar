@@ -95,8 +95,9 @@ public class ProjectService {
     }
 
     public Project attachRemoteGitProject(AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
+        String projectId = UUID.randomUUID().toString();
         GitProjectService.CheckoutResult checkout = gitProjectService.checkoutNew(
-                null, null, null, request.getUrl(), request.getToken(), request.getBranch(), null);
+                projectId, null, null, request.getUrl(), request.getToken(), request.getBranch(), null);
         String name = checkout.name();
         try {
             if ("radar-project".equals(name)) {
@@ -118,7 +119,7 @@ public class ProjectService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Project id is already attached");
             }
             ProjectEntity entity = new ProjectEntity();
-            entity.setId(UUID.randomUUID().toString());
+            entity.setId(projectId);
             entity.setName(checkout.name());
             entity.setOrganization(findOrganization(organizationId));
             entity = repository.save(entity);
@@ -126,7 +127,7 @@ public class ProjectService {
             JsonNode parameters = JsonNodeFactory.instance.objectNode()
                     .put("id", checkout.externalId())
                     .put("config", "radar-config.yaml")
-                    .put("path", checkout.radar().toString())
+                    .put("path", checkout.link().toString())
                     .put("link", checkout.link().toString())
                     .put("checkoutPath", checkout.repository().toString())
                     .put("url", checkout.url())

@@ -37,7 +37,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-hub/` | Unit/step extension registry, packaged jars and source API | Python 3, standard library, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
-| `projects/radar-project/` | Ecosystem definitions and test features/resources | Data files |
+| `projects/00000000-0000-0000-0000-000000000001/` | Ecosystem definitions and test features/resources | Data files |
 | `test/` | Curl smoke scripts | Bash |
 
 Root Gradle project (`settings.gradle.kts`) includes:
@@ -46,7 +46,7 @@ Root Gradle project (`settings.gradle.kts`) includes:
 radar-central, ecosystem, radar, execution-orchestrator, radar-runner
 ```
 
-`ai`, `frontend`, `projects/radar-project`, `docker` and `test` are outside Gradle.
+`ai`, `frontend`, `projects/00000000-0000-0000-0000-000000000001`, `docker` and `test` are outside Gradle.
 
 ## Dependency direction
 
@@ -54,18 +54,18 @@ radar-central, ecosystem, radar, execution-orchestrator, radar-runner
 radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, execution orchestrator, the user's LLM provider
 
-ecosystem ──> projects/radar-project/ecosystems + ecosystem unit resources
+ecosystem ──> projects/00000000-0000-0000-0000-000000000001/ecosystems + ecosystem unit resources
              writes docker/ground/<eco>
 
 execution-orchestrator ──> runner contract only (no Docker, no ecosystem rendering)
 radar-runner ──> :execution-orchestrator (runner contract)
                                  :ecosystem (unit registry)
-                                 projects/radar-project/ecosystems (definitions)
+                                 projects/00000000-0000-0000-0000-000000000001/ecosystems (definitions)
                                  docker/ground (compose files)
                                  host Docker socket
                                  radar_tests (network attachment)
 
-radar ──> projects/radar-project/tests + docker/ground + self-testing DB
+radar ──> projects/00000000-0000-0000-0000-000000000001/tests + docker/ground + self-testing DB
 frontend ──> nginx proxy to ecosystem, execution-orchestrator, radar, radar-central
 ```
 
@@ -80,11 +80,11 @@ runner.
 | --- | --- |
 | Chat sessions/transcripts, provider settings | `radar-central/AGENTS.md` |
 | Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
-| Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/radar-project/AGENTS.md` |
+| Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Start/stop a ground, ground state/lifecycle, runner registry | `execution-orchestrator/AGENTS.md` |
 | Docker Compose execution, container inspection/logs, test-runner network link | `radar-runner/AGENTS.md` |
-| Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
-| Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/radar-project/AGENTS.md` |
+| Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
+| Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend-vue` source |
 | CLI commands, project scaffolding, `start-cli.sh` | `cli/README.md` |
 | Compose services, ports, volumes, startup order | `docker/AGENTS.md` |
@@ -120,7 +120,7 @@ Frontend nginx routes:
 ### Create and run a ground
 
 1. `POST http://localhost:8090/api/ecosystems/{eco}/createGround`
-   — ecosystem reads `projects/radar-project/ecosystems/{eco}/{eco}.json`, copies unit
+   — ecosystem reads `projects/00000000-0000-0000-0000-000000000001/ecosystems/{eco}/{eco}.json`, copies unit
    templates, and writes `docker/ground/{eco}`.
 2. `POST http://localhost:8095/api/grounds/{eco}/start`
    — the execution-orchestrator records `STARTING`, asks its registered runner to
@@ -138,7 +138,7 @@ Frontend nginx routes:
 ### Run a feature
 
 ```text
-radar_tests reads projects/radar-project/tests/features/**
+radar_tests reads projects/00000000-0000-0000-0000-000000000001/tests/features/**
   -> parses radar scenarios (English syntax)
   -> matches imported steps from radar/src/main/resources/scansteps/<family>/<step>/version_<x>/definition.yaml
   -> executes database/GraphQL/Kafka steps
@@ -247,7 +247,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   parser joins them with one space.
 - Write step instructions as short, human-readable clauses with quoted
   resources, connection paths and values. Avoid long single-line paths.
-- Database step connections are explicit YAML paths under `projects/radar-project/tests/resources`.
+- Database step connections are explicit YAML paths under `projects/00000000-0000-0000-0000-000000000001/tests/resources`.
 - Nginx resolves backend service names dynamically through Docker DNS. If proxy
   routes still look stale after unusual container changes, recreate
   `radar_frontend_vue`.
@@ -279,11 +279,11 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, plus the combined `radar-selftesting`.
-- Self-testing features: `projects/radar-project/tests/features/radar/database.rfl`,
+- Self-testing features: `projects/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl`,
   `graphq.rfl`, `http.rfl`, `kafka.rfl`, `redis.rfl`,
   `mongodb.rfl`, and `assertions.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
-- Full plan: `projects/radar-project/tests/plans/radar/radar-full-testing.yaml`; it switches
+- Full plan: `projects/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml`; it switches
   SQL, GraphQL, HTTP, Kafka and Redis ecosystems per feature, followed by general
   JSON/XML assertions.
 - CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq#cli`).

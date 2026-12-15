@@ -28,6 +28,7 @@ import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
 import { getPlanSource, savePlanSource } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
+import { projectRelativePath } from '../api/display'
 const route = useRoute()
 const planPath = computed(() => String(route.query.plan || ''))
 const project = computed(() => planPath.value.split('/')[0] || '')
@@ -41,7 +42,7 @@ const title = computed(() => {
   const name = content.value.match(/^\s*name:\s*(.+)$/m)?.[1]?.replace(/^['"]|['"]$/g, '')
   return display || name || planPath.value.split('/').pop() || 'Plan'
 })
-const displayPath = computed(() => planPath.value)
+const displayPath = computed(() => projectRelativePath(planPath.value, project.value))
 async function load() {
   loadError.value = ''
   try { const data = await getPlanSource(planPath.value); content.value = data.content || ''; status.value = 'saved' }

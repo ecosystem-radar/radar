@@ -27,6 +27,7 @@ import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
 import { getEcosystemSource, saveEcosystemSource } from '../api/catalog'
+import { projectRelativePath } from '../api/display'
 const route = useRoute()
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const project = computed(() => String(route.query.project || route.query.workspace || ''))
@@ -37,7 +38,7 @@ const busy = ref(false)
 const message = ref('')
 const loadError = ref('')
 const title = computed(() => ecosystem.value || 'Ecosystem')
-const displayPath = computed(() => `${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
+const displayPath = computed(() => projectRelativePath(`${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`, project.value))
 async function load() {
   loadError.value = ''
   try { const data = await getEcosystemSource(ecosystem.value, workspace.value); content.value = data.content || ''; status.value = 'saved' }

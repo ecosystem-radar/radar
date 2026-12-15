@@ -28,6 +28,7 @@ import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
 import { getFeatureSource, saveFeatureSource } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
+import { projectRelativePath } from '../api/display'
 const route = useRoute()
 const featurePath = computed(() => String(route.query.feature || ''))
 const project = computed(() => String(route.query.project || ''))
@@ -47,7 +48,7 @@ const title = computed(() => {
   const match = content.value.match(/^\s*Feature:\s*(.+)$/m)
   return match ? match[1].trim() : (featurePath.value.split('/').pop() || 'Feature').replace(/\.rfl$/, '')
 })
-const displayPath = computed(() => featurePath.value)
+const displayPath = computed(() => projectRelativePath(featurePath.value, project.value))
 async function load() {
   loadError.value = ''
   try { const data = await getFeatureSource(featurePath.value); content.value = data.content || ''; status.value = 'saved' }

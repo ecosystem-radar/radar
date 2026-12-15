@@ -12,7 +12,7 @@
         <footer class="chat-composer"><form class="composer-form" @submit.prevent="send"><textarea v-model="text" rows="1" placeholder="Message the radar assistant…" :disabled="busy"></textarea><button class="send-btn" type="submit" :disabled="busy" aria-label="Send message"><AppIcon name="arrow" :size="15" /></button></form><div class="composer-hint">Enter to send · Shift + Enter for a new line</div></footer>
       </section>
       <aside class="chat-aside">
-        <section class="panel side-panel"><div class="panel-head"><div><div class="eyebrow">CONSOLE</div><h2>Session</h2></div></div><div class="side-body"><label class="side-label">Project<select v-model="projectId" class="side-select"><option v-for="project in projects" :key="project.id" :value="project.name">{{ project.name }}</option></select></label><div class="side-separator"></div><button class="btn btn-ghost full" type="button" @click="newChat"><AppIcon name="plus" :size="12" /><span>New chat</span></button></div></section>
+        <section class="panel side-panel"><div class="panel-head"><div><div class="eyebrow">CONSOLE</div><h2>Session</h2></div></div><div class="side-body"><label class="side-label">Project<select v-model="projectId" class="side-select"><option v-for="project in projects" :key="project.id" :value="project.projectId || project.id">{{ project.name }}</option></select></label><div class="side-separator"></div><button class="btn btn-ghost full" type="button" @click="newChat"><AppIcon name="plus" :size="12" /><span>New chat</span></button></div></section>
         <section class="panel side-panel"><div class="panel-head"><div><div class="eyebrow">PROVIDER</div><h2>AI token</h2></div></div><div class="side-body"><p class="vue-muted">Configure your provider URL, model and token.</p><button class="btn btn-ghost full" type="button" @click="tokenDialog?.showModal()">Configure AI provider</button></div></section>
       </aside>
     </div>
@@ -38,7 +38,7 @@ import { api, jsonRequest } from '../api/client'
 import type { Project } from '../api/types'
 interface Message { role: 'user' | 'assistant'; text: string; agent?: string }
 const projects = ref<Project[]>([])
-const projectId = ref('00000000-0000-0000-0000-000000000001')
+const projectId = ref('')
 const messages = ref<Message[]>([])
 const text = ref('')
 const busy = ref(false)
@@ -52,6 +52,7 @@ const suggestions = ['Create an ecosystem with Postgres and a REST API', 'Add a 
 async function load() {
   try {
     projects.value = await api<Project[]>('/api/projects')
+    if (!projectId.value) projectId.value = projects.value[0]?.projectId || projects.value[0]?.id || ''
     const token = await api<typeof provider | null>('/api/openapi-token').catch(() => null)
     if (token) Object.assign(provider, token)
     if (!provider.token || !provider.baseUrl || !provider.model) setTimeout(() => tokenDialog.value?.showModal(), 0)

@@ -50,6 +50,7 @@ import AppIcon from './AppIcon.vue'
 import TreeFolder from './TreeFolder.vue'
 import { addFile, ensureDir, makeNode, markResourceRoot, sortTree, type TreeNode } from './projectTree'
 import { api } from '../api/client'
+import { projectRelativePath } from '../api/display'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, ResourceEntry } from '../api/types'
 
 const props = defineProps<{ project: string; draft?: string; projectLabel?: string }>()
@@ -115,14 +116,14 @@ async function load() {
     const ownFeatures = features.filter((item) => visible(String(item.feature || '')))
     const ownPlans = plans.filter((item) => visible(String(item.path || item.plan || '')))
     const ownEcosystems = ecosystems.filter((item) => item.projectId === activeRoot())
-    ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.feature.slice(activeRoot().length + 1)}`, name: item.feature.split('/').pop() || '', href: featureHref(item.feature), icon: 'feature', title: item.feature, current: false }))
-    ownPlans.forEach((item) => { const plan = item.path || item.plan || ''; addFile(root, { path: `tests/plans/${plan.slice(activeRoot().length + 1)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: plan, current: false }) })
-    ownEcosystems.forEach((item) => addFile(root, { path: `ecosystems/${item.name}/${item.name}.json`, name: `${item.name}.json`, href: ecosystemHref(item.name), icon: 'ecosystem', title: `${activeRoot()}/ecosystems/${item.name}/${item.name}.json`, current: false }))
-    resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `${activeRoot()}/tests/resources/${item.path}`, size: item.size, current: false }))
+    ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.feature.slice(activeRoot().length + 1)}`, name: item.feature.split('/').pop() || '', href: featureHref(item.feature), icon: 'feature', title: projectRelativePath(item.feature, props.project), current: false }))
+    ownPlans.forEach((item) => { const plan = item.path || item.plan || ''; addFile(root, { path: `tests/plans/${plan.slice(activeRoot().length + 1)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: projectRelativePath(plan, props.project), current: false }) })
+    ownEcosystems.forEach((item) => addFile(root, { path: `ecosystems/${item.name}/${item.name}.json`, name: `${item.name}.json`, href: ecosystemHref(item.name), icon: 'ecosystem', title: `ecosystems/${item.name}/${item.name}.json`, current: false }))
+    resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `tests/resources/${item.path}`, size: item.size, current: false }))
     ownEcosystems.forEach((item) => ensureDir(root, `ecosystems/${item.name}/resources`))
     for (const eco of ownEcosystems) {
       const entries = await api<ResourceEntry[]>(`/launcher-api/api/ecosystems/${encodeURIComponent(eco.name)}/resources?projectId=${encodeURIComponent(activeRoot())}`).catch(() => [])
-      entries.filter((entry) => !entry.path.split('/').some((part) => part.startsWith('.'))).forEach((entry) => addFile(root, { path: `ecosystems/${eco.name}/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path, eco.name), icon: 'file', title: `${activeRoot()}/ecosystems/${eco.name}/resources/${entry.path}`, size: entry.size, current: false }))
+      entries.filter((entry) => !entry.path.split('/').some((part) => part.startsWith('.'))).forEach((entry) => addFile(root, { path: `ecosystems/${eco.name}/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path, eco.name), icon: 'file', title: `ecosystems/${eco.name}/resources/${entry.path}`, size: entry.size, current: false }))
     }
     markResourceRoot(root, 'tests/resources', 'test')
     ownEcosystems.forEach((item) => markResourceRoot(root, `ecosystems/${item.name}/resources`, 'ecosystem', item.name))

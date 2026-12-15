@@ -4,7 +4,7 @@
 -->
 <template>
   <div class="content">
-    <section class="project-heading"><div><h1>Runners</h1><p>{{ projectName }} · external runners for this project</p></div></section>
+    <section class="project-heading"><div><h1>Runners</h1><p>{{ project?.name || 'Project' }} · external runners for this project</p></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section">
       <div class="project-section-head"><div><div class="eyebrow">RUNNERS</div><h2>Available runners</h2></div><button class="btn btn-primary" type="button" @click="addDialog?.showModal()"><AppIcon name="plus" :size="12" /><span>Add runner</span></button></div>
@@ -45,7 +45,7 @@ function statusLabel(status: string) { return status === 'PENDING' ? 'WAITING FO
 function command(runner: Runner) { return `start-runner.sh --runner-id="${runner.id}" --central-url="http://localhost:8090" --runner-name="${runner.name}" --runner-type="${runner.type}"` }
 async function copy(text: string) { try { await navigator.clipboard.writeText(text) } catch { /* ignore */ } }
 async function load() {
-  try { const projects = await api<Project[]>('/api/projects'); project.value = projects.find((item) => item.name === projectName.value) || null; if (!project.value) throw new Error('Project not found'); runners.value = await api<Runner[]>(`/api/projects/${project.value.id}/runners`) }
+  try { const projects = await api<Project[]>('/api/projects'); project.value = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value) || null; if (!project.value) throw new Error('Project not found'); runners.value = await api<Runner[]>(`/api/projects/${project.value.id}/runners`) }
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 async function addRunner() {

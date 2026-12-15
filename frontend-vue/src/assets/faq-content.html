@@ -83,7 +83,7 @@ radar plan start example/example-full-cover-check.yaml</pre>
               declares units; the resources hold the data those units serve. The folder name and the
               <code>name</code> field should match — radar reads the folder name.</p>
 
-            <pre class="faq-tree-view">projects/radar-project/ecosystems/my-http/
+            <pre class="faq-tree-view">projects/00000000-0000-0000-0000-000000000001/ecosystems/my-http/
 ├── my-http.json
 └── resources/
     └── http/
@@ -141,7 +141,7 @@ radar ecosystem status my-http</pre>
               <code>GET /hello</code>. It needs exactly two files.</p>
 
             <h3>1. Define the ecosystem</h3>
-            <p><code>projects/radar-project/ecosystems/my-http/my-http.json</code></p>
+            <p><code>projects/00000000-0000-0000-0000-000000000001/ecosystems/my-http/my-http.json</code></p>
             <pre class="faq-code">{
   "name": "my-http",
   "http-rest-servers": [
@@ -155,7 +155,7 @@ radar ecosystem status my-http</pre>
 }</pre>
 
             <h3>2. Describe the endpoint</h3>
-            <p><code>projects/radar-project/ecosystems/my-http/resources/http/hello.json</code></p>
+            <p><code>projects/00000000-0000-0000-0000-000000000001/ecosystems/my-http/resources/http/hello.json</code></p>
             <pre class="faq-code">{
   "request": {
     "method": "GET",
@@ -200,7 +200,7 @@ radar ecosystem status my-http</pre>
             <p>A feature checks that the running ground actually behaves as declared. Features live
               under the project's <code>tests/</code> folder.</p>
 
-            <pre class="faq-tree-view">projects/radar-project/tests/
+            <pre class="faq-tree-view">projects/00000000-0000-0000-0000-000000000001/tests/
 ├── features/
 │   └── my/
 │       └── hello.rfl

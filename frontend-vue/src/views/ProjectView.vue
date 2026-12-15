@@ -17,7 +17,7 @@
 <template>
   <div class="content project-page">
     <RunBar mode="plan" :project="projectName" />
-    <section class="project-heading"><div><h1>{{ projectTitle }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
+    <section class="project-heading"><div><h1>{{ projectTitle }}</h1><p>{{ project?.description || 'Project workspace' }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">DRAFTS</div><h2>Project drafts</h2></div><div class="vue-actions"><span class="soft-pill">{{ drafts.length }} draft{{ drafts.length === 1 ? '' : 's' }}</span><button class="btn btn-primary" type="button" @click="draftDialog?.showModal()">New draft</button></div></div>
@@ -34,18 +34,18 @@
       <div v-if="!plans.length" class="vue-empty">No plans in this project yet.</div>
       <div v-for="plan in plans" :key="plan.path || plan.plan" class="project-item">
         <code class="project-plan-name">{{ plan.displayName || plan.name || plan.path }}</code><span class="project-badge">features: {{ plan.features?.length || 0 }}</span>
-        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { plan: plan.path || plan.plan, project: projectName } }">{{ plan.path || plan.plan }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.path || plan.plan || '')"><AppIcon name="play" :size="11" /></button></span>
+        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { plan: plan.path || plan.plan, project: projectName } }">{{ projectRelativePath(String(plan.path || plan.plan || ''), projectName) }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.path || plan.plan || '')"><AppIcon name="play" :size="11" /></button></span>
       </div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">FEATURES</div><h2>Features</h2></div><div class="vue-actions"><span class="soft-pill">{{ features.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('feature')">New feature</button></div></div>
       <div v-if="!features.length" class="vue-empty">No features in this project yet.</div>
-      <RouterLink v-for="feature in features" :key="feature.feature" class="project-item" :to="{ path: '/feature-edit', query: { feature: feature.feature, project: projectName } }"><code class="project-feature-name">{{ feature.name || feature.feature }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ feature.feature }}</span></RouterLink>
+      <RouterLink v-for="feature in features" :key="feature.feature" class="project-item" :to="{ path: '/feature-edit', query: { feature: feature.feature, project: projectName } }"><code class="project-feature-name">{{ feature.name || feature.feature }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.feature, projectName) }}</span></RouterLink>
     </section>
     <section class="panel project-section">
       <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button v-if="selectedDraft" class="btn btn-ghost" type="button" @click="createItem('ecosystem')">New ecosystem</button></div></div>
       <div v-if="!ecosystems.length" class="vue-empty">No ecosystems in this project yet.</div>
-      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, project: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectName }}/ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
+      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, project: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
     </section>
     <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
@@ -60,6 +60,7 @@ import RunBar from '../components/RunBar.vue'
 import { api, jsonRequest } from '../api/client'
 import { startPlan } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
+import { projectRelativePath } from '../api/display'
 import type { EcosystemSummary, FeatureSummary, PlanSummary, Project } from '../api/types'
 const route = useRoute()
 const router = useRouter()

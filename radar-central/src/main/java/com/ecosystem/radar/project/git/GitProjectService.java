@@ -108,7 +108,7 @@ public class GitProjectService {
                         "radar project structure not found in " + radarPath
                                 + ". Run `radar gitlab-init` in the project, commit it and try again.");
             }
-            Path link = linkFor(name);
+            Path link = linkFor(first(requestedName, name));
             createLink(link, radar);
             return new CheckoutResult(target, radar, link, safe(name), externalId, branch, radarPath,
                     first(string(config, "email"), email, ""), targetUrl);
@@ -166,9 +166,9 @@ public class GitProjectService {
                         "radar project structure not found in " + radarPath
                                 + ". Run `radar gitlab-init` and commit it.");
             }
-            Path link = linkFor(project.getName());
+            Path link = linkFor(project.getId());
             createLink(link, radar);
-            parameters.put("path", radar.toString());
+            parameters.put("path", link.toString());
             parameters.put("link", link.toString());
             parameters.put("checkoutState", "READY");
             parameters.put("lastCheckoutAt", Instant.now().toString());

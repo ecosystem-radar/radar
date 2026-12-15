@@ -88,7 +88,6 @@ public class ProjectSettingsService {
                     .ifPresent(other -> {
                         throw new ResponseStatusException(HttpStatus.CONFLICT, "A project with this name already exists");
                     });
-            renameLink(oldName, name, parameters);
             project.setName(name);
             integration.setName(name);
         }

@@ -4,11 +4,11 @@
 -->
 <template>
   <div class="content project-settings-page">
-    <section class="project-heading"><div><h1>{{ settings?.name || projectName }}</h1><p>{{ settings?.folderPath || '—' }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ settings?.integrationType || 'integration' }}</span></div></section>
+    <section class="project-heading"><div><h1>{{ settings?.name || projectName }}</h1><p>Project workspace</p></div><div class="project-heading-meta"><span class="soft-pill">{{ settings?.integrationType || 'integration' }}</span></div></section>
     <div v-if="error" class="editor-error">{{ error }}</div>
     <div v-if="saved" class="editor-success">Settings saved.</div>
     <section v-if="settings" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">GENERAL</div><h2>Project</h2></div></div><div class="settings-grid"><label class="settings-field"><span>Project name</span><input v-model="form.name" autocomplete="off"></label></div></section>
-    <section v-if="settings?.integrationType !== 'git'" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">LOCAL</div><h2>Folder integration</h2></div></div><p class="settings-copy">This project is linked to a folder mounted into radar. Change the files through a draft; the original folder is never replaced by a checkout.</p><div class="settings-readonly"><span>Folder</span><code>{{ settings?.folderPath || '—' }}</code></div></section>
+    <section v-if="settings?.integrationType !== 'git'" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">LOCAL</div><h2>Folder integration</h2></div></div><p class="settings-copy">This project is linked to a folder mounted into radar. Change the files through a draft; the original folder is never replaced by a checkout.</p><div class="settings-readonly"><span>Workspace</span><code>{{ settings?.name || '—' }}</code></div></section>
     <section v-if="settings?.integrationType === 'git'" class="panel project-settings-panel"><div class="project-section-head"><div><div class="eyebrow">GIT</div><h2>GitLab integration</h2></div></div><p class="settings-copy">Radar checks this repository out into a managed checkout. Drafts are copies of the radar folder; applying a draft pushes a branch and creates a merge request in GitLab. When GitLab runs in Docker, use <code>host.docker.internal</code> instead of <code>localhost</code>.</p><div class="settings-grid"><label class="settings-field settings-wide"><span>Repository URL</span><input v-model="form.gitUrl" autocomplete="off" placeholder="http://host.docker.internal:8929/group/project.git"></label><label class="settings-field"><span>Access token</span><input v-model="form.token" type="password" :placeholder="settings?.hasToken ? 'saved — leave blank to keep' : 'GitLab access token'"></label><label class="settings-field"><span>Target branch</span><input v-model="form.branch" autocomplete="off" placeholder="main"></label><label class="settings-field"><span>Radar project path</span><input v-model="form.radarPath" autocomplete="off" placeholder="."></label><label class="settings-field settings-wide"><span>Webhook URL</span><input :value="webhookUrl" readonly></label><label class="settings-field settings-wide"><span>Webhook secret</span><input v-model="form.webhookSecret" type="password" :placeholder="settings?.hasWebhookSecret ? 'saved — leave blank to keep' : 'leave blank to keep saved secret'"></label></div><div class="settings-checkout"><div><span class="eyebrow">CHECKOUT</span><strong>{{ settings?.checkoutState || 'Not checked out yet' }}</strong><small>{{ settings?.checkoutError || '' }}</small></div><button class="btn btn-ghost" type="button" @click="checkout">Checkout now</button></div></section>
     <div class="settings-actions"><RouterLink class="btn btn-ghost" :to="{ path: '/project', query: { project: projectName } }">Back to project</RouterLink><button class="btn btn-primary" type="button" :disabled="busy" @click="save">{{ busy ? 'Saving…' : 'Save settings' }}</button></div>
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project settings</span><span class="footer-spacer"></span><span class="mono">settings</span></footer>
@@ -31,7 +31,7 @@ const webhookUrl = computed(() => settings.value?.webhookUrl ? `${window.locatio
 async function load() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    const project = projects.find((item) => item.name === projectName.value)
+    const project = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value)
     if (!project) throw new Error('Project not found')
     settings.value = await api<Settings>(`/api/projects/${project.id}/settings`)
     form.name = settings.value.name || ''
@@ -43,7 +43,7 @@ async function load() {
 async function save() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    const project = projects.find((item) => item.name === projectName.value)
+    const project = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value)
     if (!project) throw new Error('Project not found')
     const body: Record<string, string> = { name: form.name }
     if (settings.value?.integrationType === 'git') Object.assign(body, { gitUrl: form.gitUrl, token: form.token, branch: form.branch, radarPath: form.radarPath, webhookSecret: form.webhookSecret })
@@ -56,7 +56,7 @@ async function save() {
 async function checkout() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    const project = projects.find((item) => item.name === projectName.value)
+    const project = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value)
     if (!project) return
     await api(`/api/projects/${project.id}/checkout`, { method: 'POST' })
     await load()

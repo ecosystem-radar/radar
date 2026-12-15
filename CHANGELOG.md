@@ -48,7 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
-- Projects now use a stable UUID string as their identity; all feature, plan, resource and history paths start with that id and are resolved to the project folder through the database. Drafts live inside the project under `.drafts`, and dot-prefixed folders are hidden from the UI.
+- Projects use a stable UUID string as their identity, their physical folder under `/projects` is the UUID, and the stored DB path is resolved before every file operation. Feature, plan, resource and history paths start with that id; drafts live under `.drafts`; dot-prefixed folders are hidden from the UI; project panels show the project name, not the UUID.
 - Plan history rows now show the execution time per feature and per step, and steps use a pointer cursor because they open the feature editor.
 - The plan history dock filters to the launched plan on the project page and to the feature temporary plan on feature editors; other plans are hidden in those contexts.
 - The Dev tools launcher spans the full content width without side gaps and keeps its labels in both floating and pinned states; floating uses a right-side pin/unpin control, while pinning returns it to the normal in-page position and the bottom history dock stays independent.
