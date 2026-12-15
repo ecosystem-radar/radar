@@ -21,7 +21,7 @@
     <nav v-else class="nav">
       <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
     </nav>
-    <div class="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize navigation" @pointerdown="startResize" @dblclick="resetWidth"></div>
+    <div class="sidebar-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize navigation" @pointerdown="startResize" @dblclick="resetWidth" @keydown="resizeKey"></div>
     <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
   </aside>
 </template>
@@ -35,19 +35,27 @@ const project = computed(() => String(route.query.project || ''))
 const draft = computed(() => String(route.query.draft || ''))
 
 const MIN_WIDTH = 200
+const MAX_WIDTH = 460
+const DEFAULT_WIDTH = 236
 const getShell = () => document.querySelector('.app-shell') as HTMLElement | null
-const currentWidth = () => Number.parseFloat(getComputedStyle(getShell() || document.body).getPropertyValue('--sidebar-w')) || 236
-const scale = () => (Number.parseFloat(getComputedStyle(document.body).zoom) || 1) * (Number.parseFloat(getComputedStyle(document.querySelector('.sidebar') || document.body).zoom) || 1)
+const currentWidth = () => Number.parseFloat(getComputedStyle(getShell() || document.body).getPropertyValue('--sidebar-w')) || DEFAULT_WIDTH
+const scale = () => Number.parseFloat(getComputedStyle(document.body).zoom) || 1
 function applyWidth(value: number) {
   const shell = getShell(); if (!shell) return
-  shell.style.setProperty('--sidebar-w', `${Math.max(200, Math.min(460, Math.round(value)))}px`)
+  shell.style.setProperty('--sidebar-w', `${Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, Math.round(value)))}px`)
 }
-function resetWidth() { applyWidth(document.body.dataset.editor === 'true' ? 300 : 236); localStorage.setItem('radar.vue.sidebar.width', String(document.body.dataset.editor === 'true' ? 300 : 236)) }
+function persistWidth() { localStorage.setItem('radar.vue.sidebar.width', String(Math.round(currentWidth()))) }
+function resetWidth() { applyWidth(DEFAULT_WIDTH); persistWidth() }
 function startResize(event: PointerEvent) {
   event.preventDefault(); const startX = event.clientX; const startWidth = currentWidth(); const factor = scale();
+  document.body.classList.add('is-resizing')
   const move = (next: PointerEvent) => applyWidth(startWidth + (next.clientX - startX) / factor)
-  const finish = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', finish); localStorage.setItem('radar.vue.sidebar.width', String(Math.round(currentWidth()))) }
-  window.addEventListener('pointermove', move); window.addEventListener('pointerup', finish)
+  const finish = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', finish); document.body.classList.remove('is-resizing'); persistWidth() }
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', finish); window.addEventListener('pointercancel', finish)
+}
+function resizeKey(event: KeyboardEvent) {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault(); applyWidth(currentWidth() + (event.key === 'ArrowRight' ? 10 : -10)); persistWidth()
 }
 onMounted(() => { const stored = Number.parseFloat(localStorage.getItem('radar.vue.sidebar.width') ?? ''); if (Number.isFinite(stored)) applyWidth(stored) })
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))

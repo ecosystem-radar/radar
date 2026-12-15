@@ -21,6 +21,8 @@ import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanRunStateDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSourceDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSummaryDto;
 import com.ecosystem.radar.tests.featureplan.dto.SaveFeaturePlanRequest;
+import com.ecosystem.radar.tests.featureplan.history.dto.PlanExecutionHistoryDto;
+import com.ecosystem.radar.tests.featureplan.history.service.PlanExecutionHistoryService;
 import com.ecosystem.radar.tests.featureplan.mapper.FeaturePlanMapper;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.featureplan.service.FeaturePlanExecutionService;
@@ -47,6 +49,7 @@ public class FeaturePlanController {
     private final FeaturePlanExecutionService executionService;
     private final FeaturePlanRepository repository;
     private final FeaturePlanMapper mapper;
+    private final PlanExecutionHistoryService historyService;
 
     @GetMapping("/plans")
     public List<FeaturePlanSummaryDto> plans() {
@@ -88,6 +91,11 @@ public class FeaturePlanController {
     @GetMapping("/runs")
     public List<FeaturePlanRunStateDto> runs() {
         return executionService.running().stream().map(mapper::toDto).toList();
+    }
+
+    @GetMapping("/history")
+    public List<PlanExecutionHistoryDto> history(@RequestParam String projectId) {
+        return historyService.list(projectId);
     }
 
     @GetMapping("/runs/{id}")

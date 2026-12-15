@@ -23,6 +23,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.1.2] - 2026-12-14
 
 ### Fixed
+- Plan execution history now uses an atomic PostgreSQL upsert per plan, so starting a plan while an older run is still running cannot violate the unique plan-path constraint; stale run callbacks are ignored by run id.
 - Corrected the GHCR image paths in `docker-compose.release.yml`; the release stack now pulls the published images from `ghcr.io/ecosystem-radar/radar/*`.
 
 ## [0.1.1] - 2026-12-14
@@ -33,6 +34,7 @@ All notable changes to radar are documented in this file. The format follows
 ## [0.1.0] - 2026-12-14
 
 ### Added
+- Added `PlanExecutionHistory`, persisted one row per plan, storing the project, plan path, start/end time, duration, plan status and the complete feature/step execution state as JSON. Starting a plan replaces the old history, and the dock lists every plan in the project as a folded tree of features and steps; its header collapses the whole dock, shows the running plan name or `Running plans: N`, and the dock height is resizable. The dock starts folded on project pages, unfolds when a plan or feature is launched, and feature pages include the generated temporary plan.
 - Added a reusable bottom plan-run status dock showing the plan, features and steps as a collapsible tree with green checks for passed items and red crosses for failed items; feature and plan failures are derived from their steps. The dock is used by the project page and every RunBar launcher.
 - Dev mode now rebuilds the `radar-feature-executor:local` image, so feature execution still works after a full clean and the plan status dock shows live step results.
 - Added `./scripts/radar-mode.sh clean` for a full local uninstall: Radar stacks, images, volumes, `~/radar`, `~/.radar`, the launch agent and generated data are removed, with an optional `--with-cli` to uninstall the CLI.
@@ -44,6 +46,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- The main navigation width no longer changes between pages, stays user-resizable on all screens and persists across reloads. Editor pages no longer zoom the sidebar.
 - Removed the duplicate resource title/path header; the file editor relies on the left project tree to show the current file.
 - Reduced the resource editor monospace text size for easier scanning of large JSON files.
 - The macOS mode switcher is now clean by default: switching stacks deletes the radar Docker volumes, while `--keep-data` preserves them.

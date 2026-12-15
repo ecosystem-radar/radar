@@ -16,16 +16,18 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="RADAR FEATURE" hint="Feature source · edit and save" footer="feature source" @update:content="content = $event" @save="save">
-    <template #runbar><RunBar mode="feature" :feature="featurePath" :project="project" /></template>
+    <template #runbar><RunBar mode="feature" :feature="featurePath" :project="project" :show-panel="false" @started="openPlanPanel" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
+  <PlanRunMenu :key="featurePath" :project="project" :include-temporary="true" :reveal="planPanelReveal" :focus-plan="planPanelFocus" />
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
+import PlanRunMenu from '../components/PlanRunMenu.vue'
 import { getFeatureSource, saveFeatureSource } from '../api/catalog'
 const route = useRoute()
 const featurePath = computed(() => String(route.query.feature || ''))
@@ -35,6 +37,8 @@ const status = ref('loading…')
 const busy = ref(false)
 const message = ref('')
 const loadError = ref('')
+const planPanelReveal = ref(0)
+const planPanelFocus = ref('')
 const title = computed(() => {
   const match = content.value.match(/^\s*Feature:\s*(.+)$/m)
   return match ? match[1].trim() : (featurePath.value.split('/').pop() || 'Feature').replace(/\.rfl$/, '')
@@ -51,6 +55,7 @@ async function save() {
   catch (e) { message.value = `Could not save feature: ${e instanceof Error ? e.message : e}` }
   finally { busy.value = false }
 }
+function openPlanPanel(path: string) { planPanelFocus.value = path; planPanelReveal.value += 1 }
 onMounted(load)
 watch([featurePath, project], load)
 </script>

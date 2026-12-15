@@ -35,4 +35,6 @@ public class FeaturePlanRunStateDto {
     private List<FeaturePlanItemResultDto> featureStatuses;
     private FeaturePlanResultDto result;
     private String error;
+    private String finishedAt;
+    private long durationMs;
 }

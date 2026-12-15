@@ -16,16 +16,18 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="YAML" hint="Plan source · edit and save" footer="plan source" @update:content="content = $event" @save="save">
-    <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" /></template>
+    <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" :show-panel="false" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
+  <PlanRunMenu :key="planPath" :project="project" :plan="planPath" :start-open="true" />
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
+import PlanRunMenu from '../components/PlanRunMenu.vue'
 import { getPlanSource, savePlanSource } from '../api/catalog'
 const route = useRoute()
 const planPath = computed(() => String(route.query.plan || ''))

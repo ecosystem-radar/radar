@@ -24,6 +24,7 @@ import com.ecosystems.radar.featureplan.model.FeaturePlanResult;
 import com.ecosystems.radar.featureplan.model.FeaturePlanRunState;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import jakarta.annotation.PreDestroy;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.List;
@@ -33,6 +34,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -41,8 +45,12 @@ public class FeaturePlanExecutionService {
 
     private final FeaturePlanRepository repository;
     private final FeaturePlanService planService;
+    private static final Logger log = LoggerFactory.getLogger(FeaturePlanExecutionService.class);
     private final Map<String, FeaturePlanRunState> runs = new ConcurrentHashMap<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    @Autowired(required = false)
+    private List<PlanExecutionListener> listeners = List.of();
 
     public FeaturePlanRunState start(String planPath) {
         FeaturePlan plan = repository.load(planPath);
@@ -58,6 +66,7 @@ public class FeaturePlanExecutionService {
                         item.getFeature(), item.getEcosystem(), "NOT_RUN", 0, null, null))
                 .toList()));
         runs.put(state.getId(), state);
+        notifyStarted(state);
         executor.submit(() -> execute(state, planPath));
         return state;
     }
@@ -90,6 +99,7 @@ public class FeaturePlanExecutionService {
                     if (index >= 0 && index < state.getFeatureStatuses().size()) {
                         state.getFeatureStatuses().get(index).setStatus("RUNNING");
                     }
+                    notifyUpdated(state);
                 }
 
                 @Override
@@ -102,20 +112,49 @@ public class FeaturePlanExecutionService {
                     state.setCurrentFeatureIndex(-1);
                     state.setCurrentFeature(null);
                     state.setCurrentEcosystem(null);
+                    notifyUpdated(state);
                 }
             });
             state.setResult(result);
             state.setStatus(result.getStatus());
+            state.setDurationMs(result.getDurationMs());
+            state.setFinishedAt(Instant.now().toString());
             state.setCompletedFeatures(state.getTotalFeatures());
             state.setCurrentFeatureIndex(-1);
             state.setCurrentFeature(null);
             state.setCurrentEcosystem(null);
+            notifyUpdated(state);
         } catch (RuntimeException e) {
             state.setStatus(TestStatus.FAILED);
             state.setError(e.getMessage());
+            state.setDurationMs(elapsed(state));
+            state.setFinishedAt(Instant.now().toString());
             state.setCurrentFeatureIndex(-1);
             state.setCurrentFeature(null);
             state.setCurrentEcosystem(null);
+            notifyUpdated(state);
+        }
+    }
+
+    private static long elapsed(FeaturePlanRunState state) {
+        try {
+            return Duration.between(Instant.parse(state.getStartedAt()), Instant.now()).toMillis();
+        } catch (RuntimeException ignored) {
+            return state.getDurationMs();
+        }
+    }
+
+    private void notifyStarted(FeaturePlanRunState state) {
+        for (PlanExecutionListener listener : listeners) {
+            try { listener.started(state); }
+            catch (RuntimeException error) { log.warn("plan history start failed: {}", error.getMessage()); }
+        }
+    }
+
+    private void notifyUpdated(FeaturePlanRunState state) {
+        for (PlanExecutionListener listener : listeners) {
+            try { listener.updated(state); }
+            catch (RuntimeException error) { log.warn("plan history update failed: {}", error.getMessage()); }
         }
     }
 

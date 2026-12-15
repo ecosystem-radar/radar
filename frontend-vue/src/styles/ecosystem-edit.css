@@ -16,14 +16,11 @@
 
 /* CodeMirror needs normal CSS zoom for accurate cursor coordinates. */
 body[data-page="feature-edit"], body[data-page="ecosystem-edit"] { zoom: 1; }
-body[data-page="ecosystem-edit"] .sidebar { zoom: 1.3; }
-body[data-page="ecosystem-edit"] .main { margin-left: calc(var(--sidebar-w) * 1.3); }
 body[data-page="ecosystem-edit"] .topbar { height: 83px; padding: 0 44px; }
 body[data-page="ecosystem-edit"] .crumbs { font-size: 14.3px; }
 body[data-page="ecosystem-edit"] .topbar-actions .btn { height: 39px; padding: 0 13px; gap: 8px; font-size: 12.35px; }
 body[data-page="ecosystem-edit"] .topbar-actions .btn .icon { width: 15.6px; height: 15.6px; }
 @media (max-width: 760px) {
-  body[data-page="ecosystem-edit"] .sidebar { zoom: 1; }
   body[data-page="ecosystem-edit"] .main { margin-left: 0; }
   body[data-page="ecosystem-edit"] .topbar { height: 64px; padding: 0 24px; }
   body[data-page="ecosystem-edit"] .crumbs { font-size: 11px; }

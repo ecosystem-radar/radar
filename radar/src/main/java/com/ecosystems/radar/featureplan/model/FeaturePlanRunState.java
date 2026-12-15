@@ -37,4 +37,6 @@ public class FeaturePlanRunState {
     private List<FeaturePlanItemResult> featureStatuses = new ArrayList<>();
     private FeaturePlanResult result;
     private String error;
+    private String finishedAt;
+    private long durationMs;
 }

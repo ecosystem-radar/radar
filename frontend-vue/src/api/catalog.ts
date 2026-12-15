@@ -81,3 +81,6 @@ export const getPlanRun = (id: string) =>
 
 export const startPlan = (plan: string) =>
   api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/start?plan=${encodeURIComponent(plan)}`, { method: 'POST' })
+
+export const getPlanHistories = (projectId: string) =>
+  api<import('./types').PlanExecutionHistory[]>(`/tests-api/api/feature/plan/history?projectId=${encodeURIComponent(projectId)}`)

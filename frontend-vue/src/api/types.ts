@@ -135,4 +135,18 @@ export interface PlanRunState {
   features?: PlanFeatureResult[]
   featureStatuses?: PlanFeatureResult[]
   error?: string | null
+  finishedAt?: string | null
+  durationMs?: number
+}
+
+export interface PlanExecutionHistory {
+  id: string
+  projectId: string
+  planPath: string
+  planName?: string
+  status: string
+  startedAt?: string
+  finishedAt?: string | null
+  durationMs?: number | null
+  state?: PlanRunState | null
 }

@@ -17,7 +17,7 @@
 <template>
   <div class="content">
     <section class="project-heading"><div><h1>{{ projectName }}</h1><p>{{ project?.folderPath || '/projects/' + projectName }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
-    <RunBar mode="plan" :project="projectName" />
+    <RunBar mode="plan" :project="projectName" :show-panel="false" @started="openPlanPanel" />
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">DRAFTS</div><h2>Project drafts</h2></div><div class="vue-actions"><span class="soft-pill">{{ drafts.length }} draft{{ drafts.length === 1 ? '' : 's' }}</span><button class="btn btn-primary" type="button" @click="draftDialog?.showModal()">New draft</button></div></div>
@@ -48,7 +48,7 @@
       <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, project: projectName } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectName }}/ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
     </section>
     <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
-    <PlanRunMenu v-if="activeRunId" :run-id="activeRunId" @close="activeRunId = ''" />
+    <PlanRunMenu :key="projectName" :project="projectName" :reveal="planPanelReveal" :focus-plan="planPanelFocus" />
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
   </div>
   <dialog ref="draftDialog" class="create-dialog add-project-dialog"><div class="create-dialog-body"><div class="create-dialog-head"><div><div class="eyebrow">DRAFT</div><h2>New draft</h2></div><button class="icon-button" type="button" @click="draftDialog?.close()"><AppIcon name="x" /></button></div><div class="vue-form" style="padding:0"><label>Draft name<input v-model="draftName"></label></div><div v-if="draftError" class="page-error">{{ draftError }}</div><div class="vue-dialog-actions"><button class="btn btn-ghost" type="button" @click="draftDialog?.close()">Cancel</button><button class="btn btn-primary" type="button" @click="createDraft">Create draft</button></div></div></dialog>
@@ -79,7 +79,8 @@ const plans = ref<PlanSummary[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
 const runMessage = ref('')
-const activeRunId = ref('')
+const planPanelReveal = ref(0)
+const planPanelFocus = ref('')
 const project = computed(() => projects.value.find((item) => (item.projectId || item.name) === projectName.value) || null)
 function steps(feature: FeatureSummary) { return (feature.scenarios || []).reduce((total, scenario) => total + Number(scenario.steps || 0), 0) }
 function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
@@ -101,6 +102,7 @@ async function load() {
     ecosystems.value = e.filter((item) => item.projectId === activeRoot.value)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
+function openPlanPanel(path: string) { planPanelFocus.value = path; planPanelReveal.value += 1 }
 function openDraft(draft: Draft) { router.push({ path: '/project', query: { project: projectName.value, draft: draft.folder } }) }
 async function createDraft() {
   const project = projects.value.find((item) => (item.projectId || item.name) === projectName.value)
@@ -149,10 +151,9 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
 async function runPlan(path: string) {
   if (!path) return
   runMessage.value = 'Starting plan…'
-  activeRunId.value = ''
   try {
-    const started = await startPlan(path)
-    activeRunId.value = started.id
+    await startPlan(path)
+    openPlanPanel(path)
     runMessage.value = ''
   } catch (e) { runMessage.value = `Could not start plan: ${e instanceof Error ? e.message : e}` }
 }

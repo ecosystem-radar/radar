@@ -40,7 +40,7 @@
       </button>
     </div>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
-    <PlanRunMenu v-if="activeRunId" :run-id="activeRunId" @close="activeRunId = ''" />
+    <PlanRunMenu v-if="showPanel && showPlanPanel" :project="project || ''" :reveal="panelReveal" :focus-plan="panelFocus" />
   </section>
 </template>
 <script setup lang="ts">
@@ -54,7 +54,8 @@ import {
 import type { EcosystemSummary, PlanSummary, RunProfile } from '../api/types'
 
 
-const props = defineProps<{ mode: 'feature' | 'plan'; feature?: string; project?: string; initialPlan?: string }>()
+const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; feature?: string; project?: string; initialPlan?: string; showPanel?: boolean }>(), { showPanel: true })
+const emit = defineEmits<{ started: [planPath: string] }>()
 const ecosystems = ref<EcosystemSummary[]>([])
 const plans = ref<PlanSummary[]>([])
 const ecosystem = ref('')
@@ -62,7 +63,9 @@ const plan = ref('')
 const profile = ref<RunProfile | null>(null)
 const busy = ref(false)
 const error = ref('')
-const activeRunId = ref('')
+const showPlanPanel = ref(false)
+const panelReveal = ref(0)
+const panelFocus = ref('')
 let stopped = false
 let runId = ''
 
@@ -123,7 +126,10 @@ async function run() {
     const started = await startRunProfile(ensured.id)
     profile.value = started.profile
     runId = started.runId
-    activeRunId.value = started.runId
+    panelFocus.value = ensured.planPath
+    panelReveal.value += 1
+    showPlanPanel.value = true
+    emit('started', ensured.planPath)
     await poll(ensured.id)
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)
