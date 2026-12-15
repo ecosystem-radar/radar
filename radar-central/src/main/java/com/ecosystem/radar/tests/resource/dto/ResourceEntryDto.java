@@ -23,6 +23,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class ResourceEntryDto {
     private String path;
+    private String resourceId;
     private long size;
     private String kind;
     private boolean editable;

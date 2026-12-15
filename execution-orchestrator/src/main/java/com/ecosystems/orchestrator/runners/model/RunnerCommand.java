@@ -25,27 +25,27 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RunnerCommand {
     private RunnerAction action;
-    private String ecosystem;
+    private String ecosystemId;
     private String ecosystemUnit;
     private int tail;
 
-    public static RunnerCommand start(String ecosystem) {
-        return new RunnerCommand(RunnerAction.START, ecosystem, null, 0);
+    public static RunnerCommand start(String ecosystemId) {
+        return new RunnerCommand(RunnerAction.START, ecosystemId, null, 0);
     }
 
-    public static RunnerCommand stop(String ecosystem) {
-        return new RunnerCommand(RunnerAction.STOP, ecosystem, null, 0);
+    public static RunnerCommand stop(String ecosystemId) {
+        return new RunnerCommand(RunnerAction.STOP, ecosystemId, null, 0);
     }
 
-    public static RunnerCommand status(String ecosystem) {
-        return new RunnerCommand(RunnerAction.STATUS, ecosystem, null, 0);
+    public static RunnerCommand status(String ecosystemId) {
+        return new RunnerCommand(RunnerAction.STATUS, ecosystemId, null, 0);
     }
 
-    public static RunnerCommand logs(String ecosystem, String ecosystemUnit, int tail) {
-        return new RunnerCommand(RunnerAction.LOGS, ecosystem, ecosystemUnit, tail);
+    public static RunnerCommand logs(String ecosystemId, String ecosystemUnit, int tail) {
+        return new RunnerCommand(RunnerAction.LOGS, ecosystemId, ecosystemUnit, tail);
     }
 
-    public static RunnerCommand attachTests(String ecosystem) {
-        return new RunnerCommand(RunnerAction.ATTACH_TESTS, ecosystem, null, 0);
+    public static RunnerCommand attachTests(String ecosystemId) {
+        return new RunnerCommand(RunnerAction.ATTACH_TESTS, ecosystemId, null, 0);
     }
 }

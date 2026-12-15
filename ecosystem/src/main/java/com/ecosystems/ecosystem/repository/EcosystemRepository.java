@@ -220,7 +220,7 @@ public class EcosystemRepository {
         }
         try (Stream<Path> stream = Files.walk(directory)) {
             return stream.filter(Files::isRegularFile)
-                    .map(path -> entry(directory, path))
+                    .map(path -> { ResourceEntry item = entry(directory, path); item.setResourceId(ecosystemId + "/resources/" + item.getPath()); return item; })
                     .sorted(Comparator.comparing(ResourceEntry::getPath))
                     .toList();
         } catch (IOException error) {
@@ -240,6 +240,7 @@ public class EcosystemRepository {
         ResourceEntry entry = entry(directory, file);
         ResourceFile result = new ResourceFile();
         result.setPath(entry.getPath());
+        result.setResourceId(ecosystemId + "/resources/" + entry.getPath());
         result.setSize(entry.getSize());
         result.setKind(entry.getKind());
         result.setEditable(entry.isEditable());

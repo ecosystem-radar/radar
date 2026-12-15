@@ -65,7 +65,7 @@ public class RunnersRegistry {
     }
 
     public RunnerCommandResult execute(RunnerCommand command) {
-        Runner runner = findFor(command.getEcosystem());
+        Runner runner = findFor(command.getEcosystemId());
         synchronized (runner) {
             return runner.getDefinition().getRunnerService().execute(runner, command);
         }

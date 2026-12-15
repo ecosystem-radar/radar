@@ -65,11 +65,11 @@ public class LocalDockerRunnerService implements RunnerService {
     @Override
     public RunnerCommandResult execute(Runner runner, RunnerCommand command) {
         return switch (command.getAction()) {
-            case START -> start(command.getEcosystem());
-            case STOP -> stop(command.getEcosystem());
-            case STATUS -> status(command.getEcosystem());
+            case START -> start(ecosystemName(command.getEcosystemId()));
+            case STOP -> stop(ecosystemName(command.getEcosystemId()));
+            case STATUS -> status(ecosystemName(command.getEcosystemId()));
             case LOGS -> logs(command);
-            case ATTACH_TESTS -> attachTests(command.getEcosystem());
+            case ATTACH_TESTS -> attachTests(ecosystemName(command.getEcosystemId()));
         };
     }
 
@@ -110,11 +110,16 @@ public class LocalDockerRunnerService implements RunnerService {
 
     private RunnerCommandResult logs(RunnerCommand command) {
         return new RunnerCommandResult(true, 0, "", List.of(), null,
-                logsService.logs(command.getEcosystem(), command.getEcosystemUnit(), command.getTail()));
+                logsService.logs(ecosystemName(command.getEcosystemId()), command.getEcosystemUnit(), command.getTail()));
     }
 
     private RunnerCommandResult attachTests(String ecosystem) {
         linker.attach(ecosystem);
         return RunnerCommandResult.ok(List.of());
+    }
+
+    private static String ecosystemName(String ecosystemId) {
+        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
     }
 }

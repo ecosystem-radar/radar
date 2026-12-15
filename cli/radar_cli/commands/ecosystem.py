@@ -17,11 +17,21 @@
 from radar_cli import config
 from radar_cli.errors import RadarError
 from radar_cli.http import CLIENT, url
+import urllib.parse
 from radar_cli.output import table
 
 
 def ecosystems():
     return CLIENT.get(url(config.ECOSYSTEM_URL, "/api/ecosystems"))
+
+
+def ecosystem_id(value: str) -> str:
+    if "/" in value:
+        return value
+    for item in ecosystems():
+        if item.get("name") == value:
+            return str(item.get("ecosystemId") or value)
+    return value
 
 
 def generated_grounds():
@@ -41,7 +51,7 @@ def ls(_args):
         state = "-"
         if name in ground_names:
             try:
-                state = CLIENT.get(url(config.ORCHESTRATOR_URL, f"/api/grounds/{name}/status")).get("overall") or "UNKNOWN"
+                state = CLIENT.get(url(config.ORCHESTRATOR_URL, "/api/grounds/status?ecosystemId=" + urllib.parse.quote(ecosystem_id(name)))).get("overall") or "UNKNOWN"
             except RadarError:
                 state = "UNKNOWN"
         rows.append([name, ecosystem.get("ecosystemId", ""), units, state])
@@ -52,7 +62,7 @@ def ls(_args):
 
 
 def status(args):
-    status_body = CLIENT.get(url(config.ORCHESTRATOR_URL, f"/api/grounds/{args.name}/status"))
+    status_body = CLIENT.get(url(config.ORCHESTRATOR_URL, "/api/grounds/status?ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name))))
     print(f"Ground:   {args.name}")
     for key in ("overall", "startedAt", "elapsed", "message"):
         value = status_body.get(key)
@@ -70,13 +80,13 @@ def status(args):
 
 def start(args):
     CLIENT.post(url(config.ECOSYSTEM_URL, f"/api/ecosystems/{args.name}/createGround"))
-    started = CLIENT.post(url(config.ORCHESTRATOR_URL, f"/api/grounds/{args.name}/start?async=true"))
+    started = CLIENT.post(url(config.ORCHESTRATOR_URL, "/api/grounds/start?async=true&ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name))))
     print(f"Ground '{args.name}' start requested.")
     print(f"State: {started.get('overall', 'unknown')}")
     print(f"Follow it with: radar ecosystem status {args.name}")
 
 
 def stop(args):
-    stopped = CLIENT.post(url(config.ORCHESTRATOR_URL, f"/api/grounds/{args.name}/stop"))
+    stopped = CLIENT.post(url(config.ORCHESTRATOR_URL, "/api/grounds/stop?ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name))))
     print(f"Ground '{args.name}' stop requested.")
     print(f"State: {stopped.get('overall', 'unknown')}")

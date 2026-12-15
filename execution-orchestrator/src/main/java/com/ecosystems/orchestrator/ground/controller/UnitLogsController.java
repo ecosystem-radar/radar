@@ -39,18 +39,18 @@ public class UnitLogsController {
     private final RunnersRegistry runners;
     private final GroundStatusService statusService;
 
-    @GetMapping("/{ground}/units/{unit}/logs")
-    public UnitLogs logs(@PathVariable String ground,
-                         @PathVariable String unit,
+    @GetMapping("/logs")
+    public UnitLogs logs(@RequestParam String ecosystemId,
+                         @RequestParam String unit,
                          @RequestParam(defaultValue = "250") int tail) {
-        GroundStatus status = statusService.status(ground);
+        GroundStatus status = statusService.status(ecosystemId);
         ComponentStatus component = status.getComponents().stream()
                 .filter(candidate -> unit.equals(candidate.getName()))
                 .findFirst()
                 .orElseThrow(() -> new UnitNotFoundException(
-                        "unit \"" + unit + "\" not found in ecosystem " + ground));
+                        "unit \"" + unit + "\" not found in ecosystem " + ecosystemId));
 
-        RunnerCommandResult result = runners.execute(RunnerCommand.logs(ground, unit, tail));
+        RunnerCommandResult result = runners.execute(RunnerCommand.logs(ecosystemId, unit, tail));
         if (!result.isSuccess() || result.getLogs() == null) {
             throw new IllegalStateException(result.getMessage());
         }

@@ -4,16 +4,16 @@
 -->
 <template>
   <div class="content">
-    <div class="ground-tabs" role="tablist"><button class="ground-tab" :class="{ active: tab === 'monitoring' }" type="button" @click="tab = 'monitoring'">Monitoring</button><button v-if="detailVisible" class="ground-tab" :class="{ active: tab === 'detail' }" type="button" @click="tab = 'detail'">{{ selected }}</button></div>
+    <div class="ground-tabs" role="tablist"><button class="ground-tab" :class="{ active: tab === 'monitoring' }" type="button" @click="tab = 'monitoring'">Monitoring</button><button v-if="detailVisible" class="ground-tab" :class="{ active: tab === 'detail' }" type="button" @click="tab = 'detail'">{{ selectedName }}</button></div>
     <div v-if="error" class="page-error">{{ error }}</div>
 
     <section v-show="tab === 'monitoring'">
       <div class="ground-running-head running-grounds"><h2>Running grounds</h2></div>
       <div class="ground-table-wrap"><table class="ground-table"><thead><tr><th>Ground</th><th>Components</th><th>State</th><th></th></tr></thead><tbody>
-        <tr v-for="ecosystem in runningGrounds" :key="ecosystem.name" @click="openGround(ecosystem.name)">
+        <tr v-for="ecosystem in runningGrounds" :key="ecosystem.ecosystemId" @click="openGround(ecosystem.ecosystemId)">
           <td><div class="ground-table-name"><span class="ground-table-icon"><AppIcon name="radar" :size="13" /></span><span>{{ ecosystem.name }}</span></div></td>
-          <td><div class="ground-chips"><span class="soft-pill">{{ (statusOf(ecosystem.name).components || []).length }} components</span></div></td>
-          <td><span class="status-pill" :class="pill(statusOf(ecosystem.name).overall)">{{ statusOf(ecosystem.name).overall || '—' }}</span></td>
+          <td><div class="ground-chips"><span class="soft-pill">{{ (statusOf(ecosystem.ecosystemId).components || []).length }} components</span></div></td>
+          <td><span class="status-pill" :class="pill(statusOf(ecosystem.ecosystemId).overall)">{{ statusOf(ecosystem.ecosystemId).overall || '—' }}</span></td>
           <td class="ground-table-arrow"><AppIcon name="arrow-right" :size="12" /></td>
         </tr>
         <tr v-if="!runningGrounds.length"><td colspan="4"><div class="empty-inline">No running grounds.</div></td></tr>
@@ -34,9 +34,9 @@
     </section>
 
     <section v-show="tab === 'detail'">
-      <section class="hero"><div class="hero-copy"><h1 class="title-with-icon"><span class="title-radar"><AppIcon name="radar" :size="22" /></span>Ground</h1><p>Manage the {{ selected }} ground, inspect its components and start or stop it.</p></div><div class="hero-actions"><button class="btn btn-primary" type="button" :disabled="busy" @click="startGround"><AppIcon name="play" :size="12" /><span>{{ busy ? 'Working…' : 'Start ecosystem' }}</span></button><button class="btn btn-ghost" type="button" :disabled="busy" @click="stopGround">Stop</button></div></section>
+      <section class="hero"><div class="hero-copy"><h1 class="title-with-icon"><span class="title-radar"><AppIcon name="radar" :size="22" /></span>Ground</h1><p>Manage the {{ selectedName }} ground, inspect its components and start or stop it.</p></div><div class="hero-actions"><button class="btn btn-primary" type="button" :disabled="busy" @click="startGround"><AppIcon name="play" :size="12" /><span>{{ busy ? 'Working…' : 'Start ecosystem' }}</span></button><button class="btn btn-ghost" type="button" :disabled="busy" @click="stopGround">Stop</button></div></section>
       <section class="stat-grid ground-stats">
-        <article class="stat-card"><div class="stat-top"><span class="stat-icon blue"><AppIcon name="radar" :size="18" /></span><span class="stat-tag">ECOSYSTEM</span></div><div class="stat-value ecosystem-name">{{ selected || '—' }}</div><div class="stat-foot"><span>{{ statusOf(selected).overall || 'waiting' }}</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon blue"><AppIcon name="radar" :size="18" /></span><span class="stat-tag">ECOSYSTEM</span></div><div class="stat-value ecosystem-name">{{ selectedName || '—' }}</div><div class="stat-foot"><span>{{ statusOf(selected).overall || 'waiting' }}</span></div></article>
         <article class="stat-card"><div class="stat-top"><span class="stat-icon green"><AppIcon name="cube" :size="18" /></span><span class="stat-tag">COMPONENTS</span></div><div class="stat-value">{{ components.length }}</div><div class="stat-foot"><span>{{ statusOf(selected).elapsed || '—' }}</span></div></article>
       </section>
       <section class="panel ground-panel"><div class="panel-head"><div><div class="eyebrow">COMPONENTS</div><h2>Component progress</h2></div><div class="panel-head-right"><span class="status-pill" :class="pill(statusOf(selected).overall)">{{ statusOf(selected).overall || '—' }}</span></div></div><div class="component-table-wrap"><table class="component-table"><thead><tr><th>Component</th><th>Kind</th><th>Arch</th><th>Health</th><th>Status</th></tr></thead><tbody><tr v-for="component in components" :key="component.name"><td>{{ component.name }}</td><td>{{ component.kind || '—' }}</td><td>{{ component.arch || '—' }}</td><td>{{ component.health || '—' }}</td><td><span class="status-pill" :class="pill(component.status)">{{ component.status || '—' }}</span></td></tr><tr v-if="!components.length"><td colspan="5"><div class="empty-inline">Waiting for launcher status…</div></td></tr></tbody></table></div><div class="ground-foot"><span class="mini-dot"></span><span>polling <code>/status</code> every 3 seconds</span></div></section>
@@ -54,6 +54,7 @@ interface GroundStatus { overall?: string; elapsed?: string; startedAt?: string;
 interface PlanRun { id: string; name?: string; planId?: string; status?: string; currentFeatureId?: string; currentEcosystemId?: string; completedFeatures?: number; totalFeatures?: number }
 const ecosystems = ref<EcosystemSummary[]>([])
 const selected = ref('')
+const selectedName = computed(() => ecosystems.value.find((item) => item.ecosystemId === selected.value)?.name || selected.value)
 const statuses = reactive<Record<string, GroundStatus>>({})
 const plans = ref<PlanRun[]>([])
 const tab = ref<'monitoring' | 'detail'>('monitoring')
@@ -63,33 +64,33 @@ const error = ref('')
 let timer: number | undefined
 const currentStatus = computed(() => statuses[selected.value] || {})
 const components = computed(() => currentStatus.value.components || [])
-const runningGrounds = computed(() => ecosystems.value.filter((ecosystem) => ['UP', 'STARTING', 'PENDING', 'STOPPING', 'RUNNING', 'FAILED'].includes(statuses[ecosystem.name]?.overall || '')))
-function statusOf(name: string): GroundStatus { return statuses[name] || {} }
+const runningGrounds = computed(() => ecosystems.value.filter((ecosystem) => ['UP', 'STARTING', 'PENDING', 'STOPPING', 'RUNNING', 'FAILED'].includes(statuses[ecosystem.ecosystemId]?.overall || '')))
+function statusOf(id: string): GroundStatus { return statuses[id] || {} }
 function pill(value?: string) { return value === 'UP' || value === 'RUNNING' || value === 'PASSED' ? 'ok' : value === 'FAILED' ? 'error' : value === 'STARTING' || value === 'PENDING' ? 'warn' : 'neutral' }
 function progress(plan: PlanRun) { const total = Number(plan.totalFeatures) || 0; return total ? Math.min(100, Math.round((Number(plan.completedFeatures) || 0) / total * 100)) : 0 }
-async function refreshStatus(name: string) { try { statuses[name] = await api<GroundStatus>(`/orchestrator-api/api/grounds/${encodeURIComponent(name)}/status`) } catch { statuses[name] = { overall: 'STOPPED' } } }
+async function refreshStatus(ecosystemId: string) { try { statuses[ecosystemId] = await api<GroundStatus>(`/orchestrator-api/api/grounds/status?ecosystemId=${encodeURIComponent(ecosystemId)}`) } catch { statuses[ecosystemId] = { overall: 'STOPPED' } } }
 async function load() {
   try {
     const all = await api<EcosystemSummary[]>('/launcher-api/api/ecosystems')
-    const unique = new Map<string, EcosystemSummary>(); all.forEach((item) => unique.set(item.name, item)); ecosystems.value = [...unique.values()]
-    await Promise.all(ecosystems.value.map((item) => refreshStatus(item.name)))
+    const unique = new Map<string, EcosystemSummary>(); all.forEach((item) => unique.set(item.ecosystemId, item)); ecosystems.value = [...unique.values()]
+    await Promise.all(ecosystems.value.map((item) => refreshStatus(item.ecosystemId)))
     plans.value = await api<PlanRun[]>('/tests-api/api/feature/plan/runs').catch(() => [])
-    if (!selected.value) selected.value = ecosystems.value[0]?.name || ''
+    if (!selected.value) selected.value = ecosystems.value[0]?.ecosystemId || ''
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
-function openGround(name: string) { selected.value = name; detailVisible.value = true; tab.value = 'detail'; void refreshStatus(name) }
+function openGround(ecosystemId: string) { selected.value = ecosystemId; detailVisible.value = true; tab.value = 'detail'; void refreshStatus(ecosystemId) }
 function togglePlan(id: string) { void id }
 async function startGround() {
   if (!selected.value) return
   busy.value = true; error.value = ''
-  try { await api(`/launcher-api/api/ecosystems/${encodeURIComponent(selected.value)}/createGround`, { method: 'POST' }).catch(() => {}); await api(`/orchestrator-api/api/grounds/${encodeURIComponent(selected.value)}/start?async=true`, { method: 'POST' }); setTimeout(load, 1500) }
+  try { await api(`/orchestrator-api/api/grounds/start?ecosystemId=${encodeURIComponent(selected.value)}&async=true`, { method: 'POST' }); setTimeout(load, 1500) }
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }
 async function stopGround() {
   if (!selected.value) return
   busy.value = true; error.value = ''
-  try { await api(`/orchestrator-api/api/grounds/${encodeURIComponent(selected.value)}/stop`, { method: 'POST' }); setTimeout(load, 1000) }
+  try { await api(`/orchestrator-api/api/grounds/stop?ecosystemId=${encodeURIComponent(selected.value)}`, { method: 'POST' }); setTimeout(load, 1000) }
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }

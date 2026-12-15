@@ -21,6 +21,7 @@ import lombok.Data;
 @Data
 public class ResourceEntry {
     private String path;
+    private String resourceId;
     private long size;
     private String kind;
     private boolean editable;

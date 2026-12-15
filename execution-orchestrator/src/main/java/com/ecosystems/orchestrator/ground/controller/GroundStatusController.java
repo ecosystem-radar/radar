@@ -20,6 +20,7 @@ import com.ecosystems.orchestrator.ground.model.GroundStatus;
 import com.ecosystems.orchestrator.ground.service.GroundStatusService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,8 +32,8 @@ public class GroundStatusController {
 
     private final GroundStatusService statusService;
 
-    @GetMapping("/{ground}/status")
-    public GroundStatus status(@PathVariable String ground) {
-        return statusService.status(ground);
+    @GetMapping("/status")
+    public GroundStatus status(@RequestParam String ecosystemId) {
+        return statusService.status(ecosystemId);
     }
 }

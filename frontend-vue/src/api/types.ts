@@ -52,6 +52,7 @@ export interface EcosystemSummary {
 
 export interface ResourceEntry {
   path: string
+  resourceId?: string
   size: number
   kind: string
   editable: boolean

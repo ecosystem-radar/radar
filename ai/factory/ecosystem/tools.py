@@ -87,20 +87,20 @@ class EcosystemTools:
 
     def ground_status(self, ecosystem: str) -> dict:
         response = self.client.get(
-            f"{self.orchestrator_api}/api/grounds/{ecosystem}/status")
+            f"{self.orchestrator_api}/api/grounds/status?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
         response.raise_for_status()
         return response.json()
 
     def stop_ground(self, ecosystem: str) -> dict:
         response = self.client.post(
-            f"{self.orchestrator_api}/api/grounds/{ecosystem}/stop")
+            f"{self.orchestrator_api}/api/grounds/stop?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
         response.raise_for_status()
         return response.json() if response.content else {}
 
     def launch_ecosystem(self, ecosystem: str) -> dict:
         response = self.client.post(
-            f"{self.orchestrator_api}/api/grounds/{ecosystem}/start",
-            params={"async": "true"},
+            f"{self.orchestrator_api}/api/grounds/start",
+            params={"async": "true", "ecosystemId": f"{self.project_id}/{ecosystem}"},
         )
         response.raise_for_status()
         return self.wait_until_up(ecosystem)
@@ -110,7 +110,7 @@ class EcosystemTools:
         last = {}
         while time.monotonic() < deadline:
             response = self.client.get(
-                f"{self.orchestrator_api}/api/grounds/{ecosystem}/status")
+                f"{self.orchestrator_api}/api/grounds/status?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
             if response.status_code < 500:
                 last = response.json()
                 if last.get("overall") == "UP":

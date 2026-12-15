@@ -24,7 +24,7 @@ import java.util.concurrent.ExecutorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,48 +39,48 @@ public class GroundLifecycleController {
     private final GroundStateService groundStateService;
     private final ExecutorService startExecutor;
 
-    @PostMapping("/{ground}/start")
-    public ResponseEntity<?> start(@PathVariable String ground,
+    @PostMapping("/start")
+    public ResponseEntity<?> start(@RequestParam String ecosystemId,
                                    @RequestParam(defaultValue = "false") boolean async) {
         if (async) {
-            groundStateService.starting(ground);
+            groundStateService.starting(ecosystemId);
             startExecutor.execute(() -> {
                 try {
-                    lifecycleService.start(ground);
+                    lifecycleService.start(ecosystemId);
                 } catch (RuntimeException error) {
-                    groundStateService.failed(ground, error.getMessage());
+                    groundStateService.failed(ecosystemId, error.getMessage());
                 }
             });
             return ResponseEntity.accepted().body(Map.of(
-                    "ground", ground,
+                    "ecosystemId", ecosystemId,
                     "action", "start",
                     "status", "starting",
-                    "statusUrl", "/api/grounds/" + ground + "/status"));
+                    "statusUrl", "/api/grounds/status?ecosystemId=" + ecosystemId));
         }
-        return lifecycleResponse(ground, "start", lifecycleService.start(ground));
+        return lifecycleResponse(ecosystemId, "start", lifecycleService.start(ecosystemId));
     }
 
-    @PostMapping("/{ground}/stop")
-    public ResponseEntity<?> stop(@PathVariable String ground) {
-        return lifecycleResponse(ground, "stop", lifecycleService.stop(ground));
+    @PostMapping("/stop")
+    public ResponseEntity<?> stop(@RequestParam String ecosystemId) {
+        return lifecycleResponse(ecosystemId, "stop", lifecycleService.stop(ecosystemId));
     }
 
-    @PostMapping("/{ground}/attachTests")
-    public ResponseEntity<?> attachTests(@PathVariable String ground) {
-        lifecycleService.attachTests(ground);
-        return ResponseEntity.ok(Map.of("ground", ground, "attached", true));
+    @PostMapping("/attachTests")
+    public ResponseEntity<?> attachTests(@RequestParam String ecosystemId) {
+        lifecycleService.attachTests(ecosystemId);
+        return ResponseEntity.ok(Map.of("ecosystemId", ecosystemId, "attached", true));
     }
 
-    private ResponseEntity<?> lifecycleResponse(String ground, String action, LifecycleActionResult result) {
+    private ResponseEntity<?> lifecycleResponse(String ecosystemId, String action, LifecycleActionResult result) {
         if (result.getExitCode() == 0) {
             return ResponseEntity.ok(Map.of(
-                    "ground", ground,
+                    "ecosystemId", ecosystemId,
                     "action", action,
                     "exitCode", 0,
                     "output", result.getOutput()));
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-                "ground", ground,
+                "ecosystemId", ecosystemId,
                 "action", action,
                 "exitCode", result.getExitCode(),
                 "output", result.getOutput()));
