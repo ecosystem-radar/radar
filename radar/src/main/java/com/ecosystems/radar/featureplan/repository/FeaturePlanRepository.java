@@ -16,8 +16,6 @@
 
 package com.ecosystems.radar.featureplan.repository;
 
-import com.ecosystems.radar.BuiltinProject;
-
 import com.ecosystems.radar.ProjectPathService;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.featureplan.model.FeaturePlan;
@@ -46,7 +44,7 @@ public class FeaturePlanRepository {
         ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath);
         Path file = sourceFile(resolved);
         try {
-            return parse(Files.readString(file), resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
+            return parse(Files.readString(file), resolved.getProjectId(), resolved.prefix(), resolved.getRelativePath());
         } catch (IOException e) {
             throw new TestFailureException("cannot read plan " + relativePath + ": " + e.getMessage());
         }
@@ -69,7 +67,7 @@ public class FeaturePlanRepository {
         ProjectPathService.ResolvedPath resolved = paths.resolve(relativePath);
         Path file = sourceFile(resolved);
         String next = content;
-        parse(next, resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
+        parse(next, resolved.getProjectId(), resolved.prefix(), resolved.getRelativePath());
         try {
             Files.writeString(file, next);
             return next;
@@ -99,7 +97,7 @@ public class FeaturePlanRepository {
             throw new TestFailureException("plan already exists: " + resolved.path());
         }
         String next = content;
-        parse(next, resolved.getProjectId(), resolved.getWorkspace(), resolved.getRelativePath());
+        parse(next, resolved.getProjectId(), resolved.prefix(), resolved.getRelativePath());
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, next);
@@ -123,7 +121,7 @@ public class FeaturePlanRepository {
     }
 
     @SuppressWarnings("unchecked")
-    private FeaturePlan parse(String content, String projectId, String workspace, String relativePath) {
+    private FeaturePlan parse(String content, String projectId, String idPrefix, String relativePath) {
         Object value = yaml.load(content);
         if (!(value instanceof Map<?, ?> document)) {
             throw new TestFailureException("plan must be a YAML mapping: " + relativePath);
@@ -144,12 +142,11 @@ public class FeaturePlanRepository {
             }
             String feature = text(item.get("feature"), "feature", relativePath);
             String ecosystem = text(item.get("ecosystem"), "ecosystem", relativePath);
-            String prefix = Path.of(projectId, workspace).toString().replace('\\', '/') + "/";
-            String featureId = feature.startsWith(projectId + "/") ? feature : prefix + feature;
-            String ecosystemId = ecosystem.startsWith(projectId + "/") ? ecosystem : prefix + ecosystem;
+            String featureId = feature.startsWith(projectId + "/") ? feature : idPrefix + feature;
+            String ecosystemId = ecosystem.startsWith(projectId + "/") ? ecosystem : idPrefix + ecosystem;
             features.add(new FeaturePlanItem(featureId, ecosystemId));
         }
-        return new FeaturePlan(projectId, workspace, name, displayName, description, List.copyOf(features));
+        return new FeaturePlan(projectId, name, displayName, description, List.copyOf(features));
     }
 
     public boolean exists(String relativePath) {

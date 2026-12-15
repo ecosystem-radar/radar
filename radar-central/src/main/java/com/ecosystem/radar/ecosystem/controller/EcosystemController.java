@@ -56,12 +56,12 @@ public class EcosystemController {
     public List<EcosystemSummaryDto> list() {
         return ecosystemRepository.list().stream().map(item -> {
             try {
-                JsonNode document = json.readTree(ecosystemRepository.source(item.getProjectId() + "/" + item.getName()));
+                JsonNode document = json.readTree(ecosystemRepository.source(item.getEcosystemId()));
                 Map<String, Long> tags = new LinkedHashMap<>();
                 document.fields().forEachRemaining(entry -> {
                     if (entry.getValue().isArray()) tags.put(entry.getKey(), (long) entry.getValue().size());
                 });
-                return new EcosystemSummaryDto(item.getProjectId() + "/" + item.getName(), item.getName(), tags);
+                return new EcosystemSummaryDto(item.getEcosystemId(), item.getName(), tags);
             } catch (Exception error) {
                 throw new IllegalStateException("cannot read ecosystem " + item.getName(), error);
             }

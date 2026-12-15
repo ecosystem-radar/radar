@@ -158,5 +158,9 @@ public class ProjectPathService {
         public String path() {
             return Path.of(projectId, workspace, relativePath).toString().replace('\\', '/');
         }
+
+        public String prefix() {
+            return Path.of(projectId, workspace).toString().replace('\\', '/') + "/";
+        }
     }
 }

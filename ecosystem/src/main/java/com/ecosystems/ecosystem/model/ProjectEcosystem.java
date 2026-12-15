@@ -22,6 +22,6 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class ProjectEcosystem {
-    private String projectId;
+    private String ecosystemId;
     private String name;
 }

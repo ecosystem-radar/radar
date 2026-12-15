@@ -195,13 +195,7 @@ public class EcosystemRepository {
     }
 
     public String projectId(String ecosystemId) {
-        String workspaceId = workspaceId(ecosystemId);
-        int slash = workspaceId.indexOf('/');
-        return slash < 0 ? workspaceId : workspaceId.substring(0, slash);
-    }
-
-    private String workspaceId(String ecosystemId) {
-        int slash = ecosystemId.lastIndexOf('/');
+        int slash = ecosystemId.indexOf('/');
         if (slash <= 0 || slash == ecosystemId.length() - 1) {
             throw new RuntimeException("invalid ecosystem id: " + ecosystemId);
         }
@@ -217,13 +211,14 @@ public class EcosystemRepository {
         Path project = resolver.projectRoot(projectId)
                 .orElseThrow(() -> new RuntimeException("project not found: " + projectId))
                 .toAbsolutePath().normalize();
-        String workspaceId = workspaceId(ecosystemId);
-        Path workspace = workspaceId.equals(projectId)
-                ? project : project.resolve(workspaceId.substring(projectId.length() + 1)).normalize();
-        if (!workspace.startsWith(project)) {
-            throw new RuntimeException("workspace escapes project: " + workspaceId);
+        String rest = ecosystemId.substring(projectId.length() + 1);
+        int slash = rest.lastIndexOf('/');
+        String relativeDirectory = slash < 0 ? "" : rest.substring(0, slash);
+        Path directory = project.resolve(relativeDirectory).normalize();
+        if (!directory.startsWith(project)) {
+            throw new RuntimeException("ecosystem path escapes project: " + ecosystemId);
         }
-        return workspace.resolve("ecosystems").resolve(ecosystemName(ecosystemId)).normalize();
+        return directory.resolve("ecosystems").resolve(ecosystemName(ecosystemId)).normalize();
     }
 
     private Path ecosystemFile(String ecosystemId) {
@@ -329,27 +324,28 @@ public class EcosystemRepository {
             Path project = resolver.projectRoot(projectId)
                     .orElseThrow(() -> new RuntimeException("project not found: " + projectId))
                     .toAbsolutePath().normalize();
-            List<Path> workspaces = new ArrayList<>();
-            workspaces.add(project);
+            List<Path> directories = new ArrayList<>();
+            directories.add(project);
             Path drafts = project.resolve(".drafts").normalize();
             if (Files.isDirectory(drafts)) {
                 try (Stream<Path> paths = Files.list(drafts)) {
-                    paths.filter(Files::isDirectory).sorted().forEach(workspaces::add);
+                    paths.filter(Files::isDirectory).sorted().forEach(directories::add);
                 } catch (IOException e) {
                     throw new RuntimeException("cannot list drafts: " + e.getMessage(), e);
                 }
             }
-            for (Path workspace : workspaces) {
-                Path ecosystemsRoot = workspace.resolve("ecosystems").normalize();
+            for (Path directory : directories) {
+                Path ecosystemsRoot = directory.resolve("ecosystems").normalize();
                 if (!Files.isDirectory(ecosystemsRoot)) continue;
-                String workspaceId = workspace.equals(project)
+                String idPrefix = directory.equals(project)
                         ? projectId
-                        : projectId + "/" + project.relativize(workspace).toString().replace('\\', '/');
+                        : projectId + "/" + project.relativize(directory).toString().replace('\\', '/');
                 try (Stream<Path> paths = Files.list(ecosystemsRoot)) {
                     paths.filter(Files::isDirectory)
                             .filter(path -> Files.isRegularFile(path.resolve(path.getFileName() + ".json")))
                             .sorted()
-                            .forEach(path -> ecosystems.add(new ProjectEcosystem(workspaceId, path.getFileName().toString())));
+                            .forEach(path -> ecosystems.add(new ProjectEcosystem(
+                                    idPrefix + "/" + path.getFileName(), path.getFileName().toString())));
                 } catch (IOException e) {
                     throw new RuntimeException("cannot list ecosystems: " + e.getMessage(), e);
                 }
