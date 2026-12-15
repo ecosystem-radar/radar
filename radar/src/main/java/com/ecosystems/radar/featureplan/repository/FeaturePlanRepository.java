@@ -28,9 +28,11 @@ public class FeaturePlanRepository {
     private final Yaml yaml = new Yaml();
 
     public FeaturePlan load(String planId) {
-        PlanPath path = planPath(planId);
+        Path file = requiredPlanFile(planId);
+        String projectId = projects.projectId(planId);
+        String relative = projects.relativePath(planId);
         try {
-            return parse(Files.readString(path.file()), path.projectId(), path.relativePath());
+            return parse(Files.readString(file), projectId, relative);
         } catch (IOException e) {
             throw new TestFailureException("cannot read plan " + planId + ": " + e.getMessage());
         }
@@ -41,7 +43,7 @@ public class FeaturePlanRepository {
     }
 
     public String source(String planId) {
-        Path file = planPath(planId).file();
+        Path file = requiredPlanFile(planId);
         try {
             return Files.readString(file);
         } catch (IOException e) {
@@ -50,11 +52,13 @@ public class FeaturePlanRepository {
     }
 
     public String save(String planId, String content) {
-        PlanPath path = planPath(planId);
+        Path file = requiredPlanFile(planId);
+        String projectId = projects.projectId(planId);
+        String relative = projects.relativePath(planId);
         String next = content;
-        parse(next, path.projectId(), path.relativePath());
+        parse(next, projectId, relative);
         try {
-            Files.writeString(path.file(), next);
+            Files.writeString(file, next);
             return next;
         } catch (IOException e) {
             throw new TestFailureException("cannot save plan " + planId + ": " + e.getMessage());
@@ -62,7 +66,7 @@ public class FeaturePlanRepository {
     }
 
     public void delete(String planId) {
-        Path file = planPath(planId).file();
+        Path file = requiredPlanFile(planId);
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -71,43 +75,37 @@ public class FeaturePlanRepository {
     }
 
     public String create(String planId, String content) {
-        PlanPath path = resolvePath(planId);
-        if (Files.exists(path.file())) {
+        Path file = planFile(planId);
+        String projectId = projects.projectId(planId);
+        String relative = projects.relativePath(planId);
+        if (Files.exists(file)) {
             throw new TestFailureException("plan already exists: " + planId);
         }
         String next = content;
-        parse(next, path.projectId(), path.relativePath());
+        parse(next, projectId, relative);
         try {
-            Files.createDirectories(path.file().getParent());
-            Files.writeString(path.file(), next);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, next);
             return next;
         } catch (IOException e) {
             throw new TestFailureException("cannot create plan " + planId + ": " + e.getMessage());
         }
     }
 
-    private PlanPath planPath(String planId) {
-        PlanPath path = resolvePath(planId);
-        if (!Files.isRegularFile(path.file())) {
-            throw new TestFailureException("plan not found: " + planId);
-        }
-        return path;
-    }
-
-    private PlanPath resolvePath(String planId) {
-        String projectId = projects.projectId(planId);
-        String relative = projects.relativePath(planId);
-        Path root = projects.projectRoot(projectId).resolve("tests/plans").normalize();
-        Path file = root.resolve(relative).normalize();
-        validate(file, root);
-        return new PlanPath(projectId, relative, root, file);
-    }
-
-    private static void validate(Path file, Path root) {
-        if (!file.startsWith(root) || file.equals(root)
-                || !file.getFileName().toString().endsWith(".yaml")) {
+    private Path planFile(String planId) {
+        Path file = projects.file(planId, "tests/plans");
+        if (!file.getFileName().toString().endsWith(".yaml")) {
             throw new TestFailureException("invalid plan path: " + file);
         }
+        return file;
+    }
+
+    private Path requiredPlanFile(String planId) {
+        Path file = planFile(planId);
+        if (!Files.isRegularFile(file)) {
+            throw new TestFailureException("plan not found: " + planId);
+        }
+        return file;
     }
 
     @SuppressWarnings("unchecked")
@@ -141,7 +139,7 @@ public class FeaturePlanRepository {
 
     public boolean exists(String planId) {
         try {
-            planPath(planId);
+            requiredPlanFile(planId);
             return true;
         } catch (TestFailureException error) {
             return false;
@@ -179,22 +177,4 @@ public class FeaturePlanRepository {
         return String.valueOf(value);
     }
 
-    private static class PlanPath {
-        private final String projectId;
-        private final String relativePath;
-        private final Path root;
-        private final Path file;
-
-        private PlanPath(String projectId, String relativePath, Path root, Path file) {
-            this.projectId = projectId;
-            this.relativePath = relativePath;
-            this.root = root;
-            this.file = file;
-        }
-
-        String projectId() { return projectId; }
-        String relativePath() { return relativePath; }
-        Path root() { return root; }
-        Path file() { return file; }
-    }
 }

@@ -74,11 +74,8 @@ public class TestFeatureService {
 
     public FeatureResult run(String featurePath) {
         String projectId = projects.projectId(featurePath);
-        String relative = projects.relativePath(featurePath);
-        Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
-        Path file = resolveFeature(projectId, relative);
-        if (!file.startsWith(root) || file.equals(root)
-                || !file.getFileName().toString().endsWith(".rfl")) {
+        Path file = resolveFeature(featurePath);
+        if (!file.getFileName().toString().endsWith(".rfl")) {
             throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
 
@@ -223,8 +220,7 @@ public class TestFeatureService {
 
     public FeatureSource source(String featurePath) {
         String projectId = projects.projectId(featurePath);
-        String relative = projects.relativePath(featurePath);
-        Path file = resolveFeature(projectId, relative);
+        Path file = resolveFeature(featurePath);
         try {
             return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
@@ -234,8 +230,7 @@ public class TestFeatureService {
 
     public FeatureSource save(String featurePath, String content) {
         String projectId = projects.projectId(featurePath);
-        String relative = projects.relativePath(featurePath);
-        Path file = resolveFeature(projectId, relative);
+        Path file = resolveFeature(featurePath);
         try {
             Files.writeString(file, content, StandardCharsets.UTF_8);
             return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
@@ -245,9 +240,7 @@ public class TestFeatureService {
     }
 
     public void delete(String featurePath) {
-        String projectId = projects.projectId(featurePath);
-        String relative = projects.relativePath(featurePath);
-        Path file = resolveFeature(projectId, relative);
+        Path file = resolveFeature(featurePath);
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -257,8 +250,7 @@ public class TestFeatureService {
 
     public FeatureSource create(String featurePath, String content) {
         String projectId = projects.projectId(featurePath);
-        String relative = projects.relativePath(featurePath);
-        Path file = resolveFeature(projectId, relative, true);
+        Path file = resolveFeature(featurePath, true);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, content, StandardCharsets.UTF_8);
@@ -268,22 +260,20 @@ public class TestFeatureService {
         }
     }
 
-    private Path resolveFeature(String projectId, String relative) {
-        return resolveFeature(projectId, relative, false);
+    private Path resolveFeature(String featurePath) {
+        return resolveFeature(featurePath, false);
     }
 
-    private Path resolveFeature(String projectId, String relative, boolean allowCreate) {
-        Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
-        Path file = root.resolve(relative).normalize();
-        if (!file.startsWith(root) || file.equals(root)
-                || !file.getFileName().toString().endsWith(".rfl")) {
-            throw new FeatureNotFoundException("invalid feature path: " + projectId + "/" + relative);
+    private Path resolveFeature(String featurePath, boolean allowCreate) {
+        Path file = projects.file(featurePath, "tests/features");
+        if (!file.getFileName().toString().endsWith(".rfl")) {
+            throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
         if (!allowCreate && !Files.isRegularFile(file)) {
-            throw new FeatureNotFoundException("feature not found: " + projectId + "/" + relative);
+            throw new FeatureNotFoundException("feature not found: " + featurePath);
         }
         if (allowCreate && Files.exists(file)) {
-            throw new TestFailureException("feature already exists: " + projectId + "/" + relative);
+            throw new TestFailureException("feature already exists: " + featurePath);
         }
         return file;
     }

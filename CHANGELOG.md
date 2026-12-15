@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Plan and feature repositories now resolve files directly from the project path plus the entity-relative path; the plan path helper object was removed.
 - Project files are resolved by one filesystem project repository shared by central, the runner and the feature executor; the database is no longer consulted for project paths.
 - Feature plan repositories no longer carry a separate workspace field; entity IDs are built from the project-scoped ID prefix supplied by the path resolver.
 - Ecosystem listings now expose the full `ecosystemId`; repositories no longer model a separate workspace prefix internally.
