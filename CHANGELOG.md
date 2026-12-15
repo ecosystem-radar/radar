@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Project id and relative path extraction no longer performs a filesystem lookup; validation happens when the file path is actually resolved.
 - File-backed entity IDs are now exact project-relative paths: feature IDs include `tests/features/`, plan IDs include `tests/plans/`, and ecosystem IDs include `ecosystems/<name>/<name>.json`; plan YAML references the same relative paths.
 - Plan and feature repositories now resolve files directly from the project path plus the entity-relative path; the plan path helper object was removed.
 - Project files are resolved by one filesystem project repository shared by central, the runner and the feature executor; the database is no longer consulted for project paths.
