@@ -43,7 +43,7 @@ public class StepDefinitionYamlRepository {
 
     private Map<String, Object> loadResourceFile(String path) {
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        InputStream input = loader == null ? null : loader.getResourceAsStream(path);
+        InputStream input = loader.getResourceAsStream(path);
         if (input == null) {
             input = StepDefinitionYamlRepository.class.getClassLoader().getResourceAsStream(path);
         }

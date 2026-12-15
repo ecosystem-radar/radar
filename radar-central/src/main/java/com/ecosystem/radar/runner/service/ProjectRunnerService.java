@@ -50,8 +50,8 @@ public class ProjectRunnerService {
 
     public ProjectRunnerDto create(String projectId, String name, String type) {
         ProjectEntity project = project(projectId);
-        String cleanName = name == null ? "" : name.trim();
-        String cleanType = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
+        String cleanName = name.trim();
+        String cleanType = type.trim().toLowerCase(Locale.ROOT);
         if (cleanName.isBlank() || cleanName.length() > 255) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Runner name is required");
         }

@@ -58,10 +58,10 @@ public class RunProfileService {
     }
 
     public RunProfileDto ensureFeature(UUID userId, String featureId, String ecosystemId) {
-        if (featureId == null || !featureId.contains("/")) {
+        if (!featureId.contains("/")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Feature id is required");
         }
-        if (ecosystemId == null || ecosystemId.isBlank()) {
+        if (ecosystemId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecosystem is required");
         }
         String project = featureId.substring(0, featureId.indexOf('/'));
@@ -96,7 +96,7 @@ public class RunProfileService {
     }
 
     public RunProfileDto ensurePlan(UUID userId, String planId) {
-        if (planId == null || planId.isBlank() || !plans.exists(planId)) {
+        if (planId.isBlank() || !plans.exists(planId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Plan not found");
         }
         if (planId.contains("/tmp/") || planId.endsWith("-tmp-plan.yaml")) {

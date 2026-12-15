@@ -58,7 +58,7 @@ public class EcosystemRestClient {
     }
 
     public Downloaded download(String ecosystemId) {
-        int lastSlash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        int lastSlash = ecosystemId.lastIndexOf('/');
         String name = lastSlash >= 0 ? ecosystemId.substring(lastSlash + 1) : ecosystemId;
         Path root = home.getTempDirectory().resolve("ecosystems").resolve(name).normalize();
         try {

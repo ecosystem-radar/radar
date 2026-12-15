@@ -58,7 +58,7 @@ public class GroundRenderer {
     }
 
     public void render(String ecosystemId) {
-        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        int slash = ecosystemId.lastIndexOf('/');
         String name = slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
         renderInternal(ecosystemId, name);
     }

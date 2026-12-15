@@ -39,10 +39,10 @@ public class HttpRunnerService implements RunnerService {
     private final RestClient client = RestClient.create();
 
     public Runner create(RunnerRegistrationRequest request) {
-        if (request.getName() == null || request.getName().isBlank()) {
+        if (request.getName().isBlank()) {
             throw new IllegalArgumentException("runner name is required");
         }
-        if (request.getEndpoint() == null || request.getEndpoint().isBlank()) {
+        if (request.getEndpoint().isBlank()) {
             throw new IllegalArgumentException("runner endpoint is required");
         }
         RunnerDefinition definition = new HttpRunnerDefinition(

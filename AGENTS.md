@@ -236,6 +236,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
   the agent server (`radar_agent_server`).
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
+- Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. The execution-orchestrator has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.

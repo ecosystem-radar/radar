@@ -68,7 +68,7 @@ public class GitProjectService {
 
     public CheckoutResult checkoutNew(String requestedName, String requestedId, String email, String url,
                                       String token, String requestedBranch, String requestedRadarPath) {
-        if (url == null || url.isBlank()) {
+        if (url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         String safeName = safe(requestedName);
@@ -93,12 +93,12 @@ public class GitProjectService {
                 config = readConfig(target);
             }
             String name = first(string(config, "name"), requestedName);
-            if (name == null || name.isBlank()) {
+            if (name.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "project.name is missing in radar-config.yaml");
             }
             String externalId = first(string(config, "id"), requestedId);
-            if (externalId == null || externalId.isBlank()) {
+            if (externalId.isBlank()) {
                 externalId = UUID.randomUUID().toString();
             }
             String radarPath = first(string(config, "radarPath"), requestedRadarPath, ".");

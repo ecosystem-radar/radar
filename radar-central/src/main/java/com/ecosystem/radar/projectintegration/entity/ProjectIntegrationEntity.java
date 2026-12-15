@@ -60,6 +60,6 @@ public class ProjectIntegrationEntity {
     private ProjectEntity project;
 
     public String getProjectId() {
-        return project == null ? null : project.getId();
+        return project.getId();
     }
 }

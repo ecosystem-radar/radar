@@ -56,6 +56,6 @@ public class UserEntity {
     private String defaultProject;
 
     public UUID getOrganizationId() {
-        return organization == null ? null : organization.getId();
+        return organization.getId();
     }
 }

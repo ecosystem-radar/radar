@@ -171,7 +171,7 @@ public class EcosystemRepository {
 
     public String saveResource(String ecosystemId, String path, String content) {
         Path directory = resourcesDirectory(ecosystemId);
-        if (path == null || path.isBlank()) {
+        if (path.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path must not be empty");
         }
         Path target = directory.resolve(path).normalize();
@@ -202,8 +202,7 @@ public class EcosystemRepository {
     }
 
     private static String[] split(String ecosystemId) {
-        if (ecosystemId == null) throw new RuntimeException("ecosystem id is required");
-        int slash = ecosystemId.lastIndexOf('/');
+                int slash = ecosystemId.lastIndexOf('/');
         if (slash <= 0 || slash == ecosystemId.length() - 1) {
             throw new RuntimeException("invalid ecosystem id: " + ecosystemId);
         }
@@ -227,7 +226,7 @@ public class EcosystemRepository {
 
     public ResourceFile readResource(String ecosystemId, String path) {
         Path directory = resourcesDirectory(ecosystemId);
-        if (path == null || path.isBlank()) {
+        if (path.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path must not be empty");
         }
         Path file = directory.resolve(path).normalize();

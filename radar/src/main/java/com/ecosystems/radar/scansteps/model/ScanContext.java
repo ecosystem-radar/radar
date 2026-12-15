@@ -46,6 +46,6 @@ public class ScanContext {
     }
 
     public void setParameters(Map<String, String> parameters) {
-        this.parameters = parameters == null ? Map.of() : parameters;
+        this.parameters = parameters;
     }
 }

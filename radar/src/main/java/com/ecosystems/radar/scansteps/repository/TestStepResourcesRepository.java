@@ -35,11 +35,12 @@ public class TestStepResourcesRepository {
 
     private final ObjectMapper mapper;
     private final Path defaultRoot;
-    private final ThreadLocal<Path> currentRoot = new ThreadLocal<>();
+    private final ThreadLocal<Path> currentRoot;
 
     public TestStepResourcesRepository(RadarProperties properties, ObjectMapper mapper) {
         this.mapper = mapper;
         this.defaultRoot = properties.getTestsDirectory().resolve("resources").toAbsolutePath().normalize();
+        this.currentRoot = ThreadLocal.withInitial(() -> defaultRoot);
     }
 
     public void setTestsRoot(Path testsRoot) {
@@ -51,7 +52,7 @@ public class TestStepResourcesRepository {
     }
 
     private Path root() {
-        return currentRoot.get() == null ? defaultRoot : currentRoot.get();
+        return currentRoot.get();
     }
 
     public String readFile(String relative) {
@@ -80,7 +81,7 @@ public class TestStepResourcesRepository {
     }
 
     private Path resolveDirectory(String relative) {
-        if (relative == null || relative.isBlank()) {
+        if (relative.isBlank()) {
             throw new TestFailureException("test resource directory is blank");
         }
         Path root = root();
@@ -113,7 +114,7 @@ public class TestStepResourcesRepository {
     }
 
     private Path resolve(String relative) {
-        if (relative == null || relative.isBlank()) {
+        if (relative.isBlank()) {
             throw new TestFailureException("test resource path is blank");
         }
         Path root = root();

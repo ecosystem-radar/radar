@@ -47,9 +47,9 @@ public class RuntimeService {
 
     @Transactional
     public RuntimeDto create(CreateRuntimeRequest request) {
-        String name = clean(request.name());
-        String version = clean(request.version());
-        String image = clean(request.image());
+        String name = request.name().trim();
+        String version = request.version().trim();
+        String image = request.image().trim();
         if (name.isBlank() || version.isBlank() || image.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "name, version and image are required");
         }
@@ -85,6 +85,5 @@ public class RuntimeService {
                 entity.getDescription(), false);
     }
 
-    private static String clean(String value) { return value == null ? "" : value.trim(); }
     private static boolean blank(String value) { return value == null || value.isBlank(); }
 }

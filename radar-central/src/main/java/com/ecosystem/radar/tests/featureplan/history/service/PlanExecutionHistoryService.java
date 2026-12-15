@@ -62,7 +62,7 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
     }
 
     private static boolean temporary(String planPath) {
-        return planPath != null && (planPath.contains("/tmp/") || planPath.endsWith("-tmp-plan.yaml"));
+        return planPath.contains("/tmp/") || planPath.endsWith("-tmp-plan.yaml");
     }
 
     @Transactional(readOnly = true)

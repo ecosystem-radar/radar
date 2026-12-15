@@ -157,14 +157,14 @@ public class TestResourceService {
     }
 
     private Path resourcesRoot(String projectId) {
-        if (projectId == null || projectId.isBlank()) {
+        if (projectId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectId is required");
         }
         return paths.testsRoot(projectId.trim()).resolve("resources").normalize();
     }
 
     private Path resolve(Path root, String relative) {
-        if (relative == null || relative.isBlank()) {
+        if (relative.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path is blank");
         }
         Path file = root.resolve(relative).normalize();

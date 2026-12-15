@@ -50,6 +50,6 @@ public class ProjectEntity {
     private OrganizationEntity organization;
 
     public UUID getOrganizationId() {
-        return organization == null ? null : organization.getId();
+        return organization.getId();
     }
 }
