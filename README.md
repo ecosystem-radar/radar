@@ -16,7 +16,7 @@
 
 <p align="center"><img src="brand/radar-icon-128.png" width="92" alt="radar logo"></p>
 
-# radar
+<h1 align="center">Ecosystem Radar</h1>
 
 **End-to-end tests for flows that cross services — in isolated Docker environments.**
 
