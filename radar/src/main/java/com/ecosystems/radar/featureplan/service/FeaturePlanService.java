@@ -104,8 +104,10 @@ public class FeaturePlanService {
     }
 
     private static String ecosystemName(String ecosystemId) {
-        int slash = ecosystemId.lastIndexOf('/');
-        return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
+        String withoutExtension = ecosystemId.endsWith(".json")
+                ? ecosystemId.substring(0, ecosystemId.length() - 5) : ecosystemId;
+        int slash = withoutExtension.lastIndexOf('/');
+        return slash >= 0 ? withoutExtension.substring(slash + 1) : withoutExtension;
     }
 
     private static long elapsedMillis(long start) {

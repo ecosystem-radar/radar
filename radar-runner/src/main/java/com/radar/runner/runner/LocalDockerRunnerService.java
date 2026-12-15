@@ -120,7 +120,7 @@ public class LocalDockerRunnerService implements RunnerService {
     }
 
     private static String ecosystemName(String ecosystemId) {
-        int slash = ecosystemId.lastIndexOf('/');
-        return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
+        String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
+        return file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
     }
 }

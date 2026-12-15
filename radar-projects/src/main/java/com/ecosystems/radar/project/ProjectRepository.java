@@ -88,12 +88,12 @@ public class ProjectRepository {
         return relative;
     }
 
-    public Path file(String entityId, String folder) {
+    public Path file(String entityId) {
         String projectId = projectId(entityId);
         String relative = relativePath(entityId);
-        Path root = projectRoot(projectId).resolve(folder).normalize();
-        Path file = root.resolve(relative).normalize();
-        if (!file.startsWith(root)) {
+        Path project = projectRoot(projectId);
+        Path file = project.resolve(relative).normalize();
+        if (!file.startsWith(project)) {
             throw new IllegalArgumentException("entity path escapes project folder: " + entityId);
         }
         return file;

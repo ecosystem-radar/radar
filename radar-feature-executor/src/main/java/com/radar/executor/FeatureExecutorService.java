@@ -66,7 +66,7 @@ public class FeatureExecutorService {
     public FeatureResult run(String featurePath) throws IOException {
         FeatureParserService parser = root.getBean(FeatureParserService.class);
         ProjectRepository projects = root.getBean(ProjectRepository.class);
-        Path resolved = projects.file(featurePath, "tests/features");
+        Path resolved = projects.file(featurePath);
         Feature feature = parser.parse(resolved);
         loadSteps(feature);
 

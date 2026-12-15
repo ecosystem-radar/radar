@@ -54,12 +54,13 @@ public class GroundRenderer {
     private final EcosystemRestClient ecosystems;
 
     public void render(String name, String projectId) {
-        renderInternal(projectId + "/" + name, name);
+        String ecosystemId = projectId + "/ecosystems/" + name + "/" + name + ".json";
+        renderInternal(ecosystemId, name);
     }
 
     public void render(String ecosystemId) {
-        int slash = ecosystemId.lastIndexOf('/');
-        String name = slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
+        String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
+        String name = file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
         renderInternal(ecosystemId, name);
     }
 

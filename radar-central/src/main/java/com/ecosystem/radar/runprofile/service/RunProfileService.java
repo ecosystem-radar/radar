@@ -66,17 +66,18 @@ public class RunProfileService {
         }
         String project = featureId.substring(0, featureId.indexOf('/'));
         String relativeFeature = featureId.substring(featureId.indexOf('/') + 1);
+        String relativeEcosystem = ecosystemId.substring(ecosystemId.indexOf('/') + 1);
         String featureName = relativeFeature.substring(relativeFeature.lastIndexOf('/') + 1)
                 .replaceFirst("\\.rfl$", "")
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
-        String temporaryPlan = project + "/tmp/" + featureName + "-tmp-plan.yaml";
+        String temporaryPlan = project + "/tests/plans/tmp/" + featureName + "-tmp-plan.yaml";
         if (!plans.exists(temporaryPlan)) {
             String yaml = "name: " + yaml(featureName + "-tmp-plan") + "\n"
                     + "displayName: " + yaml(featureName + " temporary plan") + "\n"
                     + "description: " + yaml("Temporary plan for " + featureId) + "\n"
                     + "features:\n"
                     + "  - feature: " + yaml(relativeFeature) + "\n"
-                    + "    ecosystem: " + yaml(ecosystemName(ecosystemId)) + "\n";
+                    + "    ecosystem: " + yaml(relativeEcosystem) + "\n";
             plans.create(temporaryPlan, yaml);
         }
         RunProfileEntity profile = profiles.findByUser_IdAndTargetKey(userId, targetKey("FEATURE", featureId))
@@ -191,8 +192,4 @@ public class RunProfileService {
         return dto;
     }
 
-    private static String ecosystemName(String ecosystemId) {
-        int slash = ecosystemId.lastIndexOf('/');
-        return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
-    }
 }

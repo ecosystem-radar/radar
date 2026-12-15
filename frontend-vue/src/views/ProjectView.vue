@@ -80,7 +80,7 @@ async function load() {
     projects.value = p
     features.value = f.filter((item) => visiblePath(String(item.featureId || '')))
     plans.value = pl.filter((item) => visiblePath(String(item.planId || '')))
-    ecosystems.value = e.filter((item) => item.ecosystemId === `${projectName.value}/${item.name}`)
+    ecosystems.value = e.filter((item) => item.ecosystemId === `${projectName.value}/ecosystems/${item.name}/${item.name}.json`)
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 function openPlanPanel(path: string) { showPlanPanel({ project: projectName.value, onlyPlan: path, focusPlan: path, open: true, unfold: true }) }
@@ -91,13 +91,13 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
   const root = projectName.value
   try {
     if (kind === 'feature') {
-      await api('/tests-api/api/feature/source', jsonRequest({ featureId: `${root}/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n` }))
-      router.push({ path: '/feature-edit', query: { featureId: `${root}/${name}.rfl`, projectId: projectName.value } })
+      await api('/tests-api/api/feature/source', jsonRequest({ featureId: `${root}/tests/features/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n` }))
+      router.push({ path: '/feature-edit', query: { featureId: `${root}/tests/features/${name}.rfl`, projectId: projectName.value } })
     } else if (kind === 'plan') {
-      await api('/tests-api/api/feature/plan/source', jsonRequest({ planId: `${root}/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))
-      router.push({ path: '/plan-edit', query: { planId: `${root}/${name}.yaml`, projectId: projectName.value } })
+      await api('/tests-api/api/feature/plan/source', jsonRequest({ planId: `${root}/tests/plans/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))
+      router.push({ path: '/plan-edit', query: { planId: `${root}/tests/plans/${name}.yaml`, projectId: projectName.value } })
     } else {
-      await api('/launcher-api/api/ecosystems/source', jsonRequest({ ecosystemId: `${root}/${name}`, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
+      await api('/launcher-api/api/ecosystems/source', jsonRequest({ ecosystemId: `${root}/ecosystems/${name}/${name}.json`, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
       router.push({ path: '/ecosystem-edit', query: { ecosystem: name, workspace: root, projectId: projectName.value } })
     }
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }

@@ -93,7 +93,7 @@ public class FeaturePlanRepository {
     }
 
     private Path planFile(String planId) {
-        Path file = projects.file(planId, "tests/plans");
+        Path file = projects.file(planId);
         if (!file.getFileName().toString().endsWith(".yaml")) {
             throw new TestFailureException("invalid plan path: " + file);
         }
@@ -158,7 +158,7 @@ public class FeaturePlanRepository {
                         .forEach(path -> {
                             String relative = root.relativize(path).toString().replace('\\', '/');
                             if (relative.contains("/tmp/") || relative.endsWith("-tmp-plan.yaml")) return;
-                            String planId = projectId + "/" + relative;
+                            String planId = projectId + "/tests/plans/" + relative;
                             FeaturePlan plan = load(planId);
                             plans.add(new FeaturePlanSummary(projectId, planId,
                                     plan.getName(), plan.getDisplayName(), plan.getDescription(), plan.getFeatures()));

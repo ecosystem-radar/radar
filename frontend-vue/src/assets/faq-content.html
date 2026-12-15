@@ -243,8 +243,8 @@ Feature: My first REST service
             <h3>Run it</h3>
             <pre class="faq-code">radar feature ls
 radar feature run my/hello.rfl</pre>
-            <p>Feature paths are relative to <code>tests/features/</code>; use the path shown by
-              <code>feature ls</code>. The command prints the overall status and each scenario with its
+            <p>Feature IDs are project-relative paths, for example
+              <code>tests/features/my/hello.rfl</code>; use the value shown by <code>feature ls</code>. The command prints the overall status and each scenario with its
               duration.</p>
             <p>The ground must be running: start it first with
               <code>radar ecosystem start my-http</code>, or let a plan start it for you.</p>
@@ -260,8 +260,8 @@ radar feature run my/hello.rfl</pre>
 displayName: My first plan
 description: Start the example REST ground and verify the hello endpoint.
 features:
-  - feature: my/hello.rfl
-    ecosystem: my-http</pre>
+  - feature: tests/features/my/hello.rfl
+    ecosystem: ecosystems/my-http/my-http.json</pre>
 
             <table class="faq-table">
               <thead><tr><th>Field</th><th>Meaning</th></tr></thead>

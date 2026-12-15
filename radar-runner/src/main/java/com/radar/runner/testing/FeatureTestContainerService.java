@@ -72,14 +72,15 @@ public class FeatureTestContainerService {
             String featureProjectId = featureId.substring(0, slash);
             String relativeFeature = featureId.substring(slash + 1);
             Path projectRoot = work.resolve("projects").resolve(featureProjectId);
-            Path featureRoot = projectRoot.resolve("tests/features").normalize();
+            Path featureFile = projectRoot.resolve(relativeFeature).normalize();
             Path resourceDir = projectRoot.resolve("tests/resources").normalize();
-            Files.createDirectories(featureRoot);
+            if (!featureFile.startsWith(projectRoot)) throw new IOException("invalid feature path: " + featureId);
+            Files.createDirectories(featureFile.getParent());
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
-            downloadFeature(featureProjectId, featureId, relativeFeature, featureProjectId, featureRoot, resourceDir);
+            downloadFeature(featureId, featureFile, featureProjectId, resourceDir);
 
-            runtime = startRuntime(featureRoot.resolve(relativeFeature).normalize(), ground.network(), runId);
+            runtime = startRuntime(featureFile, ground.network(), runId);
 
             List<String> command = new ArrayList<>(List.of(
                     "docker", "run", "--rm", "--name", container,
@@ -195,17 +196,13 @@ public class FeatureTestContainerService {
     private record RuntimeHandle(String name, String url) {
     }
 
-    private void downloadFeature(String projectId, String featureId, String relativeFeature, String workspaceId,
-                                 Path featureRoot, Path resourceRoot)
+    private void downloadFeature(String featureId, Path target, String projectId, Path resourceRoot)
             throws IOException, InterruptedException {
         String source = get(centralUrl + "/api/feature/source?featureId=" + encode(featureId));
         JsonNode sourceJson = json.readTree(source);
-        Path target = featureRoot.resolve(relativeFeature).normalize();
-        if (!target.startsWith(featureRoot)) throw new IllegalStateException("invalid feature path");
-        Files.createDirectories(target.getParent());
         Files.writeString(target, sourceJson.path("content").asText(""));
 
-        String resources = get(centralUrl + "/api/resources?projectId=" + encode(workspaceId));
+        String resources = get(centralUrl + "/api/resources?projectId=" + encode(projectId));
         for (JsonNode entry : json.readTree(resources)) {
             if (!entry.path("editable").asBoolean(false)) continue;
             String path = entry.path("path").asText("");
@@ -213,7 +210,7 @@ public class FeatureTestContainerService {
             Path file = resourceRoot.resolve(path).normalize();
             if (!file.startsWith(resourceRoot)) continue;
             String content = json.readTree(get(centralUrl + "/api/resources/file?projectId="
-                    + encode(workspaceId) + "&path=" + encode(path))).path("content").asText("");
+                    + encode(projectId) + "&path=" + encode(path))).path("content").asText("");
             Files.createDirectories(file.getParent());
             Files.writeString(file, content);
         }

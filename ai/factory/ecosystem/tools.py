@@ -42,9 +42,12 @@ class EcosystemTools:
     def close(self) -> None:
         self.client.close()
 
+    def ecosystem_id(self, name: str) -> str:
+        return f"{self.project_id}/ecosystems/{name}/{name}.json"
+
     def create_ecosystem_with_file(self, name: str, content: str) -> dict:
         """Write the ecosystem JSON through the ecosystem REST API."""
-        body = {"ecosystemId": f"{self.project_id}/{name}", "content": content}
+        body = {"ecosystemId": self.ecosystem_id(name), "content": content}
         response = self.client.post(f"{self.ecosystem_api}/api/ecosystems/source", json=body)
         if response.status_code >= 400:
             # Update an existing source instead of failing the whole run.
@@ -57,7 +60,7 @@ class EcosystemTools:
     def read_ecosystem(self, ecosystem: str) -> dict | None:
         """Return the stored source of an ecosystem, or None when it does not exist."""
         response = self.client.get(
-            f"{self.ecosystem_api}/api/ecosystems/source?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
+            f"{self.ecosystem_api}/api/ecosystems/source?ecosystemId={quote(self.ecosystem_id(ecosystem))}")
         if response.status_code >= 400:
             # The ecosystem service reports a missing ecosystem as an error, not 404.
             return None
@@ -74,7 +77,7 @@ class EcosystemTools:
     def save_resource(self, ecosystem: str, path: str, content: str) -> dict:
         response = self.client.post(
             f"{self.ecosystem_api}/api/ecosystems/resources",
-            json={"ecosystemId": f"{self.project_id}/{ecosystem}", "path": path, "content": content},
+            json={"ecosystemId": self.ecosystem_id(ecosystem), "path": path, "content": content},
         )
         response.raise_for_status()
         return response.json()
@@ -87,20 +90,20 @@ class EcosystemTools:
 
     def ground_status(self, ecosystem: str) -> dict:
         response = self.client.get(
-            f"{self.orchestrator_api}/api/grounds/status?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
+            f"{self.orchestrator_api}/api/grounds/status?ecosystemId={quote(self.ecosystem_id(ecosystem))}")
         response.raise_for_status()
         return response.json()
 
     def stop_ground(self, ecosystem: str) -> dict:
         response = self.client.post(
-            f"{self.orchestrator_api}/api/grounds/stop?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
+            f"{self.orchestrator_api}/api/grounds/stop?ecosystemId={quote(self.ecosystem_id(ecosystem))}")
         response.raise_for_status()
         return response.json() if response.content else {}
 
     def launch_ecosystem(self, ecosystem: str) -> dict:
         response = self.client.post(
             f"{self.orchestrator_api}/api/grounds/start",
-            params={"async": "true", "ecosystemId": f"{self.project_id}/{ecosystem}"},
+            params={"async": "true", "ecosystemId": self.ecosystem_id(ecosystem)},
         )
         response.raise_for_status()
         return self.wait_until_up(ecosystem)
@@ -110,7 +113,7 @@ class EcosystemTools:
         last = {}
         while time.monotonic() < deadline:
             response = self.client.get(
-                f"{self.orchestrator_api}/api/grounds/status?ecosystemId={quote(self.project_id + '/' + ecosystem)}")
+                f"{self.orchestrator_api}/api/grounds/status?ecosystemId={quote(self.ecosystem_id(ecosystem))}")
             if response.status_code < 500:
                 last = response.json()
                 if last.get("overall") == "UP":

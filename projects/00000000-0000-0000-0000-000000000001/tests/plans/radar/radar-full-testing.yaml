@@ -16,25 +16,25 @@ name: radar-all-functionalities-testing
 displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, MySQL, GraphQL, gRPC, HTTP, Kafka, Redis, MongoDB and Chromium grounds, including general JSON and XML assertions.
 features:
-  - feature: radar/database.rfl
-    ecosystem: radar-database
-  - feature: radar/graphq.rfl
-    ecosystem: radar-graphql
-  - feature: radar/http.rfl
-    ecosystem: radar-http
-  - feature: radar/kafka.rfl
-    ecosystem: radar-kafka
-  - feature: radar/redis.rfl
-    ecosystem: radar-redis
-  - feature: radar/mongodb.rfl
-    ecosystem: radar-mongodb
-  - feature: radar/chromium.rfl
-    ecosystem: radar-chromium
-  - feature: radar/assertions.rfl
-    ecosystem: radar-database
-  - feature: radar/runtime-python.rfl
-    ecosystem: radar-database
-  - feature: radar/mysql.rfl
-    ecosystem: radar-mysql
-  - feature: radar/grpc.rfl
-    ecosystem: radar-grpc
+  - feature: tests/features/radar/database.rfl
+    ecosystem: ecosystems/radar-database/radar-database.json
+  - feature: tests/features/radar/graphq.rfl
+    ecosystem: ecosystems/radar-graphql/radar-graphql.json
+  - feature: tests/features/radar/http.rfl
+    ecosystem: ecosystems/radar-http/radar-http.json
+  - feature: tests/features/radar/kafka.rfl
+    ecosystem: ecosystems/radar-kafka/radar-kafka.json
+  - feature: tests/features/radar/redis.rfl
+    ecosystem: ecosystems/radar-redis/radar-redis.json
+  - feature: tests/features/radar/mongodb.rfl
+    ecosystem: ecosystems/radar-mongodb/radar-mongodb.json
+  - feature: tests/features/radar/chromium.rfl
+    ecosystem: ecosystems/radar-chromium/radar-chromium.json
+  - feature: tests/features/radar/assertions.rfl
+    ecosystem: ecosystems/radar-database/radar-database.json
+  - feature: tests/features/radar/runtime-python.rfl
+    ecosystem: ecosystems/radar-database/radar-database.json
+  - feature: tests/features/radar/mysql.rfl
+    ecosystem: ecosystems/radar-mysql/radar-mysql.json
+  - feature: tests/features/radar/grpc.rfl
+    ecosystem: ecosystems/radar-grpc/radar-grpc.json

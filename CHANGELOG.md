@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- File-backed entity IDs are now exact project-relative paths: feature IDs include `tests/features/`, plan IDs include `tests/plans/`, and ecosystem IDs include `ecosystems/<name>/<name>.json`; plan YAML references the same relative paths.
 - Plan and feature repositories now resolve files directly from the project path plus the entity-relative path; the plan path helper object was removed.
 - Project files are resolved by one filesystem project repository shared by central, the runner and the feature executor; the database is no longer consulted for project paths.
 - Feature plan repositories no longer carry a separate workspace field; entity IDs are built from the project-scoped ID prefix supplied by the path resolver.
@@ -60,7 +61,7 @@ All notable changes to radar are documented in this file. The format follows
 - Run profiles, plan history and their database columns now consistently use `featureId`, `planId` and `ecosystemId`; the dev database is recreated from scratch rather than migrated.
 - Plan items and run states now use full `featureId`/`ecosystemId` values, and current feature/ecosystem state fields are named IDs.
 - Feature and plan APIs/UI now use `featureId`/`planId` fields consistently, including summaries, run states, history and run profiles.
-- Ecosystem APIs now address an ecosystem by its full `ecosystemId` (`projectId/name`); projectId is no longer repeated in ecosystem service/resource methods and ecosystem DTO fields use IDs.
+- Ecosystem APIs now address an ecosystem by its full `ecosystemId` (`projectId/ecosystems/<name>/<name>.json`); projectId is no longer repeated in ecosystem service/resource methods and ecosystem DTO fields use IDs.
 - Removed the name-based ecosystem `definition` endpoint and other legacy scans; project, plan and feature request parameters are now named `projectId`, `planId` and `featureId` across API, UI and CLI.
 - Projects use a stable UUID string as their identity, their physical folder under `/projects` is the UUID, and the stored DB path is resolved before every file operation. Feature, plan, resource and history paths start with that id; dot-prefixed folders are hidden from the UI; project panels show the project name, not the UUID.
 - Plan history rows now show the execution time per feature and per step, and steps use a pointer cursor because they open the feature editor.
