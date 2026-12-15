@@ -23,7 +23,7 @@
       <div class="ground-table-wrap"><table class="ground-table"><thead><tr><th>Plan</th><th>Current</th><th>Progress</th><th>State</th><th></th></tr></thead><tbody>
         <tr v-for="plan in plans" :key="plan.id" @click="togglePlan(plan.id)">
           <td><div class="ground-table-name"><span class="ground-table-icon"><AppIcon name="play" :size="12" /></span><span>{{ plan.name || plan.planId }}</span></div><code class="control-run-path">{{ plan.planId }}</code></td>
-          <td>{{ plan.currentFeature || plan.currentEcosystem || '—' }}</td>
+          <td>{{ plan.currentFeatureId || plan.currentEcosystemId || '—' }}</td>
           <td><div class="control-run-progress"><span>{{ progress(plan) }}%</span><div class="progress-track"><div class="progress-fill" :style="{ width: progress(plan) + '%' }"></div></div></div></td>
           <td><span class="status-pill" :class="pill(plan.status)">{{ plan.status || '—' }}</span></td>
           <td class="ground-table-arrow"><AppIcon name="arrow-right" :size="12" /></td>
@@ -51,7 +51,7 @@ import { api } from '../api/client'
 import type { EcosystemSummary } from '../api/types'
 interface Component { name: string; kind?: string; arch?: string; health?: string; status?: string }
 interface GroundStatus { overall?: string; elapsed?: string; startedAt?: string; components?: Component[]; message?: string }
-interface PlanRun { id: string; name?: string; planId?: string; status?: string; currentFeature?: string; currentEcosystem?: string; completedFeatures?: number; totalFeatures?: number }
+interface PlanRun { id: string; name?: string; planId?: string; status?: string; currentFeatureId?: string; currentEcosystemId?: string; completedFeatures?: number; totalFeatures?: number }
 const ecosystems = ref<EcosystemSummary[]>([])
 const selected = ref('')
 const statuses = reactive<Record<string, GroundStatus>>({})

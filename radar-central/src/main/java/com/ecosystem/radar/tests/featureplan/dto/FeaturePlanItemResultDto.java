@@ -22,7 +22,7 @@ import lombok.Data;
 @Data
 public class FeaturePlanItemResultDto {
     private String featureId;
-    private String ecosystem;
+    private String ecosystemId;
     private String status;
     private long durationMs;
     private FeatureResultDto featureResult;

@@ -45,7 +45,7 @@
                 <AppIcon name="feature" :size="13" />
                 <span class="plan-run-name">{{ featureName(item.featureId) }}</span>
                 <span class="plan-run-feature-meta">
-                  <span v-if="item.ecosystem" class="plan-run-count">{{ item.ecosystem }}</span>
+                  <span v-if="item.ecosystemId" class="plan-run-count">{{ item.ecosystemId }}</span>
                   <span class="plan-run-time">{{ durationText(item.durationMs) }}</span>
                 </span>
               </button>
@@ -98,7 +98,7 @@ function matchesProject(plan: PlanSummary) {
 }
 
 function featuresFor(plan: PlanSummary): PlanFeatureResult[] {
-  return (plan.features || []).map((feature) => ({ featureId: feature.featureId, ecosystem: feature.ecosystem, status: 'NOT_RUN', featureResult: null, error: null }))
+  return (plan.features || []).map((feature) => ({ featureId: feature.featureId, ecosystemId: feature.ecosystemId, status: 'NOT_RUN', featureResult: null, error: null }))
 }
 
 const entries = computed<Entry[]>(() => {
@@ -150,6 +150,10 @@ function isFeatureOpen(planId: string, feature: string) {
 function toggleFeature(planId: string, feature: string) {
   const key = `${planId}:${feature}`
   openFeatures[key] = !isFeatureOpen(planId, feature)
+}
+
+function ecosystemName(id?: string | null) {
+  return (id || '').split('/').pop() || ''
 }
 
 function featureName(path: string) {

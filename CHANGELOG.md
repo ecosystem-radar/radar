@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Plan items and run states now use full `featureId`/`ecosystemId` values, and current feature/ecosystem state fields are named IDs.
 - Feature and plan APIs/UI now use `featureId`/`planId` fields consistently, including summaries, run states, history and run profiles.
 - Ecosystem APIs now address an ecosystem by its full `ecosystemId` (`projectId/name`); projectId is no longer repeated in ecosystem service/resource methods and ecosystem DTO fields use IDs.
 - Removed the name-based ecosystem `definition` endpoint and other legacy scans; project, plan and feature request parameters are now named `projectId`, `planId` and `featureId` across API, UI and CLI.

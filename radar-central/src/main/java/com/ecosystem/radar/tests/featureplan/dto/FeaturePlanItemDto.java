@@ -21,5 +21,5 @@ import lombok.Data;
 @Data
 public class FeaturePlanItemDto {
     private String featureId;
-    private String ecosystem;
+    private String ecosystemId;
 }

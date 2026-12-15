@@ -47,13 +47,13 @@ def status(args):
     print(f"Plan:    {state.get('planId', '')}")
     print(f"Status:  {state.get('status', '')}")
     print(f"Progress: {state.get('completedFeatures', 0)}/{state.get('totalFeatures', 0)}")
-    if state.get("currentFeature"):
+    if state.get("currentFeatureId"):
         print(f"Current: {state.get('currentFeature')} @ {state.get('currentEcosystem', '')}")
     features = state.get("features") or []
     if features:
         print()
         table(["FEATURE", "ECOSYSTEM", "STATUS", "DURATION"],
-              [[item.get("featureId", ""), item.get("ecosystem", ""), item.get("status", ""),
+              [[item.get("featureId", ""), item.get("ecosystemId", ""), item.get("status", ""),
                 f"{item.get('durationMs', 0)} ms"] for item in features])
     if state.get("error"):
         print(f"\nError: {state['error']}")
@@ -68,5 +68,5 @@ def run(args):
     if features:
         print()
         table(["FEATURE", "ECOSYSTEM", "STATUS", "DURATION"],
-              [[item.get("featureId", ""), item.get("ecosystem", ""), item.get("status", ""),
+              [[item.get("featureId", ""), item.get("ecosystemId", ""), item.get("status", ""),
                 f"{item.get('durationMs', 0)} ms"] for item in features])

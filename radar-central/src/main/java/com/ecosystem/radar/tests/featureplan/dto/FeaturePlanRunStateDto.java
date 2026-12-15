@@ -29,8 +29,8 @@ public class FeaturePlanRunStateDto {
     private int totalFeatures;
     private int completedFeatures;
     private int currentFeatureIndex;
-    private String currentFeature;
-    private String currentEcosystem;
+    private String currentFeatureId;
+    private String currentEcosystemId;
     private List<FeaturePlanItemResultDto> features;
     private List<FeaturePlanItemResultDto> featureStatuses;
     private FeaturePlanResultDto result;

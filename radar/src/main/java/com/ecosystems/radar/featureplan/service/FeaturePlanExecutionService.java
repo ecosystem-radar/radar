@@ -63,7 +63,7 @@ public class FeaturePlanExecutionService {
         state.setTotalFeatures(plan.getFeatures().size());
         state.setFeatureStatuses(new java.util.ArrayList<>(plan.getFeatures().stream()
                 .map(item -> new com.ecosystems.radar.featureplan.model.FeaturePlanItemResult(
-                        item.getFeatureId(), item.getEcosystem(), "NOT_RUN", 0, null, null))
+                        item.getFeatureId(), item.getEcosystemId(), "NOT_RUN", 0, null, null))
                 .toList()));
         runs.put(state.getId(), state);
         notifyStarted(state);
@@ -94,8 +94,8 @@ public class FeaturePlanExecutionService {
                 @Override
                 public void featureStarted(int index, FeaturePlanItem item) {
                     state.setCurrentFeatureIndex(index);
-                    state.setCurrentFeature(item.getFeatureId());
-                    state.setCurrentEcosystem(item.getEcosystem());
+                    state.setCurrentFeatureId(item.getFeatureId());
+                    state.setCurrentEcosystemId(item.getEcosystemId());
                     if (index >= 0 && index < state.getFeatureStatuses().size()) {
                         state.getFeatureStatuses().get(index).setStatus("RUNNING");
                     }
@@ -110,8 +110,8 @@ public class FeaturePlanExecutionService {
                     }
                     state.setCompletedFeatures(index + 1);
                     state.setCurrentFeatureIndex(-1);
-                    state.setCurrentFeature(null);
-                    state.setCurrentEcosystem(null);
+                    state.setCurrentFeatureId(null);
+                    state.setCurrentEcosystemId(null);
                     notifyUpdated(state);
                 }
             });
@@ -121,8 +121,8 @@ public class FeaturePlanExecutionService {
             state.setFinishedAt(Instant.now().toString());
             state.setCompletedFeatures(state.getTotalFeatures());
             state.setCurrentFeatureIndex(-1);
-            state.setCurrentFeature(null);
-            state.setCurrentEcosystem(null);
+            state.setCurrentFeatureId(null);
+            state.setCurrentEcosystemId(null);
             notifyUpdated(state);
         } catch (RuntimeException e) {
             state.setStatus(TestStatus.FAILED);
@@ -130,8 +130,8 @@ public class FeaturePlanExecutionService {
             state.setDurationMs(elapsed(state));
             state.setFinishedAt(Instant.now().toString());
             state.setCurrentFeatureIndex(-1);
-            state.setCurrentFeature(null);
-            state.setCurrentEcosystem(null);
+            state.setCurrentFeatureId(null);
+            state.setCurrentEcosystemId(null);
             notifyUpdated(state);
         }
     }

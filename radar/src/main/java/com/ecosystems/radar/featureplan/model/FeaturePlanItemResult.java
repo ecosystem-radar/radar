@@ -25,7 +25,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class FeaturePlanItemResult {
     private String featureId;
-    private String ecosystem;
+    private String ecosystemId;
     private String status;
     private long durationMs;
     private FeatureResult featureResult;

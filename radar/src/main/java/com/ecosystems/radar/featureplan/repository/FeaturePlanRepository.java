@@ -144,7 +144,10 @@ public class FeaturePlanRepository {
             }
             String feature = text(item.get("feature"), "feature", relativePath);
             String ecosystem = text(item.get("ecosystem"), "ecosystem", relativePath);
-            features.add(new FeaturePlanItem(feature, ecosystem));
+            String prefix = projectId + "/" + (workspace == null || workspace.isBlank() ? "" : workspace + "/");
+            String featureId = feature.startsWith(projectId + "/") ? feature : prefix + feature;
+            String ecosystemId = ecosystem.startsWith(projectId + "/") ? ecosystem : prefix + ecosystem;
+            features.add(new FeaturePlanItem(featureId, ecosystemId));
         }
         return new FeaturePlan(projectId, workspace, name, displayName, description, List.copyOf(features));
     }

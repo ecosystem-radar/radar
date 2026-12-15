@@ -41,7 +41,7 @@ export interface PlanSummary {
   name?: string
   displayName?: string
   description?: string
-  features?: Array<{ featureId: string; ecosystem: string }>
+  features?: Array<{ featureId: string; ecosystemId: string }>
 }
 
 export interface EcosystemSummary {
@@ -113,7 +113,7 @@ export interface FeatureResult {
 
 export interface PlanFeatureResult {
   featureId: string
-  ecosystem: string
+  ecosystemId: string
   status: string
   durationMs?: number
   featureResult?: FeatureResult | null
@@ -128,9 +128,9 @@ export interface PlanRunState {
   startedAt?: string
   totalFeatures?: number
   completedFeatures?: number
-  currentFeatureIndex?: number
-  currentFeature?: string | null
-  currentEcosystem?: string | null
+  currentFeatureIdIndex?: number
+  currentFeatureIdId?: string | null
+  currentEcosystemIdId?: string | null
   features?: PlanFeatureResult[]
   featureStatuses?: PlanFeatureResult[]
   error?: string | null

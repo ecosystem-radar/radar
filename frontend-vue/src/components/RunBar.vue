@@ -92,8 +92,8 @@ async function loadFeature() {
     ecosystem.value = profile.value.ecosystem || ''
   } catch { /* no profile yet */ }
   if (!ecosystem.value) {
-    const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === relativeFeature()))
-    ecosystem.value = match?.features?.find((feature) => feature.featureId === relativeFeature())?.ecosystem || ecosystems.value[0]?.name || ''
+    const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === props.featureId))
+    ecosystem.value = match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId?.split('/').pop() || ecosystems.value[0]?.name || ''
   }
 }
 

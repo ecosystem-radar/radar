@@ -24,5 +24,5 @@ import lombok.Data;
 @AllArgsConstructor
 public class FeaturePlanItem {
     private String featureId;
-    private String ecosystem;
+    private String ecosystemId;
 }

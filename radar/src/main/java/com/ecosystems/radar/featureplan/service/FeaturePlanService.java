@@ -57,9 +57,7 @@ public class FeaturePlanService {
         int index = 0;
         try {
             for (FeaturePlanItem item : plan.getFeatures()) {
-                String fullFeaturePath = plan.getProjectId() + "/"
-                        + (plan.getWorkspace() == null || plan.getWorkspace().isBlank() ? "" : plan.getWorkspace() + "/")
-                        + item.getFeatureId();
+                String fullFeaturePath = item.getFeatureId();
                 listener.featureStarted(index, item);
                 long itemStart = System.nanoTime();
                 String status;
@@ -67,10 +65,10 @@ public class FeaturePlanService {
                 FeatureResult featureResult = null;
                 try {
                     if (remoteExecutor != null) {
-                        featureResult = remoteExecutor.run(plan.getProjectId(), item.getEcosystem(),
+                        featureResult = remoteExecutor.run(plan.getProjectId(), ecosystemName(item.getEcosystemId()),
                                 fullFeaturePath);
                     } else {
-                        grounds.prepare(item.getEcosystem());
+                        grounds.prepare(ecosystemName(item.getEcosystemId()));
                         featureResult = features.run(fullFeaturePath);
                     }
                     status = featureResult.getStatus();
@@ -85,7 +83,7 @@ public class FeaturePlanService {
                 }
                 FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
                         item.getFeatureId(),
-                        item.getEcosystem(),
+                        item.getEcosystemId(),
                         status,
                         elapsedMillis(itemStart),
                         featureResult,
@@ -103,6 +101,11 @@ public class FeaturePlanService {
         } finally {
             if (remoteExecutor != null) remoteExecutor.reset(); else grounds.stopCurrent();
         }
+    }
+
+    private static String ecosystemName(String ecosystemId) {
+        int slash = ecosystemId == null ? -1 : ecosystemId.lastIndexOf('/');
+        return slash >= 0 ? ecosystemId.substring(slash + 1) : ecosystemId;
     }
 
     private static long elapsedMillis(long start) {
