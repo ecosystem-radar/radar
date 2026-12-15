@@ -188,3 +188,10 @@ body[data-page="step-view"] .run-bar.is-floating { top: 83px; }
 .run-bar-fields .run-bar-toggle { margin-left: auto; align-self: end; }
 
 .content.project-page { padding-top: 0; }
+
+.plan-run-feature-meta { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.plan-run-feature-meta .plan-run-count { margin-left: 0; }
+.plan-run-time { flex: none; margin-left: 8px; color: var(--muted-2); font-family: var(--mono); font-size: 8px; white-space: nowrap; }
+.plan-run-step-text { flex: 1; }
+.plan-run-step { cursor: pointer; }
+.plan-run-step:hover .plan-run-step-text { color: var(--text-2); }

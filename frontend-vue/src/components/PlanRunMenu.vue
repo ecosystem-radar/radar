@@ -44,7 +44,10 @@
                 <span class="plan-run-status" :class="statusClass(featureStatus(item))"><AppIcon v-if="featureStatus(item) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="featureStatus(item) === 'FAILED'" name="x" :size="11" /><span v-else-if="featureStatus(item) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
                 <AppIcon name="feature" :size="13" />
                 <span class="plan-run-name">{{ featureName(item.feature) }}</span>
-                <span v-if="item.ecosystem" class="plan-run-count">{{ item.ecosystem }}</span>
+                <span class="plan-run-feature-meta">
+                  <span v-if="item.ecosystem" class="plan-run-count">{{ item.ecosystem }}</span>
+                  <span class="plan-run-time">{{ durationText(item.durationMs) }}</span>
+                </span>
               </button>
               <div v-if="isFeatureOpen(entry.planPath, item.feature)" class="plan-run-children">
                 <div v-if="featureStatus(item) === 'RUNNING'" class="plan-run-note">Running…</div>
@@ -53,6 +56,7 @@
                   <span class="plan-run-step-space"></span>
                   <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
                   <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
+                  <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
                 </RouterLink>
               </div>
             </div>
@@ -186,6 +190,10 @@ function formatDuration(ms: number) {
   const seconds = ms / 1000
   if (seconds < 60) return `${seconds.toFixed(1)}s`
   return `${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`
+}
+
+function durationText(ms?: number | null) {
+  return ms && ms > 0 ? formatDuration(ms) : ''
 }
 
 function clampHeight(value: number) {

@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- Plan history rows now show the execution time per feature and per step, and steps use a pointer cursor because they open the feature editor.
 - The plan history dock filters to the launched plan on the project page and to the feature temporary plan on feature editors; other plans are hidden in those contexts.
 - The Dev tools launcher spans the full content width without side gaps and keeps its labels in both floating and pinned states; floating uses a right-side pin/unpin control, while pinning returns it to the normal in-page position and the bottom history dock stays independent.
 - The main navigation width no longer changes between pages, stays user-resizable on all screens and persists across reloads. Editor pages no longer zoom the sidebar.
