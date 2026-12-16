@@ -16,7 +16,7 @@
 
 /** Removes the project id from a logical path for display only. */
 export function projectRelativePath(path: string, projectId?: string) {
-  let relative = path || ''
+  let relative = (path || '').replace(/^\/+/, '')
   if (projectId && relative.startsWith(`${projectId}/`)) {
     relative = relative.slice(projectId.length + 1)
   } else {

@@ -72,7 +72,7 @@ async function load() {
   try {
     const [allPlans, allEcosystems] = await Promise.all([getPlans(), getEcosystems()])
     plans.value = allPlans.filter((item) => item.planId)
-    ecosystems.value = allEcosystems.filter((item) => !props.project || item.ecosystemId?.startsWith(`${props.project}/`))
+    ecosystems.value = allEcosystems.filter((item) => !props.project || item.ecosystemId?.startsWith(`/${props.project}/`))
     if (!ecosystems.value.length) ecosystems.value = allEcosystems
     if (props.mode === 'feature') await loadFeature()
     else await loadPlan()
@@ -98,7 +98,7 @@ async function loadFeature() {
 }
 
 async function loadPlan() {
-  const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.projectId === props.project || item.planId?.startsWith(`${props.project}/`))?.planId || plans.value[0]?.planId || ''
+  const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.projectId === props.project || item.planId?.startsWith(`/${props.project}/`))?.planId || plans.value[0]?.planId || ''
   plan.value = preferred
   if (!preferred) return
   try { profile.value = await getPlanRunProfile(preferred) } catch { /* no profile yet */ }

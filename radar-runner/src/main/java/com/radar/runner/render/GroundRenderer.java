@@ -54,7 +54,7 @@ public class GroundRenderer {
     private final EcosystemRestClient ecosystems;
 
     public void render(String name, String projectId) {
-        String ecosystemId = projectId + "/ecosystems/" + name + "/" + name + ".json";
+        String ecosystemId = "/" + projectId + "/ecosystems/" + name + "/" + name + ".json";
         renderInternal(ecosystemId, name);
     }
 

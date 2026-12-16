@@ -63,20 +63,14 @@ public class ProjectRepository {
     }
 
     public String projectId(String entityId) {
-        String normalized = entityId.replace('\\', '/');
+        String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
-        if (slash <= 0 || slash == normalized.length() - 1) {
-            throw new IllegalArgumentException("project id is required in path: " + entityId);
-        }
         return normalized.substring(0, slash);
     }
 
     public String relativePath(String entityId) {
-        String normalized = entityId.replace('\\', '/');
+        String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
-        if (slash <= 0 || slash == normalized.length() - 1) {
-            throw new IllegalArgumentException("project id is required in path: " + entityId);
-        }
         String relative = normalized.substring(slash + 1);
         if (relative.isBlank()) {
             throw new IllegalArgumentException("entity path is blank: " + entityId);
@@ -85,11 +79,8 @@ public class ProjectRepository {
     }
 
     public Path file(String entityId) {
-        String normalized = entityId.replace('\\', '/');
+        String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
-        if (slash <= 0 || slash == normalized.length() - 1) {
-            throw new IllegalArgumentException("project id is required in path: " + entityId);
-        }
         String projectId = normalized.substring(0, slash);
         String relative = normalized.substring(slash + 1);
         Path project = projectRoot(projectId);
@@ -98,6 +89,19 @@ public class ProjectRepository {
             throw new IllegalArgumentException("entity path escapes project folder: " + entityId);
         }
         return file;
+    }
+
+    private static String normalizedEntityId(String entityId) {
+        String normalized = entityId.replace('\\', '/');
+        if (!normalized.startsWith("/")) {
+            throw new IllegalArgumentException("entity id must start with '/': " + entityId);
+        }
+        normalized = normalized.substring(1);
+        int slash = normalized.indexOf('/');
+        if (slash <= 0 || slash == normalized.length() - 1) {
+            throw new IllegalArgumentException("project id and path are required in entity id: " + entityId);
+        }
+        return normalized;
     }
 
     private static boolean isProjectId(String value) {

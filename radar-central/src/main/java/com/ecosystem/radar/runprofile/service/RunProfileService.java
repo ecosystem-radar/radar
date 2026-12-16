@@ -64,13 +64,13 @@ public class RunProfileService {
         if (ecosystemId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecosystem is required");
         }
-        String project = featureId.substring(0, featureId.indexOf('/'));
-        String relativeFeature = featureId.substring(featureId.indexOf('/') + 1);
-        String relativeEcosystem = ecosystemId.substring(ecosystemId.indexOf('/') + 1);
+        String project = projectId(featureId);
+        String relativeFeature = projectRelativePath(featureId);
+        String relativeEcosystem = projectRelativePath(ecosystemId);
         String featureName = relativeFeature.substring(relativeFeature.lastIndexOf('/') + 1)
                 .replaceFirst("\\.rfl$", "")
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
-        String temporaryPlan = project + "/tests/plans/tmp/" + featureName + "-tmp-plan.yaml";
+        String temporaryPlan = "/" + project + "/tests/plans/tmp/" + featureName + "-tmp-plan.yaml";
         if (!plans.exists(temporaryPlan)) {
             String yaml = "name: " + yaml(featureName + "-tmp-plan") + "\n"
                     + "displayName: " + yaml(featureName + " temporary plan") + "\n"
@@ -173,6 +173,16 @@ public class RunProfileService {
 
     private static String targetKey(String kind, String path) {
         return kind + ":" + path;
+    }
+
+    private static String projectId(String id) {
+        String normalized = id.startsWith("/") ? id.substring(1) : id;
+        return normalized.substring(0, normalized.indexOf('/'));
+    }
+
+    private static String projectRelativePath(String id) {
+        String normalized = id.startsWith("/") ? id.substring(1) : id;
+        return "/" + normalized.substring(normalized.indexOf('/') + 1);
     }
 
     private static String yaml(String value) {

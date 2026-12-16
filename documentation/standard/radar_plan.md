@@ -44,8 +44,8 @@ displayName: Radar HTTP self-testing
 description: Verifies the HTTP steps against the self-testing REST server.
 
 features:
-  - feature: radar/http.rfl
-    ecosystem: radar-http
+  - feature: /tests/features/radar/http.rfl
+    ecosystem: /ecosystems/radar-http/radar-http.json
 ```
 
 Top-level fields:
@@ -61,8 +61,8 @@ Feature entry fields:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `feature` | yes | Feature path relative to `tests/features`, for example `radar/http.rfl`. |
-| `ecosystem` | yes | Ecosystem name the feature runs against, for example `radar-http`. |
+| `feature` | yes | Project-relative feature path, for example `/tests/features/radar/http.rfl`. |
+| `ecosystem` | yes | Project-relative ecosystem file path, for example `/ecosystems/radar-http/radar-http.json`. |
 
 YAML comments are allowed.
 
@@ -98,8 +98,8 @@ on its own, including its step imports.
 
 ```text
 plan
-  └── feature: radar/http.rfl   → feature language: imports, scenarios, steps
-      ecosystem: radar-http         → environment used for that run
+  └── feature: /tests/features/radar/http.rfl   → feature language: imports, scenarios, steps
+      ecosystem: /ecosystems/radar-http/radar-http.json → environment used for that run
 ```
 
 - A plan references feature files; it does not embed them.

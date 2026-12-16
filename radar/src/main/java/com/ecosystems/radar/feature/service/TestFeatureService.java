@@ -199,7 +199,7 @@ public class TestFeatureService {
                                                     .map(step -> new StepSummary(step.getKeyword(), step.getText()))
                                                     .toList()))
                                     .toList();
-                            catalog.add(new FeatureSummary(projectId, projectId + "/tests/features/" + relative,
+                            catalog.add(new FeatureSummary(projectId, "/" + projectId + "/tests/features/" + relative,
                                     feature.getName(), feature.getDescription(), scenarios, sha256(file)));
                         });
             } catch (IOException e) {
@@ -287,7 +287,7 @@ public class TestFeatureService {
                 paths.filter(Files::isRegularFile)
                         .filter(path -> path.getFileName().toString().endsWith(".rfl"))
                         .sorted()
-                        .forEach(file -> result.add(projectId + "/tests/features/" + root.relativize(file).toString().replace('\\', '/')));
+                        .forEach(file -> result.add("/" + projectId + "/tests/features/" + root.relativize(file).toString().replace('\\', '/')));
             } catch (IOException e) {
                 throw new TestFailureException("cannot list features: " + e.getMessage());
             }

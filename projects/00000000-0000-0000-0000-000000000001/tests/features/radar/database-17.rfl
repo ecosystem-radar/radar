@@ -25,15 +25,15 @@ Feature: Radar PostgreSQL 17 self-testing database
   Verify radar database test steps against the self-testing ground.
 
   Aliases:
-    db: 'radar/db/radar-db-connection.yaml'
-    insert-row: 'radar/db/insert_and_read/self_testing.json'
-    like-row: 'radar/db/find_like/like_row.json'
-    count-json: 'radar/db/query_count/query_count.json'
-    count-sql: 'radar/db/query_count/query_count.sql'
-    any-json: 'radar/db/query_any_order/query_any_order.json'
-    any-sql: 'radar/db/query_any_order/query_any_order.sql'
-    ordered-json: 'radar/db/query_ordered/query_ordered.json'
-    ordered-sql: 'radar/db/query_ordered/query_ordered.sql'
+    db: '/tests/resources/radar/db/radar-db-connection.yaml'
+    insert-row: '/tests/resources/radar/db/insert_and_read/self_testing.json'
+    like-row: '/tests/resources/radar/db/find_like/like_row.json'
+    count-json: '/tests/resources/radar/db/query_count/query_count.json'
+    count-sql: '/tests/resources/radar/db/query_count/query_count.sql'
+    any-json: '/tests/resources/radar/db/query_any_order/query_any_order.json'
+    any-sql: '/tests/resources/radar/db/query_any_order/query_any_order.sql'
+    ordered-json: '/tests/resources/radar/db/query_ordered/query_ordered.json'
+    ordered-sql: '/tests/resources/radar/db/query_ordered/query_ordered.sql'
 
   Before every feature:
     Given Clean all sql tables in database '$db'

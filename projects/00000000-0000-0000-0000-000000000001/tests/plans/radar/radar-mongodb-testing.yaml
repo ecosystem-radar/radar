@@ -2,5 +2,5 @@ name: radar-mongodb-testing
 displayName: Radar MongoDB self-testing
 description: Verify the MongoDB unit and the MongoDB scan steps.
 features:
-  - feature: tests/features/radar/mongodb.rfl
-    ecosystem: ecosystems/radar-mongodb/radar-mongodb.json
+  - feature: /tests/features/radar/mongodb.rfl
+    ecosystem: /ecosystems/radar-mongodb/radar-mongodb.json

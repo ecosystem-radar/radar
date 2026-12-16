@@ -65,12 +65,13 @@ public class FeatureTestContainerService {
         Path result = runRoot.resolve("result");
         RuntimeHandle runtime = null;
         try {
-            int slash = featureId.indexOf('/');
-            if (slash <= 0 || slash == featureId.length() - 1) {
+            String normalizedFeatureId = featureId.startsWith("/") ? featureId.substring(1) : featureId;
+            int slash = normalizedFeatureId.indexOf('/');
+            if (slash <= 0 || slash == normalizedFeatureId.length() - 1) {
                 throw new IOException("invalid feature id: " + featureId);
             }
-            String featureProjectId = featureId.substring(0, slash);
-            String relativeFeature = featureId.substring(slash + 1);
+            String featureProjectId = normalizedFeatureId.substring(0, slash);
+            String relativeFeature = normalizedFeatureId.substring(slash + 1);
             Path projectRoot = work.resolve("projects").resolve(featureProjectId);
             Path featureFile = projectRoot.resolve(relativeFeature).normalize();
             Path resourceDir = projectRoot.resolve("tests/resources").normalize();

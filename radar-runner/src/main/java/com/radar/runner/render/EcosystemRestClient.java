@@ -54,7 +54,7 @@ public class EcosystemRestClient {
     private String ecosystemUrl;
 
     public Downloaded download(String name, String projectIdRequest) {
-        return download(projectIdRequest + "/ecosystems/" + name + "/" + name + ".json");
+        return download("/" + projectIdRequest + "/ecosystems/" + name + "/" + name + ".json");
     }
 
     public Downloaded download(String ecosystemId) {

@@ -12,9 +12,9 @@ Feature: Radar self-testing mongodb
   Verify the MongoDB unit and the MongoDB steps against the self-testing ground.
 
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    customer: 'radar/mongodb/customer.json'
-    update: 'radar/mongodb/update.json'
+    db: '/tests/resources/radar/mongodb/mongodb-connection.yaml'
+    customer: '/tests/resources/radar/mongodb/customer.json'
+    update: '/tests/resources/radar/mongodb/update.json'
 
   Scenario: Insert and query a document
     Given Clear MongoDB collection 'billing' in '$db'

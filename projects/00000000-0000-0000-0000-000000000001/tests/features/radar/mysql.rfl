@@ -25,13 +25,13 @@ Feature: Radar MySQL self-testing database
   Verify radar MySQL 8.4 test steps against an isolated ground.
 
   Aliases:
-    db: 'radar/mysql/radar-mysql-connection.yaml'
-    insert-row: 'radar/db/insert_and_read/self_testing.json'
-    like-row: 'radar/db/find_like/like_row.json'
-    any-json: 'radar/db/query_any_order/query_any_order.json'
-    any-sql: 'radar/db/query_any_order/query_any_order.sql'
-    ordered-json: 'radar/db/query_ordered/query_ordered.json'
-    ordered-sql: 'radar/db/query_ordered/query_ordered.sql'
+    db: '/tests/resources/radar/mysql/radar-mysql-connection.yaml'
+    insert-row: '/tests/resources/radar/db/insert_and_read/self_testing.json'
+    like-row: '/tests/resources/radar/db/find_like/like_row.json'
+    any-json: '/tests/resources/radar/db/query_any_order/query_any_order.json'
+    any-sql: '/tests/resources/radar/db/query_any_order/query_any_order.sql'
+    ordered-json: '/tests/resources/radar/db/query_ordered/query_ordered.json'
+    ordered-sql: '/tests/resources/radar/db/query_ordered/query_ordered.sql'
 
   Before every feature:
     Given Clean all sql tables in database '$db'

@@ -36,11 +36,11 @@ GET  /api/feature/resources
 GET  /api/resources?projectId=...            resource map (path, size, kind, editable)
 GET  /api/resources/file?projectId=&path=    one resource; content only when editable
 PUT  /api/resources/file                     save a resource (text, existing file only)
-GET  /api/feature/source?featureId=00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
+GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
 POST /api/feature/source
 PUT  /api/feature/source
-DELETE /api/feature/source?featureId=00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
-POST /api/feature/run?featureId=00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
+DELETE /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
+POST /api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
@@ -100,22 +100,22 @@ name: radar-all-functionalities-testing
 displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, GraphQL and HTTP grounds.
 features:
-  - feature: tests/features/radar/database.rfl
-    ecosystem: ecosystems/radar-database/radar-database.json
-  - feature: tests/features/radar/graphq.rfl
-    ecosystem: ecosystems/radar-graphql/radar-graphql.json
+  - feature: /tests/features/radar/database.rfl
+    ecosystem: /ecosystems/radar-database/radar-database.json
+  - feature: /tests/features/radar/graphq.rfl
+    ecosystem: /ecosystems/radar-graphql/radar-graphql.json
 ```
 
 Endpoints:
 
 ```text
 GET  /api/feature/plan/plans
-GET  /api/feature/plan/source?planId=00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
+GET  /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
 POST /api/feature/plan/source
 PUT  /api/feature/plan/source
-DELETE /api/feature/plan/source?planId=00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
-POST /api/feature/plan/run?planId=00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
-POST /api/feature/plan/start?planId=00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
+DELETE /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
+POST /api/feature/plan/run?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
+POST /api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
 GET  /api/feature/plan/runs/{id}
 ```
 

@@ -130,8 +130,8 @@ public class FeaturePlanRepository {
             }
             String feature = text(item.get("feature"), "feature", relativePath);
             String ecosystem = text(item.get("ecosystem"), "ecosystem", relativePath);
-            String featureId = feature.startsWith(projectId + "/") ? feature : projectId + "/" + feature;
-            String ecosystemId = ecosystem.startsWith(projectId + "/") ? ecosystem : projectId + "/" + ecosystem;
+            String featureId = canonical(projectId, feature, "feature", relativePath);
+            String ecosystemId = canonical(projectId, ecosystem, "ecosystem", relativePath);
             features.add(new FeaturePlanItem(featureId, ecosystemId));
         }
         return new FeaturePlan(projectId, name, displayName, description, List.copyOf(features));
@@ -158,7 +158,7 @@ public class FeaturePlanRepository {
                         .forEach(path -> {
                             String relative = root.relativize(path).toString().replace('\\', '/');
                             if (relative.contains("/tmp/") || relative.endsWith("-tmp-plan.yaml")) return;
-                            String planId = projectId + "/tests/plans/" + relative;
+                            String planId = "/" + projectId + "/tests/plans/" + relative;
                             FeaturePlan plan = load(planId);
                             plans.add(new FeaturePlanSummary(projectId, planId,
                                     plan.getName(), plan.getDisplayName(), plan.getDescription(), plan.getFeatures()));
@@ -168,6 +168,13 @@ public class FeaturePlanRepository {
             }
         }
         return List.copyOf(plans);
+    }
+
+    private static String canonical(String projectId, String value, String field, String path) {
+        if (!value.startsWith("/") || value.startsWith("/" + projectId + "/")) {
+            throw new TestFailureException("plan " + path + " must use a project-relative " + field + ": " + value);
+        }
+        return "/" + projectId + value;
     }
 
     private static String text(Object value, String field, String path) {

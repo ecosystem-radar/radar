@@ -63,7 +63,7 @@ public class TestResourceService {
             List<ResourceEntry> entries = new ArrayList<>();
             stream.filter(Files::isRegularFile)
                     .sorted(Comparator.comparing(path -> root.relativize(path).toString()))
-                    .forEach(path -> { ResourceEntry item = entry(root, path); item.setResourceId(projectId + "/tests/resources/" + item.getPath()); entries.add(item); });
+                    .forEach(path -> { ResourceEntry item = entry(root, path); item.setResourceId("/" + projectId + "/tests/resources/" + item.getPath()); entries.add(item); });
             return entries;
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
@@ -89,7 +89,7 @@ public class TestResourceService {
         }
         ResourceFile result = new ResourceFile();
         result.setPath(entry.getPath());
-        result.setResourceId(projectId + "/tests/resources/" + entry.getPath());
+        result.setResourceId("/" + projectId + "/tests/resources/" + entry.getPath());
         result.setSize(entry.getSize());
         result.setKind(entry.getKind());
         result.setEditable(entry.isEditable());

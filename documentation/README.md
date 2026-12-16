@@ -20,5 +20,6 @@
 
 ## Language and plans
 
+- [Project paths](standard/radar_paths.md)
 - [Radar feature language](standard/radar_language.md)
 - [Radar plans](standard/radar_plan.md)

@@ -21,8 +21,8 @@ Feature: Radar PostgreSQL mixed driver read
   Read the same row through PostgreSQL 12 and PostgreSQL 17 libraries.
 
   Aliases:
-    db: 'radar/db/radar-db-connection.yaml'
-    insert-row: 'radar/db/insert_and_read/self_testing.json'
+    db: '/tests/resources/radar/db/radar-db-connection.yaml'
+    insert-row: '/tests/resources/radar/db/insert_and_read/self_testing.json'
 
   Before every feature:
     Given Clean all sql tables in database '$db'

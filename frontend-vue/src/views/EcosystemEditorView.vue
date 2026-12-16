@@ -32,14 +32,14 @@ const route = useRoute()
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
 const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
-const ecosystemId = computed(() => `${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
+const ecosystemId = computed(() => `/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
 const message = ref('')
 const loadError = ref('')
 const title = computed(() => ecosystem.value || 'Ecosystem')
-const displayPath = computed(() => projectRelativePath(`${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`, project.value))
+const displayPath = computed(() => projectRelativePath(`/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`, project.value))
 async function load() {
   loadError.value = ''
   try { const data = await getEcosystemSource(ecosystemId.value); content.value = data.content || ''; status.value = 'saved' }

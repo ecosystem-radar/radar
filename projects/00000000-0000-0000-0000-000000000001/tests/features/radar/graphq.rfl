@@ -26,8 +26,8 @@ Feature: GraphQL server and router
 
   Scenario: Query fields through the router
     Given Call graphql query with parameters
-          'radar/graphql/get-user/variables.json'
-          and query 'radar/graphql/get-user/query.graphql'
+          '/tests/resources/radar/graphql/get-user/variables.json'
+          and query '/tests/resources/radar/graphql/get-user/query.graphql'
     Then GraphQL response has no errors
     Then Response body has field 'data.user.name' not empty
     Then Response body has field 'data.user.name' equal to 'Jessica'
@@ -36,14 +36,14 @@ Feature: GraphQL server and router
 
   Scenario: Mutation through the router
     Given Call graphql mutation with parameters
-          'radar/graphql/create-user/variables.json'
-          and query 'radar/graphql/create-user/query.graphql'
+          '/tests/resources/radar/graphql/create-user/variables.json'
+          and query '/tests/resources/radar/graphql/create-user/query.graphql'
     Then GraphQL response has no errors
     Then Response body has field 'data.createUser.name' equal to 'Jessica'
     Then Response body has field 'data.createUser.age' equal to number 42
 
   Scenario: Poll query through the router
-    Given Poll graphql query with parameters 'radar/graphql/hello/variables.json'
-          and query 'radar/graphql/hello/query.graphql' until result is not empty
+    Given Poll graphql query with parameters '/tests/resources/radar/graphql/hello/variables.json'
+          and query '/tests/resources/radar/graphql/hello/query.graphql' until result is not empty
     Then GraphQL response has no errors
     Then Response body has field 'data.hello' equal to 'hello from graphql-server'

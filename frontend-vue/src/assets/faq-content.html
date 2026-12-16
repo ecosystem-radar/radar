@@ -62,7 +62,7 @@ import radar.core.json.path-equals@1.0.0
 
 Scenario: Hello endpoint
   Given Send HTTP GET request to '$api/hello'
-      with parameters 'my/http/http-get-request-params.json'
+      with parameters '/tests/resources/my/http/http-get-request-params.json'
   Then HTTP response status equals '200'
   Then Response body has field 'message' equal to 'hello world'</pre>
 
@@ -210,7 +210,7 @@ radar ecosystem status my-http</pre>
             └── http-get-request-params.json</pre>
 
             <h3>The feature</h3>
-            <p><code>tests/features/my/hello.rfl</code></p>
+            <p><code>/tests/features/my/hello.rfl</code></p>
             <pre class="faq-code">import radar.core.http.get@1.0.0
 import radar.core.http.status@1.0.0
 import radar.core.json.path-equals@1.0.0
@@ -221,13 +221,13 @@ Feature: My first REST service
 
   Scenario: Hello endpoint
     Given Send HTTP GET request to '$rest/hello'
-        with parameters 'my/http/http-get-request-params.json'
+        with parameters '/tests/resources/my/http/http-get-request-params.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'</pre>
 
             <h3>The parameters file</h3>
-            <p><code>tests/resources/my/http/http-get-request-params.json</code> — empty when the call needs
-              no query parameters. Step parameter paths are relative to <code>tests/resources/</code>.</p>
+            <p><code>/tests/resources/my/http/http-get-request-params.json</code> — empty when the call needs
+              no query parameters. Step parameter paths are project-relative paths under <code>/tests/resources/</code>.</p>
             <pre class="faq-code">{}</pre>
 
             <table class="faq-table">
@@ -244,7 +244,7 @@ Feature: My first REST service
             <pre class="faq-code">radar feature ls
 radar feature run my/hello.rfl</pre>
             <p>Feature IDs are project-relative paths, for example
-              <code>tests/features/my/hello.rfl</code>; use the value shown by <code>feature ls</code>. The command prints the overall status and each scenario with its
+              <code>/tests/features/my/hello.rfl</code>; use the value shown by <code>feature ls</code>. The command prints the overall status and each scenario with its
               duration.</p>
             <p>The ground must be running: start it first with
               <code>radar ecosystem start my-http</code>, or let a plan start it for you.</p>
@@ -260,8 +260,8 @@ radar feature run my/hello.rfl</pre>
 displayName: My first plan
 description: Start the example REST ground and verify the hello endpoint.
 features:
-  - feature: tests/features/my/hello.rfl
-    ecosystem: ecosystems/my-http/my-http.json</pre>
+  - feature: /tests/features/my/hello.rfl
+    ecosystem: /ecosystems/my-http/my-http.json</pre>
 
             <table class="faq-table">
               <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
@@ -360,7 +360,7 @@ Feature: HTTP service smoke test
 
   Scenario: Hello endpoint
     Given Send HTTP GET request to '$api/hello'
-        with parameters 'my/http/http-get-request-params.json'
+        with parameters '/tests/resources/my/http/http-get-request-params.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'</pre>
 
@@ -395,7 +395,7 @@ parameters:
 
             <h3>Resources and aliases</h3>
             <ul class="faq-list">
-              <li>Parameter paths such as <code>my/http/http-get-request-params.json</code> are relative to <code>tests/resources/</code>.</li>
+              <li>Parameter paths such as <code>/tests/resources/my/http/http-get-request-params.json</code> are project-relative paths.</li>
               <li>Resource files hold query parameters, headers, request bodies or expected payloads.</li>
               <li>Aliases map a short name to a unit URL: <code>api: 'http://my-rest'</code> → <code>$api/hello</code>.</li>
               <li>The same feature works against any ground whose unit carries that alias name.</li>

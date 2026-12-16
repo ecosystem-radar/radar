@@ -63,9 +63,9 @@ const actionsCollapsed = ref(true)
 const allCollapsed = ref(true)
 const treeRevision = ref(0)
 const activeRoot = () => props.project
-function ecosystemIdFor(name: string) { return `${activeRoot()}/ecosystems/${name}/${name}.json` }
+function ecosystemIdFor(name: string) { return `/${activeRoot()}/ecosystems/${name}/${name}.json` }
 function visible(path: string) {
-  const prefix = `${activeRoot()}/`
+  const prefix = `/${activeRoot()}/`
   if (!path.startsWith(prefix)) return false
   const relative = path.slice(prefix.length)
   return !relative.split('/').some((part) => part.startsWith('.'))
@@ -83,8 +83,8 @@ function refreshCurrent() {
 }
 
 function currentPath() {
-  if (route.name === 'feature-edit') return `tests/features/${String(route.query.featureId || '').slice(activeRoot().length + 1)}`
-  if (route.name === 'plan-edit') return `tests/plans/${String(route.query.planId || '').slice(activeRoot().length + 1)}`
+  if (route.name === 'feature-edit') return `tests/features/${String(route.query.featureId || '').slice(activeRoot().length + 2)}`
+  if (route.name === 'plan-edit') return `tests/plans/${String(route.query.planId || '').slice(activeRoot().length + 2)}`
   if (route.name === 'ecosystem-edit') return `ecosystems/${String(route.query.ecosystem || '')}/${String(route.query.ecosystem || '')}.json`
   if (route.name === 'resource-edit') {
     const scope = String(route.query.scope || 'test')
@@ -116,9 +116,9 @@ async function load() {
     ;['ecosystems', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
     const ownFeatures = features.filter((item) => visible(String(item.featureId || '')))
     const ownPlans = plans.filter((item) => visible(String(item.planId || '')))
-    const ownEcosystems = ecosystems.filter((item) => item.ecosystemId === `${activeRoot()}/ecosystems/${item.name}/${item.name}.json`)
-    ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.featureId.slice(activeRoot().length + 1)}`, name: item.featureId.split('/').pop() || '', href: featureHref(item.featureId), icon: 'feature', title: projectRelativePath(item.featureId, props.project), current: false }))
-    ownPlans.forEach((item) => { const plan = item.planId || ''; addFile(root, { path: `tests/plans/${plan.slice(activeRoot().length + 1)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: projectRelativePath(plan, props.project), current: false }) })
+    const ownEcosystems = ecosystems.filter((item) => item.ecosystemId === `/${activeRoot()}/ecosystems/${item.name}/${item.name}.json`)
+    ownFeatures.forEach((item) => addFile(root, { path: `tests/features/${item.featureId.slice(activeRoot().length + 2)}`, name: item.featureId.split('/').pop() || '', href: featureHref(item.featureId), icon: 'feature', title: projectRelativePath(item.featureId, props.project), current: false }))
+    ownPlans.forEach((item) => { const plan = item.planId || ''; addFile(root, { path: `tests/plans/${plan.slice(activeRoot().length + 2)}`, name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: projectRelativePath(plan, props.project), current: false }) })
     ownEcosystems.forEach((item) => addFile(root, { path: `ecosystems/${item.name}/${item.name}.json`, name: `${item.name}.json`, href: ecosystemHref(item.name), icon: 'ecosystem', title: `ecosystems/${item.name}/${item.name}.json`, current: false }))
     resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `tests/resources/${item.path}`, size: item.size, current: false }))
     ownEcosystems.forEach((item) => ensureDir(root, `ecosystems/${item.name}/resources`))

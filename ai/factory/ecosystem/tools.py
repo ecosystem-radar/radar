@@ -43,7 +43,7 @@ class EcosystemTools:
         self.client.close()
 
     def ecosystem_id(self, name: str) -> str:
-        return f"{self.project_id}/ecosystems/{name}/{name}.json"
+        return f"/{self.project_id}/ecosystems/{name}/{name}.json"
 
     def create_ecosystem_with_file(self, name: str, content: str) -> dict:
         """Write the ecosystem JSON through the ecosystem REST API."""

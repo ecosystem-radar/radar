@@ -14,10 +14,10 @@ Feature: Radar self-testing redis
   Verify the redis unit prefill and the redis steps against the self-testing ground.
 
   Aliases:
-    txt: 'radar/redis/redis-txt-connection.yaml'
-    json: 'radar/redis/redis-json-connection.yaml'
-    user-txt: 'radar/redis/user.txt'
-    user-json: 'radar/redis/user.json'
+    txt: '/tests/resources/radar/redis/redis-txt-connection.yaml'
+    json: '/tests/resources/radar/redis/redis-json-connection.yaml'
+    user-txt: '/tests/resources/radar/redis/user.txt'
+    user-json: '/tests/resources/radar/redis/user.json'
 
   Scenario: Prefilled from text and json
     Then Redis key 'user:1' equals 'Jessica' in '$txt'

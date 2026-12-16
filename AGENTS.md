@@ -220,10 +220,10 @@ files do not require an image rebuild.
 curl -X POST http://localhost:8090/api/ecosystems/radar-selftesting/createGround
 curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
 curl http://localhost:8095/api/grounds/radar-selftesting/status
-curl -X POST 'http://localhost:8094/api/feature/run?featureId=00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl'
-curl -X POST 'http://localhost:8094/api/feature/run?featureId=00000000-0000-0000-0000-000000000001/tests/features/radar/graphq.rfl'
-curl -X POST 'http://localhost:8094/api/feature/run?featureId=00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl'
-curl -X POST 'http://localhost:8094/api/feature/plan/run?planId=00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml'
+curl -X POST 'http://localhost:8094/api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl'
+curl -X POST 'http://localhost:8094/api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/graphq.rfl'
+curl -X POST 'http://localhost:8094/api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl'
+curl -X POST 'http://localhost:8094/api/feature/plan/run?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml'
 curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 ```
 
@@ -237,7 +237,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
-- File-backed entity IDs are exact project-relative paths: `<projectId>/<relative path>`, for example `<projectId>/tests/features/radar/mysql.rfl`, `<projectId>/tests/plans/radar/radar-mysql-testing.yaml` and `<projectId>/ecosystems/radar-mysql/radar-mysql.json`. Resolve them with `ProjectRepository.file(id)`; never add scopes or alias IDs.
+- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/radar-mysql/radar-mysql.json`. Resolve them with `ProjectRepository.file(id)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, test-step resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml` and `/tests/features/radar/mysql.rfl`; the document loader prepends the project id.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. The execution-orchestrator has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.

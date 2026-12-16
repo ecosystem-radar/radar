@@ -20,5 +20,5 @@ Feature: Radar runtime Python
   Execute a Python test script in a feature runtime image.
 
   Scenario: Execute a script with a helper module
-    Then Run Python script 'main.py' from 'runtime/python'
+    Then Run Python script 'main.py' from '/tests/resources/runtime/python'
     Then Response body has field 'answer' equal to number 42

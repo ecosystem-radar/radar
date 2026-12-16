@@ -174,7 +174,9 @@ no restriction on package names, so your own steps can use a package such as `ex
 
 The language is called **Radar Feature Language (RFL)** and is used in `.rfl` files. Its definition is published in
 [documentation/standard/radar_language.md](documentation/standard/radar_language.md) — covering
-imports, aliases, background, scenarios, steps and step matching.
+imports, aliases, background, scenarios, steps and step matching. File references use the
+[project path contract](documentation/standard/radar_paths.md): internal ids include the project id,
+while feature, plan and test-step documents use project-relative paths starting with `/`.
 
 ![The Vue feature editor with syntax highlighting for scenarios and steps](documentation/images/scenario-example.png)
 
@@ -211,8 +213,8 @@ name: example-project
 displayName: Example REST project plan
 description: Starts the example REST ground and verifies the hello world endpoint.
 features:
-  - feature: example/rest-api-answers-feature.rfl
-    ecosystem: example
+  - feature: /tests/features/example/rest-api-answers-feature.rfl
+    ecosystem: /ecosystems/example/example.json
 ```
 
 Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):

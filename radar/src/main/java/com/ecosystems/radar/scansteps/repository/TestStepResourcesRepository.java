@@ -80,10 +80,8 @@ public class TestStepResourcesRepository {
         return files;
     }
 
-    private Path resolveDirectory(String relative) {
-        if (relative.isBlank()) {
-            throw new TestFailureException("test resource directory is blank");
-        }
+    private Path resolveDirectory(String resource) {
+        String relative = resourcePath(resource);
         Path root = root();
         Path path = root.resolve(relative).normalize();
         if (!path.startsWith(root) || path.equals(root) || !Files.isDirectory(path)) {
@@ -113,10 +111,20 @@ public class TestStepResourcesRepository {
         }
     }
 
-    private Path resolve(String relative) {
+    private static String resourcePath(String path) {
+        String normalized = path.replace('\\', '/');
+        if (!normalized.startsWith("/tests/resources/")) {
+            throw new TestFailureException("resource path must start with /tests/resources/: " + path);
+        }
+        String relative = normalized.substring("/tests/resources/".length());
         if (relative.isBlank()) {
             throw new TestFailureException("test resource path is blank");
         }
+        return relative;
+    }
+
+    private Path resolve(String resource) {
+        String relative = resourcePath(resource);
         Path root = root();
         Path path = root.resolve(relative).normalize();
         if (!path.startsWith(root) || path.equals(root)) {

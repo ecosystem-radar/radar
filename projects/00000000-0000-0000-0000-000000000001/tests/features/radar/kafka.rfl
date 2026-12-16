@@ -27,7 +27,7 @@ Feature: Kafka broker
   Verify Kafka topic, message and polling steps against the self-testing broker.
 
   Aliases:
-    message: 'radar/kafka/message.json'
+    message: '/tests/resources/radar/kafka/message.json'
 
   Scenario: Create publish poll and delete a keyed topic
     Given Create Kafka topic 'radar-kafka-basic' with '1' partitions

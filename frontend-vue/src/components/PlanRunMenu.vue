@@ -94,7 +94,7 @@ let alive = true
 
 function matchesProject(plan: PlanSummary) {
   const path = plan.planId || ''
-  return plan.projectId === props.project || path.startsWith(`${props.project}/`)
+  return plan.projectId === props.project || path.startsWith(`/${props.project}/`)
 }
 
 function featuresFor(plan: PlanSummary): PlanFeatureResult[] {
@@ -161,8 +161,8 @@ function featureName(path: string) {
 }
 
 function featureLink(entry: Entry, item: PlanFeatureResult) {
-  const project = entry.planId.split('/')[0] || props.project
-  const feature = item.featureId.startsWith(`${project}/`) ? item.featureId : `${project}/${item.featureId}`
+  const project = entry.planId.split('/').filter(Boolean)[0] || props.project
+  const feature = item.featureId.startsWith(`/${project}/`) ? item.featureId : `/${project}/${item.featureId}`
   return { path: '/feature-edit', query: { featureId: feature, projectId: project, from: 'plan' } }
 }
 

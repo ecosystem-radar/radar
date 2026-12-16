@@ -38,17 +38,18 @@ Feature files live under a project's test tree:
 <project>/tests/features/**/*.rfl
 ```
 
-Any folder and file name is allowed. Feature paths are relative to `tests/features`
-and are used by plans and the API (for example `radar/http.rfl`).
+Any folder and file name is allowed. Feature references are project-relative paths
+starting with `/tests/features/` and are used by plans and the API (for example
+`/tests/features/radar/http.rfl`).
 
-Step resources are relative to the project's resource root:
+Step resources live under the project's resource root and are referenced as project-relative paths starting with `/tests/resources/`:
 
 ```text
 <project>/tests/resources/**
 ```
 
-A step parameter that names a file (for example `'radar/http/get-user/parameters.json'`)
-is resolved against `tests/resources`, not against the feature file.
+A step parameter that names a file (for example `'/tests/resources/radar/http/get-user/parameters.json'`)
+is a project-relative path, not a path relative to the feature file.
 
 Step definitions are shipped by radar:
 
@@ -174,7 +175,7 @@ Aliases give short names to repeated URLs, resource paths or other text:
 ```text
 Aliases:
   api: 'http://radar-http-server'
-  parameters: 'radar/http/get-user/parameters.json'
+  parameters: '/tests/resources/radar/http/get-user/parameters.json'
 ```
 
 - `Aliases:` is optional and normally follows the feature description.
@@ -319,14 +320,14 @@ Feature: HTTP REST server
 
   Scenario: GET with query parameters and headers
     Given Send HTTP GET request to '$http/users'
-        with parameters 'radar/http/get-user/parameters.json'
+        with parameters '/tests/resources/radar/http/get-user/parameters.json'
     Then HTTP response status equals '200'
     Then Response body has field 'name' equal to 'Jessica'
     Then HTTP response header "X-Answer" equals "ok"
 
   Scenario: DELETE with query parameters
     Given Send HTTP DELETE request to '$http/users/1'
-          with parameters 'radar/http/delete-user/parameters.json'
+          with parameters '/tests/resources/radar/http/delete-user/parameters.json'
     Then HTTP response status equals '204'
 ```
 

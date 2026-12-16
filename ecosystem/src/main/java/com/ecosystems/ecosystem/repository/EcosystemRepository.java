@@ -308,7 +308,7 @@ public class EcosystemRepository {
                         .filter(path -> Files.isRegularFile(path.resolve(path.getFileName() + ".json")))
                         .sorted()
                         .forEach(path -> ecosystems.add(new ProjectEcosystem(
-                                projectId + "/ecosystems/" + path.getFileName() + "/" + path.getFileName() + ".json", path.getFileName().toString())));
+                                "/" + projectId + "/ecosystems/" + path.getFileName() + "/" + path.getFileName() + ".json", path.getFileName().toString())));
             } catch (IOException e) {
                 throw new RuntimeException("cannot list ecosystems: " + e.getMessage(), e);
             }
