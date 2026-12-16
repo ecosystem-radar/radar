@@ -18,7 +18,7 @@ import type { Project } from '../api/types'
 const projects = ref<Project[]>([])
 const defaultProjectLabel = computed(() => {
   if (!auth.session?.defaultProject) return 'All projects'
-  return projects.value.find((item) => (item.projectId || item.id) === auth.session?.defaultProject)?.name || 'Default project'
+  return projects.value.find((item) => item.id === auth.session?.defaultProject)?.name || 'Default project'
 })
 onMounted(async () => { try { projects.value = await getProjects() } catch { /* keep label */ } })
 </script>

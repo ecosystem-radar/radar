@@ -22,7 +22,6 @@ import lombok.Data;
 @Data
 public class Project {
     private String id;
-    private String projectId;
     private String name;
     private String description;
     private UUID organizationId;

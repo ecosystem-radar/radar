@@ -201,7 +201,6 @@ public class ProjectService {
 
     private Project withStats(ProjectEntity entity) {
         Project project = mapper.fromEntityToModel(entity);
-        project.setProjectId(entity.getId());
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
             project.setBuiltIn("built_in".equals(integration.getType()));

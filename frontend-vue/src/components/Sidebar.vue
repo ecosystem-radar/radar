@@ -35,7 +35,7 @@ import type { Project } from '../api/types'
 const route = useRoute()
 const project = computed(() => String(route.query.projectId || ''))
 const projects = ref<Project[]>([])
-const projectName = computed(() => projects.value.find((item) => item.projectId === project.value || item.id === project.value)?.name || project.value)
+const projectName = computed(() => projects.value.find((item) => item.id === project.value)?.name || project.value)
 
 const MIN_WIDTH = 200
 const MAX_WIDTH = 460

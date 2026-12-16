@@ -21,7 +21,6 @@ import lombok.Data;
 
 @Data
 public class FeatureResultDto {
-    private String projectId;
     private String featureId;
     private String status;
     private long durationMs;

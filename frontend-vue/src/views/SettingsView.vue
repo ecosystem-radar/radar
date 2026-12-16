@@ -39,7 +39,7 @@ const session = ref<Session | null>(null)
 const projects = ref<Project[]>([])
 const defaultProjectLabel = computed(() => {
   if (!session.value?.defaultProject) return 'All projects'
-  return projects.value.find((item) => (item.projectId || item.id) === session.value?.defaultProject)?.name || 'Default project'
+  return projects.value.find((item) => item.id === session.value?.defaultProject)?.name || 'Default project'
 })
 const error = ref('')
 const tokenError = ref('')

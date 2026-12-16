@@ -16,17 +16,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecutionHistoryEntity, UUID> {
 
-    List<PlanExecutionHistoryEntity> findByProjectIdOrderByStartedAtDesc(String projectId);
+    List<PlanExecutionHistoryEntity> findByPlanIdStartingWithOrderByStartedAtDesc(String planIdPrefix);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             INSERT INTO plan_execution_history
-                (id, plan_id, project_id, plan_name, status, started_at, finished_at, duration_ms, state, run_id, created_at, updated_at)
+                (id, plan_id, plan_name, status, started_at, finished_at, duration_ms, state, run_id, created_at, updated_at)
             VALUES
-                (:id, :planId, :projectId, :planName, :status, :startedAt, :finishedAt, :durationMs,
+                (:id, :planId, :planName, :status, :startedAt, :finishedAt, :durationMs,
                  CAST(:state AS jsonb), :runId, :now, :now)
             ON CONFLICT (plan_id) DO UPDATE SET
-                project_id = EXCLUDED.project_id,
                 plan_name = EXCLUDED.plan_name,
                 status = EXCLUDED.status,
                 started_at = EXCLUDED.started_at,
@@ -39,7 +38,7 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
                OR plan_execution_history.run_id = EXCLUDED.run_id
             """, nativeQuery = true)
     void upsert(@Param("id") UUID id, @Param("planId") String planId,
-                @Param("projectId") String projectId, @Param("planName") String planName,
+                @Param("planName") String planName,
                 @Param("status") String status, @Param("startedAt") Instant startedAt,
                 @Param("finishedAt") Instant finishedAt, @Param("durationMs") Long durationMs,
                 @Param("state") String state, @Param("runId") String runId, @Param("now") Instant now);

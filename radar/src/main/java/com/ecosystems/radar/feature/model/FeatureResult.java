@@ -24,7 +24,6 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class FeatureResult {
-    private String projectId;
     private String featureId;
     private String status;
     private long durationMs;

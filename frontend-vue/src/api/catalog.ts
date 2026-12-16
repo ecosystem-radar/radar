@@ -64,18 +64,8 @@ export const createEcosystemFolder = (ecosystemId: string, path: string) =>
 export const deleteEcosystemFolder = (ecosystemId: string, path: string) =>
   api(`/launcher-api/api/ecosystems/resources/folder?ecosystemId=${encodeURIComponent(ecosystemId)}&path=${encodeURIComponent(path)}`, { method: 'DELETE' })
 
-export const getFeatureRunProfile = (featureId: string) =>
-  api<import('./types').RunProfile>(`/api/run-profiles/feature?featureId=${encodeURIComponent(featureId)}`)
-export const getPlanRunProfile = (planId: string) =>
-  api<import('./types').RunProfile>(`/api/run-profiles/plan?planId=${encodeURIComponent(planId)}`)
-export const ensureFeatureRunProfile = (featureId: string, ecosystemId: string) =>
-  api<import('./types').RunProfile>('/api/run-profiles/feature', jsonRequest({ featureId, ecosystemId }))
-export const ensurePlanRunProfile = (planId: string) =>
-  api<import('./types').RunProfile>('/api/run-profiles/plan', jsonRequest({ planId }))
-export const startRunProfile = (id: string) =>
-  api<import('./types').RunProfileRun>(`/api/run-profiles/${encodeURIComponent(id)}/run`, { method: 'POST' })
-export const finishRunProfile = (id: string, success: boolean) =>
-  api<import('./types').RunProfile>(`/api/run-profiles/${encodeURIComponent(id)}/finish?success=${success}`, { method: 'POST' })
+export const startFeature = (featureId: string, ecosystemId: string) =>
+  api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/start-feature?featureId=${encodeURIComponent(featureId)}&ecosystemId=${encodeURIComponent(ecosystemId)}`, { method: 'POST' })
 export const getPlanRun = (id: string) =>
   api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/runs/${encodeURIComponent(id)}`)
 

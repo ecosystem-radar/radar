@@ -31,7 +31,7 @@ const webhookUrl = computed(() => settings.value?.webhookUrl ? `${window.locatio
 async function load() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    const project = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value)
+    const project = projects.find((item) => item.id === projectName.value)
     if (!project) throw new Error('Project not found')
     settings.value = await api<Settings>(`/api/projects/${project.id}/settings`)
     form.name = settings.value.name || ''
@@ -43,7 +43,7 @@ async function load() {
 async function save() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    const project = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value)
+    const project = projects.find((item) => item.id === projectName.value)
     if (!project) throw new Error('Project not found')
     const body: Record<string, string> = { name: form.name }
     if (settings.value?.integrationType === 'git') Object.assign(body, { gitUrl: form.gitUrl, token: form.token, branch: form.branch, radarPath: form.radarPath, webhookSecret: form.webhookSecret })
@@ -56,7 +56,7 @@ async function save() {
 async function checkout() {
   try {
     const projects = await api<Project[]>('/api/projects')
-    const project = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value)
+    const project = projects.find((item) => item.id === projectName.value)
     if (!project) return
     await api(`/api/projects/${project.id}/checkout`, { method: 'POST' })
     await load()

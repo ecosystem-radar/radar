@@ -21,7 +21,6 @@ import lombok.Data;
 
 @Data
 public class FeaturePlanSummaryDto {
-    private String projectId;
     private String planId;
     private String name;
     private String displayName;

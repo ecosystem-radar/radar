@@ -33,9 +33,6 @@ public class PlanExecutionHistoryEntity {
     @Column(name = "plan_id", nullable = false, unique = true, length = 1024)
     private String planId;
 
-    @Column(name = "project_id", nullable = false, length = 255)
-    private String projectId;
-
     @Column(name = "plan_name", nullable = false, length = 255)
     private String planName;
 

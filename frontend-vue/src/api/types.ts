@@ -18,7 +18,6 @@ export interface Project {
   id: string
   name: string
   description?: string | null
-  projectId?: string
   integrationType?: string
   folderPath?: string
   ecosystems?: number
@@ -28,7 +27,6 @@ export interface Project {
 }
 
 export interface FeatureSummary {
-  projectId?: string
   featureId: string
   name?: string
   description?: string
@@ -36,7 +34,6 @@ export interface FeatureSummary {
 }
 
 export interface PlanSummary {
-  projectId?: string
   planId?: string
   name?: string
   displayName?: string
@@ -73,22 +70,6 @@ export interface RuntimeEntry {
   builtIn?: boolean
 }
 
-export interface RunProfile {
-  id: string
-  kind: 'FEATURE' | 'PLAN'
-  featureId?: string | null
-  ecosystemId?: string | null
-  planId: string
-  temporaryPlanId?: string | null
-  lastRunAt?: string | null
-  lastRunSuccess?: boolean | null
-}
-
-export interface RunProfileRun {
-  profile: RunProfile
-  runId: string
-}
-
 export interface StepResult {
   keyword: string
   text: string
@@ -105,7 +86,6 @@ export interface ScenarioResult {
 }
 
 export interface FeatureResult {
-  projectId?: string
   featureId?: string
   status: string
   durationMs?: number
@@ -129,9 +109,9 @@ export interface PlanRunState {
   startedAt?: string
   totalFeatures?: number
   completedFeatures?: number
-  currentFeatureIdIndex?: number
-  currentFeatureIdId?: string | null
-  currentEcosystemIdId?: string | null
+  currentFeatureIndex?: number
+  currentFeatureId?: string | null
+  currentEcosystemId?: string | null
   features?: PlanFeatureResult[]
   featureStatuses?: PlanFeatureResult[]
   error?: string | null
@@ -141,7 +121,6 @@ export interface PlanRunState {
 
 export interface PlanExecutionHistory {
   id: string
-  projectId: string
   planId: string
   planName?: string
   status: string

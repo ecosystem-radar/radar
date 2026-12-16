@@ -160,7 +160,7 @@ public class FeaturePlanRepository {
                             if (relative.contains("/tmp/") || relative.endsWith("-tmp-plan.yaml")) return;
                             String planId = "/" + projectId + "/tests/plans/" + relative;
                             FeaturePlan plan = load(planId);
-                            plans.add(new FeaturePlanSummary(projectId, planId,
+                            plans.add(new FeaturePlanSummary(planId,
                                     plan.getName(), plan.getDisplayName(), plan.getDescription(), plan.getFeatures()));
                         });
             } catch (IOException e) {

@@ -30,7 +30,7 @@ import type { Project } from '../api/types'
 const route = useRoute()
 const project = computed(() => String(route.query.projectId || ''))
 const projects = ref<Project[]>([])
-const projectLabel = computed(() => projects.value.find((item) => item.projectId === project.value || item.id === project.value)?.name || project.value)
+const projectLabel = computed(() => projects.value.find((item) => item.id === project.value)?.name || project.value)
 onMounted(async () => { try { projects.value = await getProjects() } catch { /* keep id */ } })
 const crumbs = computed(() => (route.meta.crumbs as string[] | undefined) || [])
 const showProjects = computed(() => Boolean(project.value) || crumbs.value.includes('Projects'))

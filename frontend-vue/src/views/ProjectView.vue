@@ -70,7 +70,7 @@ const plans = ref<PlanSummary[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
 const runMessage = ref('')
-const project = computed(() => projects.value.find((item) => (item.projectId || item.name) === projectName.value) || null)
+const project = computed(() => projects.value.find((item) => item.id === projectName.value) || null)
 function steps(feature: FeatureSummary) { return (feature.scenarios || []).reduce((total, scenario) => total + Number(scenario.steps || 0), 0) }
 function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
 async function load() {

@@ -145,7 +145,6 @@ public class TestFeatureService {
         String status = anyFailed ? TestStatus.FAILED
                 : scenarioResults.isEmpty() ? TestStatus.SKIPPED : TestStatus.PASSED;
         return new FeatureResult(
-                projectId,
                 featurePath,
                 status,
                 elapsedMillis(featureStart),
@@ -199,7 +198,7 @@ public class TestFeatureService {
                                                     .map(step -> new StepSummary(step.getKeyword(), step.getText()))
                                                     .toList()))
                                     .toList();
-                            catalog.add(new FeatureSummary(projectId, "/" + projectId + "/tests/features/" + relative,
+                            catalog.add(new FeatureSummary("/" + projectId + "/tests/features/" + relative,
                                     feature.getName(), feature.getDescription(), scenarios, sha256(file)));
                         });
             } catch (IOException e) {
@@ -222,7 +221,7 @@ public class TestFeatureService {
         String projectId = projects.projectId(featurePath);
         Path file = resolveFeature(featurePath);
         try {
-            return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
+            return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new TestFailureException("cannot read feature: " + e.getMessage());
         }
@@ -233,7 +232,7 @@ public class TestFeatureService {
         Path file = resolveFeature(featurePath);
         try {
             Files.writeString(file, content, StandardCharsets.UTF_8);
-            return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
+            return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new TestFailureException("cannot save feature: " + e.getMessage());
         }
@@ -254,7 +253,7 @@ public class TestFeatureService {
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, content, StandardCharsets.UTF_8);
-            return new FeatureSource(projectId, featurePath, Files.readString(file, StandardCharsets.UTF_8));
+            return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new TestFailureException("cannot create feature: " + e.getMessage());
         }

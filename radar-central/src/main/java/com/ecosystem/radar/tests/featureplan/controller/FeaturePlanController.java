@@ -24,6 +24,7 @@ import com.ecosystem.radar.tests.featureplan.dto.SaveFeaturePlanRequest;
 import com.ecosystem.radar.tests.featureplan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystem.radar.tests.featureplan.history.service.PlanExecutionHistoryService;
 import com.ecosystem.radar.tests.featureplan.mapper.FeaturePlanMapper;
+import com.ecosystem.radar.tests.featureplan.service.FeatureTemporaryPlanService;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.featureplan.service.FeaturePlanExecutionService;
 import com.ecosystems.radar.featureplan.service.FeaturePlanService;
@@ -47,6 +48,7 @@ public class FeaturePlanController {
 
     private final FeaturePlanService service;
     private final FeaturePlanExecutionService executionService;
+    private final FeatureTemporaryPlanService temporaryPlans;
     private final FeaturePlanRepository repository;
     private final FeaturePlanMapper mapper;
     private final PlanExecutionHistoryService historyService;
@@ -58,12 +60,12 @@ public class FeaturePlanController {
 
     @GetMapping("/source")
     public FeaturePlanSourceDto source(@RequestParam String planId) {
-        return new FeaturePlanSourceDto(repository.projectId(planId), planId, repository.source(planId));
+        return new FeaturePlanSourceDto(planId, repository.source(planId));
     }
 
     @PutMapping("/source")
     public FeaturePlanSourceDto saveSource(@RequestBody SaveFeaturePlanRequest request) {
-        return new FeaturePlanSourceDto(repository.projectId(request.getPlanId()), request.getPlanId(),
+        return new FeaturePlanSourceDto(request.getPlanId(),
                 repository.save(request.getPlanId(), request.getContent()));
     }
 
@@ -74,8 +76,14 @@ public class FeaturePlanController {
 
     @PostMapping("/source")
     public FeaturePlanSourceDto createSource(@RequestBody SaveFeaturePlanRequest request) {
-        return new FeaturePlanSourceDto(repository.projectId(request.getPlanId()), request.getPlanId(),
+        return new FeaturePlanSourceDto(request.getPlanId(),
                 repository.create(request.getPlanId(), request.getContent()));
+    }
+
+    @PostMapping("/start-feature")
+    public ResponseEntity<FeaturePlanRunStateDto> startFeature(@RequestParam String featureId,
+                                                               @RequestParam String ecosystemId) {
+        return ResponseEntity.ok(mapper.toDto(temporaryPlans.start(featureId, ecosystemId)));
     }
 
     @PostMapping("/run")

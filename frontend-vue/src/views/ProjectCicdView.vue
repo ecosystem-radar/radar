@@ -45,7 +45,7 @@ function statusLabel(status: string) { return status === 'PENDING' ? 'WAITING FO
 function command(runner: Runner) { return `start-runner.sh --runner-id="${runner.id}" --central-url="http://localhost:8090" --runner-name="${runner.name}" --runner-type="${runner.type}"` }
 async function copy(text: string) { try { await navigator.clipboard.writeText(text) } catch { /* ignore */ } }
 async function load() {
-  try { const projects = await api<Project[]>('/api/projects'); project.value = projects.find((item) => item.projectId === projectName.value || item.id === projectName.value) || null; if (!project.value) throw new Error('Project not found'); runners.value = await api<Runner[]>(`/api/projects/${project.value.id}/runners`) }
+  try { const projects = await api<Project[]>('/api/projects'); project.value = projects.find((item) => item.id === projectName.value) || null; if (!project.value) throw new Error('Project not found'); runners.value = await api<Runner[]>(`/api/projects/${project.value.id}/runners`) }
   catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 async function addRunner() {

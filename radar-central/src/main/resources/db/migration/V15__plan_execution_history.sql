@@ -15,7 +15,6 @@
 CREATE TABLE plan_execution_history (
     id UUID PRIMARY KEY,
     plan_id VARCHAR(1024) NOT NULL UNIQUE,
-    project_id VARCHAR(36) NOT NULL,
     plan_name VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL,
     started_at TIMESTAMPTZ NOT NULL,
@@ -26,4 +25,3 @@ CREATE TABLE plan_execution_history (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_plan_execution_history_project ON plan_execution_history(project_id);

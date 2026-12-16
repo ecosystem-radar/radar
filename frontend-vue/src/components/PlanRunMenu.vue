@@ -94,7 +94,7 @@ let alive = true
 
 function matchesProject(plan: PlanSummary) {
   const path = plan.planId || ''
-  return plan.projectId === props.project || path.startsWith(`/${props.project}/`)
+  return path.startsWith(`/${props.project}/`)
 }
 
 function featuresFor(plan: PlanSummary): PlanFeatureResult[] {
@@ -113,7 +113,7 @@ const entries = computed<Entry[]>(() => {
     }
   }
   for (const history of histories.value) {
-    if (history.projectId !== props.project) continue
+    if (!String(history.planId || '').startsWith(`/${props.project}/`)) continue
     if (!props.includeTemporary && !props.onlyPlan && (history.planId.includes('/tmp/') || history.planId.endsWith('-tmp-plan.yaml'))) continue
     if (selected && history.planId !== selected) continue
     const plan = plans.value.find((item) => (item.planId) === history.planId)

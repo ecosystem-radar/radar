@@ -8,7 +8,6 @@ import com.ecosystem.radar.tests.featureplan.history.dto.PlanExecutionHistoryDto
 import com.ecosystem.radar.tests.featureplan.history.entity.PlanExecutionHistoryEntity;
 import com.ecosystem.radar.tests.featureplan.history.repository.PlanExecutionHistoryRepository;
 import com.ecosystems.radar.featureplan.model.FeaturePlanRunState;
-import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.featureplan.service.PlanExecutionListener;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlanExecutionHistoryService implements PlanExecutionListener {
 
     private final PlanExecutionHistoryRepository repository;
-    private final FeaturePlanRepository plans;
     private final ObjectMapper json;
 
     @Override
@@ -51,7 +49,7 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
                     return;
                 }
             }
-            repository.upsert(UUID.randomUUID(), state.getPlanId(), plans.projectId(state.getPlanId()),
+            repository.upsert(UUID.randomUUID(), state.getPlanId(),
                     state.getName() == null ? state.getPlanId() : state.getName(), state.getStatus(),
                     instant(state.getStartedAt(), Instant.now()),
                     state.getFinishedAt() == null ? null : instant(state.getFinishedAt(), null),
@@ -67,13 +65,12 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
 
     @Transactional(readOnly = true)
     public List<PlanExecutionHistoryDto> list(String projectId) {
-        return repository.findByProjectIdOrderByStartedAtDesc(projectId).stream().map(this::toDto).toList();
+        return repository.findByPlanIdStartingWithOrderByStartedAtDesc("/" + projectId + "/").stream().map(this::toDto).toList();
     }
 
     private PlanExecutionHistoryDto toDto(PlanExecutionHistoryEntity entity) {
         PlanExecutionHistoryDto dto = new PlanExecutionHistoryDto();
         dto.setId(entity.getId());
-        dto.setProjectId(entity.getProjectId());
         dto.setPlanId(entity.getPlanId());
         dto.setPlanName(entity.getPlanName());
         dto.setStatus(entity.getStatus());

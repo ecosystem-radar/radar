@@ -45,11 +45,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import {
-  ensureFeatureRunProfile, ensurePlanRunProfile, finishRunProfile, getEcosystems,
-  getFeatureRunProfile, getPlanRun, getPlanRunProfile, getPlans, startRunProfile,
-} from '../api/catalog'
-import type { EcosystemSummary, PlanSummary, RunProfile } from '../api/types'
+import { getEcosystems, getPlanRun, getPlans, startFeature, startPlan } from '../api/catalog'
+import type { EcosystemSummary, PlanSummary } from '../api/types'
 import { showPlanPanel } from '../ui/planPanel'
 
 
@@ -58,7 +55,6 @@ const ecosystems = ref<EcosystemSummary[]>([])
 const plans = ref<PlanSummary[]>([])
 const ecosystem = ref('')
 const plan = ref('')
-const profile = ref<RunProfile | null>(null)
 const busy = ref(false)
 const error = ref('')
 const pinned = ref(false)
@@ -87,21 +83,13 @@ function relativeFeature() {
 }
 
 async function loadFeature() {
-  try {
-    profile.value = await getFeatureRunProfile(props.featureId || '')
-    ecosystem.value = profile.value.ecosystemId || ''
-  } catch { /* no profile yet */ }
-  if (!ecosystem.value) {
-    const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === props.featureId))
-    ecosystem.value = match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId || ecosystems.value[0]?.ecosystemId || ''
-  }
+  const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === props.featureId))
+  ecosystem.value = match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId || ecosystems.value[0]?.ecosystemId || ''
 }
 
 async function loadPlan() {
-  const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.projectId === props.project || item.planId?.startsWith(`/${props.project}/`))?.planId || plans.value[0]?.planId || ''
+  const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.planId?.startsWith(`/${props.project}/`))?.planId || plans.value[0]?.planId || ''
   plan.value = preferred
-  if (!preferred) return
-  try { profile.value = await getPlanRunProfile(preferred) } catch { /* no profile yet */ }
 }
 
 async function run() {
@@ -110,15 +98,12 @@ async function run() {
   error.value = ''
   stopped = false
   try {
-    const ensured = props.mode === 'feature'
-      ? await ensureFeatureRunProfile(props.featureId || '', ecosystem.value)
-      : await ensurePlanRunProfile(plan.value)
-    profile.value = ensured
-    const started = await startRunProfile(ensured.id)
-    profile.value = started.profile
-    runId = started.runId
-    showPlanPanel({ project: props.project || '', onlyPlan: ensured.planId, includeTemporary: props.mode === 'feature', focusPlan: ensured.planId, open: true, unfold: true })
-    await poll(ensured.id)
+    const started = props.mode === 'feature'
+      ? await startFeature(props.featureId || '', ecosystem.value)
+      : await startPlan(plan.value)
+    runId = started.id
+    showPlanPanel({ project: props.project || '', onlyPlan: started.planId, includeTemporary: props.mode === 'feature', focusPlan: started.planId, open: true, unfold: true })
+    await poll()
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)
   } finally {
@@ -126,18 +111,15 @@ async function run() {
   }
 }
 
-async function poll(profileId: string) {
+async function poll() {
   for (let attempt = 0; attempt < 240 && !stopped; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 1500))
     const state = await getPlanRun(runId)
-    if (state.status !== 'RUNNING') {
-      profile.value = await finishRunProfile(profileId, state.status === 'PASSED')
-      return
-    }
+    if (state.status !== 'RUNNING') return
   }
 }
 
 onMounted(load)
-watch(() => [props.mode, props.featureId, props.project, props.initialPlan], () => { profile.value = null; error.value = ''; pinned.value = false; void load() })
+watch(() => [props.mode, props.featureId, props.project, props.initialPlan], () => { error.value = ''; pinned.value = false; void load() })
 onBeforeUnmount(() => { stopped = true })
 </script>

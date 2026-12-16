@@ -40,7 +40,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added a reusable bottom plan-run status dock showing the plan, features and steps as a collapsible tree with green checks for passed items and red crosses for failed items; feature and plan failures are derived from their steps. The dock is used by the project page and every RunBar launcher.
 - Dev mode now rebuilds the `radar-feature-executor:local` image, so feature execution still works after a full clean and the plan status dock shows live step results.
 - Added `./scripts/radar-mode.sh clean` for a full local uninstall: Radar stacks, images, volumes, `~/radar`, `~/.radar`, the launch agent and generated data are removed, with an optional `--with-cli` to uninstall the CLI.
-- Added RunProfile launchers: feature files select an ecosystem and run through an automatically maintained temporary plan, while other files and project pages run an existing plan; the launcher uses compact feature/ecosystem fields and an icon-only play action, and each profile remembers its last run time and result.
+- Feature files select an ecosystem and run through an automatically maintained temporary plan, while project pages run an existing plan; the launcher uses compact feature/ecosystem fields and an icon-only play action.
 - The file-editor project tree now starts collapsed and has collapse-all and expand-all controls next to the project name; file editors no longer repeat the file title and path above the run panel.
 - The UI now blocks every page until the first account is registered or an existing user logs in. Registration/Login is a narrow gate with required-field validation and per-field errors.
 - Added the macOS `scripts/radar-mode.sh` switch between the installed release and the local development stack.
@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added `radar runner autostart enable`, `disable` and `status` commands for managing the macOS launch agent.
 
 ### Changed
+- DTOs no longer carry redundant `projectId` fields when the target ID already includes the project; plan execution history is queried by its canonical `plan_id` prefix.
 - Canonical file-backed entity IDs now start with `/`: `/<projectId>/<project-relative path>`; project documents use `/<project-relative path>` for file references, without the project id.
 - Project id and relative path extraction no longer performs a filesystem lookup; validation happens when the file path is actually resolved.
 - File-backed entity IDs are now exact project-relative paths: feature IDs include `tests/features/`, plan IDs include `tests/plans/`, and ecosystem IDs include `ecosystems/<name>/<name>.json`; plan YAML references the same relative paths.
@@ -62,7 +63,7 @@ All notable changes to radar are documented in this file. The format follows
 - Chat sessions now store ecosystem references as `ecosystemId`; the local database was recreated from the clean schema.
 - Run profiles, plan history and their database columns now consistently use `featureId`, `planId` and `ecosystemId`; the dev database is recreated from scratch rather than migrated.
 - Plan items and run states now use full `featureId`/`ecosystemId` values, and current feature/ecosystem state fields are named IDs.
-- Feature and plan APIs/UI now use `featureId`/`planId` fields consistently, including summaries, run states, history and run profiles.
+- Feature and plan APIs/UI now use `featureId`/`planId` fields consistently, including summaries, run states and history.
 - Ecosystem APIs now address an ecosystem by its full `ecosystemId` (`projectId/ecosystems/<name>/<name>.json`); projectId is no longer repeated in ecosystem service/resource methods and ecosystem DTO fields use IDs.
 - Removed the name-based ecosystem `definition` endpoint and other legacy scans; project, plan and feature request parameters are now named `projectId`, `planId` and `featureId` across API, UI and CLI.
 - Projects use a stable UUID string as their identity, their physical folder under `/projects` is the UUID, and the stored DB path is resolved before every file operation. Feature, plan, resource and history paths start with that id; dot-prefixed folders are hidden from the UI; project panels show the project name, not the UUID.
@@ -79,6 +80,7 @@ All notable changes to radar are documented in this file. The format follows
 - On macOS, `radar install runner` now installs and loads a `com.radar.runner` LaunchAgent so the local runner starts at login and is restarted if it exits.
 
 ### Removed
+- Run profiles were removed; every feature or plan run starts a plan directly, with feature runs using a maintained temporary plan.
 - Project drafts, draft workspaces and the draft UI/API were removed; files are edited directly in the project folder.
 
 ### Fixed
