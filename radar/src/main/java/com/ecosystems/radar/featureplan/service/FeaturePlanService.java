@@ -42,13 +42,32 @@ public class FeaturePlanService {
     @Autowired(required = false)
     private PlanFeatureExecutor remoteExecutor;
 
-    public FeaturePlanResult run(String planPath) {
-        return run(planPath, new FeaturePlanListener() {
+    public FeaturePlanResult run(String planPath, String branchId) {
+        return run(planPath, branchId, new FeaturePlanListener() {
         });
     }
 
-    public FeaturePlanResult run(String planPath, FeaturePlanListener listener) {
-        FeaturePlan plan = repository.load(planPath);
+    public FeaturePlanResult run(String planPath, String branchId, FeaturePlanListener listener) {
+        String previous = com.ecosystems.radar.project.ProjectBranchContext.get();
+        com.ecosystems.radar.project.ProjectBranchContext.set(branchId);
+        try {
+            return run(repository.load(planPath), branchId, listener);
+        } finally {
+            restore(previous);
+        }
+    }
+
+    public FeaturePlanResult run(FeaturePlan plan, String branchId, FeaturePlanListener listener) {
+        String previous = com.ecosystems.radar.project.ProjectBranchContext.get();
+        com.ecosystems.radar.project.ProjectBranchContext.set(branchId);
+        try {
+            return execute(plan, branchId, listener);
+        } finally {
+            restore(previous);
+        }
+    }
+
+    private FeaturePlanResult execute(FeaturePlan plan, String branchId, FeaturePlanListener listener) {
         listener.planStarted(plan);
         long planStart = System.nanoTime();
         List<FeaturePlanItemResult> results = new ArrayList<>();
@@ -65,8 +84,8 @@ public class FeaturePlanService {
                 FeatureResult featureResult = null;
                 try {
                     if (remoteExecutor != null) {
-                        featureResult = remoteExecutor.run(plan.getProjectId(), ecosystemName(item.getEcosystemId()),
-                                fullFeaturePath);
+                        featureResult = remoteExecutor.run(plan.getProjectId(), branchId,
+                                ecosystemName(item.getEcosystemId()), fullFeaturePath);
                     } else {
                         grounds.prepare(ecosystemName(item.getEcosystemId()));
                         featureResult = features.run(fullFeaturePath);
@@ -101,6 +120,11 @@ public class FeaturePlanService {
         } finally {
             if (remoteExecutor != null) remoteExecutor.reset(); else grounds.stopCurrent();
         }
+    }
+
+    private static void restore(String previous) {
+        if (previous == null || previous.isBlank()) com.ecosystems.radar.project.ProjectBranchContext.clear();
+        else com.ecosystems.radar.project.ProjectBranchContext.set(previous);
     }
 
     private static String ecosystemName(String ecosystemId) {

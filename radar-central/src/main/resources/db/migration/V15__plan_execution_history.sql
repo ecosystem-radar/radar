@@ -14,7 +14,8 @@
 
 CREATE TABLE plan_execution_history (
     id UUID PRIMARY KEY,
-    plan_id VARCHAR(1024) NOT NULL UNIQUE,
+    plan_id VARCHAR(1024) NOT NULL,
+    branch_id UUID NOT NULL,
     plan_name VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL,
     started_at TIMESTAMPTZ NOT NULL,
@@ -23,5 +24,9 @@ CREATE TABLE plan_execution_history (
     state JSONB NOT NULL,
     run_id VARCHAR(64),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_plan_execution_history_plan_branch UNIQUE (plan_id, branch_id),
+    CONSTRAINT fk_plan_execution_history_branch
+        FOREIGN KEY (branch_id) REFERENCES project_branches (id) ON DELETE CASCADE
 );
+CREATE INDEX idx_plan_execution_history_branch ON plan_execution_history(branch_id);

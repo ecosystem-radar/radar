@@ -75,13 +75,16 @@ radar install runner central
 ./start-cli.sh gitlab-init ~/code/my-project
 ```
 
-`gitlab-init` asks for the project name, email, Git branch and radar folder (`radar` by default), writes
+`gitlab-init` asks for the project name, email, Git branch and radar folder (`.` by default; radar files live at the repository root), writes
 `radar-config.yaml` at the repository root and scaffolds one REST ecosystem, one plan and one
-feature. Commit and push it, then import the repository from **Projects → Add project** with its URL
-and token. Projects are stored in the `radar_projects` Docker volume; no local folder is mounted.
+feature. Commit and push it, then import the repository from **Projects → Add GitLab project** with its URL
+and token. Local projects can be created directly from **Projects → Add local project**. Projects are stored in the `radar_projects` Docker volume; no local folder is mounted.
 
 The project stays a plain Git repository. Radar stores its working copy in the
 `radar_projects` Docker volume; the source of truth remains Git.
+
+Every project is a Git repository with one worktree per branch. The branch selector beside the run button defaults to the main branch; branch ids are selected in the UI and passed to the API separately from file ids. Main is read-only and changes only by merging a local work branch or in GitLab. For local projects, merging the single work branch removes it automatically; for GitLab projects radar commits and pushes non-main branches but leaves merges to GitLab.
+
 
 ## Project structure
 
@@ -176,7 +179,8 @@ The language is called **Radar Feature Language (RFL)** and is used in `.rfl` fi
 [documentation/standard/radar_language.md](documentation/standard/radar_language.md) — covering
 imports, aliases, background, scenarios, steps and step matching. File references use the
 [project path contract](documentation/standard/radar_paths.md): internal ids include the project id,
-while feature, plan and test-step documents use project-relative paths starting with `/`.
+file operations also receive a branch id, and feature, plan and test-step documents use
+branch-relative project paths starting with `/`.
 
 ![The Vue feature editor with syntax highlighting for scenarios and steps](documentation/images/scenario-example.png)
 

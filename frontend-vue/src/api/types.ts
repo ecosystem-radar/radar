@@ -18,12 +18,19 @@ export interface Project {
   id: string
   name: string
   description?: string | null
+  mainBranchId?: string
   integrationType?: string
   folderPath?: string
   ecosystems?: number
   plans?: number
   features?: number
   builtIn?: boolean
+}
+
+export interface ProjectBranch {
+  id: string
+  name: string
+  main: boolean
 }
 
 export interface FeatureSummary {
@@ -104,6 +111,7 @@ export interface PlanFeatureResult {
 export interface PlanRunState {
   id: string
   planId?: string
+  branchId?: string
   name?: string
   status: string
   startedAt?: string
@@ -122,6 +130,7 @@ export interface PlanRunState {
 export interface PlanExecutionHistory {
   id: string
   planId: string
+  branchId?: string
   planName?: string
   status: string
   startedAt?: string

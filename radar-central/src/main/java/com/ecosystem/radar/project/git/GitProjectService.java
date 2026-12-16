@@ -1,26 +1,16 @@
 /*
  * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Licensed under the Apache License, Version 2.0
  */
-
 package com.ecosystem.radar.project.git;
 
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
@@ -28,9 +18,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -40,142 +28,224 @@ import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.yaml.snakeyaml.Yaml;
-import com.ecosystems.radar.project.ProjectRepository;
 
+/** Owns Git repositories and branch worktrees; radar never stores a checkout path in Git metadata. */
 @Service
 @RequiredArgsConstructor
 public class GitProjectService {
 
     private static final Logger log = LoggerFactory.getLogger(GitProjectService.class);
     private static final Duration GIT_TIMEOUT = Duration.ofMinutes(3);
+    private static final String GIT_NAME = "radar";
+    private static final String GIT_EMAIL = "rikardbergemail@gmail.com";
+    private static final List<String> TEMPLATE_FILES = List.of(
+            "README.md",
+            "ecosystems/example/example.json",
+            "ecosystems/example/resources/http/hello.json",
+            "tests/features/example/hello.rfl",
+            "tests/plans/example/example.yaml",
+            "tests/resources/example/http/hello-parameters.json");
 
     private final ProjectRepository projectFiles;
     private final ProjectEntityRepository projectRepository;
     private final ProjectIntegrationRepository integrationRepository;
+    private final org.springframework.core.io.ResourceLoader resourceLoader;
 
-    public record CheckoutResult(Path repository, Path radar, Path link, String name, String externalId,
-                                 String branch, String radarPath, String email, String url) {
+    public record GitLabImport(String name, String externalId, String branch, String radarPath, List<String> branches) {
     }
 
-    public CheckoutResult checkoutNew(String requestedName, String requestedId, String email, String url,
-                                      String token, String requestedBranch, String requestedRadarPath) {
-        if (url.isBlank()) {
+    /** Creates the main worktree as a normal local Git repository. */
+    public void initializeLocal(String projectId, UUID mainBranchId, String branchName, String projectName,
+                                boolean copyTemplate) {
+        Path project = projectDirectory(projectId);
+        Path repo = project.resolve(mainBranchId.toString());
+        try {
+            Files.createDirectories(repo);
+            if (copyTemplate) copyTemplate(repo);
+            if (!Files.isDirectory(repo.resolve(".git"))) {
+                git(repo, "init", "-b", branchName);
+                git(repo, "config", "user.name", GIT_NAME);
+                git(repo, "config", "user.email", GIT_EMAIL);
+            }
+            commitAll(repo, "Initialize " + projectName);
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Could not initialize project repository: " + error.getMessage(), error);
+        }
+    }
+
+    /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
+    public GitLabImport cloneGitLab(String projectId, UUID mainBranchId, String requestedBranch, String url,
+                                    String token, String email, String radarPathRequest) {
+        if (url == null || url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
-        String safeName = safe(requestedName);
+        Path project = projectDirectory(projectId);
+        Path repo = project.resolve(mainBranchId.toString());
         String targetUrl = containerUrl(url);
-        Path checkouts = checkoutsRoot();
-        Path target = checkouts.resolve(safeName + "-" + UUID.randomUUID().toString().substring(0, 8));
         try {
-            Files.createDirectories(checkouts);
-            git(null, "clone", "--quiet", authenticatedUrl(targetUrl, token), target.toString());
-            git(target, "remote", "set-url", "origin", targetUrl);
+            Files.createDirectories(project);
+            git(null, "clone", "--quiet", authenticatedUrl(targetUrl, token), repo.toString());
             if (requestedBranch != null && !requestedBranch.isBlank()) {
-                git(target, "checkout", requestedBranch);
+                git(repo, "checkout", requestedBranch);
             }
-            Map<String, Object> config = readConfig(target);
-            if (config.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "radar-config.yaml not found in the repository. Run `radar gitlab-init` in the project, commit it and try again.");
+            git(repo, "remote", "set-url", "origin", targetUrl);
+            Map<String, Object> config = readConfig(repo);
+            String branch = first(requestedBranch, string(config, "branch"), currentBranch(repo));
+            if (branch == null || branch.isBlank()) branch = "main";
+            if (!branch.equals(currentBranch(repo))) {
+                git(repo, "checkout", branch);
+                config = readConfig(repo);
             }
-            String branch = first(requestedBranch, string(config, "branch"), "main");
-            if (requestedBranch == null || requestedBranch.isBlank()) {
-                git(target, "checkout", branch);
-                config = readConfig(target);
-            }
-            String name = first(string(config, "name"), requestedName);
+            String name = first(string(config, "name"), "");
             if (name.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "project.name is missing in radar-config.yaml");
             }
-            String externalId = first(string(config, "id"), requestedId);
-            if (externalId.isBlank()) {
-                externalId = UUID.randomUUID().toString();
-            }
-            String radarPath = first(string(config, "radarPath"), requestedRadarPath, ".");
-            Path radar = resolveRadar(target, radarPath);
-            if (!Files.isDirectory(radar.resolve("tests/features"))) {
+            String radarPath = first(string(config, "radarPath"), radarPathRequest, ".");
+            if (!".".equals(radarPath)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "radar project structure not found in " + radarPath
-                                + ". Run `radar gitlab-init` in the project, commit it and try again.");
+                        "radarPath must be \".\" in the branch worktree layout");
             }
-            Path link = linkFor(externalId);
-            createLink(link, radar);
-            return new CheckoutResult(target, radar, link, safe(name), externalId, branch, radarPath,
-                    first(string(config, "email"), email, ""), targetUrl);
+            if (!Files.isDirectory(repo.resolve("tests/features"))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "radar project structure not found in the repository root. "
+                                + "Run `radar gitlab-init` in the project, commit it and try again.");
+            }
+            String externalId = first(string(config, "id"), projectId);
+            String branchList = git(repo, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/");
+            List<String> branches = new ArrayList<>();
+            for (String line : branchList.split("\\R")) {
+                String value = line.trim();
+                if (value.isBlank() || value.equals("origin") || value.endsWith("/HEAD")) continue;
+                if (value.startsWith("origin/")) value = value.substring("origin/".length());
+                if (!value.isBlank() && !branches.contains(value)) branches.add(value);
+            }
+            if (!branches.contains(branch)) branches.add(0, branch);
+            return new GitLabImport(name, externalId, branch, radarPath, branches.stream().sorted().toList());
         } catch (RuntimeException error) {
-            deleteTree(target);
-            throw error;
+            deleteTree(repo);
+            if (error instanceof ResponseStatusException) throw error;
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Could not check out Git project: " + error.getMessage(), error);
         } catch (IOException error) {
-            deleteTree(target);
+            deleteTree(repo);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Could not check out Git project: " + error.getMessage(), error);
         }
     }
 
-    @Async
-    public void refreshAsync(String projectId) {
-        refresh(projectId);
+    public void createWorktree(String projectId, UUID mainBranchId, UUID branchId, String branchName,
+                               boolean fromRemote) {
+        Path main = mainRepo(projectId, mainBranchId);
+        Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        if (Files.isDirectory(target)) return;
+        try {
+            if (fromRemote) {
+                git(main, "worktree", "add", "--quiet", target.toString(), "-b", branchName,
+                        "origin/" + branchName);
+            } else {
+                git(main, "worktree", "add", "--quiet", target.toString(), "-b", branchName);
+            }
+        } catch (RuntimeException error) {
+            deleteTree(target);
+            throw error;
+        }
     }
 
-    public void refresh(String projectId) {
-        ProjectEntity project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
-        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Project integration not found"));
-        ObjectNode parameters = parameters(integration);
-        parameters.put("checkoutState", "CHECKING_OUT");
-        parameters.remove("checkoutError");
-        integrationRepository.save(integration);
+    public Path repositoryPath(String projectId, UUID branchId) {
+        return projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+    }
+
+    public void validateBranchName(String name) {
         try {
-            JsonNode repoNode = parameters.get("checkoutPath");
-            if (repoNode == null || !repoNode.isTextual()) {
-                throw new IllegalStateException("No checkout path is configured");
-            }
-            Path repo = Path.of(repoNode.asText());
-            if (!Files.isDirectory(repo.resolve(".git"))) {
-                throw new IllegalStateException("Checkout is missing: " + repo);
-            }
-            String branch = text(parameters.get("branch"), "main");
-            String url = text(parameters.get("url"), "");
-            String token = text(parameters.get("token"), "");
-            git(repo, "fetch", "--quiet", authenticatedUrl(url, token), branch);
-            git(repo, "reset", "--hard", "FETCH_HEAD");
-            Map<String, Object> config = readConfig(repo);
-            String configBranch = string(config, "branch");
-            String configPath = string(config, "radarPath");
-            if (configBranch != null && !configBranch.isBlank() && !configBranch.equals(branch)) {
-                git(repo, "fetch", "--quiet", authenticatedUrl(url, token), configBranch);
-                git(repo, "reset", "--hard", "FETCH_HEAD");
-                parameters.put("branch", configBranch);
-            }
-            String radarPath = first(configPath, text(parameters.get("radarPath"), "."), ".");
-            parameters.put("radarPath", radarPath);
-            Path radar = resolveRadar(repo, radarPath);
-            if (!Files.isDirectory(radar)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "radar project structure not found in " + radarPath
-                                + ". Run `radar gitlab-init` and commit it.");
-            }
-            Path link = linkFor(project.getId());
-            createLink(link, radar);
-            parameters.put("path", link.toString());
-            parameters.put("link", link.toString());
-            parameters.put("checkoutState", "READY");
-            parameters.put("lastCheckoutAt", Instant.now().toString());
-            parameters.remove("checkoutError");
-            integrationRepository.save(integration);
-        } catch (Exception error) {
-            parameters.put("checkoutState", "FAILED");
-            parameters.put("checkoutError", clean(error.getMessage()));
-            integrationRepository.save(integration);
-            log.warn("Git checkout failed for project {}: {}", project.getName(), clean(error.getMessage()));
+            git(null, "check-ref-format", "--branch", name);
+        } catch (RuntimeException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Invalid branch name: " + name, error);
         }
+    }
+
+    public void deleteWorktree(String projectId, UUID mainBranchId, UUID branchId, String branchName,
+                               boolean deleteGitBranch) {
+        Path main = mainRepo(projectId, mainBranchId);
+        Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        try {
+            if (Files.exists(target)) {
+                try {
+                    git(main, "worktree", "remove", "--force", target.toString());
+                } catch (RuntimeException error) {
+                    log.warn("git worktree remove failed for {}: {}", target, error.getMessage());
+                    deleteTree(target);
+                    try { git(main, "worktree", "prune"); } catch (RuntimeException ignored) { }
+                }
+            }
+            if (deleteGitBranch) {
+                try { git(main, "branch", "-D", branchName); } catch (RuntimeException ignored) { }
+            }
+        } catch (RuntimeException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Could not remove branch worktree: " + error.getMessage(), error);
+        }
+    }
+
+    public void commitBranch(String projectId, UUID branchId, String message) {
+        Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        commitAll(worktree, message);
+    }
+
+    public void deleteRemoteBranch(String projectId, UUID branchId, String branchName, String url, String token) {
+        Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        git(worktree, "push", "--quiet", authenticatedUrl(url, token), ":refs/heads/" + branchName);
+    }
+
+    public void pushBranch(String projectId, UUID branchId, String branchName, String url, String token) {
+        Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        git(worktree, "push", "--quiet", authenticatedUrl(url, token), "HEAD:refs/heads/" + branchName);
+    }
+
+    public void mergeIntoMain(String projectId, UUID mainBranchId, String branchName, String message) {
+        Path main = mainRepo(projectId, mainBranchId);
+        try {
+            git(main, "merge", "--no-ff", branchName, "-m", message);
+        } catch (RuntimeException error) {
+            try { git(main, "merge", "--abort"); } catch (RuntimeException ignored) { }
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Could not merge " + branchName + " into main: " + error.getMessage(), error);
+        }
+    }
+
+    public void fetchRemote(String projectId, UUID mainBranchId, String url, String token) {
+        Path main = mainRepo(projectId, mainBranchId);
+        git(main, "fetch", "--quiet", "--prune", authenticatedUrl(url, token),
+                "+refs/heads/*:refs/remotes/origin/*");
+    }
+
+    public List<String> remoteBranches(String projectId, UUID mainBranchId) {
+        Path main = mainRepo(projectId, mainBranchId);
+        String output = git(main, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/");
+        List<String> result = new ArrayList<>();
+        for (String line : output.split("\\R")) {
+            String value = line.trim();
+            if (value.isBlank() || value.equals("origin") || value.endsWith("/HEAD")) continue;
+            if (value.startsWith("origin/")) value = value.substring("origin/".length());
+            if (!value.isBlank() && !result.contains(value)) result.add(value);
+        }
+        return result.stream().sorted().toList();
+    }
+
+    public ObjectNode parameters(ProjectIntegrationEntity integration) {
+        JsonNode current = integration.getIntegrationParameters();
+        if (current instanceof ObjectNode object) return object;
+        ObjectNode object = JsonNodeFactory.instance.objectNode();
+        integration.setIntegrationParameters(object);
+        return object;
     }
 
     public boolean webhookMatches(String projectId, String providedSecret) {
@@ -187,72 +257,112 @@ public class GitProjectService {
                 providedSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public void discard(CheckoutResult checkout) {
-        if (checkout == null) return;
+    @Async
+    public void refreshAsync(String projectId) {
         try {
-            if (checkout.link() != null && Files.isSymbolicLink(checkout.link())) {
-                Files.deleteIfExists(checkout.link());
+            ProjectEntity project = projectRepository.findById(projectId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
+            ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
+            ObjectNode parameters = parameters(integration);
+            if (!"gitlab".equals(integration.getType()) || project.getMainBranchId() == null) return;
+            String url = text(parameters.get("url"), "");
+            String token = text(parameters.get("token"), "");
+            fetchRemote(projectId, project.getMainBranchId(), url, token);
+            String mainBranch = text(parameters.get("branch"), "");
+            if (!mainBranch.isBlank()) {
+                Path main = mainRepo(projectId, project.getMainBranchId());
+                git(main, "reset", "--hard", "origin/" + mainBranch);
             }
-            deleteTree(checkout.repository());
-        } catch (IOException ignored) {
-            // Best-effort cleanup.
+            parameters.put("checkoutState", "READY");
+            parameters.put("lastCheckoutAt", java.time.Instant.now().toString());
+            parameters.remove("checkoutError");
+            integrationRepository.save(integration);
+        } catch (RuntimeException error) {
+            log.warn("Git refresh failed for project {}: {}", projectId, error.getMessage());
+            integrationRepository.findByProject_Id(projectId).ifPresent(integration -> {
+                ObjectNode parameters = parameters(integration);
+                parameters.put("checkoutState", "FAILED");
+                parameters.put("checkoutError", error.getMessage());
+                integrationRepository.save(integration);
+            });
         }
     }
 
-    public ObjectNode parameters(ProjectIntegrationEntity integration) {
-        JsonNode current = integration.getIntegrationParameters();
-        if (current instanceof ObjectNode object) {
-            return object;
-        }
-        ObjectNode object = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
-        integration.setIntegrationParameters(object);
-        return object;
+    public String currentBranch(String projectId, UUID branchId) {
+        return currentBranch(projectFiles.projectDirectory(projectId).resolve(branchId.toString()));
     }
 
-    public Path checkoutsRoot() {
-        return projectFiles.root().resolve(".checkouts");
-    }
-
-    private void createLink(Path link, Path radar) {
+    private void commitAll(Path repo, String message) {
         try {
-            Files.createDirectories(link.getParent());
-            if (Files.isSymbolicLink(link)) {
-                Files.delete(link);
-            } else if (Files.exists(link)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Project folder already exists");
+            if (!Files.exists(repo.resolve(".git"))) return;
+            git(repo, "add", "-A");
+            if (hasStagedChanges(repo)) {
+                git(repo, "-c", "user.name=" + GIT_NAME, "-c", "user.email=" + GIT_EMAIL,
+                        "commit", "--quiet", "-m", message);
             }
-            Files.createSymbolicLink(link, radar.toAbsolutePath().normalize());
-        } catch (IOException error) {
+        } catch (RuntimeException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Could not create project symlink: " + error.getMessage(), error);
+                    "Could not commit project changes: " + error.getMessage(), error);
         }
     }
 
-    private Path linkFor(String name) {
-        return projectFiles.root().resolve(safe(name));
+    private boolean hasStagedChanges(Path repo) {
+        try {
+            ProcessBuilder builder = new ProcessBuilder("git", "diff", "--cached", "--quiet");
+            builder.directory(repo.toFile());
+            builder.redirectErrorStream(true);
+            Process process = builder.start();
+            process.getInputStream().readAllBytes();
+            if (!process.waitFor(GIT_TIMEOUT.toSeconds(), TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+                throw new IllegalStateException("git command timed out");
+            }
+            return process.exitValue() != 0;
+        } catch (IOException error) {
+            throw new IllegalStateException("git command failed: " + error.getMessage(), error);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("git command interrupted", error);
+        }
     }
 
-    private Path resolveRadar(Path repo, String radarPath) {
-        Path root = repo.toAbsolutePath().normalize();
-        Path radar = root.resolve(radarPath == null || radarPath.isBlank() ? "." : radarPath).normalize();
-        if (!radar.startsWith(root)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "radarPath escapes the repository");
+    private String currentBranch(Path repo) {
+        try {
+            return git(repo, "symbolic-ref", "--short", "HEAD");
+        } catch (RuntimeException error) {
+            return null;
         }
-        return radar;
+    }
+
+    private Path projectDirectory(String projectId) {
+        return projectFiles.root().resolve(projectId).normalize();
+    }
+
+    private Path mainRepo(String projectId, UUID mainBranchId) {
+        return projectFiles.projectDirectory(projectId).resolve(mainBranchId.toString());
+    }
+
+    private void copyTemplate(Path repo) throws IOException {
+        for (String file : TEMPLATE_FILES) {
+            Path destination = repo.resolve(file).normalize();
+            if (!destination.startsWith(repo)) continue;
+            org.springframework.core.io.Resource resource = resourceLoader.getResource("classpath:project-init/" + file);
+            if (!resource.exists()) continue;
+            Files.createDirectories(destination.getParent());
+            try (var input = resource.getInputStream()) {
+                Files.copy(input, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
     }
 
     private Map<String, Object> readConfig(Path repo) {
-        Path file = Files.isRegularFile(repo.resolve("radar-config.yaml"))
-                ? repo.resolve("radar-config.yaml")
-                : repo.resolve("radar-condig.yaml");
-        if (!Files.isRegularFile(file)) {
-            return Map.of();
-        }
+        Path file = repo.resolve("radar-config.yaml");
+        if (!Files.isRegularFile(file)) file = repo.resolve("radar-condig.yaml");
+        if (!Files.isRegularFile(file)) return Map.of();
         try {
             Object loaded = new Yaml().load(Files.readString(file));
-            if (!(loaded instanceof Map<?, ?> root)) {
-                return Map.of();
-            }
+            if (!(loaded instanceof Map<?, ?> root)) return Map.of();
             Object project = root.get("project");
             Map<?, ?> values = project instanceof Map<?, ?> nested ? nested : root;
             java.util.Map<String, Object> result = new java.util.HashMap<>();
@@ -260,6 +370,48 @@ public class GitProjectService {
             return result;
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read radar-config.yaml", error);
+        }
+    }
+
+    private String projectName(Path repo) {
+        String value = repo.getFileName() == null ? "" : repo.getFileName().toString();
+        return value;
+    }
+
+    private String git(Path directory, String... args) {
+        List<String> command = new ArrayList<>();
+        command.add("git");
+        command.addAll(List.of(args));
+        ProcessBuilder builder = new ProcessBuilder(command);
+        if (directory != null) builder.directory(directory.toFile());
+        builder.redirectErrorStream(true);
+        builder.environment().put("GIT_TERMINAL_PROMPT", "0");
+        try {
+            Process process = builder.start();
+            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            if (!process.waitFor(GIT_TIMEOUT.toSeconds(), TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+                throw new IllegalStateException("git command timed out");
+            }
+            if (process.exitValue() != 0) throw new IllegalStateException(clean(output));
+            return output.trim();
+        } catch (IOException error) {
+            throw new IllegalStateException("git command failed: " + error.getMessage(), error);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("git command interrupted", error);
+        }
+    }
+
+    private String authenticatedUrl(String url, String token) {
+        if (url == null || url.isBlank() || token == null || token.isBlank()) return url;
+        URI uri = URI.create(url);
+        String userInfo = "oauth2:" + URLEncoder.encode(token, StandardCharsets.UTF_8).replace("+", "%20");
+        try {
+            return new URI(uri.getScheme(), userInfo, uri.getHost(), uri.getPort(),
+                    uri.getPath(), uri.getQuery(), uri.getFragment()).toString();
+        } catch (Exception error) {
+            throw new IllegalArgumentException("Invalid Git URL", error);
         }
     }
 
@@ -281,45 +433,6 @@ public class GitProjectService {
         }
     }
 
-    private String authenticatedUrl(String url, String token) {
-        if (url == null || url.isBlank() || token == null || token.isBlank()) return url;
-        URI uri = URI.create(url);
-        String userInfo = "oauth2:" + URLEncoder.encode(token, StandardCharsets.UTF_8).replace("+", "%20");
-        try {
-            return new URI(uri.getScheme(), userInfo, uri.getHost(), uri.getPort(),
-                    uri.getPath(), uri.getQuery(), uri.getFragment()).toString();
-        } catch (Exception error) {
-            throw new IllegalArgumentException("Invalid Git URL", error);
-        }
-    }
-
-    private String git(Path directory, String... args) {
-        List<String> command = new ArrayList<>();
-        command.add("git");
-        command.addAll(List.of(args));
-        ProcessBuilder builder = new ProcessBuilder(command);
-        if (directory != null) builder.directory(directory.toFile());
-        builder.redirectErrorStream(true);
-        builder.environment().put("GIT_TERMINAL_PROMPT", "0");
-        try {
-            Process process = builder.start();
-            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            if (!process.waitFor(GIT_TIMEOUT.toSeconds(), TimeUnit.SECONDS)) {
-                process.destroyForcibly();
-                throw new IllegalStateException("git command timed out");
-            }
-            if (process.exitValue() != 0) {
-                throw new IllegalStateException(clean(output));
-            }
-            return output.trim();
-        } catch (IOException error) {
-            throw new IllegalStateException("git command failed: " + error.getMessage(), error);
-        } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("git command interrupted", error);
-        }
-    }
-
     private String first(String... values) {
         for (String value : values) {
             if (value != null && !value.isBlank()) return value;
@@ -336,17 +449,8 @@ public class GitProjectService {
         return node == null || !node.isTextual() ? fallback : node.asText();
     }
 
-    private String json(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-
     private String clean(String value) {
         return value == null ? "Unknown error" : value.replaceAll("\\s+", " ").trim();
-    }
-
-    private String safe(String value) {
-        String result = value == null ? "project" : value.replaceAll("[^A-Za-z0-9._-]+", "-");
-        return result.isBlank() ? "project" : result;
     }
 
     private void deleteTree(Path root) {

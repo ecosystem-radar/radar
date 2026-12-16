@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" mode="JSON" hint="Ecosystem source · edit and save" footer="ecosystem source" @update:content="content = $event" @save="save">
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="JSON" hint="Ecosystem source · edit and save" footer="ecosystem source" @update:content="content = $event" @save="save">
     <template #runbar><RunBar mode="plan" :project="project" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
@@ -28,10 +28,12 @@ import SourceEditor from '../components/SourceEditor.vue'
 import RunBar from '../components/RunBar.vue'
 import { getEcosystemSource, saveEcosystemSource } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
+import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
 const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
+const { branchId, isMain } = useProjectBranch(computed(() => project.value || workspace.value))
 const ecosystemId = computed(() => `/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
 const content = ref('')
 const status = ref('loading…')
@@ -42,15 +44,17 @@ const title = computed(() => ecosystem.value || 'Ecosystem')
 const displayPath = computed(() => projectRelativePath(`/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`, project.value))
 async function load() {
   loadError.value = ''
-  try { const data = await getEcosystemSource(ecosystemId.value); content.value = data.content || ''; status.value = 'saved' }
+  if (!branchId.value) return
+  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); content.value = data.content || ''; status.value = isMain.value ? 'read-only (main)' : 'saved' }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
+  if (isMain.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
   busy.value = true; message.value = ''
-  try { await saveEcosystemSource(ecosystemId.value, content.value); status.value = 'saved' }
+  try { await saveEcosystemSource(ecosystemId.value, content.value, branchId.value); status.value = 'saved' }
   catch (e) { message.value = `Could not save ecosystem: ${e instanceof Error ? e.message : e}` }
   finally { busy.value = false }
 }
 onMounted(load)
-watch([ecosystem, workspace], load)
+watch([ecosystem, workspace, branchId], load)
 </script>

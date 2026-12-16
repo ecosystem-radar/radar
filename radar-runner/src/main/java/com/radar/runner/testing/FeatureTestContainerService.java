@@ -57,7 +57,7 @@ public class FeatureTestContainerService {
     @org.springframework.beans.factory.annotation.Value("${ecosystem.url:http://localhost:8090}")
     private String centralUrl;
 
-    public JsonNode run(GroundSessionService.GroundSession ground, String projectId,
+    public JsonNode run(GroundSessionService.GroundSession ground, String projectId, String branchId,
                         String featureId, Path runRoot) {
         String runId = UUID.randomUUID().toString();
         String container = "radar-feature-" + runId;
@@ -72,14 +72,14 @@ public class FeatureTestContainerService {
             }
             String featureProjectId = normalizedFeatureId.substring(0, slash);
             String relativeFeature = normalizedFeatureId.substring(slash + 1);
-            Path projectRoot = work.resolve("projects").resolve(featureProjectId);
+            Path projectRoot = work.resolve("projects").resolve(featureProjectId).resolve(branchId);
             Path featureFile = projectRoot.resolve(relativeFeature).normalize();
             Path resourceDir = projectRoot.resolve("tests/resources").normalize();
             if (!featureFile.startsWith(projectRoot)) throw new IOException("invalid feature path: " + featureId);
             Files.createDirectories(featureFile.getParent());
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
-            downloadFeature(featureId, featureFile, featureProjectId, resourceDir);
+            downloadFeature(featureId, branchId, featureFile, featureProjectId, resourceDir);
 
             runtime = startRuntime(featureFile, ground.network(), runId);
 
@@ -91,6 +91,7 @@ public class FeatureTestContainerService {
                     "-v", home.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
                     "-v", home.getCacheDirectory().resolve("libraries").toAbsolutePath() + ":/libraries:ro",
                     "-e", "FEATURE=" + featureId,
+                    "-e", "BRANCH=" + branchId,
                     "-e", "STEPS=/steps",
                     "-e", "LIBRARIES=/libraries",
                     "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/"));
@@ -197,13 +198,15 @@ public class FeatureTestContainerService {
     private record RuntimeHandle(String name, String url) {
     }
 
-    private void downloadFeature(String featureId, Path target, String projectId, Path resourceRoot)
+    private void downloadFeature(String featureId, String branchId, Path target, String projectId, Path resourceRoot)
             throws IOException, InterruptedException {
-        String source = get(centralUrl + "/api/feature/source?featureId=" + encode(featureId));
+        String source = get(centralUrl + "/api/feature/source?featureId=" + encode(featureId)
+                + "&branchId=" + encode(branchId));
         JsonNode sourceJson = json.readTree(source);
         Files.writeString(target, sourceJson.path("content").asText(""));
 
-        String resources = get(centralUrl + "/api/resources?projectId=" + encode(projectId));
+        String resources = get(centralUrl + "/api/resources?projectId=" + encode(projectId)
+                + "&branchId=" + encode(branchId));
         for (JsonNode entry : json.readTree(resources)) {
             if (!entry.path("editable").asBoolean(false)) continue;
             String path = entry.path("path").asText("");
@@ -211,7 +214,7 @@ public class FeatureTestContainerService {
             Path file = resourceRoot.resolve(path).normalize();
             if (!file.startsWith(resourceRoot)) continue;
             String content = json.readTree(get(centralUrl + "/api/resources/file?projectId="
-                    + encode(projectId) + "&path=" + encode(path))).path("content").asText("");
+                    + encode(projectId) + "&path=" + encode(path) + "&branchId=" + encode(branchId))).path("content").asText("");
             Files.createDirectories(file.getParent());
             Files.writeString(file, content);
         }

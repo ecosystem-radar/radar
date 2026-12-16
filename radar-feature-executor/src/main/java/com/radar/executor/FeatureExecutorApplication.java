@@ -42,9 +42,15 @@ public class FeatureExecutorApplication {
     public static void main(String[] args) {
         Path work = Path.of(env("WORK", "/work"));
         Path result = Path.of(env("RESULT", "/result/result.json"));
+        String featurePath = env("FEATURE", "/00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl");
+        String branchId = env("BRANCH", "");
+        if (branchId.isBlank()) throw new IllegalStateException("BRANCH is required");
+        String normalizedFeature = featurePath.startsWith("/") ? featurePath.substring(1) : featurePath;
+        String projectId = normalizedFeature.contains("/") ? normalizedFeature.substring(0, normalizedFeature.indexOf('/')) : "";
+        com.ecosystems.radar.project.ProjectBranchContext.set(branchId);
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
-                work.resolve("projects/00000000-0000-0000-0000-000000000001/tests").toString());
+                work.resolve("projects").resolve(projectId).resolve(branchId).resolve("tests").toString());
         System.setProperty("radar.graphql-url", env("GRAPHQL_URL", "http://radar-graphql-router:4000/"));
         System.setProperty("radar.orchestrator-url", "http://unused");
         System.setProperty("radar.ecosystem-url", "http://unused");
@@ -53,7 +59,7 @@ public class FeatureExecutorApplication {
                 .web(WebApplicationType.NONE).run(args)) {
             FeatureExecutorService executor = new FeatureExecutorService(context, context.getBean(ObjectMapper.class));
             try {
-                FeatureResult featureResult = executor.run(env("FEATURE", "00000000-0000-0000-0000-000000000001/radar/http.rfl"));
+                FeatureResult featureResult = executor.run(featurePath);
                 write(result, featureResult);
             } finally {
                 executor.close();

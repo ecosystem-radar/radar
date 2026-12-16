@@ -37,6 +37,16 @@
       <button class="btn run-bar-run" type="button" :disabled="busy || !canRun" title="Run" aria-label="Run" @click="run">
         <AppIcon name="play" :size="14" />
       </button>
+      <label v-if="props.project" class="run-bar-field run-bar-branch">
+        <span>Branch</span>
+        <select :value="branchId" :disabled="busy || !branches.length" @change="selectBranch(($event.target as HTMLSelectElement).value)">
+          <option v-if="!branches.length" value="">Loading branches…</option>
+          <option v-for="item in branches" :key="item.id" :value="item.id">{{ item.name }}</option>
+        </select>
+      </label>
+      <button v-if="props.project && integrationType === 'local'" class="btn run-bar-branch-action" type="button" title="New branch" aria-label="New branch" :disabled="busy" @click="newBranch"><AppIcon name="plus" :size="12" /></button>
+      <button v-if="branchId && !isMain && integrationType === 'local'" class="btn run-bar-branch-action" type="button" title="Merge into main" :disabled="busy" @click="mergeCurrent">Merge</button>
+      <button v-if="branchId && !isMain" class="btn run-bar-branch-action" type="button" title="Delete branch" :disabled="busy" @click="removeBranch"><AppIcon name="x" :size="12" /></button>
       <button class="run-bar-toggle" :class="{ 'is-pinned': pinned }" type="button" :title="pinned ? 'Unpin' : 'Pin'" :aria-label="pinned ? 'Unpin dev tools' : 'Pin dev tools'" @click="pinned = !pinned"><AppIcon name="pin" :size="12" /></button>
     </div>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
@@ -45,8 +55,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { getEcosystems, getPlanRun, getPlans, startFeature, startPlan } from '../api/catalog'
+import { getEcosystems, getPlanRun, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
 import type { EcosystemSummary, PlanSummary } from '../api/types'
+import { useProjectBranch } from '../composables/useProjectBranch'
 import { showPlanPanel } from '../ui/planPanel'
 
 
@@ -58,15 +69,20 @@ const plan = ref('')
 const busy = ref(false)
 const error = ref('')
 const pinned = ref(false)
+const integrationType = ref('local')
+const projectRef = computed(() => props.project || '')
+const { branches, branchId, isMain, load: reloadBranches, select } = useProjectBranch(projectRef)
 let stopped = false
 let runId = ''
 
 const featureName = computed(() => (props.featureId || '').split('/').pop() || 'Feature')
-const canRun = computed(() => Boolean(props.mode === 'feature' ? ecosystem.value : plan.value))
+const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : plan.value)))
 
 async function load() {
+  if (!branchId.value) return
   try {
-    const [allPlans, allEcosystems] = await Promise.all([getPlans(), getEcosystems()])
+    const [allPlans, allEcosystems, allProjects] = await Promise.all([getPlans(branchId.value), getEcosystems(branchId.value), getProjects()])
+    integrationType.value = allProjects.find((item) => item.id === props.project)?.integrationType || 'local'
     plans.value = allPlans.filter((item) => item.planId)
     ecosystems.value = allEcosystems.filter((item) => !props.project || item.ecosystemId?.startsWith(`/${props.project}/`))
     if (!ecosystems.value.length) ecosystems.value = allEcosystems
@@ -99,8 +115,8 @@ async function run() {
   stopped = false
   try {
     const started = props.mode === 'feature'
-      ? await startFeature(props.featureId || '', ecosystem.value)
-      : await startPlan(plan.value)
+      ? await startFeature(props.featureId || '', ecosystem.value, branchId.value)
+      : await startPlan(plan.value, branchId.value)
     runId = started.id
     showPlanPanel({ project: props.project || '', onlyPlan: started.planId, includeTemporary: props.mode === 'feature', focusPlan: started.planId, open: true, unfold: true })
     await poll()
@@ -108,6 +124,52 @@ async function run() {
     error.value = cause instanceof Error ? cause.message : String(cause)
   } finally {
     busy.value = false
+  }
+}
+
+async function selectBranch(id: string) {
+  await select(id)
+  await load()
+}
+
+async function newBranch() {
+  const name = window.prompt('New branch name', '')
+  if (!name || !name.trim()) return
+  try {
+    const created = await createBranch(props.project || '', name.trim())
+    await reloadBranches()
+    await select(created.id)
+    await load()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+  }
+}
+
+async function mergeCurrent() {
+  if (!branchId.value || isMain.value) return
+  if (!window.confirm('Merge this branch into main and delete the branch?')) return
+  try {
+    await mergeBranch(props.project || '', branchId.value)
+    await reloadBranches()
+    const main = branches.value.find((item) => item.main)
+    if (main) await select(main.id)
+    await load()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+  }
+}
+
+async function removeBranch() {
+  if (!branchId.value || isMain.value) return
+  if (!window.confirm('Delete this branch and its plan run history? For GitLab projects the remote branch is deleted too.')) return
+  try {
+    await deleteBranch(props.project || '', branchId.value)
+    await reloadBranches()
+    const main = branches.value.find((item) => item.main)
+    if (main) await select(main.id)
+    await load()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
   }
 }
 
@@ -120,6 +182,6 @@ async function poll() {
 }
 
 onMounted(load)
-watch(() => [props.mode, props.featureId, props.project, props.initialPlan], () => { error.value = ''; pinned.value = false; void load() })
+watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; pinned.value = false; if (branchId.value) void load() })
 onBeforeUnmount(() => { stopped = true })
 </script>

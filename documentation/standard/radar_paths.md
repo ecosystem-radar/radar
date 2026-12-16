@@ -16,12 +16,13 @@
 
 # Project paths
 
-radar uses one path contract for every file-backed entity.
+radar uses one path contract for every file-backed entity. The file identity is
+independent of the branch; the branch is an explicit resolution context.
 
 ## Internal IDs
 
 An entity ID is always the complete project-relative file path with a leading
-slash and the project id:
+slash and the project id, exactly as before:
 
 ```text
 /<projectId>/<project-relative file path>
@@ -36,19 +37,33 @@ Examples:
 /00000000-0000-0000-0000-000000000001/tests/resources/radar/db/radar-db-connection.yaml
 ```
 
-The physical file is under the configured projects root:
+The same ID resolves to the same file path in every branch. Branch id is never
+embedded in an entity ID.
+
+## Branch context
+
+Every file operation also receives a `branchId` (the UUID from
+`project_branches`). The physical file is:
 
 ```text
-<projectsRoot>/<projectId>/<project-relative file path>
+<projectsRoot>/<projectId>/<branchId>/<project-relative file path>
 ```
 
-No scopes, drafts, aliases or name-based lookups are part of the path.
+The branch folder is the branch UUID, never the human branch name. Human names
+(`main`, `feature/login`) are labels stored in `project_branches.name` and shown
+only in the UI.
+
+`projects.main_branch_id` points at the main branch row. The main branch is
+immutable: its name and files cannot be changed directly. Local projects update
+main only by merging their single work branch; GitLab projects are merged in
+GitLab. Files inside any branch always reference files in that same branch
+through project-relative document references.
 
 ## Document references
 
 Inside project documents (`.rfl` features, plan `.yaml` files and test-step
-resources), file references are also project-relative paths with a leading
-slash, but without the project id:
+resources), file references are project-relative paths with a leading slash,
+without the project id and without the branch id:
 
 ```text
 /<project-relative file path>
@@ -67,18 +82,41 @@ Aliases:
   db: '/tests/resources/radar/db/radar-db-connection.yaml'
 ```
 
-The document loader prepends the project id from the containing project. For
-example, `/tests/features/radar/mysql.rfl` inside project
-`00000000-0000-0000-0000-000000000001` becomes the internal ID
-`/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`.
+The loader prepends the project id and resolves the file in the branch whose
+plan/feature is being executed. A document in one branch cannot reference files
+in another branch.
+
+## Branch worktrees
+
+Each project is a Git repository:
+
+```text
+<projectsRoot>/<projectId>/<mainBranchId>/.git
+<projectsRoot>/<projectId>/<branchId>/.../.git   # worktree
+```
+
+The main branch is a normal checkout. Every additional branch is a Git worktree
+in its own UUID-named directory. Local projects may have at most one additional
+branch; after it is merged into main it is removed automatically, together with
+its worktree and plan execution history. Branch names cannot be renamed.
 
 ## Hierarchy
 
 ```text
-project root:    /<projectId>
-feature:         /<projectId>/tests/features/<path>.rfl
-plan:            /<projectId>/tests/plans/<path>.yaml
-ecosystem:       /<projectId>/ecosystems/<name>/<name>.json
-test resource:   /<projectId>/tests/resources/<path>
-ecosystem resource: /<projectId>/ecosystems/<name>/resources/<path>
+project root:        /<projectId> (contains branch worktrees)
+branch root:         /<projectId>/<branchId>
+feature:             /<projectId>/tests/features/<path>.rfl
+plan:                /<projectId>/tests/plans/<path>.yaml
+ecosystem:           /<projectId>/ecosystems/<name>/<name>.json
+test resource:       /<projectId>/tests/resources/<path>
+ecosystem resource:  /<projectId>/ecosystems/<name>/resources/<path>
 ```
+
+The runner mirrors this as:
+
+```text
+work/projects/<projectId>/<branchId>/<project-relative path>
+```
+
+Grounds and their Docker components include the branch id in their names so
+equal ecosystems in different branches cannot collide.

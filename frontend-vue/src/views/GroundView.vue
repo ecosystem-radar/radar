@@ -48,7 +48,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import { api } from '../api/client'
-import type { EcosystemSummary } from '../api/types'
+import type { EcosystemSummary, Project } from '../api/types'
 interface Component { name: string; kind?: string; arch?: string; health?: string; status?: string }
 interface GroundStatus { overall?: string; elapsed?: string; startedAt?: string; components?: Component[]; message?: string }
 interface PlanRun { id: string; name?: string; planId?: string; status?: string; currentFeatureId?: string; currentEcosystemId?: string; completedFeatures?: number; totalFeatures?: number }
@@ -71,7 +71,10 @@ function progress(plan: PlanRun) { const total = Number(plan.totalFeatures) || 0
 async function refreshStatus(ecosystemId: string) { try { statuses[ecosystemId] = await api<GroundStatus>(`/orchestrator-api/api/grounds/status?ecosystemId=${encodeURIComponent(ecosystemId)}`) } catch { statuses[ecosystemId] = { overall: 'STOPPED' } } }
 async function load() {
   try {
-    const all = await api<EcosystemSummary[]>('/launcher-api/api/ecosystems')
+    const projects = await api<Project[]>('/api/projects')
+    const project = projects.find((item) => item.builtIn) || projects[0]
+    if (!project?.mainBranchId) { ecosystems.value = []; return }
+    const all = await api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(project.mainBranchId)}`)
     const unique = new Map<string, EcosystemSummary>(); all.forEach((item) => unique.set(item.ecosystemId, item)); ecosystems.value = [...unique.values()]
     await Promise.all(ecosystems.value.map((item) => refreshStatus(item.ecosystemId)))
     plans.value = await api<PlanRun[]>('/tests-api/api/feature/plan/runs').catch(() => [])

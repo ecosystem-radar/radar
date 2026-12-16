@@ -21,7 +21,7 @@ Feature/step runner and the radar self-testing API.
 ## Runtime
 
 - Spring Boot 3.5 Spring MVC (`radar_tests`, host 8094).
-- Reads features, plans and resources from every `projects/<project>/tests` directory.
+- Reads features, plans and resources from `projects/<project>/<branchId>/tests`; every file API receives `branchId` in addition to the entity ID.
 - Reads generated ground files from `/ground` (`docker/ground`).
 - Does not own Docker; the local runner (called by execution-orchestrator) starts/stops grounds and links the
   runner to the ground network.
@@ -30,17 +30,17 @@ Feature/step runner and the radar self-testing API.
 ## Endpoints
 
 ```text
-GET  /api/feature/features
-GET  /api/feature/catalog
+GET  /api/feature/features?branchId=...
+GET  /api/feature/catalog?branchId=...
 GET  /api/feature/resources
-GET  /api/resources?projectId=...            resource map (path, size, kind, editable)
-GET  /api/resources/file?projectId=&path=    one resource; content only when editable
+GET  /api/resources?projectId=&branchId=...   resource map (path, size, kind, editable)
+GET  /api/resources/file?projectId=&path=&branchId=... one resource; content only when editable
 PUT  /api/resources/file                     save a resource (text, existing file only)
-GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
+GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
 POST /api/feature/source
 PUT  /api/feature/source
-DELETE /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
-POST /api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
+DELETE /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
+POST /api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
@@ -70,7 +70,7 @@ quoted connection paths/resources/values over long one-line paths.
 Feature files live in:
 
 ```text
-projects/00000000-0000-0000-0000-000000000001/tests/features/<area>/*.rfl
+projects/00000000-0000-0000-0000-000000000001/<branchId>/tests/features/<area>/*.rfl
 ```
 Place an `Aliases:` block after the `Feature:` line and description:
 

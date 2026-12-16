@@ -20,6 +20,7 @@ package com.ecosystems.radar;
 public final class BuiltinProject {
     public static final String ID = "00000000-0000-0000-0000-000000000001";
     public static final String NAME = "radar-project";
+    public static final String MAIN_BRANCH_ID = "00000000-0000-0000-0000-000000000011";
 
     private BuiltinProject() {
     }

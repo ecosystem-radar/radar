@@ -32,9 +32,11 @@ public interface ProjectMapper {
     Project fromDtoToModel(ProjectDto dto);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "mainBranchId", ignore = true)
     Project fromCreateRequestToModel(CreateRequest request);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "mainBranchId", ignore = true)
     Project fromUpdateRequestToModel(UpdateRequest request);
 
     @Mapping(target = "organization", ignore = true)
@@ -44,5 +46,6 @@ public interface ProjectMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "organization", ignore = true)
+    @Mapping(target = "mainBranchId", ignore = true)
     void updateEntityFromModel(Project project, @MappingTarget ProjectEntity entity);
 }

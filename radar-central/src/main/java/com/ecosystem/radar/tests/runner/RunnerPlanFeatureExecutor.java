@@ -43,17 +43,17 @@ public class RunnerPlanFeatureExecutor implements PlanFeatureExecutor {
     private String ecosystem;
 
     @Override
-    public synchronized FeatureResult run(String projectId, String ecosystem, String feature) {
+    public synchronized FeatureResult run(String projectId, String branchId, String ecosystem, String feature) {
         try {
             if (groundId == null || !ecosystem.equals(this.ecosystem)) {
                 reset();
                 JsonNode started = post("/internal/runner/grounds/start",
-                        Map.of("projectId", projectId, "ecosystem", ecosystem));
+                        Map.of("projectId", projectId, "branchId", branchId, "ecosystem", ecosystem));
                 groundId = started.path("groundId").asText(null);
                 this.ecosystem = ecosystem;
             }
             JsonNode result = post("/internal/runner/features/run",
-                    Map.of("groundId", groundId, "projectId", projectId, "featureId", feature));
+                    Map.of("groundId", groundId, "projectId", projectId, "branchId", branchId, "featureId", feature));
             return json.treeToValue(result, FeatureResult.class);
         } catch (Exception error) {
             reset();

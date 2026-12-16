@@ -4,26 +4,29 @@
  */
 package com.ecosystem.radar.tests.featureplan.service;
 
+import com.ecosystems.radar.featureplan.model.FeaturePlan;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
 import com.ecosystems.radar.featureplan.model.FeaturePlanRunState;
-import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.featureplan.service.FeaturePlanExecutionService;
+import com.ecosystems.radar.project.ProjectBranchContext;
 import com.ecosystems.radar.project.ProjectRepository;
 import java.nio.file.Files;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Builds the one-feature temporary plan used for feature runs. */
+/** Builds the transient one-feature plan used for feature runs; it never writes into the branch. */
 @Service
 @RequiredArgsConstructor
 public class FeatureTemporaryPlanService {
 
     private final ProjectRepository projects;
-    private final FeaturePlanRepository plans;
     private final FeaturePlanExecutionService executions;
 
-    public FeaturePlanRunState start(String featureId, String ecosystemId) {
+    public FeaturePlanRunState start(String featureId, String ecosystemId, String branchId) {
+        ProjectBranchContext.set(branchId);
         String projectId = projects.projectId(featureId);
         String relativeFeature = projects.relativePath(featureId);
         String relativeEcosystem = projects.relativePath(ecosystemId);
@@ -48,21 +51,8 @@ public class FeatureTemporaryPlanService {
                 .replaceFirst("\\.json$", "")
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
         String planId = "/" + projectId + "/tests/plans/tmp/" + featureSlug + "-" + ecosystemName + "-tmp-plan.yaml";
-        String yaml = "name: " + yaml(featureName + "-tmp-plan") + "\n"
-                + "displayName: " + yaml(featureName + " temporary plan") + "\n"
-                + "description: " + yaml("Temporary plan for " + featureId) + "\n"
-                + "features:\n"
-                + "  - feature: " + yaml("/" + relativeFeature) + "\n"
-                + "    ecosystem: " + yaml("/" + relativeEcosystem) + "\n";
-        if (plans.exists(planId)) {
-            plans.save(planId, yaml);
-        } else {
-            plans.create(planId, yaml);
-        }
-        return executions.start(planId);
-    }
-
-    private static String yaml(String value) {
-        return '"' + value.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
+        FeaturePlan plan = new FeaturePlan(projectId, featureName + "-tmp-plan", featureName + " temporary plan",
+                "Temporary plan for " + featureId, List.of(new FeaturePlanItem(featureId, ecosystemId)));
+        return executions.start(plan, planId, branchId);
     }
 }

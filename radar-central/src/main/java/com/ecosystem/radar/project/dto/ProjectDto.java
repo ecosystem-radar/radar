@@ -27,6 +27,7 @@ public class ProjectDto {
     private String name;
     private String description;
     private UUID organizationId;
+    private UUID mainBranchId;
     private String integrationType;
     private String folderPath;
     private long ecosystems;

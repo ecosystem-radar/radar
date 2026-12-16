@@ -21,6 +21,8 @@ import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.model.UpdateProjectSettingsRequest;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
+import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
+import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -48,6 +50,7 @@ public class ProjectSettingsService {
     private final ProjectIntegrationRepository integrationRepository;
     private final ProjectRepository projectFiles;
     private final GitProjectService gitProjectService;
+    private final ProjectBranchRepository branchRepository;
 
     @Transactional(readOnly = true)
     public ProjectSettingsDto get(String projectId) {
@@ -58,11 +61,13 @@ public class ProjectSettingsService {
         dto.setId(project.getId());
         dto.setName(project.getName());
         dto.setIntegrationType(integration.getType());
-        dto.setFolderPath(projectFiles.projectRoot(projectId).toString());
+        if (project.getMainBranchId() != null) {
+            dto.setFolderPath(projectFiles.branchRoot(projectId, project.getMainBranchId().toString()).toString());
+        }
         dto.setExternalId(text(parameters.get("id")));
         dto.setGitUrl(text(parameters.get("url")));
         dto.setHasToken(!text(parameters.get("token")).isBlank());
-        dto.setBranch(text(parameters.get("branch")));
+        dto.setBranch(mainBranchName(project));
         dto.setRadarPath(text(parameters.get("radarPath")));
         dto.setWebhookUrl("/api/projects/" + projectId + "/git-webhook");
         dto.setHasWebhookSecret(!text(parameters.get("webhookSecret")).isBlank());
@@ -91,18 +96,12 @@ public class ProjectSettingsService {
             project.setName(name);
             integration.setName(name);
         }
-        if ("git".equals(integration.getType())) {
+        if ("gitlab".equals(integration.getType())) {
             if (request.getGitUrl() != null && !request.getGitUrl().isBlank()) {
                 parameters.put("url", request.getGitUrl().trim());
             }
             if (request.getToken() != null && !request.getToken().isBlank()) {
                 parameters.put("token", request.getToken().trim());
-            }
-            if (request.getBranch() != null && !request.getBranch().isBlank()) {
-                parameters.put("branch", request.getBranch().trim());
-            }
-            if (request.getRadarPath() != null && !request.getRadarPath().isBlank()) {
-                parameters.put("radarPath", request.getRadarPath().trim());
             }
             if (request.getWebhookSecret() != null && !request.getWebhookSecret().isBlank()) {
                 parameters.put("webhookSecret", request.getWebhookSecret().trim());
@@ -115,7 +114,7 @@ public class ProjectSettingsService {
 
     public ProjectSettingsDto checkout(String projectId) {
         ProjectIntegrationEntity integration = integration(projectId);
-        if (!"git".equals(integration.getType())) {
+        if (!"gitlab".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Checkout is only available for Git projects");
         }
         ObjectNode parameters = gitProjectService.parameters(integration);
@@ -124,6 +123,11 @@ public class ProjectSettingsService {
         integrationRepository.save(integration);
         gitProjectService.refreshAsync(projectId);
         return get(projectId);
+    }
+
+    private String mainBranchName(ProjectEntity project) {
+        if (project.getMainBranchId() == null) return "";
+        return branchRepository.findById(project.getMainBranchId()).map(ProjectBranchEntity::getName).orElse("");
     }
 
     private ProjectEntity project(String id) {

@@ -59,7 +59,7 @@ def gitlab_init(args):
             f"invalid project name: {name!r}. Use lowercase Latin letters, digits and hyphens, e.g. billing-service")
     email = (args.email or ask("Email for authorization", config.EMAIL)).strip()
     branch = (args.branch or ask("Git branch", "main")).strip() or "main"
-    radar_path = (args.radar_path or ask("Radar folder inside project", "radar")).strip() or "radar"
+    radar_path = (args.radar_path or ask("Radar folder inside project", ".")).strip() or "."
 
     target, radar_root, created, skipped = create_project(
         args.path, name, email, branch, radar_path)

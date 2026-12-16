@@ -62,7 +62,11 @@ public class ProjectController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDto create(@Valid @RequestBody CreateRequest request) {
+    public ProjectDto create(@Valid @RequestBody CreateRequest request,
+                             @CookieValue(value = "radar_user", required = false) String userId) {
+        if (request.getOrganizationId() == null) {
+            request.setOrganizationId(authService.organizationId(userId));
+        }
         return mapper.fromModelToDto(service.create(request));
     }
 

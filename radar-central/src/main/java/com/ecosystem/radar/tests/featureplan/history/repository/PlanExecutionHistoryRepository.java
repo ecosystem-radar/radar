@@ -16,16 +16,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecutionHistoryEntity, UUID> {
 
-    List<PlanExecutionHistoryEntity> findByPlanIdStartingWithOrderByStartedAtDesc(String planIdPrefix);
+    List<PlanExecutionHistoryEntity> findByPlanIdStartingWithAndBranchIdOrderByStartedAtDesc(String planIdPrefix, UUID branchId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             INSERT INTO plan_execution_history
-                (id, plan_id, plan_name, status, started_at, finished_at, duration_ms, state, run_id, created_at, updated_at)
+                (id, plan_id, branch_id, plan_name, status, started_at, finished_at, duration_ms, state, run_id, created_at, updated_at)
             VALUES
-                (:id, :planId, :planName, :status, :startedAt, :finishedAt, :durationMs,
+                (:id, :planId, :branchId, :planName, :status, :startedAt, :finishedAt, :durationMs,
                  CAST(:state AS jsonb), :runId, :now, :now)
-            ON CONFLICT (plan_id) DO UPDATE SET
+            ON CONFLICT (plan_id, branch_id) DO UPDATE SET
                 plan_name = EXCLUDED.plan_name,
                 status = EXCLUDED.status,
                 started_at = EXCLUDED.started_at,
@@ -38,7 +38,7 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
                OR plan_execution_history.run_id = EXCLUDED.run_id
             """, nativeQuery = true)
     void upsert(@Param("id") UUID id, @Param("planId") String planId,
-                @Param("planName") String planName,
+                @Param("branchId") UUID branchId, @Param("planName") String planName,
                 @Param("status") String status, @Param("startedAt") Instant startedAt,
                 @Param("finishedAt") Instant finishedAt, @Param("durationMs") Long durationMs,
                 @Param("state") String state, @Param("runId") String runId, @Param("now") Instant now);
@@ -48,8 +48,9 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
             delete from PlanExecutionHistoryEntity history
             where (history.planId like '%/tmp/%' or history.planId like '%-tmp-plan.yaml')
               and history.planId <> :planId
+              and history.branchId = :branchId
             """)
-    int deleteTemporaryExcept(@Param("planId") String planId);
+    int deleteTemporaryExcept(@Param("planId") String planId, @Param("branchId") UUID branchId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
@@ -60,9 +61,9 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
                 duration_ms = :durationMs,
                 state = CAST(:state AS jsonb),
                 updated_at = :now
-            WHERE plan_id = :planId AND run_id = :runId
+            WHERE plan_id = :planId AND branch_id = :branchId AND run_id = :runId
             """, nativeQuery = true)
-    int updateForRun(@Param("planId") String planId, @Param("runId") String runId,
+    int updateForRun(@Param("planId") String planId, @Param("branchId") UUID branchId, @Param("runId") String runId,
                      @Param("status") String status, @Param("startedAt") Instant startedAt,
                      @Param("finishedAt") Instant finishedAt, @Param("durationMs") Long durationMs,
                      @Param("state") String state, @Param("now") Instant now);

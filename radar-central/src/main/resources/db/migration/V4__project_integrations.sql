@@ -24,6 +24,6 @@ CREATE TABLE project_integrations (
 );
 
 INSERT INTO project_integrations (id, name, type, integration_parameters, project_id) VALUES
-    ('00000000-0000-0000-0000-000000000003', 'radar-project', 'built_in',
+    ('00000000-0000-0000-0000-000000000003', 'radar-project', 'local',
      '{"path": "00000000-0000-0000-0000-000000000001"}'::jsonb,
      '00000000-0000-0000-0000-000000000001');

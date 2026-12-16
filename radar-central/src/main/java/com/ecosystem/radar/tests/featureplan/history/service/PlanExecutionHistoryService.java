@@ -38,18 +38,19 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
 
     private void persist(FeaturePlanRunState state, boolean start) {
         try {
+            UUID branchId = UUID.fromString(state.getBranchId());
             if (temporary(state.getPlanId())) {
                 if (start) {
-                    repository.deleteTemporaryExcept(state.getPlanId());
+                    repository.deleteTemporaryExcept(state.getPlanId(), branchId);
                 } else {
-                    repository.updateForRun(state.getPlanId(), state.getId(), state.getStatus(),
+                    repository.updateForRun(state.getPlanId(), branchId, state.getId(), state.getStatus(),
                             instant(state.getStartedAt(), Instant.now()),
                             state.getFinishedAt() == null ? null : instant(state.getFinishedAt(), null),
                             state.getDurationMs(), json.writeValueAsString(state), Instant.now());
                     return;
                 }
             }
-            repository.upsert(UUID.randomUUID(), state.getPlanId(),
+            repository.upsert(UUID.randomUUID(), state.getPlanId(), branchId,
                     state.getName() == null ? state.getPlanId() : state.getName(), state.getStatus(),
                     instant(state.getStartedAt(), Instant.now()),
                     state.getFinishedAt() == null ? null : instant(state.getFinishedAt(), null),
@@ -64,14 +65,16 @@ public class PlanExecutionHistoryService implements PlanExecutionListener {
     }
 
     @Transactional(readOnly = true)
-    public List<PlanExecutionHistoryDto> list(String projectId) {
-        return repository.findByPlanIdStartingWithOrderByStartedAtDesc("/" + projectId + "/").stream().map(this::toDto).toList();
+    public List<PlanExecutionHistoryDto> list(String projectId, String branchId) {
+        return repository.findByPlanIdStartingWithAndBranchIdOrderByStartedAtDesc("/" + projectId + "/",
+                UUID.fromString(branchId)).stream().map(this::toDto).toList();
     }
 
     private PlanExecutionHistoryDto toDto(PlanExecutionHistoryEntity entity) {
         PlanExecutionHistoryDto dto = new PlanExecutionHistoryDto();
         dto.setId(entity.getId());
         dto.setPlanId(entity.getPlanId());
+        dto.setBranchId(entity.getBranchId() == null ? null : entity.getBranchId().toString());
         dto.setPlanName(entity.getPlanName());
         dto.setStatus(entity.getStatus());
         dto.setStartedAt(entity.getStartedAt());

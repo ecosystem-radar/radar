@@ -40,10 +40,12 @@ public class ProjectRepository {
         if (!Files.isDirectory(root)) {
             return List.of();
         }
+        String branchId = ProjectBranchContext.get();
         try (Stream<Path> paths = Files.list(root)) {
             return paths.filter(Files::isDirectory)
                     .map(path -> path.getFileName().toString())
                     .filter(ProjectRepository::isProjectId)
+                    .filter(projectId -> branchId == null || hasBranch(projectId, branchId))
                     .sorted()
                     .toList();
         } catch (IOException error) {
@@ -51,7 +53,8 @@ public class ProjectRepository {
         }
     }
 
-    public Path projectRoot(String projectId) {
+    /** Project directory containing all branch worktrees. */
+    public Path projectDirectory(String projectId) {
         if (!isProjectId(projectId)) {
             throw new IllegalArgumentException("invalid project id: " + projectId);
         }
@@ -60,6 +63,29 @@ public class ProjectRepository {
             throw new IllegalArgumentException("project not found: " + projectId);
         }
         return project;
+    }
+
+    public Path projectRoot(String projectId) {
+        return branchRoot(projectId, ProjectBranchContext.require());
+    }
+
+    public Path branchRoot(String projectId, String branchId) {
+        String normalizedBranch = normalizedBranchId(branchId);
+        Path project = projectDirectory(projectId);
+        Path branch = project.resolve(normalizedBranch).normalize();
+        if (!branch.startsWith(project) || !Files.isDirectory(branch)) {
+            throw new IllegalArgumentException("branch not found: " + branchId);
+        }
+        return branch;
+    }
+
+    public boolean hasBranch(String projectId, String branchId) {
+        try {
+            Path branch = projectDirectory(projectId).resolve(normalizedBranchId(branchId)).normalize();
+            return Files.isDirectory(branch);
+        } catch (IllegalArgumentException error) {
+            return false;
+        }
     }
 
     public String projectId(String entityId) {
@@ -79,14 +105,18 @@ public class ProjectRepository {
     }
 
     public Path file(String entityId) {
+        return file(entityId, ProjectBranchContext.require());
+    }
+
+    public Path file(String entityId, String branchId) {
         String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
         String projectId = normalized.substring(0, slash);
         String relative = normalized.substring(slash + 1);
-        Path project = projectRoot(projectId);
-        Path file = project.resolve(relative).normalize();
-        if (!file.startsWith(project)) {
-            throw new IllegalArgumentException("entity path escapes project folder: " + entityId);
+        Path branch = branchRoot(projectId, branchId);
+        Path file = branch.resolve(relative).normalize();
+        if (!file.startsWith(branch)) {
+            throw new IllegalArgumentException("entity path escapes branch folder: " + entityId);
         }
         return file;
     }
@@ -102,6 +132,17 @@ public class ProjectRepository {
             throw new IllegalArgumentException("project id and path are required in entity id: " + entityId);
         }
         return normalized;
+    }
+
+    private static String normalizedBranchId(String branchId) {
+        if (branchId == null || branchId.isBlank()) {
+            throw new IllegalArgumentException("branch id is required");
+        }
+        try {
+            return UUID.fromString(branchId.trim()).toString();
+        } catch (IllegalArgumentException error) {
+            throw new IllegalArgumentException("invalid branch id: " + branchId, error);
+        }
     }
 
     private static boolean isProjectId(String value) {

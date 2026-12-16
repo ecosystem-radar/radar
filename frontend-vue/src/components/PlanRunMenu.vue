@@ -71,9 +71,12 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { getPlanHistories, getPlans } from '../api/catalog'
 import type { PlanExecutionHistory, PlanFeatureResult, PlanRunState, PlanSummary, StepResult } from '../api/types'
+import { useProjectBranch } from '../composables/useProjectBranch'
 
 const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
+const projectRef = computed(() => props.project || '')
+const { branchId } = useProjectBranch(projectRef)
 interface Entry {
   planId: string
   planName: string
@@ -163,7 +166,7 @@ function featureName(path: string) {
 function featureLink(entry: Entry, item: PlanFeatureResult) {
   const project = entry.planId.split('/').filter(Boolean)[0] || props.project
   const feature = item.featureId.startsWith(`/${project}/`) ? item.featureId : `/${project}/${item.featureId}`
-  return { path: '/feature-edit', query: { featureId: feature, projectId: project, from: 'plan' } }
+  return { path: '/feature-edit', query: { featureId: feature, projectId: project, branchId: branchId.value, from: 'plan' } }
 }
 
 function stepsFor(item: PlanFeatureResult): StepResult[] {
@@ -239,7 +242,8 @@ function stop() {
 
 async function loadPlans() {
   if (!props.project) return
-  try { plans.value = await getPlans() }
+  if (!branchId.value) return
+  try { plans.value = await getPlans(branchId.value) }
   catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause) }
 }
 
@@ -247,7 +251,8 @@ async function refresh() {
   stop()
   if (!props.project) return
   try {
-    histories.value = await getPlanHistories(props.project)
+    if (!branchId.value) return
+    histories.value = await getPlanHistories(props.project, branchId.value)
     error.value = ''
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)
@@ -255,7 +260,7 @@ async function refresh() {
   if (alive) timer = setTimeout(refresh, 1000)
 }
 
-watch(() => props.project, () => { void loadPlans(); void refresh() })
+watch(() => [props.project, branchId.value], () => { void loadPlans(); void refresh() })
 watch(() => props.context, () => { for (const key of Object.keys(openPlans)) delete openPlans[key]; if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
 watch(() => props.reveal, () => { if (props.reveal > 0) { panelOpen.value = true; if (props.focusPlan) openPlans[props.focusPlan] = true; void refresh() } }, { immediate: true })
 onMounted(() => { if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })

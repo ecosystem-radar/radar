@@ -18,6 +18,7 @@ package com.radar.runner.testing;
 
 import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
 import com.radar.runner.config.LocalRunnerProperties;
+import com.radar.runner.render.GroundName;
 import com.radar.runner.render.GroundRenderer;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -43,20 +44,21 @@ public class GroundSessionService {
     private final Object lock = new Object();
     private volatile GroundSession active;
 
-    public GroundSession start(String projectId, String ecosystem) {
+    public GroundSession start(String projectId, String branchId, String ecosystem) {
         synchronized (lock) {
             stopActive();
             testContainer.abortAll();
-            log.info("starting ground {} for project {}", ecosystem, projectId);
-            renderer.render(ecosystem, projectId);
-            var result = compose.start(ecosystem);
+            String groundName = GroundName.of(ecosystem, branchId);
+            log.info("starting ground {} for project {} branch {}", ecosystem, projectId, branchId);
+            renderer.render(ecosystem, projectId, branchId);
+            var result = compose.start(groundName);
             if (result.getExitCode() != 0) {
                 throw new IllegalStateException("ground " + ecosystem + " failed to start: "
                         + String.join("\n", result.getOutput()));
             }
-            active = new GroundSession(UUID.randomUUID().toString(), projectId, ecosystem,
-                    properties.getGroundDirectory().resolve(ecosystem).toAbsolutePath().normalize(),
-                    ecosystem + "-ground_default", Instant.now());
+            active = new GroundSession(UUID.randomUUID().toString(), projectId, branchId, ecosystem, groundName,
+                    properties.getGroundDirectory().resolve(groundName).toAbsolutePath().normalize(),
+                    groundName + "-ground_default", Instant.now());
             return active;
         }
     }
@@ -86,13 +88,13 @@ public class GroundSessionService {
         testContainer.abortAll();
         if (session == null) return;
         try {
-            compose.stop(session.ecosystem());
+            compose.stop(session.groundName());
         } catch (RuntimeException error) {
             log.warn("cannot stop ground {}: {}", session.ecosystem(), error.getMessage());
         }
     }
 
-    public record GroundSession(String id, String projectId, String ecosystem,
+    public record GroundSession(String id, String projectId, String branchId, String ecosystem, String groundName,
                                 java.nio.file.Path directory, String network, Instant startedAt) {
     }
 }

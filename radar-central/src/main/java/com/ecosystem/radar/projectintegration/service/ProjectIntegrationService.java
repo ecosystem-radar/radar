@@ -52,6 +52,7 @@ public class ProjectIntegrationService {
     }
 
     public ProjectIntegration create(CreateRequest request) {
+        validateType(request.getType());
         ProjectIntegration integration = mapper.fromCreateRequestToModel(request);
         ProjectIntegrationEntity entity = mapper.fromModelToEntity(integration);
         entity.setProject(findProject(request.getProjectId()));
@@ -59,6 +60,7 @@ public class ProjectIntegrationService {
     }
 
     public ProjectIntegration update(UUID id, UpdateRequest request) {
+        validateType(request.getType());
         ProjectIntegrationEntity entity = findEntity(id);
         ProjectIntegration incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
@@ -68,6 +70,13 @@ public class ProjectIntegrationService {
 
     public void delete(UUID id) {
         repository.delete(findEntity(id));
+    }
+
+    private void validateType(String type) {
+        if (type != null && !type.isBlank() && !"local".equals(type) && !"gitlab".equals(type)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Integration type must be local or gitlab");
+        }
     }
 
     private ProjectIntegrationEntity findEntity(UUID id) {

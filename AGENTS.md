@@ -37,7 +37,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-hub/` | Unit/step extension registry, packaged jars and source API | Python 3, standard library, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
-| `projects/00000000-0000-0000-0000-000000000001/` | Ecosystem definitions and test features/resources | Data files |
+| `projects/00000000-0000-0000-0000-000000000001/` | Built-in project branch worktrees (main branch UUID folder) | Data files |
 | `test/` | Curl smoke scripts | Bash |
 
 Root Gradle project (`settings.gradle.kts`) includes:
@@ -47,6 +47,28 @@ radar-central, ecosystem, radar, execution-orchestrator, radar-runner
 ```
 
 `ai`, `frontend`, `projects/00000000-0000-0000-0000-000000000001`, `docker` and `test` are outside Gradle.
+
+## Project branch layout
+
+Every project is a Git repository. File IDs stay project-relative:
+
+```text
+/<projectId>/<project-relative path>
+```
+
+A branch is an explicit context (`branchId`, a UUID from `project_branches`), and the
+physical file is resolved through the shared `ProjectRepository`:
+
+```text
+<projectsRoot>/<projectId>/<branchId>/<project-relative path>
+```
+
+`projects.main_branch_id` points at the immutable main branch row. Main is a normal
+Git checkout at `<projectId>/<mainBranchId>`; every other branch is a worktree at
+`<projectId>/<branchId>`. Human branch names are labels only. Local projects have
+one optional extra branch, merged automatically into main and then removed; GitLab
+branches are managed in GitLab and changed only by commit/push of non-main branches.
+Plan execution history is keyed by `(planId, branchId)`.
 
 ## Dependency direction
 

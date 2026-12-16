@@ -40,7 +40,7 @@ public class RunnerTestController {
 
     @PostMapping("/grounds/start")
     public Map<String, Object> start(@RequestBody Map<String, String> body) {
-        GroundSessionService.GroundSession session = grounds.start(body.get("projectId"), body.get("ecosystem"));
+        GroundSessionService.GroundSession session = grounds.start(body.get("projectId"), body.get("branchId"), body.get("ecosystem"));
         return Map.of("groundId", session.id(), "projectId", session.projectId(),
                 "ecosystem", session.ecosystem(), "network", session.network(),
                 "status", "UP", "startedAt", session.startedAt().toString());
@@ -56,7 +56,7 @@ public class RunnerTestController {
     public JsonNode run(@RequestBody Map<String, String> body) {
         GroundSessionService.GroundSession ground = grounds.require(body.get("groundId"));
         Path runRoot = home.getTempDirectory().resolve("features").resolve(UUID.randomUUID().toString());
-        return tests.run(ground, body.get("projectId"), body.get("featureId"), runRoot);
+        return tests.run(ground, body.get("projectId"), body.get("branchId"), body.get("featureId"), runRoot);
     }
 
     @GetMapping("/grounds/{id}")

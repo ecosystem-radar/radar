@@ -18,7 +18,7 @@
   <div class="content">
     <section class="hero project-hero">
       <div class="hero-copy"><h1>Projects</h1><p>Import projects from GitLab. Radar keeps a managed copy in a Docker volume.</p></div>
-      <div class="hero-actions"><button class="btn btn-primary" type="button" @click="openAdd"><AppIcon name="plus" :size="12" /><span>Add project</span></button></div>
+      <div class="hero-actions"><button class="btn btn-primary" type="button" @click="openAdd"><AppIcon name="plus" :size="12" /><span>Add GitLab project</span></button><button class="btn btn-ghost" type="button" :disabled="busy" @click="addLocal"><AppIcon name="plus" :size="12" /><span>Add local project</span></button></div>
     </section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-list-panel">
@@ -84,6 +84,16 @@ async function load() {
   finally { loading.value = false }
 }
 function openProject(project: Project) { router.push({ path: '/project', query: { projectId: project.id || project.name } }) }
+async function addLocal() {
+  const name = window.prompt('Local project name', '')
+  if (!name || !name.trim()) return
+  busy.value = true; error.value = ''
+  try {
+    const project = await api<Project>('/api/projects', jsonRequest({ name: name.trim() }))
+    router.push({ path: '/project', query: { projectId: project.id } })
+  } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+  finally { busy.value = false }
+}
 function openAdd() { url.value = ''; token.value = ''; branch.value = 'main'; addError.value = ''; addDialog.value?.showModal() }
 async function addProject() {
   busy.value = true; addError.value = ''

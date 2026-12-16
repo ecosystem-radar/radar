@@ -25,6 +25,7 @@ import com.ecosystem.radar.tests.featureplan.history.dto.PlanExecutionHistoryDto
 import com.ecosystem.radar.tests.featureplan.history.service.PlanExecutionHistoryService;
 import com.ecosystem.radar.tests.featureplan.mapper.FeaturePlanMapper;
 import com.ecosystem.radar.tests.featureplan.service.FeatureTemporaryPlanService;
+import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.featureplan.service.FeaturePlanExecutionService;
 import com.ecosystems.radar.featureplan.service.FeaturePlanService;
@@ -52,48 +53,58 @@ public class FeaturePlanController {
     private final FeaturePlanRepository repository;
     private final FeaturePlanMapper mapper;
     private final PlanExecutionHistoryService historyService;
+    private final ProjectBranchWriteService branchWriter;
 
     @GetMapping("/plans")
-    public List<FeaturePlanSummaryDto> plans() {
+    public List<FeaturePlanSummaryDto> plans(@RequestParam String branchId) {
         return repository.list().stream().map(mapper::toDto).toList();
     }
 
     @GetMapping("/source")
-    public FeaturePlanSourceDto source(@RequestParam String planId) {
+    public FeaturePlanSourceDto source(@RequestParam String planId, @RequestParam String branchId) {
         return new FeaturePlanSourceDto(planId, repository.source(planId));
     }
 
     @PutMapping("/source")
-    public FeaturePlanSourceDto saveSource(@RequestBody SaveFeaturePlanRequest request) {
-        return new FeaturePlanSourceDto(request.getPlanId(),
+    public FeaturePlanSourceDto saveSource(@RequestBody SaveFeaturePlanRequest request, @RequestParam String branchId) {
+        branchWriter.requireWritable();
+        FeaturePlanSourceDto result = new FeaturePlanSourceDto(request.getPlanId(),
                 repository.save(request.getPlanId(), request.getContent()));
+        branchWriter.syncCurrent("Update " + request.getPlanId());
+        return result;
     }
 
     @DeleteMapping("/source")
-    public void deleteSource(@RequestParam String planId) {
+    public void deleteSource(@RequestParam String planId, @RequestParam String branchId) {
+        branchWriter.requireWritable();
         repository.delete(planId);
+        branchWriter.syncCurrent("Delete " + planId);
     }
 
     @PostMapping("/source")
-    public FeaturePlanSourceDto createSource(@RequestBody SaveFeaturePlanRequest request) {
-        return new FeaturePlanSourceDto(request.getPlanId(),
+    public FeaturePlanSourceDto createSource(@RequestBody SaveFeaturePlanRequest request, @RequestParam String branchId) {
+        branchWriter.requireWritable();
+        FeaturePlanSourceDto result = new FeaturePlanSourceDto(request.getPlanId(),
                 repository.create(request.getPlanId(), request.getContent()));
+        branchWriter.syncCurrent("Create " + request.getPlanId());
+        return result;
     }
 
     @PostMapping("/start-feature")
     public ResponseEntity<FeaturePlanRunStateDto> startFeature(@RequestParam String featureId,
-                                                               @RequestParam String ecosystemId) {
-        return ResponseEntity.ok(mapper.toDto(temporaryPlans.start(featureId, ecosystemId)));
+                                                               @RequestParam String ecosystemId,
+                                                               @RequestParam String branchId) {
+        return ResponseEntity.ok(mapper.toDto(temporaryPlans.start(featureId, ecosystemId, branchId)));
     }
 
     @PostMapping("/run")
-    public ResponseEntity<FeaturePlanResultDto> run(@RequestParam String planId) {
-        return ResponseEntity.ok(mapper.toDto(service.run(planId)));
+    public ResponseEntity<FeaturePlanResultDto> run(@RequestParam String planId, @RequestParam String branchId) {
+        return ResponseEntity.ok(mapper.toDto(service.run(planId, branchId)));
     }
 
     @PostMapping("/start")
-    public ResponseEntity<FeaturePlanRunStateDto> start(@RequestParam String planId) {
-        return ResponseEntity.ok(mapper.toDto(executionService.start(planId)));
+    public ResponseEntity<FeaturePlanRunStateDto> start(@RequestParam String planId, @RequestParam String branchId) {
+        return ResponseEntity.ok(mapper.toDto(executionService.start(planId, branchId)));
     }
 
     @GetMapping("/runs")
@@ -102,8 +113,8 @@ public class FeaturePlanController {
     }
 
     @GetMapping("/history")
-    public List<PlanExecutionHistoryDto> history(@RequestParam String projectId) {
-        return historyService.list(projectId);
+    public List<PlanExecutionHistoryDto> history(@RequestParam String projectId, @RequestParam String branchId) {
+        return historyService.list(projectId, branchId);
     }
 
     @GetMapping("/runs/{id}")

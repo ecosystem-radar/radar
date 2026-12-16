@@ -33,6 +33,9 @@ public class PlanExecutionHistoryEntity {
     @Column(name = "plan_id", nullable = false, unique = true, length = 1024)
     private String planId;
 
+    @Column(name = "branch_id", nullable = false)
+    private UUID branchId;
+
     @Column(name = "plan_name", nullable = false, length = 255)
     private String planName;
 

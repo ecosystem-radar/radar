@@ -24,6 +24,7 @@ import com.ecosystem.radar.tests.feature.dto.FeatureSourceDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureSummaryDto;
 import com.ecosystem.radar.tests.feature.dto.SaveFeatureRequest;
 import com.ecosystem.radar.tests.feature.mapper.FeatureSummaryMapper;
+import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.radar.feature.model.FeatureRunState;
 import com.ecosystems.radar.feature.service.FeatureRunRegistry;
 import com.ecosystems.radar.feature.service.TestFeatureService;
@@ -47,9 +48,10 @@ public class FeatureController {
     private final TestFeatureService runner;
     private final FeatureSummaryMapper summaryMapper;
     private final FeatureRunRegistry runs;
+    private final ProjectBranchWriteService branchWriter;
 
     @PostMapping("/run")
-    public ResponseEntity<FeatureResultDto> run(@RequestParam String featureId) {
+    public ResponseEntity<FeatureResultDto> run(@RequestParam String featureId, @RequestParam String branchId) {
         return ResponseEntity.ok(summaryMapper.toDto(runner.run(featureId)));
     }
 
@@ -66,32 +68,40 @@ public class FeatureController {
     }
 
     @GetMapping("/features")
-    public List<FeatureDto> features() {
+    public List<FeatureDto> features(@RequestParam String branchId) {
         return runner.listFeatures().stream().map(summaryMapper::toFeatureDto).toList();
     }
 
     @GetMapping("/source")
-    public FeatureSourceDto source(@RequestParam String featureId) {
+    public FeatureSourceDto source(@RequestParam String featureId, @RequestParam String branchId) {
         return summaryMapper.fromModelToDto(runner.source(featureId));
     }
 
     @PutMapping("/source")
-    public FeatureSourceDto save(@RequestBody SaveFeatureRequest request) {
-        return summaryMapper.fromModelToDto(runner.save(request.getFeatureId(), request.getContent()));
+    public FeatureSourceDto save(@RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
+        branchWriter.requireWritable();
+        FeatureSourceDto result = summaryMapper.fromModelToDto(runner.save(request.getFeatureId(), request.getContent()));
+        branchWriter.syncCurrent("Update " + request.getFeatureId());
+        return result;
     }
 
     @DeleteMapping("/source")
-    public void delete(@RequestParam String featureId) {
+    public void delete(@RequestParam String featureId, @RequestParam String branchId) {
+        branchWriter.requireWritable();
         runner.delete(featureId);
+        branchWriter.syncCurrent("Delete " + featureId);
     }
 
     @PostMapping("/source")
-    public FeatureSourceDto create(@RequestBody SaveFeatureRequest request) {
-        return summaryMapper.fromModelToDto(runner.create(request.getFeatureId(), request.getContent()));
+    public FeatureSourceDto create(@RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
+        branchWriter.requireWritable();
+        FeatureSourceDto result = summaryMapper.fromModelToDto(runner.create(request.getFeatureId(), request.getContent()));
+        branchWriter.syncCurrent("Create " + request.getFeatureId());
+        return result;
     }
 
     @GetMapping("/catalog")
-    public List<FeatureSummaryDto> catalog() {
+    public List<FeatureSummaryDto> catalog(@RequestParam String branchId) {
         return runner.catalog().stream().map(summaryMapper::toDto).toList();
     }
 

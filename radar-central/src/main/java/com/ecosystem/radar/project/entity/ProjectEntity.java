@@ -49,6 +49,9 @@ public class ProjectEntity {
     @JoinColumn(name = "organization_id", nullable = false)
     private OrganizationEntity organization;
 
+    @Column(name = "main_branch_id", nullable = false)
+    private UUID mainBranchId;
+
     public UUID getOrganizationId() {
         return organization.getId();
     }

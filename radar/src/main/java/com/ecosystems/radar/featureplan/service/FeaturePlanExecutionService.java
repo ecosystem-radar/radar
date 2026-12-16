@@ -23,6 +23,7 @@ import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
 import com.ecosystems.radar.featureplan.model.FeaturePlanResult;
 import com.ecosystems.radar.featureplan.model.FeaturePlanRunState;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
+import com.ecosystems.radar.project.ProjectBranchContext;
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
 import java.time.Instant;
@@ -52,11 +53,24 @@ public class FeaturePlanExecutionService {
     @Autowired(required = false)
     private List<PlanExecutionListener> listeners = List.of();
 
-    public FeaturePlanRunState start(String planPath) {
-        FeaturePlan plan = repository.load(planPath);
+    public FeaturePlanRunState start(String planPath, String branchId) {
+        String previous = ProjectBranchContext.get();
+        ProjectBranchContext.set(branchId);
+        FeaturePlan plan;
+        try {
+            plan = repository.load(planPath);
+        } finally {
+            if (previous == null || previous.isBlank()) ProjectBranchContext.clear();
+            else ProjectBranchContext.set(previous);
+        }
+        return start(plan, planPath, branchId);
+    }
+
+    public FeaturePlanRunState start(FeaturePlan plan, String planId, String branchId) {
         FeaturePlanRunState state = new FeaturePlanRunState();
         state.setId(UUID.randomUUID().toString());
-        state.setPlanId(planPath);
+        state.setPlanId(planId);
+        state.setBranchId(branchId);
         state.setName(plan.getName());
         state.setStatus("RUNNING");
         state.setStartedAt(Instant.now().toString());
@@ -67,7 +81,7 @@ public class FeaturePlanExecutionService {
                 .toList()));
         runs.put(state.getId(), state);
         notifyStarted(state);
-        executor.submit(() -> execute(state, planPath));
+        executor.submit(() -> execute(state, plan, branchId));
         return state;
     }
 
@@ -82,9 +96,11 @@ public class FeaturePlanExecutionService {
                 .toList();
     }
 
-    private void execute(FeaturePlanRunState state, String planPath) {
+    private void execute(FeaturePlanRunState state, FeaturePlan plan, String branchId) {
+        String previous = ProjectBranchContext.get();
+        ProjectBranchContext.set(branchId);
         try {
-            FeaturePlanResult result = planService.run(planPath, new FeaturePlanListener() {
+            FeaturePlanResult result = planService.run(plan, branchId, new FeaturePlanListener() {
                 @Override
                 public void planStarted(FeaturePlan plan) {
                     state.setName(plan.getName());
@@ -133,6 +149,9 @@ public class FeaturePlanExecutionService {
             state.setCurrentFeatureId(null);
             state.setCurrentEcosystemId(null);
             notifyUpdated(state);
+        } finally {
+            if (previous == null || previous.isBlank()) ProjectBranchContext.clear();
+            else ProjectBranchContext.set(previous);
         }
     }
 
