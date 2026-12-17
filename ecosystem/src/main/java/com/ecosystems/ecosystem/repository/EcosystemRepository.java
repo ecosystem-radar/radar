@@ -61,11 +61,11 @@ public class EcosystemRepository {
 
     private final ObjectMapper mapper;
     private final EcosystemProperties properties;
-    private final List<EcosystemUnitService> unitServices;
     private final ProjectRepository projects;
 
     /** Builds an ecosystem from a REST source document and the registered unit services. */
-    public Ecosystem fromSource(String projectId, String name, String source) {
+    public Ecosystem fromSource(String projectId, String name, String source,
+                                 List<EcosystemUnitService> unitServices) {
         try {
             JsonNode document = mapper.readTree(source);
             Set<EcosystemUnit> units = new LinkedHashSet<>();

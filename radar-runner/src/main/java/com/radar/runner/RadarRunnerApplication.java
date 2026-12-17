@@ -27,6 +27,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.radar.runner",
         "com.ecosystems.ecosystem.repository",
         "com.ecosystems.ecosystem.service",
+        "com.ecosystems.ground.repository",
+        "com.ecosystems.ground.service",
         "com.ecosystems.units.unit",
         "com.ecosystems.units.repository"
 })

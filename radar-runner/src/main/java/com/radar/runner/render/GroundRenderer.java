@@ -16,13 +16,12 @@
 
 package com.radar.runner.render;
 
-import com.ecosystems.ground.factory.GroundRenderFactory;
-import com.ecosystems.ground.factory.GroundRenderRequest;
+import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import com.ecosystems.ground.model.Ground;
+import com.ecosystems.ground.service.GroundService;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.radar.runner.config.LocalRunnerProperties;
 import com.radar.runner.home.RunnerHome;
 import java.io.IOException;
 import java.net.URL;
@@ -50,8 +49,9 @@ public class GroundRenderer {
     private final ApplicationContext parentContext;
     private final ObjectMapper json;
     private final RunnerHome home;
-    private final LocalRunnerProperties runnerProperties;
-    private final EcosystemRestClient ecosystems;
+    private final EcosystemRepository ecosystems;
+    private final GroundService grounds;
+    private final EcosystemRestClient downloads;
 
     public void render(String name, String projectId, String branchId) {
         String ecosystemId = "/" + projectId + "/ecosystems/" + name + "/" + name + ".json";
@@ -71,7 +71,7 @@ public class GroundRenderer {
     private void renderInternal(String ecosystemId, String name, String branchId) {
         long started = System.nanoTime();
         String groundName = GroundName.of(name, branchId);
-        EcosystemRestClient.Downloaded downloaded = ecosystems.download(ecosystemId, branchId);
+        EcosystemRestClient.Downloaded downloaded = downloads.download(ecosystemId, branchId);
         AnnotationConfigApplicationContext child = null;
         URLClassLoader loader = null;
         ClassLoader previous = Thread.currentThread().getContextClassLoader();
@@ -96,14 +96,9 @@ public class GroundRenderer {
             log.info("ground {}: loaded {} unit jars / {} unit services in {} ms",
                     groundName, selected.size(), services.size(), elapsed(started));
 
-            Ground ground = new GroundRenderFactory(json).render(new GroundRenderRequest(
-                    downloaded.projectId(),
-                    groundName,
-                    downloaded.source(),
-                    downloaded.resources(),
-                    runnerProperties.getGroundDirectory(),
-                    home.getCacheDirectory().resolve("units"),
-                    services));
+            Ground ground = grounds.render(ecosystems.fromSource(
+                    downloaded.projectId(), groundName, downloaded.source(), services),
+                    downloaded.resources());
             log.info("ground {}: rendered {} units at {}; classloader ready to close after {} ms",
                     groundName, services.size(), ground.getDirectory(), elapsed(started));
         } catch (IOException | ClassNotFoundException error) {
@@ -114,7 +109,7 @@ public class GroundRenderer {
             if (loader != null) {
                 try { loader.close(); } catch (IOException ignored) { }
             }
-            ecosystems.cleanup(downloaded);
+            downloads.cleanup(downloaded);
         }
     }
 
