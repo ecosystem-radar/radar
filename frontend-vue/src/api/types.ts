@@ -42,7 +42,7 @@ export interface Feature {
   runtime?: string
 }
 
-export interface FeaturePlan {
+export interface Plan {
   planId?: string
   projectId?: string
   name?: string

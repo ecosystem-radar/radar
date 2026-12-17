@@ -54,7 +54,7 @@ import { api, jsonRequest } from '../api/client'
 import { startPlan } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
 import { projectRelativePath } from '../api/display'
-import type { EcosystemSummary, Feature, FeaturePlan, Project } from '../api/types'
+import type { EcosystemSummary, Feature, Plan, Project } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const router = useRouter()
@@ -68,7 +68,7 @@ function visiblePath(path: string) {
 }
 const projects = ref<Project[]>([])
 const features = ref<Feature[]>([])
-const plans = ref<FeaturePlan[]>([])
+const plans = ref<Plan[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
 const runMessage = ref('')
@@ -80,7 +80,7 @@ async function load() {
   showPlanPanel({ project: projectName.value, open: false })
   try {
     const q = `branchId=${encodeURIComponent(branchId.value)}`
-    const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<Feature[]>(`/tests-api/api/feature/catalog?${q}`), api<FeaturePlan[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])
+    const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<Feature[]>(`/tests-api/api/feature/catalog?${q}`), api<Plan[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])
     projects.value = p
     features.value = f.filter((item) => visiblePath(String(item.featureId || '')))
     plans.value = pl.filter((item) => visiblePath(String(item.planId || '')))

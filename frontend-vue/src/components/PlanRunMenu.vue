@@ -70,7 +70,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { getPlanHistories, getPlans } from '../api/catalog'
-import type { PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, FeaturePlan, StepExecutionResult } from '../api/types'
+import type { PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Plan, StepExecutionResult } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 
 const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
@@ -84,7 +84,7 @@ interface Entry {
   state: PlanRunState | null
   features: PlanFeatureExecutionResult[]
 }
-const plans = ref<FeaturePlan[]>([])
+const plans = ref<Plan[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
 const error = ref('')
 const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
@@ -95,12 +95,12 @@ const openFeatures = reactive<Record<string, boolean>>({})
 let timer: ReturnType<typeof setTimeout> | null = null
 let alive = true
 
-function matchesProject(plan: FeaturePlan) {
+function matchesProject(plan: Plan) {
   const path = plan.planId || ''
   return path.startsWith(`/${props.project}/`)
 }
 
-function featuresFor(plan: FeaturePlan): PlanFeatureExecutionResult[] {
+function featuresFor(plan: Plan): PlanFeatureExecutionResult[] {
   return (plan.features || []).map((feature) => ({ featureId: feature.featureId, ecosystemId: feature.ecosystemId, status: 'NOT_RUN', featureResult: null, error: null }))
 }
 

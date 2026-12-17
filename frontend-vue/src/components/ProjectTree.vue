@@ -51,7 +51,7 @@ import TreeFolder from './TreeFolder.vue'
 import { addFile, ensureDir, makeNode, markResourceRoot, sortTree, type TreeNode } from './projectTree'
 import { api } from '../api/client'
 import { projectRelativePath } from '../api/display'
-import type { EcosystemSummary, Feature, FeaturePlan, ResourceEntry } from '../api/types'
+import type { EcosystemSummary, Feature, Plan, ResourceEntry } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 
 const props = defineProps<{ project: string; projectLabel?: string }>()
@@ -111,7 +111,7 @@ async function load() {
   try {
     const [features, plans, ecosystems, resources] = await Promise.all([
       api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
-      api<FeaturePlan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
+      api<Plan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<ResourceEntry[]>(`/tests-api/api/resources?projectId=${encodeURIComponent(activeRoot())}&branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
     ])

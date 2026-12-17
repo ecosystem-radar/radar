@@ -12,7 +12,7 @@ import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
-import com.ecosystems.radar.featureplan.service.FeaturePlanExecutionService;
+import com.ecosystems.radar.plan.service.PlanExecutionService;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -31,7 +31,7 @@ public class ProjectBranchService {
     private final ProjectEntityRepository projects;
     private final ProjectIntegrationRepository integrations;
     private final GitProjectService git;
-    private final FeaturePlanExecutionService executions;
+    private final PlanExecutionService executions;
 
     @Transactional(readOnly = true)
     public List<ProjectBranchDto> list(String projectId) {

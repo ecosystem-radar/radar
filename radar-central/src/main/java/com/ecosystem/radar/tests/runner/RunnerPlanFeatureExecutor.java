@@ -17,7 +17,7 @@
 package com.ecosystem.radar.tests.runner;
 
 import com.ecosystems.radar.feature.model.FeatureExecutionResult;
-import com.ecosystems.radar.featureplan.service.PlanFeatureExecutor;
+import com.ecosystems.radar.plan.service.PlanFeatureExecutor;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
