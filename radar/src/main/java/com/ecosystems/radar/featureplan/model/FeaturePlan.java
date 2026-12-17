@@ -24,6 +24,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class FeaturePlan {
+    private String planId;
     private String projectId;
     private String name;
     private String displayName;

@@ -7,7 +7,6 @@ package com.ecosystems.radar.featureplan.repository;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.featureplan.model.FeaturePlan;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
-import com.ecosystems.radar.featureplan.model.FeaturePlanSummary;
 import com.ecosystems.radar.project.ProjectRepository;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -32,7 +31,7 @@ public class FeaturePlanRepository {
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
         try {
-            return parse(Files.readString(file), projectId, relative);
+            return parse(Files.readString(file), planId, projectId, relative);
         } catch (IOException e) {
             throw new TestFailureException("cannot read plan " + planId + ": " + e.getMessage());
         }
@@ -56,7 +55,7 @@ public class FeaturePlanRepository {
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
         String next = content;
-        parse(next, projectId, relative);
+        parse(next, planId, projectId, relative);
         try {
             Files.writeString(file, next);
             return next;
@@ -82,7 +81,7 @@ public class FeaturePlanRepository {
             throw new TestFailureException("plan already exists: " + planId);
         }
         String next = content;
-        parse(next, projectId, relative);
+        parse(next, planId, projectId, relative);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, next);
@@ -109,7 +108,7 @@ public class FeaturePlanRepository {
     }
 
     @SuppressWarnings("unchecked")
-    private FeaturePlan parse(String content, String projectId, String relativePath) {
+    private FeaturePlan parse(String content, String planId, String projectId, String relativePath) {
         Object value = yaml.load(content);
         if (!(value instanceof Map<?, ?> document)) {
             throw new TestFailureException("plan must be a YAML mapping: " + relativePath);
@@ -134,7 +133,7 @@ public class FeaturePlanRepository {
             String ecosystemId = canonical(projectId, ecosystem, "ecosystem", relativePath);
             features.add(new FeaturePlanItem(featureId, ecosystemId));
         }
-        return new FeaturePlan(projectId, name, displayName, description, List.copyOf(features));
+        return new FeaturePlan(planId, projectId, name, displayName, description, List.copyOf(features));
     }
 
     public boolean exists(String planId) {
@@ -146,8 +145,8 @@ public class FeaturePlanRepository {
         }
     }
 
-    public List<FeaturePlanSummary> list() {
-        List<FeaturePlanSummary> plans = new ArrayList<>();
+    public List<FeaturePlan> list() {
+        List<FeaturePlan> plans = new ArrayList<>();
         for (String projectId : projects.projectIds()) {
             Path root = projects.projectRoot(projectId).resolve("tests/plans").normalize();
             if (!Files.isDirectory(root)) continue;
@@ -159,9 +158,7 @@ public class FeaturePlanRepository {
                             String relative = root.relativize(path).toString().replace('\\', '/');
                             if (relative.contains("/tmp/") || relative.endsWith("-tmp-plan.yaml")) return;
                             String planId = "/" + projectId + "/tests/plans/" + relative;
-                            FeaturePlan plan = load(planId);
-                            plans.add(new FeaturePlanSummary(planId,
-                                    plan.getName(), plan.getDisplayName(), plan.getDescription(), plan.getFeatures()));
+                            plans.add(load(planId));
                         });
             } catch (IOException e) {
                 throw new TestFailureException("cannot list plans: " + e.getMessage());

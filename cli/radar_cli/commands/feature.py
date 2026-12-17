@@ -15,7 +15,7 @@ from radar_cli.output import table
 def ls(args):
     project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
     branch = context.resolve_branch(project, getattr(args, "branch", None))
-    target = url(config.TESTS_URL, "/api/feature/features" + "?" + context.query({"branchId": branch}))
+    target = url(config.TESTS_URL, "/api/feature/catalog" + "?" + context.query({"branchId": branch}))
     rows = [[item.get("featureId", "")] for item in CLIENT.get(target)]
     if not rows:
         print("No features found.")

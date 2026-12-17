@@ -16,31 +16,18 @@
 
 package com.ecosystem.radar.tests.feature.mapper;
 
-import com.ecosystem.radar.tests.feature.dto.FeatureDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureExecutionResultDto;
-import com.ecosystem.radar.tests.feature.dto.FeatureSummaryDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureSourceDto;
 import com.ecosystem.radar.tests.feature.dto.ScenarioExecutionResultDto;
-import com.ecosystem.radar.tests.feature.dto.ScenarioSummaryDto;
 import com.ecosystem.radar.tests.feature.dto.StepExecutionResultDto;
-import com.ecosystem.radar.tests.feature.dto.StepSummaryDto;
 import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.feature.model.FeatureSource;
-import com.ecosystems.radar.feature.model.FeatureSummary;
 import com.ecosystems.radar.feature.model.ScenarioExecutionResult;
-import com.ecosystems.radar.feature.model.ScenarioSummary;
 import com.ecosystems.radar.feature.model.StepExecutionResult;
-import com.ecosystems.radar.feature.model.StepSummary;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
-public interface FeatureSummaryMapper {
-
-    FeatureSummaryDto toDto(FeatureSummary summary);
-
-    ScenarioSummaryDto toDto(ScenarioSummary summary);
-
-    StepSummaryDto toDto(StepSummary summary);
+public interface FeatureMapper {
 
     FeatureExecutionResultDto toDto(FeatureExecutionResult result);
 
@@ -50,7 +37,4 @@ public interface FeatureSummaryMapper {
 
     FeatureSourceDto fromModelToDto(FeatureSource source);
 
-    default FeatureDto toFeatureDto(String feature) {
-        return new FeatureDto(feature);
-    }
 }

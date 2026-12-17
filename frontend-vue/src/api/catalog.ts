@@ -4,7 +4,7 @@
  */
 
 import { api, jsonRequest } from './client'
-import type { EcosystemSummary, FeatureSummary, PlanSummary, Project, ProjectBranch, ResourceEntry, ResourceFile, RuntimeEntry } from './types'
+import type { EcosystemSummary, Feature, FeaturePlan, Project, ProjectBranch, ResourceEntry, ResourceFile, RuntimeEntry } from './types'
 
 export const getProjects = () => api<Project[]>('/api/projects')
 export const getBranches = (projectId: string) =>
@@ -17,9 +17,9 @@ export const mergeBranch = (projectId: string, branchId: string) =>
   api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}/merge`, { method: 'POST' })
 
 export const getFeatures = (branchId: string) =>
-  api<FeatureSummary[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId)}`)
+  api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId)}`)
 export const getPlans = (branchId: string) =>
-  api<PlanSummary[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId)}`)
+  api<FeaturePlan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId)}`)
 export const getEcosystems = (branchId: string) =>
   api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId)}`)
 export const getRuntimes = () => api<RuntimeEntry[]>('/api/runtimes')

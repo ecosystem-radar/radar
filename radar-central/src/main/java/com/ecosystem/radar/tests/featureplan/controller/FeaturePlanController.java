@@ -19,13 +19,13 @@ package com.ecosystem.radar.tests.featureplan.controller;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanExecutionResultDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanRunStateDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSourceDto;
-import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSummaryDto;
 import com.ecosystem.radar.tests.featureplan.dto.SaveFeaturePlanRequest;
 import com.ecosystem.radar.tests.featureplan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystem.radar.tests.featureplan.history.service.PlanExecutionHistoryService;
 import com.ecosystem.radar.tests.featureplan.mapper.FeaturePlanMapper;
 import com.ecosystem.radar.tests.featureplan.service.FeatureTemporaryPlanService;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
+import com.ecosystems.radar.featureplan.model.FeaturePlan;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.featureplan.service.FeaturePlanExecutionService;
 import com.ecosystems.radar.featureplan.service.FeaturePlanService;
@@ -56,8 +56,8 @@ public class FeaturePlanController {
     private final ProjectBranchWriteService branchWriter;
 
     @GetMapping("/plans")
-    public List<FeaturePlanSummaryDto> plans(@RequestParam String branchId) {
-        return repository.list().stream().map(mapper::toDto).toList();
+    public List<FeaturePlan> plans(@RequestParam String branchId) {
+        return repository.list();
     }
 
     @GetMapping("/source")

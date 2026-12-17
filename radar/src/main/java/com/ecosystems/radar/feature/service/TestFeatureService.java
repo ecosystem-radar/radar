@@ -28,21 +28,16 @@ import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.feature.model.FeatureSource;
-import com.ecosystems.radar.feature.model.FeatureSummary;
 import com.ecosystems.radar.feature.model.Scenario;
 import com.ecosystems.radar.feature.model.ScenarioExecutionResult;
-import com.ecosystems.radar.feature.model.ScenarioSummary;
 import com.ecosystems.radar.feature.model.Step;
 import com.ecosystems.radar.feature.model.StepExecutionResult;
-import com.ecosystems.radar.feature.model.StepSummary;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.model.TestStatus;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -163,8 +158,8 @@ public class TestFeatureService {
         }
     }
 
-    public List<FeatureSummary> catalog() {
-        List<FeatureSummary> catalog = new ArrayList<>();
+    public List<Feature> catalog() {
+        List<Feature> catalog = new ArrayList<>();
         for (String projectId : projects.projectIds()) {
             Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
             if (!Files.isDirectory(root)) continue;
@@ -175,31 +170,14 @@ public class TestFeatureService {
                         .forEach(file -> {
                             String relative = root.relativize(file).toString().replace('\\', '/');
                             Feature feature = parser.parse(file);
-                            List<ScenarioSummary> scenarios = feature.getScenarios().stream()
-                                    .map(scenario -> new ScenarioSummary(
-                                            scenario.getName(),
-                                            scenario.getSteps().size(),
-                                            scenario.getSteps().stream()
-                                                    .map(step -> new StepSummary(step.getKeyword(), step.getText()))
-                                                    .toList()))
-                                    .toList();
-                            catalog.add(new FeatureSummary("/" + projectId + "/tests/features/" + relative,
-                                    feature.getName(), feature.getDescription(), scenarios, sha256(file)));
+                            feature.setFeatureId("/" + projectId + "/tests/features/" + relative);
+                            catalog.add(feature);
                         });
             } catch (IOException e) {
                 throw new TestFailureException("cannot list features: " + e.getMessage());
             }
         }
         return List.copyOf(catalog);
-    }
-
-    private static String sha256(Path path) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(Files.readAllBytes(path)));
-        } catch (IOException | java.security.NoSuchAlgorithmException error) {
-            return "";
-        }
     }
 
     public FeatureSource source(String featurePath) {

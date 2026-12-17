@@ -155,7 +155,6 @@ radar_tests reads projects/00000000-0000-0000-0000-000000000001/tests/features/*
 Endpoints:
 
 ```text
-GET  /api/feature/features
 GET  /api/feature/catalog
 GET  /api/scansteps/steps
 ```

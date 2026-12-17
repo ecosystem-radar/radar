@@ -56,14 +56,14 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { getEcosystems, getPlanRun, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
-import type { EcosystemSummary, PlanSummary } from '../api/types'
+import type { EcosystemSummary, FeaturePlan } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { showPlanPanel } from '../ui/planPanel'
 
 
 const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; featureId?: string; project?: string; initialPlan?: string }>(), {})
 const ecosystems = ref<EcosystemSummary[]>([])
-const plans = ref<PlanSummary[]>([])
+const plans = ref<FeaturePlan[]>([])
 const ecosystem = ref('')
 const plan = ref('')
 const busy = ref(false)

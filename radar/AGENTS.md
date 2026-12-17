@@ -28,7 +28,6 @@ Feature/step runner and the radar self-testing API.
 ## Endpoints
 
 ```text
-GET  /api/feature/features?branchId=...
 GET  /api/feature/catalog?branchId=...
 GET  /api/feature/resources
 GET  /api/resources?projectId=&branchId=...   resource map (path, size, kind, editable)
@@ -42,7 +41,7 @@ GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
 
-`catalog` and feature results are DTOs (model -> MapStruct mapper -> DTO).
+Feature and plan catalogs return the parsed models; feature execution results are mapped to DTOs.
 `/source` reads and writes a feature file; the tests mount must remain writable
 for editor saves. `/api/resources` powers the resource panel in the feature, plan
 and ecosystem editors: it lists `projects/<project>/tests/resources`, refuses

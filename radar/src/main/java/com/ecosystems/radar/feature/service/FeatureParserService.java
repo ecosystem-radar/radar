@@ -215,7 +215,7 @@ public class FeatureParserService {
         if (scenarios.isEmpty()) {
             throw new TestFailureException("feature has no scenarios: " + file);
         }
-        return new Feature(featureName, String.join(" ", featureDescription).trim(), List.copyOf(scenarios),
+        return new Feature(null, featureName, String.join(" ", featureDescription).trim(), List.copyOf(scenarios),
                 List.copyOf(imports), runtime);
     }
     private static String unquote(String value) {

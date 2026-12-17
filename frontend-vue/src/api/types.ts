@@ -33,15 +33,18 @@ export interface ProjectBranch {
   main: boolean
 }
 
-export interface FeatureSummary {
+export interface Feature {
   featureId: string
   name?: string
   description?: string
-  scenarios?: Array<{ name?: string; steps?: number }>
+  scenarios?: Array<{ name?: string; steps?: Array<{ keyword?: string; text?: string }> }>
+  imports?: Array<{ packageName?: string; version?: string }>
+  runtime?: string
 }
 
-export interface PlanSummary {
+export interface FeaturePlan {
   planId?: string
+  projectId?: string
   name?: string
   displayName?: string
   description?: string

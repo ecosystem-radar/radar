@@ -54,7 +54,7 @@ import { api, jsonRequest } from '../api/client'
 import { startPlan } from '../api/catalog'
 import { showPlanPanel } from '../ui/planPanel'
 import { projectRelativePath } from '../api/display'
-import type { EcosystemSummary, FeatureSummary, PlanSummary, Project } from '../api/types'
+import type { EcosystemSummary, Feature, FeaturePlan, Project } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const router = useRouter()
@@ -67,20 +67,20 @@ function visiblePath(path: string) {
   return !path.slice(prefix.length).split('/').some((part) => part.startsWith('.'))
 }
 const projects = ref<Project[]>([])
-const features = ref<FeatureSummary[]>([])
-const plans = ref<PlanSummary[]>([])
+const features = ref<Feature[]>([])
+const plans = ref<FeaturePlan[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
 const runMessage = ref('')
 const project = computed(() => projects.value.find((item) => item.id === projectName.value) || null)
-function steps(feature: FeatureSummary) { return (feature.scenarios || []).reduce((total, scenario) => total + Number(scenario.steps || 0), 0) }
+function steps(feature: Feature) { return (feature.scenarios || []).reduce((total, scenario) => total + (scenario.steps?.length || 0), 0) }
 function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
 async function load() {
   if (!branchId.value) return
   showPlanPanel({ project: projectName.value, open: false })
   try {
     const q = `branchId=${encodeURIComponent(branchId.value)}`
-    const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<FeatureSummary[]>(`/tests-api/api/feature/catalog?${q}`), api<PlanSummary[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])
+    const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<Feature[]>(`/tests-api/api/feature/catalog?${q}`), api<FeaturePlan[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])
     projects.value = p
     features.value = f.filter((item) => visiblePath(String(item.featureId || '')))
     plans.value = pl.filter((item) => visiblePath(String(item.planId || '')))
