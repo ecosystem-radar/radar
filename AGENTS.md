@@ -157,7 +157,6 @@ Endpoints:
 ```text
 GET  /api/feature/features
 GET  /api/feature/catalog
-POST /api/feature/run?featureId=...
 GET  /api/scansteps/steps
 ```
 

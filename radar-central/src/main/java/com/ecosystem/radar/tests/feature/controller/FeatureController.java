@@ -17,20 +17,14 @@
 package com.ecosystem.radar.tests.feature.controller;
 
 import com.ecosystem.radar.tests.feature.dto.FeatureDto;
-import com.ecosystem.radar.tests.feature.dto.FeatureResultDto;
-import com.ecosystem.radar.tests.feature.dto.FeatureRunStateDto;
-import com.ecosystem.radar.tests.feature.dto.FeatureStepStateDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureSourceDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureSummaryDto;
 import com.ecosystem.radar.tests.feature.dto.SaveFeatureRequest;
 import com.ecosystem.radar.tests.feature.mapper.FeatureSummaryMapper;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
-import com.ecosystems.radar.feature.model.FeatureRunState;
-import com.ecosystems.radar.feature.service.FeatureRunRegistry;
 import com.ecosystems.radar.feature.service.TestFeatureService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,25 +41,7 @@ public class FeatureController {
 
     private final TestFeatureService runner;
     private final FeatureSummaryMapper summaryMapper;
-    private final FeatureRunRegistry runs;
     private final ProjectBranchWriteService branchWriter;
-
-    @PostMapping("/run")
-    public ResponseEntity<FeatureResultDto> run(@RequestParam String featureId, @RequestParam String branchId) {
-        return ResponseEntity.ok(summaryMapper.toDto(runner.run(featureId)));
-    }
-
-    @GetMapping("/runs")
-    public List<FeatureRunStateDto> runs() {
-        return runs.running().stream().map(this::toDto).toList();
-    }
-
-    @GetMapping("/runs/{id}")
-    public ResponseEntity<FeatureRunStateDto> runState(@org.springframework.web.bind.annotation.PathVariable String id) {
-        return runs.get(id)
-                .map(state -> ResponseEntity.ok(toDto(state)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
 
     @GetMapping("/features")
     public List<FeatureDto> features(@RequestParam String branchId) {
@@ -103,15 +79,5 @@ public class FeatureController {
     @GetMapping("/catalog")
     public List<FeatureSummaryDto> catalog(@RequestParam String branchId) {
         return runner.catalog().stream().map(summaryMapper::toDto).toList();
-    }
-
-    private FeatureRunStateDto toDto(FeatureRunState state) {
-        return new FeatureRunStateDto(state.getId(), state.getFeatureId(), state.getStatus(),
-                state.getStartedAt(), state.getCurrentScenario(), state.getCurrentStep(),
-                state.getTotalScenarios(), state.getCompletedScenarios(), state.getError(),
-                state.getSteps().stream()
-                        .map(step -> new FeatureStepStateDto(step.getScenario(), step.getKeyword(),
-                                step.getText(), step.getStatus(), step.getError()))
-                        .toList());
     }
 }

@@ -38,7 +38,6 @@ GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/f
 POST /api/feature/source
 PUT  /api/feature/source
 DELETE /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
-POST /api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```

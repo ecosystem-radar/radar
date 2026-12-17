@@ -21,7 +21,6 @@ import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureResult;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.service.FeatureParserService;
-import com.ecosystems.radar.feature.service.FeatureRunRegistry;
 import com.ecosystems.radar.feature.service.StepExecutorService;
 import com.ecosystems.radar.feature.service.TestFeatureService;
 import com.ecosystems.radar.scansteps.model.ScanContext;
@@ -73,8 +72,7 @@ public class FeatureExecutorService {
         ScanStepRegistry registry = new ScanStepRegistry(loadedSteps.stream().map(step -> (ScanStep) step).toList());
         StepExecutorService executor = new StepExecutorService(registry);
         TestFeatureService service = new TestFeatureService(parser, executor, projects,
-                root.getBean(TestStepResourcesRepository.class),
-                registry, root.getBean(FeatureRunRegistry.class));
+                root.getBean(TestStepResourcesRepository.class), registry);
         return service.run(featurePath);
     }
 

@@ -35,6 +35,7 @@ All notable changes to radar are documented in this file. The format follows
 
 ### Removed
 - The `execution-orchestrator` service and its separate ground control path were removed; plans now use `radar-central -> radar-runner` directly. The ground control panel and the CLI ecosystem start/status/stop commands were removed until a new orchestrator is designed.
+- Direct single-feature run state was removed; all feature execution now runs through a plan and its `FeaturePlanRunState`. The unused `FeatureRunState`, `FeatureStepState`, `FeatureRunRegistry` and their DTOs/endpoints were deleted.
 
 ## [0.1.1] - 2026-12-14
 

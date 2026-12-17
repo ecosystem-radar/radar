@@ -27,7 +27,6 @@ import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureResult;
-import com.ecosystems.radar.feature.model.FeatureRunState;
 import com.ecosystems.radar.feature.model.FeatureSource;
 import com.ecosystems.radar.feature.model.FeatureSummary;
 import com.ecosystems.radar.feature.model.Scenario;
@@ -59,17 +58,14 @@ public class TestFeatureService {
     private final ProjectRepository projects;
     private final TestStepResourcesRepository resources;
     private final ScanStepRegistry registry;
-    private final FeatureRunRegistry runs;
 
     public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectRepository projects,
-                              TestStepResourcesRepository resources, ScanStepRegistry registry,
-                              FeatureRunRegistry runs) {
+                              TestStepResourcesRepository resources, ScanStepRegistry registry) {
         this.parser = parser;
         this.stepExecutor = stepExecutor;
         this.projects = projects;
         this.resources = resources;
         this.registry = registry;
-        this.runs = runs;
     }
 
     public FeatureResult run(String featurePath) {
@@ -79,38 +75,29 @@ public class TestFeatureService {
             throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
 
-        FeatureRunState run = runs.start(featurePath);
         resources.setTestsRoot(projects.projectRoot(projectId).resolve("tests"));
         try {
-            FeatureResult result = execute(projectId, featurePath, file, run.getId());
-            runs.finish(run.getId(), result);
-            return result;
-        } catch (RuntimeException error) {
-            runs.fail(run.getId(), error);
-            throw error;
+            return execute(projectId, featurePath, file);
         } finally {
             resources.clearTestsRoot();
         }
     }
 
-    private FeatureResult execute(String projectId, String featurePath, Path file, String runId) {
+    private FeatureResult execute(String projectId, String featurePath, Path file) {
         long featureStart = System.nanoTime();
         Feature feature = parser.parse(file);
         Set<String> imported = validateImports(feature);
         validateSteps(feature, imported);
-        runs.prepare(runId, feature.getScenarios().size());
         List<ScenarioResult> scenarioResults = new ArrayList<>();
         boolean anyFailed = false;
 
         for (Scenario scenario : feature.getScenarios()) {
-            runs.scenarioStarted(runId, scenario.getName());
             long scenarioStart = System.nanoTime();
             ScanContext context = new ScanContext();
             List<StepResult> stepResults = new ArrayList<>();
             boolean failed = false;
 
             for (Step step : scenario.getSteps()) {
-                runs.stepStarted(runId, step.getKeyword(), step.getText());
                 long stepStart = System.nanoTime();
                 String status;
                 String error = null;
@@ -131,7 +118,6 @@ public class TestFeatureService {
                 stepResults.add(new StepResult(
                         step.getKeyword(), step.getText(), status,
                         elapsedMillis(stepStart), error));
-                runs.stepFinished(runId, step.getKeyword(), step.getText(), status, error);
             }
 
             scenarioResults.add(new ScenarioResult(
@@ -139,7 +125,6 @@ public class TestFeatureService {
                     failed ? TestStatus.FAILED : TestStatus.PASSED,
                     elapsedMillis(scenarioStart),
                     List.copyOf(stepResults)));
-            runs.scenarioFinished(runId);
         }
 
         String status = anyFailed ? TestStatus.FAILED
