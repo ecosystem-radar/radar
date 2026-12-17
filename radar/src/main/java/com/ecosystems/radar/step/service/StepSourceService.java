@@ -32,7 +32,6 @@ import org.yaml.snakeyaml.Yaml;
 public class StepSourceService {
 
     private final Map<String, String> sources = new LinkedHashMap<>();
-    private final Yaml yaml = new Yaml();
 
     public StepSourceService() {
         load();
@@ -51,7 +50,7 @@ public class StepSourceService {
                 try (InputStream input = resource.getInputStream()) {
                     content = new String(input.readAllBytes(), StandardCharsets.UTF_8);
                 }
-                Object parsed = yaml.load(content);
+                Object parsed = new Yaml().load(content);
                 if (parsed instanceof Map<?, ?> map && map.get("name") != null) {
                     sources.put(String.valueOf(map.get("name")), content);
                 }

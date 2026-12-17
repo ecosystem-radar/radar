@@ -27,7 +27,6 @@ import org.yaml.snakeyaml.Yaml;
 @SuppressWarnings("unchecked")
 public class StepDefinitionYamlRepository {
 
-    private final Yaml yaml = new Yaml();
 
     public Map<String, Object> load(String step) {
         return loadResourceFile("scansteps/" + step + "/definition.yaml");
@@ -51,7 +50,7 @@ public class StepDefinitionYamlRepository {
             return Map.of();
         }
         try (InputStream stream = input) {
-            Object value = yaml.load(stream);
+            Object value = new Yaml().load(stream);
             if (!(value instanceof Map<?, ?>)) {
                 throw new IllegalStateException(path + " must contain a mapping");
             }

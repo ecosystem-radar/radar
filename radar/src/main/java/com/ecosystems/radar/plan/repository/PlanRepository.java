@@ -24,7 +24,6 @@ import org.yaml.snakeyaml.Yaml;
 public class PlanRepository {
 
     private final ProjectRepository projects;
-    private final Yaml yaml = new Yaml();
 
     public Plan load(String planId) {
         Path file = requiredPlanFile(planId);
@@ -109,7 +108,7 @@ public class PlanRepository {
 
     @SuppressWarnings("unchecked")
     private Plan parse(String content, String planId, String projectId, String relativePath) {
-        Object value = yaml.load(content);
+        Object value = new Yaml().load(content);
         if (!(value instanceof Map<?, ?> document)) {
             throw new TestFailureException("plan must be a YAML mapping: " + relativePath);
         }

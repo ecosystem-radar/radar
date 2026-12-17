@@ -33,6 +33,7 @@ All notable changes to radar are documented in this file. The format follows
 - Plan execution history rows now use the history id as the run id. Starting a plan creates a queued row, replaces the prior row for that plan and branch, and rejects a simultaneous run of the same plan and branch with 409.
 - Corrected the GHCR image paths in `docker-compose.release.yml`; the release stack now pulls the published images from `ghcr.io/ecosystem-radar/radar/*`.
 - The project tree no longer duplicates `tests/features` and `tests/plans` when feature and plan models already carry full project-relative IDs.
+- SnakeYAML parsers are no longer shared between concurrent requests; parallel plan-list requests no longer fail with a spurious `expected <document start>` error.
 
 ### Removed
 - The `execution-orchestrator` service and its separate ground control path were removed; plans now use `radar-central -> radar-runner` directly. The ground control panel and the CLI ecosystem start/status/stop commands were removed until a new orchestrator is designed.
