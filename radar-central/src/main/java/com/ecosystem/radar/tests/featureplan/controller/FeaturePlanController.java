@@ -16,7 +16,7 @@
 
 package com.ecosystem.radar.tests.featureplan.controller;
 
-import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanResultDto;
+import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanExecutionResultDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanRunStateDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSourceDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSummaryDto;
@@ -98,7 +98,7 @@ public class FeaturePlanController {
     }
 
     @PostMapping("/run")
-    public ResponseEntity<FeaturePlanResultDto> run(@RequestParam String planId, @RequestParam String branchId) {
+    public ResponseEntity<FeaturePlanExecutionResultDto> run(@RequestParam String planId, @RequestParam String branchId) {
         return ResponseEntity.ok(mapper.toDto(service.run(planId, branchId)));
     }
 

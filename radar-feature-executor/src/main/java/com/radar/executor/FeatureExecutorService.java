@@ -18,7 +18,7 @@ package com.radar.executor;
 
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.project.ProjectRepository;
-import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.service.FeatureParserService;
 import com.ecosystems.radar.feature.service.StepExecutorService;
@@ -62,7 +62,7 @@ public class FeatureExecutorService {
         this.librariesRoot = Path.of(env("LIBRARIES", "/libraries"));
     }
 
-    public FeatureResult run(String featurePath) throws IOException {
+    public FeatureExecutionResult run(String featurePath) throws IOException {
         FeatureParserService parser = root.getBean(FeatureParserService.class);
         ProjectRepository projects = root.getBean(ProjectRepository.class);
         Path resolved = projects.file(featurePath);

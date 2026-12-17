@@ -20,9 +20,9 @@ import java.util.List;
 import lombok.Data;
 
 @Data
-public class FeaturePlanResultDto {
+public class FeaturePlanExecutionResultDto {
     private String name;
     private String status;
     private long durationMs;
-    private List<FeaturePlanItemResultDto> features;
+    private List<FeaturePlanItemExecutionResultDto> features;
 }

@@ -70,7 +70,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { getPlanHistories, getPlans } from '../api/catalog'
-import type { PlanExecutionHistory, PlanFeatureResult, PlanRunState, PlanSummary, StepResult } from '../api/types'
+import type { PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, PlanSummary, StepExecutionResult } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 
 const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
@@ -82,7 +82,7 @@ interface Entry {
   planName: string
   history: PlanExecutionHistory | null
   state: PlanRunState | null
-  features: PlanFeatureResult[]
+  features: PlanFeatureExecutionResult[]
 }
 const plans = ref<PlanSummary[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
@@ -100,7 +100,7 @@ function matchesProject(plan: PlanSummary) {
   return path.startsWith(`/${props.project}/`)
 }
 
-function featuresFor(plan: PlanSummary): PlanFeatureResult[] {
+function featuresFor(plan: PlanSummary): PlanFeatureExecutionResult[] {
   return (plan.features || []).map((feature) => ({ featureId: feature.featureId, ecosystemId: feature.ecosystemId, status: 'NOT_RUN', featureResult: null, error: null }))
 }
 
@@ -163,17 +163,17 @@ function featureName(path: string) {
   return path.split('/').pop() || path
 }
 
-function featureLink(entry: Entry, item: PlanFeatureResult) {
+function featureLink(entry: Entry, item: PlanFeatureExecutionResult) {
   const project = entry.planId.split('/').filter(Boolean)[0] || props.project
   const feature = item.featureId.startsWith(`/${project}/`) ? item.featureId : `/${project}/${item.featureId}`
   return { path: '/feature-edit', query: { featureId: feature, projectId: project, branchId: branchId.value, from: 'plan' } }
 }
 
-function stepsFor(item: PlanFeatureResult): StepResult[] {
+function stepsFor(item: PlanFeatureExecutionResult): StepExecutionResult[] {
   return (item.featureResult?.scenarios || []).flatMap((scenario) => scenario.steps || [])
 }
 
-function featureStatus(item: PlanFeatureResult) {
+function featureStatus(item: PlanFeatureExecutionResult) {
   const steps = stepsFor(item)
   if (steps.some((step) => step.status === 'FAILED')) return 'FAILED'
   if (item.status === 'FAILED') return 'FAILED'

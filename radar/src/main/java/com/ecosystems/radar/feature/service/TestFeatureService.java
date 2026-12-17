@@ -26,14 +26,14 @@ import com.ecosystems.radar.scansteps.registry.ScanStepRegistry;
 import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.project.ProjectRepository;
-import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.feature.model.FeatureSource;
 import com.ecosystems.radar.feature.model.FeatureSummary;
 import com.ecosystems.radar.feature.model.Scenario;
-import com.ecosystems.radar.feature.model.ScenarioResult;
+import com.ecosystems.radar.feature.model.ScenarioExecutionResult;
 import com.ecosystems.radar.feature.model.ScenarioSummary;
 import com.ecosystems.radar.feature.model.Step;
-import com.ecosystems.radar.feature.model.StepResult;
+import com.ecosystems.radar.feature.model.StepExecutionResult;
 import com.ecosystems.radar.feature.model.StepSummary;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.model.TestStatus;
@@ -68,7 +68,7 @@ public class TestFeatureService {
         this.registry = registry;
     }
 
-    public FeatureResult run(String featurePath) {
+    public FeatureExecutionResult run(String featurePath) {
         String projectId = projects.projectId(featurePath);
         Path file = resolveFeature(featurePath);
         if (!file.getFileName().toString().endsWith(".rfl")) {
@@ -83,18 +83,18 @@ public class TestFeatureService {
         }
     }
 
-    private FeatureResult execute(String projectId, String featurePath, Path file) {
+    private FeatureExecutionResult execute(String projectId, String featurePath, Path file) {
         long featureStart = System.nanoTime();
         Feature feature = parser.parse(file);
         Set<String> imported = validateImports(feature);
         validateSteps(feature, imported);
-        List<ScenarioResult> scenarioResults = new ArrayList<>();
+        List<ScenarioExecutionResult> scenarioResults = new ArrayList<>();
         boolean anyFailed = false;
 
         for (Scenario scenario : feature.getScenarios()) {
             long scenarioStart = System.nanoTime();
             ScanContext context = new ScanContext();
-            List<StepResult> stepResults = new ArrayList<>();
+            List<StepExecutionResult> stepResults = new ArrayList<>();
             boolean failed = false;
 
             for (Step step : scenario.getSteps()) {
@@ -115,12 +115,12 @@ public class TestFeatureService {
                         anyFailed = true;
                     }
                 }
-                stepResults.add(new StepResult(
+                stepResults.add(new StepExecutionResult(
                         step.getKeyword(), step.getText(), status,
                         elapsedMillis(stepStart), error));
             }
 
-            scenarioResults.add(new ScenarioResult(
+            scenarioResults.add(new ScenarioExecutionResult(
                     scenario.getName(),
                     failed ? TestStatus.FAILED : TestStatus.PASSED,
                     elapsedMillis(scenarioStart),
@@ -129,7 +129,7 @@ public class TestFeatureService {
 
         String status = anyFailed ? TestStatus.FAILED
                 : scenarioResults.isEmpty() ? TestStatus.SKIPPED : TestStatus.PASSED;
-        return new FeatureResult(
+        return new FeatureExecutionResult(
                 featurePath,
                 status,
                 elapsedMillis(featureStart),

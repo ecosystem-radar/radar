@@ -14,15 +14,18 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.tests.feature.dto;
+package com.ecosystems.radar.featureplan.model;
 
+import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
+/** Result of executing a complete feature plan. */
 @Data
-public class StepResultDto {
-    private String keyword;
-    private String text;
+@AllArgsConstructor
+public class FeaturePlanExecutionResult {
+    private String name;
     private String status;
     private long durationMs;
-    private String error;
+    private List<FeaturePlanItemExecutionResult> features;
 }

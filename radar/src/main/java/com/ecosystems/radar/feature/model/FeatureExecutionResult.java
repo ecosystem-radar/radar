@@ -16,16 +16,16 @@
 
 package com.ecosystems.radar.feature.model;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Result of executing one step. */
+/** Result of executing one feature. */
 @Data
 @AllArgsConstructor
-public class StepResult {
-    private String keyword;
-    private String text;
+public class FeatureExecutionResult {
+    private String featureId;
     private String status;
     private long durationMs;
-    private String error;
+    private List<ScenarioExecutionResult> scenarios;
 }

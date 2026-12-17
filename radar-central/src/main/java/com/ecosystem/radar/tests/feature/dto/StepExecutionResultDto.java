@@ -16,13 +16,13 @@
 
 package com.ecosystem.radar.tests.feature.dto;
 
-import java.util.List;
 import lombok.Data;
 
 @Data
-public class ScenarioResultDto {
-    private String name;
+public class StepExecutionResultDto {
+    private String keyword;
+    private String text;
     private String status;
     private long durationMs;
-    private List<StepResultDto> steps;
+    private String error;
 }

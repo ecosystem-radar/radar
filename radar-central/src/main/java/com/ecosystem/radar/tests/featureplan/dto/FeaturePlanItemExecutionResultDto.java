@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-package com.radar.runner.backend.dockermac.dockercompose.model;
+package com.ecosystem.radar.tests.featureplan.dto;
 
-import java.util.List;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
+import com.ecosystem.radar.tests.feature.dto.FeatureExecutionResultDto;
 import lombok.Data;
 
-/** Result of one {@code docker compose} invocation. */
 @Data
-@AllArgsConstructor(access = AccessLevel.PUBLIC)
-public class ComposeResult {
-    private int exitCode;
-    private List<String> output;
+public class FeaturePlanItemExecutionResultDto {
+    private String featureId;
+    private String ecosystemId;
+    private String status;
+    private long durationMs;
+    private FeatureExecutionResultDto featureResult;
+    private String error;
 }

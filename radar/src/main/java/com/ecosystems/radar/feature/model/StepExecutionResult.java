@@ -14,20 +14,18 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.featureplan.model;
+package com.ecosystems.radar.feature.model;
 
-import com.ecosystems.radar.feature.model.FeatureResult;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Result of one feature/ecosystem item in a plan. */
+/** Result of executing one step. */
 @Data
 @AllArgsConstructor
-public class FeaturePlanItemResult {
-    private String featureId;
-    private String ecosystemId;
+public class StepExecutionResult {
+    private String keyword;
+    private String text;
     private String status;
     private long durationMs;
-    private FeatureResult featureResult;
     private String error;
 }

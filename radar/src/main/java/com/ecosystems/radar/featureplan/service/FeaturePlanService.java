@@ -17,12 +17,12 @@
 package com.ecosystems.radar.featureplan.service;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
-import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.feature.model.TestStatus;
 import com.ecosystems.radar.featureplan.model.FeaturePlan;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
-import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
-import com.ecosystems.radar.featureplan.model.FeaturePlanResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItemExecutionResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanExecutionResult;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,12 +39,12 @@ public class FeaturePlanService {
     @Autowired(required = false)
     private PlanFeatureExecutor remoteExecutor;
 
-    public FeaturePlanResult run(String planPath, String branchId) {
+    public FeaturePlanExecutionResult run(String planPath, String branchId) {
         return run(planPath, branchId, new FeaturePlanListener() {
         });
     }
 
-    public FeaturePlanResult run(String planPath, String branchId, FeaturePlanListener listener) {
+    public FeaturePlanExecutionResult run(String planPath, String branchId, FeaturePlanListener listener) {
         String previous = com.ecosystems.radar.project.ProjectBranchContext.get();
         com.ecosystems.radar.project.ProjectBranchContext.set(branchId);
         try {
@@ -54,7 +54,7 @@ public class FeaturePlanService {
         }
     }
 
-    public FeaturePlanResult run(FeaturePlan plan, String branchId, FeaturePlanListener listener) {
+    public FeaturePlanExecutionResult run(FeaturePlan plan, String branchId, FeaturePlanListener listener) {
         String previous = com.ecosystems.radar.project.ProjectBranchContext.get();
         com.ecosystems.radar.project.ProjectBranchContext.set(branchId);
         try {
@@ -64,10 +64,10 @@ public class FeaturePlanService {
         }
     }
 
-    private FeaturePlanResult execute(FeaturePlan plan, String branchId, FeaturePlanListener listener) {
+    private FeaturePlanExecutionResult execute(FeaturePlan plan, String branchId, FeaturePlanListener listener) {
         listener.planStarted(plan);
         long planStart = System.nanoTime();
-        List<FeaturePlanItemResult> results = new ArrayList<>();
+        List<FeaturePlanItemExecutionResult> results = new ArrayList<>();
         boolean anyFailed = false;
 
         int index = 0;
@@ -78,7 +78,7 @@ public class FeaturePlanService {
                 long itemStart = System.nanoTime();
                 String status;
                 String error = null;
-                FeatureResult featureResult = null;
+                FeatureExecutionResult featureResult = null;
                 try {
                     if (remoteExecutor == null) {
                         throw new TestFailureException("no plan executor is configured");
@@ -95,7 +95,7 @@ public class FeaturePlanService {
                     anyFailed = true;
                     if (remoteExecutor != null) remoteExecutor.reset();
                 }
-                FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
+                FeaturePlanItemExecutionResult itemResult = new FeaturePlanItemExecutionResult(
                         item.getFeatureId(),
                         item.getEcosystemId(),
                         status,
@@ -107,7 +107,7 @@ public class FeaturePlanService {
                 index++;
             }
 
-            return new FeaturePlanResult(
+            return new FeaturePlanExecutionResult(
                     plan.getName(),
                     anyFailed ? TestStatus.FAILED : TestStatus.PASSED,
                     elapsedMillis(planStart),

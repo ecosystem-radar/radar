@@ -14,18 +14,18 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.featureplan.model;
+package com.ecosystems.radar.feature.model;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** Result of executing a complete feature plan. */
+/** Result of executing one scenario. */
 @Data
 @AllArgsConstructor
-public class FeaturePlanResult {
+public class ScenarioExecutionResult {
     private String name;
     private String status;
     private long durationMs;
-    private List<FeaturePlanItemResult> features;
+    private List<StepExecutionResult> steps;
 }

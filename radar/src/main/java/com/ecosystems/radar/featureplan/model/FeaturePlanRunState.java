@@ -34,9 +34,9 @@ public class FeaturePlanRunState {
     private int currentFeatureIndex = -1;
     private String currentFeatureId;
     private String currentEcosystemId;
-    private List<FeaturePlanItemResult> features = new ArrayList<>();
-    private List<FeaturePlanItemResult> featureStatuses = new ArrayList<>();
-    private FeaturePlanResult result;
+    private List<FeaturePlanItemExecutionResult> features = new ArrayList<>();
+    private List<FeaturePlanItemExecutionResult> featureStatuses = new ArrayList<>();
+    private FeaturePlanExecutionResult result;
     private String error;
     private String finishedAt;
     private long durationMs;

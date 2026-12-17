@@ -19,8 +19,8 @@ package com.ecosystems.radar.featureplan.service;
 import com.ecosystems.radar.feature.model.TestStatus;
 import com.ecosystems.radar.featureplan.model.FeaturePlan;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
-import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
-import com.ecosystems.radar.featureplan.model.FeaturePlanResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItemExecutionResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanExecutionResult;
 import com.ecosystems.radar.featureplan.model.FeaturePlanRunState;
 import com.ecosystems.radar.featureplan.repository.FeaturePlanRepository;
 import com.ecosystems.radar.project.ProjectBranchContext;
@@ -76,7 +76,7 @@ public class FeaturePlanExecutionService {
         state.setStartedAt(Instant.now().toString());
         state.setTotalFeatures(plan.getFeatures().size());
         state.setFeatureStatuses(new java.util.ArrayList<>(plan.getFeatures().stream()
-                .map(item -> new com.ecosystems.radar.featureplan.model.FeaturePlanItemResult(
+                .map(item -> new com.ecosystems.radar.featureplan.model.FeaturePlanItemExecutionResult(
                         item.getFeatureId(), item.getEcosystemId(), "NOT_RUN", 0, null, null))
                 .toList()));
         runs.put(state.getId(), state);
@@ -100,7 +100,7 @@ public class FeaturePlanExecutionService {
         String previous = ProjectBranchContext.get();
         ProjectBranchContext.set(branchId);
         try {
-            FeaturePlanResult result = planService.run(plan, branchId, new FeaturePlanListener() {
+            FeaturePlanExecutionResult result = planService.run(plan, branchId, new FeaturePlanListener() {
                 @Override
                 public void planStarted(FeaturePlan plan) {
                     state.setName(plan.getName());
@@ -119,7 +119,7 @@ public class FeaturePlanExecutionService {
                 }
 
                 @Override
-                public void featureFinished(int index, FeaturePlanItemResult item) {
+                public void featureFinished(int index, FeaturePlanItemExecutionResult item) {
                     state.getFeatures().add(item);
                     if (index >= 0 && index < state.getFeatureStatuses().size()) {
                         state.getFeatureStatuses().set(index, item);

@@ -77,7 +77,7 @@ export interface RuntimeEntry {
   builtIn?: boolean
 }
 
-export interface StepResult {
+export interface StepExecutionResult {
   keyword: string
   text: string
   status: string
@@ -85,26 +85,26 @@ export interface StepResult {
   error?: string | null
 }
 
-export interface ScenarioResult {
+export interface ScenarioExecutionResult {
   name: string
   status: string
   durationMs?: number
-  steps: StepResult[]
+  steps: StepExecutionResult[]
 }
 
-export interface FeatureResult {
+export interface FeatureExecutionResult {
   featureId?: string
   status: string
   durationMs?: number
-  scenarios: ScenarioResult[]
+  scenarios: ScenarioExecutionResult[]
 }
 
-export interface PlanFeatureResult {
+export interface PlanFeatureExecutionResult {
   featureId: string
   ecosystemId: string
   status: string
   durationMs?: number
-  featureResult?: FeatureResult | null
+  featureResult?: FeatureExecutionResult | null
   error?: string | null
 }
 
@@ -120,8 +120,8 @@ export interface PlanRunState {
   currentFeatureIndex?: number
   currentFeatureId?: string | null
   currentEcosystemId?: string | null
-  features?: PlanFeatureResult[]
-  featureStatuses?: PlanFeatureResult[]
+  features?: PlanFeatureExecutionResult[]
+  featureStatuses?: PlanFeatureExecutionResult[]
   error?: string | null
   finishedAt?: string | null
   durationMs?: number

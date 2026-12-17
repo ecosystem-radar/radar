@@ -18,13 +18,13 @@ package com.ecosystem.radar.tests.featureplan.mapper;
 
 import com.ecosystem.radar.tests.feature.mapper.FeatureSummaryMapper;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanItemDto;
-import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanItemResultDto;
-import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanResultDto;
+import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanItemExecutionResultDto;
+import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanExecutionResultDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanRunStateDto;
 import com.ecosystem.radar.tests.featureplan.dto.FeaturePlanSummaryDto;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
-import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
-import com.ecosystems.radar.featureplan.model.FeaturePlanResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItemExecutionResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanExecutionResult;
 import com.ecosystems.radar.featureplan.model.FeaturePlanRunState;
 import com.ecosystems.radar.featureplan.model.FeaturePlanSummary;
 import org.mapstruct.Mapper;
@@ -32,9 +32,9 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring", uses = FeatureSummaryMapper.class)
 public interface FeaturePlanMapper {
 
-    FeaturePlanResultDto toDto(FeaturePlanResult result);
+    FeaturePlanExecutionResultDto toDto(FeaturePlanExecutionResult result);
 
-    FeaturePlanItemResultDto toDto(FeaturePlanItemResult result);
+    FeaturePlanItemExecutionResultDto toDto(FeaturePlanItemExecutionResult result);
 
     FeaturePlanSummaryDto toDto(FeaturePlanSummary summary);
 

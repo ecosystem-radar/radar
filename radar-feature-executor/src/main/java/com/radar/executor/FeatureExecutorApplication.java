@@ -18,7 +18,7 @@ package com.radar.executor;
 
 import com.ecosystems.radar.RadarProperties;
 import com.ecosystems.radar.project.ProjectRepository;
-import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,7 +58,7 @@ public class FeatureExecutorApplication {
                 .web(WebApplicationType.NONE).run(args)) {
             FeatureExecutorService executor = new FeatureExecutorService(context, context.getBean(ObjectMapper.class));
             try {
-                FeatureResult featureResult = executor.run(featurePath);
+                FeatureExecutionResult featureResult = executor.run(featurePath);
                 write(result, featureResult);
             } finally {
                 executor.close();
@@ -76,7 +76,7 @@ public class FeatureExecutorApplication {
         if (exit != 0) System.exit(exit);
     }
 
-    private static void write(Path result, FeatureResult value) throws Exception {
+    private static void write(Path result, FeatureExecutionResult value) throws Exception {
         Files.createDirectories(result.toAbsolutePath().getParent());
         Path tmp = result.getParent().resolve("result.json.tmp");
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), value);

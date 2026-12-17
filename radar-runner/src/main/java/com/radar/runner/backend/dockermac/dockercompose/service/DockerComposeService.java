@@ -17,7 +17,7 @@
 package com.radar.runner.backend.dockermac.dockercompose.service;
 
 import com.radar.runner.config.LocalRunnerProperties;
-import com.radar.runner.backend.dockermac.dockercompose.model.ComposeResult;
+import com.radar.runner.backend.dockermac.dockercompose.model.ComposeExecutionResult;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,13 +47,13 @@ public class DockerComposeService {
         this.hostMountResolver = hostMountResolver;
     }
 
-    public ComposeResult start(String ecosystem) {
+    public ComposeExecutionResult start(String ecosystem) {
         Path composeFile = composeFile(ecosystem);
         String projectName = projectName(ecosystem);
 
         // Build runs inside the console container, so build contexts must resolve
         // against the container path where the ground is mounted.
-        ComposeResult build = run(composeFile, composeFile.getParent(), projectName, "build");
+        ComposeExecutionResult build = run(composeFile, composeFile.getParent(), projectName, "build");
         if (build.getExitCode() != 0) {
             return build;
         }
@@ -61,7 +61,7 @@ public class DockerComposeService {
                 "up", "-d", "--remove-orphans", "--wait", "--wait-timeout", "900");
     }
 
-    public ComposeResult stop(String ecosystem) {
+    public ComposeExecutionResult stop(String ecosystem) {
         return run(composeFile(ecosystem), projectDirectory(ecosystem), projectName(ecosystem),
                 "down", "--remove-orphans");
     }
@@ -78,7 +78,7 @@ public class DockerComposeService {
         return ecosystem + "-ground";
     }
 
-    private ComposeResult run(Path composeFile, Path projectDirectory, String projectName,
+    private ComposeExecutionResult run(Path composeFile, Path projectDirectory, String projectName,
                               String... action) {
         List<String> command = new ArrayList<>(List.of(
                 "docker", "compose",
@@ -94,7 +94,7 @@ public class DockerComposeService {
         return runCommand(command);
     }
 
-    private ComposeResult runCommand(List<String> command) {
+    private ComposeExecutionResult runCommand(List<String> command) {
         log.info("Running {}", command);
         Path outputFile = null;
         try {
@@ -113,9 +113,9 @@ public class DockerComposeService {
             List<String> output = readOutput(outputFile);
             if (!finished) {
                 output.add("docker command timed out after " + TIMEOUT.toMinutes() + "m");
-                return new ComposeResult(-1, output);
+                return new ComposeExecutionResult(-1, output);
             }
-            return new ComposeResult(process.exitValue(), output);
+            return new ComposeExecutionResult(process.exitValue(), output);
         } catch (Exception error) {
             throw new RuntimeException("cannot run docker command: " + error.getMessage(), error);
         } finally {

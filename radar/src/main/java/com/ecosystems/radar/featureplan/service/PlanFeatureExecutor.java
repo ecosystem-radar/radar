@@ -16,11 +16,11 @@
 
 package com.ecosystems.radar.featureplan.service;
 
-import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 
 /** Optional remote executor for one plan item (implemented by radar-central). */
 public interface PlanFeatureExecutor {
-    FeatureResult run(String projectId, String branchId, String ecosystem, String feature);
+    FeatureExecutionResult run(String projectId, String branchId, String ecosystem, String feature);
 
     void reset();
 }

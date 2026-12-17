@@ -18,7 +18,7 @@ package com.ecosystems.radar.featureplan.service;
 
 import com.ecosystems.radar.featureplan.model.FeaturePlan;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
-import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
+import com.ecosystems.radar.featureplan.model.FeaturePlanItemExecutionResult;
 
 /** Optional progress callback while a feature plan runs. */
 public interface FeaturePlanListener {
@@ -28,6 +28,6 @@ public interface FeaturePlanListener {
     default void featureStarted(int index, FeaturePlanItem item) {
     }
 
-    default void featureFinished(int index, FeaturePlanItemResult result) {
+    default void featureFinished(int index, FeaturePlanItemExecutionResult result) {
     }
 }

@@ -16,7 +16,7 @@
 
 package com.ecosystem.radar.tests.runner;
 
-import com.ecosystems.radar.feature.model.FeatureResult;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.featureplan.service.PlanFeatureExecutor;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +43,7 @@ public class RunnerPlanFeatureExecutor implements PlanFeatureExecutor {
     private String ecosystem;
 
     @Override
-    public synchronized FeatureResult run(String projectId, String branchId, String ecosystem, String feature) {
+    public synchronized FeatureExecutionResult run(String projectId, String branchId, String ecosystem, String feature) {
         try {
             if (groundId == null || !ecosystem.equals(this.ecosystem)) {
                 reset();
@@ -54,7 +54,7 @@ public class RunnerPlanFeatureExecutor implements PlanFeatureExecutor {
             }
             JsonNode result = post("/internal/runner/features/run",
                     Map.of("groundId", groundId, "projectId", projectId, "branchId", branchId, "featureId", feature));
-            return json.treeToValue(result, FeatureResult.class);
+            return json.treeToValue(result, FeatureExecutionResult.class);
         } catch (Exception error) {
             reset();
             throw new IllegalStateException("runner feature failed: " + error.getMessage(), error);

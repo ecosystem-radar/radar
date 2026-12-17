@@ -32,9 +32,9 @@ public class FeaturePlanRunStateDto {
     private int currentFeatureIndex;
     private String currentFeatureId;
     private String currentEcosystemId;
-    private List<FeaturePlanItemResultDto> features;
-    private List<FeaturePlanItemResultDto> featureStatuses;
-    private FeaturePlanResultDto result;
+    private List<FeaturePlanItemExecutionResultDto> features;
+    private List<FeaturePlanItemExecutionResultDto> featureStatuses;
+    private FeaturePlanExecutionResultDto result;
     private String error;
     private String finishedAt;
     private long durationMs;

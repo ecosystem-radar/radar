@@ -14,15 +14,20 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.tests.feature.dto;
+package com.ecosystems.radar.featureplan.model;
 
-import java.util.List;
+import com.ecosystems.radar.feature.model.FeatureExecutionResult;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
+/** Result of one feature/ecosystem item in a plan. */
 @Data
-public class FeatureResultDto {
+@AllArgsConstructor
+public class FeaturePlanItemExecutionResult {
     private String featureId;
+    private String ecosystemId;
     private String status;
     private long durationMs;
-    private List<ScenarioResultDto> scenarios;
+    private FeatureExecutionResult featureResult;
+    private String error;
 }
