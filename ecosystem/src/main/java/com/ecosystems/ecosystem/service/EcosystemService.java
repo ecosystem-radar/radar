@@ -29,35 +29,35 @@ public class EcosystemService {
 
     private final EcosystemRepository repository;
 
-    public String source(String ecosystemId) {
-        return repository.source(ecosystemId);
+    public String source(String ecosystemId, String branchId) {
+        return repository.source(ecosystemId, branchId);
     }
 
-    public String saveSource(String ecosystemId, String content) {
-        return repository.saveSource(ecosystemId, content);
+    public String saveSource(String ecosystemId, String content, String branchId) {
+        return repository.saveSource(ecosystemId, content, branchId);
     }
 
-    public String create(String ecosystemId, String content) {
-        return repository.create(ecosystemId, content);
+    public String create(String ecosystemId, String content, String branchId) {
+        return repository.create(ecosystemId, content, branchId);
     }
 
-    public List<ResourceEntry> resources(String resourceId) {
-        return repository.listResources(resourceId);
+    public List<ResourceEntry> resources(String resourceId, String branchId) {
+        return repository.listResources(resourceId, branchId);
     }
 
-    public ResourceFile resource(String resourceId) {
-        return repository.readResource(resourceId);
+    public ResourceFile resource(String resourceId, String branchId) {
+        return repository.readResource(resourceId, branchId);
     }
 
-    public String saveResource(String resourceId, String content) {
-        return repository.saveResource(resourceId, content);
+    public String saveResource(String resourceId, String content, String branchId) {
+        return repository.saveResource(resourceId, content, branchId);
     }
 
-    public void createResourceFolder(String resourceId) {
-        repository.createResourceFolder(resourceId);
+    public void createResourceFolder(String resourceId, String branchId) {
+        repository.createResourceFolder(resourceId, branchId);
     }
 
-    public void deleteResourceFolder(String resourceId) {
-        repository.deleteResourceFolder(resourceId);
+    public void deleteResourceFolder(String resourceId, String branchId) {
+        repository.deleteResourceFolder(resourceId, branchId);
     }
 }

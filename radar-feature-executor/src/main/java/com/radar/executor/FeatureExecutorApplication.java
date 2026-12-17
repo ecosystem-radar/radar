@@ -47,7 +47,6 @@ public class FeatureExecutorApplication {
         if (branchId.isBlank()) throw new IllegalStateException("BRANCH is required");
         String normalizedFeature = featurePath.startsWith("/") ? featurePath.substring(1) : featurePath;
         String projectId = normalizedFeature.contains("/") ? normalizedFeature.substring(0, normalizedFeature.indexOf('/')) : "";
-        com.ecosystems.radar.project.ProjectBranchContext.set(branchId);
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
                 work.resolve("projects").resolve(projectId).resolve(branchId).resolve("tests").toString());
@@ -58,7 +57,7 @@ public class FeatureExecutorApplication {
                 .web(WebApplicationType.NONE).run(args)) {
             FeatureExecutorService executor = new FeatureExecutorService(context, context.getBean(ObjectMapper.class));
             try {
-                FeatureExecutionResult featureResult = executor.run(featurePath);
+                FeatureExecutionResult featureResult = executor.run(featurePath, branchId);
                 write(result, featureResult);
             } finally {
                 executor.close();

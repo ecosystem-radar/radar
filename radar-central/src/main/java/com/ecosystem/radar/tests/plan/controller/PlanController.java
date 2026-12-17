@@ -38,36 +38,36 @@ public class PlanController {
 
     @GetMapping("/plans")
     public List<Plan> plans(@RequestParam String branchId) {
-        return repository.list();
+        return repository.list(branchId);
     }
 
     @GetMapping("/source")
     public PlanSourceDto source(@RequestParam String planId, @RequestParam String branchId) {
-        return new PlanSourceDto(planId, repository.source(planId));
+        return new PlanSourceDto(planId, repository.source(planId, branchId));
     }
 
     @PutMapping("/source")
     public PlanSourceDto saveSource(@RequestBody SavePlanRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable();
+        branchWriter.requireWritable(branchId);
         PlanSourceDto result = new PlanSourceDto(request.getPlanId(),
-                repository.save(request.getPlanId(), request.getContent()));
-        branchWriter.syncCurrent("Update " + request.getPlanId());
+                repository.save(request.getPlanId(), request.getContent(), branchId));
+        branchWriter.syncCurrent(branchId, "Update " + request.getPlanId());
         return result;
     }
 
     @DeleteMapping("/source")
     public void deleteSource(@RequestParam String planId, @RequestParam String branchId) {
-        branchWriter.requireWritable();
-        repository.delete(planId);
-        branchWriter.syncCurrent("Delete " + planId);
+        branchWriter.requireWritable(branchId);
+        repository.delete(planId, branchId);
+        branchWriter.syncCurrent(branchId, "Delete " + planId);
     }
 
     @PostMapping("/source")
     public PlanSourceDto createSource(@RequestBody SavePlanRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable();
+        branchWriter.requireWritable(branchId);
         PlanSourceDto result = new PlanSourceDto(request.getPlanId(),
-                repository.create(request.getPlanId(), request.getContent()));
-        branchWriter.syncCurrent("Create " + request.getPlanId());
+                repository.create(request.getPlanId(), request.getContent(), branchId));
+        branchWriter.syncCurrent(branchId, "Create " + request.getPlanId());
         return result;
     }
 

@@ -45,34 +45,34 @@ public class ResourceController {
 
     @GetMapping
     public List<ResourceEntryDto> list(@RequestParam String resourceId, @RequestParam String branchId) {
-        return service.list(resourceId).stream().map(mapper::fromModelToDto).toList();
+        return service.list(resourceId, branchId).stream().map(mapper::fromModelToDto).toList();
     }
 
     @GetMapping("/file")
     public ResourceFileDto file(@RequestParam String resourceId, @RequestParam String branchId) {
-        return mapper.fromModelToDto(service.read(resourceId));
+        return mapper.fromModelToDto(service.read(resourceId, branchId));
     }
 
     @PostMapping("/folder")
     public void createFolder(@RequestBody ResourceFolderRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable();
-        service.createFolder(request.getResourceId());
-        branchWriter.syncCurrent("Create folder " + request.getResourceId());
+        branchWriter.requireWritable(branchId);
+        service.createFolder(request.getResourceId(), branchId);
+        branchWriter.syncCurrent(branchId, "Create folder " + request.getResourceId());
     }
 
     @DeleteMapping("/folder")
     public void deleteFolder(@RequestParam String resourceId, @RequestParam String branchId) {
-        branchWriter.requireWritable();
-        service.deleteFolder(resourceId);
-        branchWriter.syncCurrent("Delete folder " + resourceId);
+        branchWriter.requireWritable(branchId);
+        service.deleteFolder(resourceId, branchId);
+        branchWriter.syncCurrent(branchId, "Delete folder " + resourceId);
     }
 
     @PutMapping("/file")
     public ResourceFileDto save(@RequestBody SaveResourceContentRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable();
+        branchWriter.requireWritable(branchId);
         ResourceFileDto result = mapper.fromModelToDto(
-                service.save(request.getResourceId(), request.getContent()));
-        branchWriter.syncCurrent("Update resource " + request.getResourceId());
+                service.save(request.getResourceId(), request.getContent(), branchId));
+        branchWriter.syncCurrent(branchId, "Update resource " + request.getResourceId());
         return result;
     }
 }

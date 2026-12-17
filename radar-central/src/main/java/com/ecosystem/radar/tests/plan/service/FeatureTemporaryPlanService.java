@@ -8,7 +8,6 @@ import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.model.PlanItem;
-import com.ecosystems.radar.project.ProjectBranchContext;
 import com.ecosystems.radar.project.ProjectRepository;
 import java.nio.file.Files;
 import java.util.List;
@@ -26,7 +25,6 @@ public class FeatureTemporaryPlanService {
     private final PlanExecutionFacade executions;
 
     public PlanExecutionHistoryDto start(String featureId, String ecosystemId, String branchId) {
-        ProjectBranchContext.set(branchId);
         String projectId = projects.projectId(featureId);
         String relativeFeature = projects.relativePath(featureId);
         String relativeEcosystem = projects.relativePath(ecosystemId);
@@ -36,10 +34,10 @@ public class FeatureTemporaryPlanService {
         if (!relativeEcosystem.endsWith(".json")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ecosystem id must point to a .json file");
         }
-        if (!Files.isRegularFile(projects.file(featureId))) {
+        if (!Files.isRegularFile(projects.file(featureId, branchId))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Feature not found");
         }
-        if (!Files.isRegularFile(projects.file(ecosystemId))) {
+        if (!Files.isRegularFile(projects.file(ecosystemId, branchId))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ecosystem not found");
         }
         String featureName = relativeFeature.substring(relativeFeature.lastIndexOf('/') + 1)

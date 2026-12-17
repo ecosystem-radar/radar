@@ -11,7 +11,6 @@ import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystem.radar.tests.plan.history.service.PlanExecutionHistoryService;
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.repository.PlanRepository;
-import com.ecosystems.radar.project.ProjectBranchContext;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -30,14 +29,7 @@ public class PublicFacadeService implements PlanExecutionFacade {
 
     @Override
     public PlanExecutionHistoryDto start(String planId, String branchId) {
-        String previous = ProjectBranchContext.get();
-        ProjectBranchContext.set(branchId);
-        try {
-            return start(plans.load(planId), branchId);
-        } finally {
-            if (previous == null || previous.isBlank()) ProjectBranchContext.clear();
-            else ProjectBranchContext.set(previous);
-        }
+        return start(plans.load(planId, branchId), branchId);
     }
 
     @Override

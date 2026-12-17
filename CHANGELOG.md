@@ -30,6 +30,7 @@ All notable changes to radar are documented in this file. The format follows
 - Ecosystem definitions now live under `ecosystems/definitions/` (with arbitrary subfolders) and all ecosystems share mandatory `ecosystems/resources/`. Ecosystem JSON references resources as project-relative paths beginning `/ecosystems/resources/`; resource IDs use the same shared root, the API addresses resources by project instead of by ecosystem, and the UI and runner use shared resources.
 - Runner ground and feature requests no longer repeat `projectId`; it is resolved from the full `ecosystemId` or `featureId`.
 - Resource APIs now address files by full `resourceId` plus `branchId`; project lists use the folder resourceId. `projectId` is no longer passed with a relative resource path.
+- Branch selection is now passed explicitly through controllers, services and repositories. The request-thread branch context and the test-resource ThreadLocal context were removed; the feature executor uses its explicit branch and tests-directory configuration.
 
 ### Fixed
 - Starting a temporary plan now removes all other temporary-plan execution histories, so the dock keeps at most one temporary plan record and stale temp-run updates cannot recreate old records.

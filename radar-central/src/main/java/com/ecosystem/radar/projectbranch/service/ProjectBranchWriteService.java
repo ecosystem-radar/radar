@@ -10,7 +10,6 @@ import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
-import com.ecosystems.radar.project.ProjectBranchContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,20 +27,19 @@ public class ProjectBranchWriteService {
     private final ProjectIntegrationRepository integrations;
     private final GitProjectService git;
 
-    public ProjectBranchEntity currentBranch() {
-        String value = ProjectBranchContext.require();
-        UUID branchId;
+    public ProjectBranchEntity currentBranch(String branchId) {
+        UUID id;
         try {
-            branchId = UUID.fromString(value);
+            id = UUID.fromString(branchId);
         } catch (IllegalArgumentException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid branchId");
         }
-        return branches.findById(branchId)
+        return branches.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found"));
     }
 
-    public ProjectBranchEntity requireWritable() {
-        ProjectBranchEntity branch = currentBranch();
+    public ProjectBranchEntity requireWritable(String branchId) {
+        ProjectBranchEntity branch = currentBranch(branchId);
         if (branch.isMain()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A main branch is read-only; create a branch and merge it into main");
@@ -49,8 +47,8 @@ public class ProjectBranchWriteService {
         return branch;
     }
 
-    public void syncCurrent(String message) {
-        ProjectBranchEntity branch = currentBranch();
+    public void syncCurrent(String branchId, String message) {
+        ProjectBranchEntity branch = currentBranch(branchId);
         ProjectEntity project = branch.getProject();
         if (branch.isMain()) return;
         git.commitBranch(project.getId(), branch.getId(), message);

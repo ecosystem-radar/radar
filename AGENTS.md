@@ -55,8 +55,9 @@ Every project is a Git repository. File IDs stay project-relative:
 /<projectId>/<project-relative path>
 ```
 
-A branch is an explicit context (`branchId`, a UUID from `project_branches`), and the
-physical file is resolved through the shared `ProjectRepository`:
+A branch is an explicit parameter (`branchId`, a UUID from `project_branches`) passed through
+controllers, services and repositories; there is no request-thread or other ambient branch context.
+The physical file is resolved through the shared `ProjectRepository`:
 
 ```text
 <projectsRoot>/<projectId>/<branchId>/<project-relative path>
@@ -236,7 +237,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
-- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/radar/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Resource APIs address files by their full `resourceId` plus `branchId`; project resource lists use the folder resourceId (`/<projectId>/tests/resources` or `/<projectId>/ecosystems/resources`).
+- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id, branchId)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/radar/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Resource APIs address files by their full `resourceId` plus `branchId`; project resource lists use the folder resourceId (`/<projectId>/tests/resources` or `/<projectId>/ecosystems/resources`).
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.

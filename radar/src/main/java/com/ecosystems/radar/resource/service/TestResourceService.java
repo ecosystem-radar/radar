@@ -56,14 +56,14 @@ public class TestResourceService {
 
     private final ProjectRepository projects;
 
-    public List<ResourceEntry> list(String resourceId) {
+    public List<ResourceEntry> list(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
         String relative = relative(resourceId);
         if (!relative.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "resourceId must be a resource root: " + resourceId);
         }
-        Path root = resourcesRoot(projectId);
+        Path root = resourcesRoot(projectId, branchId);
         if (!Files.isDirectory(root)) {
             return List.of();
         }
@@ -83,10 +83,10 @@ public class TestResourceService {
         }
     }
 
-    public ResourceFile read(String resourceId) {
+    public ResourceFile read(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
         String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId);
+        Path root = resourcesRoot(projectId, branchId);
         Path file = resolve(root, relative);
         if (!Files.isRegularFile(file)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + resourceId);
@@ -111,10 +111,10 @@ public class TestResourceService {
         return result;
     }
 
-    public void createFolder(String resourceId) {
+    public void createFolder(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
         String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId);
+        Path root = resourcesRoot(projectId, branchId);
         Path directory = resolve(root, relative);
         if (Files.exists(directory)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -128,10 +128,10 @@ public class TestResourceService {
         }
     }
 
-    public void deleteFolder(String resourceId) {
+    public void deleteFolder(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
         String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId);
+        Path root = resourcesRoot(projectId, branchId);
         Path directory = resolve(root, relative);
         if (!Files.isDirectory(directory)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -152,10 +152,10 @@ public class TestResourceService {
         }
     }
 
-    public ResourceFile save(String resourceId, String content) {
+    public ResourceFile save(String resourceId, String content, String branchId) {
         String projectId = projects.projectId(resourceId);
         String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId);
+        Path root = resourcesRoot(projectId, branchId);
         Path file = resolve(root, relative);
         if (!Files.isRegularFile(file)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + relative);
@@ -171,7 +171,7 @@ public class TestResourceService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "cannot save resource: " + error.getMessage());
         }
-        return read(resourceId(projectId, relative));
+        return read(resourceId(projectId, relative), branchId);
     }
 
     private String relative(String resourceId) {
@@ -193,11 +193,11 @@ public class TestResourceService {
         return "/" + projectId + "/" + ROOT + "/" + path;
     }
 
-    private Path resourcesRoot(String projectId) {
+    private Path resourcesRoot(String projectId, String branchId) {
         if (projectId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectId is required");
         }
-        return projects.projectRoot(projectId).resolve("tests/resources").normalize();
+        return projects.projectRoot(projectId, branchId).resolve("tests/resources").normalize();
     }
 
     private Path resolve(Path root, String relative) {

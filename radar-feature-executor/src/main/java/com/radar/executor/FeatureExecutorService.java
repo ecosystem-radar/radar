@@ -27,7 +27,6 @@ import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.registry.ScanStepRegistry;
-import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -62,18 +61,17 @@ public class FeatureExecutorService {
         this.librariesRoot = Path.of(env("LIBRARIES", "/libraries"));
     }
 
-    public FeatureExecutionResult run(String featurePath) throws IOException {
+    public FeatureExecutionResult run(String featurePath, String branchId) throws IOException {
         FeatureParserService parser = root.getBean(FeatureParserService.class);
         ProjectRepository projects = root.getBean(ProjectRepository.class);
-        Path resolved = projects.file(featurePath);
+        Path resolved = projects.file(featurePath, branchId);
         Feature feature = parser.parse(resolved);
         loadSteps(feature);
 
         ScanStepRegistry registry = new ScanStepRegistry(loadedSteps.stream().map(step -> (ScanStep) step).toList());
         StepExecutorService executor = new StepExecutorService(registry);
-        TestFeatureService service = new TestFeatureService(parser, executor, projects,
-                root.getBean(TestStepResourcesRepository.class), registry);
-        return service.run(featurePath);
+        TestFeatureService service = new TestFeatureService(parser, executor, projects, registry);
+        return service.run(featurePath, branchId);
     }
 
     private void loadSteps(Feature feature) throws IOException {

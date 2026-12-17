@@ -25,8 +25,8 @@ public class PlanRepository {
 
     private final ProjectRepository projects;
 
-    public Plan load(String planId) {
-        Path file = requiredPlanFile(planId);
+    public Plan load(String planId, String branchId) {
+        Path file = requiredPlanFile(planId, branchId);
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
         try {
@@ -40,8 +40,8 @@ public class PlanRepository {
         return projects.projectId(planId);
     }
 
-    public String source(String planId) {
-        Path file = requiredPlanFile(planId);
+    public String source(String planId, String branchId) {
+        Path file = requiredPlanFile(planId, branchId);
         try {
             return Files.readString(file);
         } catch (IOException e) {
@@ -49,8 +49,8 @@ public class PlanRepository {
         }
     }
 
-    public String save(String planId, String content) {
-        Path file = requiredPlanFile(planId);
+    public String save(String planId, String content, String branchId) {
+        Path file = requiredPlanFile(planId, branchId);
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
         String next = content;
@@ -63,8 +63,8 @@ public class PlanRepository {
         }
     }
 
-    public void delete(String planId) {
-        Path file = requiredPlanFile(planId);
+    public void delete(String planId, String branchId) {
+        Path file = requiredPlanFile(planId, branchId);
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -72,8 +72,8 @@ public class PlanRepository {
         }
     }
 
-    public String create(String planId, String content) {
-        Path file = planFile(planId);
+    public String create(String planId, String content, String branchId) {
+        Path file = planFile(planId, branchId);
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
         if (Files.exists(file)) {
@@ -90,16 +90,16 @@ public class PlanRepository {
         }
     }
 
-    private Path planFile(String planId) {
-        Path file = projects.file(planId);
+    private Path planFile(String planId, String branchId) {
+        Path file = projects.file(planId, branchId);
         if (!file.getFileName().toString().endsWith(".yaml")) {
             throw new TestFailureException("invalid plan path: " + file);
         }
         return file;
     }
 
-    private Path requiredPlanFile(String planId) {
-        Path file = planFile(planId);
+    private Path requiredPlanFile(String planId, String branchId) {
+        Path file = planFile(planId, branchId);
         if (!Files.isRegularFile(file)) {
             throw new TestFailureException("plan not found: " + planId);
         }
@@ -135,19 +135,19 @@ public class PlanRepository {
         return new Plan(planId, projectId, name, displayName, description, List.copyOf(features));
     }
 
-    public boolean exists(String planId) {
+    public boolean exists(String planId, String branchId) {
         try {
-            requiredPlanFile(planId);
+            requiredPlanFile(planId, branchId);
             return true;
         } catch (TestFailureException error) {
             return false;
         }
     }
 
-    public List<Plan> list() {
+    public List<Plan> list(String branchId) {
         List<Plan> plans = new ArrayList<>();
-        for (String projectId : projects.projectIds()) {
-            Path root = projects.projectRoot(projectId).resolve("tests/plans").normalize();
+        for (String projectId : projects.projectIds(branchId)) {
+            Path root = projects.projectRoot(projectId, branchId).resolve("tests/plans").normalize();
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> paths = Files.walk(root)) {
                 paths.filter(Files::isRegularFile)
@@ -157,7 +157,7 @@ public class PlanRepository {
                             String relative = root.relativize(path).toString().replace('\\', '/');
                             if (relative.contains("/tmp/") || relative.endsWith("-tmp-plan.yaml")) return;
                             String planId = "/" + projectId + "/tests/plans/" + relative;
-                            plans.add(load(planId));
+                            plans.add(load(planId, branchId));
                         });
             } catch (IOException e) {
                 throw new TestFailureException("cannot list plans: " + e.getMessage());

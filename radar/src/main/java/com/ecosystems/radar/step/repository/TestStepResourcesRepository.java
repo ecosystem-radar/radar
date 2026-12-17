@@ -35,24 +35,14 @@ public class TestStepResourcesRepository {
 
     private final ObjectMapper mapper;
     private final Path defaultRoot;
-    private final ThreadLocal<Path> currentRoot;
 
     public TestStepResourcesRepository(RadarProperties properties, ObjectMapper mapper) {
         this.mapper = mapper;
         this.defaultRoot = properties.getTestsDirectory().resolve("resources").toAbsolutePath().normalize();
-        this.currentRoot = ThreadLocal.withInitial(() -> defaultRoot);
-    }
-
-    public void setTestsRoot(Path testsRoot) {
-        currentRoot.set(testsRoot.resolve("resources").toAbsolutePath().normalize());
-    }
-
-    public void clearTestsRoot() {
-        currentRoot.remove();
     }
 
     private Path root() {
-        return currentRoot.get();
+        return defaultRoot;
     }
 
     public String readFile(String relative) {

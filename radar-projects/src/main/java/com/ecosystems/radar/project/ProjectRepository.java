@@ -36,16 +36,15 @@ public class ProjectRepository {
         return root;
     }
 
-    public List<String> projectIds() {
+    public List<String> projectIds(String branchId) {
         if (!Files.isDirectory(root)) {
             return List.of();
         }
-        String branchId = ProjectBranchContext.get();
         try (Stream<Path> paths = Files.list(root)) {
             return paths.filter(Files::isDirectory)
                     .map(path -> path.getFileName().toString())
                     .filter(ProjectRepository::isProjectId)
-                    .filter(projectId -> branchId == null || hasBranch(projectId, branchId))
+                    .filter(projectId -> hasBranch(projectId, branchId))
                     .sorted()
                     .toList();
         } catch (IOException error) {
@@ -65,8 +64,8 @@ public class ProjectRepository {
         return project;
     }
 
-    public Path projectRoot(String projectId) {
-        return branchRoot(projectId, ProjectBranchContext.require());
+    public Path projectRoot(String projectId, String branchId) {
+        return branchRoot(projectId, branchId);
     }
 
     public Path branchRoot(String projectId, String branchId) {
@@ -102,10 +101,6 @@ public class ProjectRepository {
             throw new IllegalArgumentException("entity path is blank: " + entityId);
         }
         return relative;
-    }
-
-    public Path file(String entityId) {
-        return file(entityId, ProjectBranchContext.require());
     }
 
     public Path file(String entityId, String branchId) {

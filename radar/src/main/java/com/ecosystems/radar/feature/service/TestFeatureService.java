@@ -23,7 +23,6 @@ import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.registry.ScanStepRegistry;
-import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureExecutionResult;
@@ -51,31 +50,23 @@ public class TestFeatureService {
     private final FeatureParserService parser;
     private final StepExecutorService stepExecutor;
     private final ProjectRepository projects;
-    private final TestStepResourcesRepository resources;
     private final ScanStepRegistry registry;
 
     public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectRepository projects,
-                              TestStepResourcesRepository resources, ScanStepRegistry registry) {
+                              ScanStepRegistry registry) {
         this.parser = parser;
         this.stepExecutor = stepExecutor;
         this.projects = projects;
-        this.resources = resources;
         this.registry = registry;
     }
 
-    public FeatureExecutionResult run(String featurePath) {
+    public FeatureExecutionResult run(String featurePath, String branchId) {
         String projectId = projects.projectId(featurePath);
-        Path file = resolveFeature(featurePath);
+        Path file = resolveFeature(featurePath, branchId);
         if (!file.getFileName().toString().endsWith(".rfl")) {
             throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
-
-        resources.setTestsRoot(projects.projectRoot(projectId).resolve("tests"));
-        try {
-            return execute(projectId, featurePath, file);
-        } finally {
-            resources.clearTestsRoot();
-        }
+        return execute(projectId, featurePath, file);
     }
 
     private FeatureExecutionResult execute(String projectId, String featurePath, Path file) {
@@ -158,10 +149,10 @@ public class TestFeatureService {
         }
     }
 
-    public List<Feature> catalog() {
+    public List<Feature> catalog(String branchId) {
         List<Feature> catalog = new ArrayList<>();
-        for (String projectId : projects.projectIds()) {
-            Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
+        for (String projectId : projects.projectIds(branchId)) {
+            Path root = projects.projectRoot(projectId, branchId).resolve("tests/features").normalize();
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> paths = Files.walk(root)) {
                 paths.filter(Files::isRegularFile)
@@ -180,9 +171,9 @@ public class TestFeatureService {
         return List.copyOf(catalog);
     }
 
-    public FeatureSource source(String featurePath) {
+    public FeatureSource source(String featurePath, String branchId) {
         String projectId = projects.projectId(featurePath);
-        Path file = resolveFeature(featurePath);
+        Path file = resolveFeature(featurePath, branchId);
         try {
             return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
@@ -190,9 +181,9 @@ public class TestFeatureService {
         }
     }
 
-    public FeatureSource save(String featurePath, String content) {
+    public FeatureSource save(String featurePath, String content, String branchId) {
         String projectId = projects.projectId(featurePath);
-        Path file = resolveFeature(featurePath);
+        Path file = resolveFeature(featurePath, branchId);
         try {
             Files.writeString(file, content, StandardCharsets.UTF_8);
             return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
@@ -201,8 +192,8 @@ public class TestFeatureService {
         }
     }
 
-    public void delete(String featurePath) {
-        Path file = resolveFeature(featurePath);
+    public void delete(String featurePath, String branchId) {
+        Path file = resolveFeature(featurePath, branchId);
         try {
             Files.delete(file);
         } catch (IOException e) {
@@ -210,9 +201,9 @@ public class TestFeatureService {
         }
     }
 
-    public FeatureSource create(String featurePath, String content) {
+    public FeatureSource create(String featurePath, String content, String branchId) {
         String projectId = projects.projectId(featurePath);
-        Path file = resolveFeature(featurePath, true);
+        Path file = resolveFeature(featurePath, branchId, true);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, content, StandardCharsets.UTF_8);
@@ -222,12 +213,12 @@ public class TestFeatureService {
         }
     }
 
-    private Path resolveFeature(String featurePath) {
-        return resolveFeature(featurePath, false);
+    private Path resolveFeature(String featurePath, String branchId) {
+        return resolveFeature(featurePath, branchId, false);
     }
 
-    private Path resolveFeature(String featurePath, boolean allowCreate) {
-        Path file = projects.file(featurePath);
+    private Path resolveFeature(String featurePath, String branchId, boolean allowCreate) {
+        Path file = projects.file(featurePath, branchId);
         if (!file.getFileName().toString().endsWith(".rfl")) {
             throw new FeatureNotFoundException("invalid feature path: " + featurePath);
         }
@@ -240,10 +231,10 @@ public class TestFeatureService {
         return file;
     }
 
-    public List<String> listFeatures() {
+    public List<String> listFeatures(String branchId) {
         List<String> result = new ArrayList<>();
-        for (String projectId : projects.projectIds()) {
-            Path root = projects.projectRoot(projectId).resolve("tests/features").normalize();
+        for (String projectId : projects.projectIds(branchId)) {
+            Path root = projects.projectRoot(projectId, branchId).resolve("tests/features").normalize();
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> paths = Files.walk(root)) {
                 paths.filter(Files::isRegularFile)

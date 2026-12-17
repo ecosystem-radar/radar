@@ -44,34 +44,34 @@ public class FeatureController {
 
     @GetMapping("/source")
     public FeatureSourceDto source(@RequestParam String featureId, @RequestParam String branchId) {
-        return mapper.fromModelToDto(runner.source(featureId));
+        return mapper.fromModelToDto(runner.source(featureId, branchId));
     }
 
     @PutMapping("/source")
     public FeatureSourceDto save(@RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable();
-        FeatureSourceDto result = mapper.fromModelToDto(runner.save(request.getFeatureId(), request.getContent()));
-        branchWriter.syncCurrent("Update " + request.getFeatureId());
+        branchWriter.requireWritable(branchId);
+        FeatureSourceDto result = mapper.fromModelToDto(runner.save(request.getFeatureId(), request.getContent(), branchId));
+        branchWriter.syncCurrent(branchId, "Update " + request.getFeatureId());
         return result;
     }
 
     @DeleteMapping("/source")
     public void delete(@RequestParam String featureId, @RequestParam String branchId) {
-        branchWriter.requireWritable();
-        runner.delete(featureId);
-        branchWriter.syncCurrent("Delete " + featureId);
+        branchWriter.requireWritable(branchId);
+        runner.delete(featureId, branchId);
+        branchWriter.syncCurrent(branchId, "Delete " + featureId);
     }
 
     @PostMapping("/source")
     public FeatureSourceDto create(@RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable();
-        FeatureSourceDto result = mapper.fromModelToDto(runner.create(request.getFeatureId(), request.getContent()));
-        branchWriter.syncCurrent("Create " + request.getFeatureId());
+        branchWriter.requireWritable(branchId);
+        FeatureSourceDto result = mapper.fromModelToDto(runner.create(request.getFeatureId(), request.getContent(), branchId));
+        branchWriter.syncCurrent(branchId, "Create " + request.getFeatureId());
         return result;
     }
 
     @GetMapping("/catalog")
     public List<Feature> catalog(@RequestParam String branchId) {
-        return runner.catalog();
+        return runner.catalog(branchId);
     }
 }
