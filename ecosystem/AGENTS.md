@@ -36,7 +36,6 @@ The unit catalog/source API is served by radar-central backed by radar-hub.
 GET  /api/ecosystems
 GET  /api/project-resources?resourceId=<ecosystems-resources-root>&branchId=...  resource map
 GET  /api/project-resources/file?resourceId=<resource-id>&branchId=...           one shared resource
-GET  /api/grounds
 ```
 
 There is intentionally no start/stop/status/log endpoint here.

@@ -101,7 +101,7 @@ logic into ecosystem or radar. Do not make ecosystem depend on the runner.
 | --- | --- |
 | Chat sessions/transcripts, provider settings | `radar-central/AGENTS.md` |
 | Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
-| Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
+| Ecosystem JSON, units, facilities, generated compose | `ecosystem/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Docker Compose execution, container inspection/logs, test-runner network link | `radar-runner/AGENTS.md` |
 | Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
@@ -253,9 +253,6 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Nginx resolves backend service names dynamically through Docker DNS. If proxy
   routes still look stale after unusual container changes, recreate
   `radar_frontend_vue`.
-- If `radar_tests` is recreated while a ground is already running, restart it and call
-  `POST /api/grounds/<ground>/attachTests` (or restart the ground). A Java process
-  can retain a failed DNS/connection result from before the network attachment.
 - One running ground per ecosystem is enough; multiple grounds are permitted.
 - Step names are prefixed with their family: `body-`, `chromium-`, `graphql-`, `http-`, `json-`,
   `kafka-`, `redis-`, `sql-database-`, `xml-`.

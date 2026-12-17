@@ -102,8 +102,8 @@ docker build -f radar-runner/Dockerfile -t radar-runner:local .
 - Compose file metadata (`labels`) and ecosystem unit definitions must stay
   aligned.
 - Multiple grounds can run; don't reintroduce a single-ground guard.
-- Do not add `/api/grounds/**` endpoints here; radar-central drives ground
-  lifecycle for plans.
+- Do not add public ground-control endpoints here; the runner exposes only the
+  internal API driven by radar-central for plan execution.
 
 ## Java conventions (mandatory)
 

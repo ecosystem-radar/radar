@@ -20,21 +20,7 @@ Curl-based smoke/integration scripts. These are not a unit test suite.
 
 ## Current scripts
 
-```text
-test/luncher/create_eco.bash   createGround; default ecosystem radar-selftesting
-```
-
-The legacy domain-specific launcher scripts and fixtures have been removed.
-
-## Usage
-
-```bash
-./test/luncher/create_eco.bash
-ECOSYSTEM=radar-selftesting ./test/luncher/create_eco.bash
-```
-
-Scripts print raw HTTP responses. Cached/schema warnings, if any, are only in
-`docker logs radar_ecosystem`.
+No current curl smoke scripts are checked in. Use the built-in plans for testing.
 
 ## Gotchas
 

@@ -115,7 +115,7 @@ radar plan start example/example-full-cover-check.yaml</pre>
               </tbody>
             </table>
 
-            <h3>What <code>createGround</code> writes</h3>
+            <h3>What the runner writes</h3>
             <p>Starting an ecosystem first renders it into a compose project. The source JSON stays
               untouched; the generated ground is disposable.</p>
             <pre class="faq-tree-view">docker/ground/my-http/
@@ -552,8 +552,6 @@ PUT    /api/ecosystems/source
 POST   /api/ecosystems/source
 GET    /api/project-resources?resourceId=&lt;root&gt;
 GET    /api/project-resources/file?resourceId=&lt;file&gt;
-GET    /api/grounds
-POST   /api/grounds/cleanup
 GET    /api/units</pre>
 
             <h3>radar_tests</h3>
