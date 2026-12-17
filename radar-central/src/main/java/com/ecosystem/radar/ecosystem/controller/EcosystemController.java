@@ -16,13 +16,9 @@
 
 package com.ecosystem.radar.ecosystem.controller;
 
-import com.ecosystem.radar.ecosystem.dto.ResourceEntryDto;
-import com.ecosystem.radar.ecosystem.dto.ResourceFileDto;
 import com.ecosystem.radar.ecosystem.dto.EcosystemSourceDto;
 import com.ecosystem.radar.ecosystem.dto.EcosystemSummaryDto;
-import com.ecosystem.radar.ecosystem.dto.SaveEcosystemResourceRequest;
 import com.ecosystem.radar.ecosystem.dto.SaveEcosystemSourceRequest;
-import com.ecosystem.radar.ecosystem.mapper.EcosystemMapper;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import com.ecosystems.ecosystem.service.EcosystemService;
@@ -31,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,7 +38,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ecosystems")
@@ -50,7 +46,6 @@ public class EcosystemController {
 
     private final EcosystemService ecosystemService;
     private final EcosystemRepository ecosystemRepository;
-    private final EcosystemMapper mapper;
     private final ObjectMapper json;
     private final ProjectBranchWriteService branchWriter;
 
@@ -91,38 +86,6 @@ public class EcosystemController {
                 ecosystemService.create(request.getEcosystemId(), request.getContent(), branchId));
         branchWriter.syncCurrent(branchId, "Create " + request.getEcosystemId());
         return result;
-    }
-
-    @GetMapping("/resources")
-    public List<ResourceEntryDto> resources(@RequestParam String resourceId, @RequestParam String branchId) {
-        return ecosystemService.resources(resourceId, branchId).stream().map(mapper::fromModelToDto).toList();
-    }
-
-    @GetMapping("/resource")
-    public ResourceFileDto resource(@RequestParam String resourceId, @RequestParam String branchId) {
-        return mapper.fromModelToDto(ecosystemService.resource(resourceId, branchId));
-    }
-
-    @PostMapping("/resources")
-    public Map<String, String> saveResource(@RequestBody SaveEcosystemResourceRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable(branchId);
-        String path = ecosystemService.saveResource(request.getResourceId(), request.getContent(), branchId);
-        branchWriter.syncCurrent(branchId, "Update ecosystem resource " + request.getResourceId());
-        return Map.of("resourceId", request.getResourceId(), "path", path);
-    }
-
-    @PostMapping("/resources/folder")
-    public void createResourceFolder(@RequestBody SaveEcosystemResourceRequest request, @RequestParam String branchId) {
-        branchWriter.requireWritable(branchId);
-        ecosystemService.createResourceFolder(request.getResourceId(), branchId);
-        branchWriter.syncCurrent(branchId, "Create ecosystem folder " + request.getResourceId());
-    }
-
-    @DeleteMapping("/resources/folder")
-    public void deleteResourceFolder(@RequestParam String resourceId, @RequestParam String branchId) {
-        branchWriter.requireWritable(branchId);
-        ecosystemService.deleteResourceFolder(resourceId, branchId);
-        branchWriter.syncCurrent(branchId, "Delete ecosystem folder " + resourceId);
     }
 
     private static String ecosystemName(String ecosystemId) {

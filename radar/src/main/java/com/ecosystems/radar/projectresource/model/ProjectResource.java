@@ -14,12 +14,15 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.resource.model;
+package com.ecosystems.radar.projectresource.model;
 
 import lombok.Data;
 
 @Data
-public class SaveResourceContentRequest {
+public class ProjectResource {
+    private String path;
     private String resourceId;
-    private String content;
+    private long size;
+    private String kind;
+    private boolean editable;
 }

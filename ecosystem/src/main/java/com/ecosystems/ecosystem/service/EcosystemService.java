@@ -16,9 +16,6 @@
 
 package com.ecosystems.ecosystem.service;
 
-import com.ecosystems.ecosystem.model.ResourceEntry;
-import com.ecosystems.ecosystem.model.ResourceFile;
-import java.util.List;
 import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -41,23 +38,4 @@ public class EcosystemService {
         return repository.create(ecosystemId, content, branchId);
     }
 
-    public List<ResourceEntry> resources(String resourceId, String branchId) {
-        return repository.listResources(resourceId, branchId);
-    }
-
-    public ResourceFile resource(String resourceId, String branchId) {
-        return repository.readResource(resourceId, branchId);
-    }
-
-    public String saveResource(String resourceId, String content, String branchId) {
-        return repository.saveResource(resourceId, content, branchId);
-    }
-
-    public void createResourceFolder(String resourceId, String branchId) {
-        repository.createResourceFolder(resourceId, branchId);
-    }
-
-    public void deleteResourceFolder(String resourceId, String branchId) {
-        repository.deleteResourceFolder(resourceId, branchId);
-    }
 }

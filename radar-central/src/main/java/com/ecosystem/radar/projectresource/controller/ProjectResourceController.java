@@ -14,15 +14,15 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.tests.resource.controller;
+package com.ecosystem.radar.projectresource.controller;
 
-import com.ecosystem.radar.tests.resource.dto.ResourceEntryDto;
-import com.ecosystem.radar.tests.resource.dto.ResourceFileDto;
-import com.ecosystem.radar.tests.resource.dto.ResourceFolderRequest;
-import com.ecosystem.radar.tests.resource.mapper.ResourceMapper;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
-import com.ecosystems.radar.resource.model.SaveResourceContentRequest;
-import com.ecosystems.radar.resource.service.TestResourceService;
+import com.ecosystem.radar.projectresource.dto.ProjectResourceDto;
+import com.ecosystem.radar.projectresource.dto.ProjectResourceFileDto;
+import com.ecosystem.radar.projectresource.dto.ProjectResourceFolderRequest;
+import com.ecosystem.radar.projectresource.mapper.ProjectResourceMapper;
+import com.ecosystems.radar.projectresource.model.SaveProjectResourceRequest;
+import com.ecosystems.radar.projectresource.service.ProjectResourceService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,26 +35,26 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/resources")
+@RequestMapping("/api/project-resources")
 @RequiredArgsConstructor
-public class ResourceController {
+public class ProjectResourceController {
 
-    private final TestResourceService service;
-    private final ResourceMapper mapper;
+    private final ProjectResourceService service;
+    private final ProjectResourceMapper mapper;
     private final ProjectBranchWriteService branchWriter;
 
     @GetMapping
-    public List<ResourceEntryDto> list(@RequestParam String resourceId, @RequestParam String branchId) {
+    public List<ProjectResourceDto> list(@RequestParam String resourceId, @RequestParam String branchId) {
         return service.list(resourceId, branchId).stream().map(mapper::fromModelToDto).toList();
     }
 
     @GetMapping("/file")
-    public ResourceFileDto file(@RequestParam String resourceId, @RequestParam String branchId) {
+    public ProjectResourceFileDto file(@RequestParam String resourceId, @RequestParam String branchId) {
         return mapper.fromModelToDto(service.read(resourceId, branchId));
     }
 
     @PostMapping("/folder")
-    public void createFolder(@RequestBody ResourceFolderRequest request, @RequestParam String branchId) {
+    public void createFolder(@RequestBody ProjectResourceFolderRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         service.createFolder(request.getResourceId(), branchId);
         branchWriter.syncCurrent(branchId, "Create folder " + request.getResourceId());
@@ -68,9 +68,9 @@ public class ResourceController {
     }
 
     @PutMapping("/file")
-    public ResourceFileDto save(@RequestBody SaveResourceContentRequest request, @RequestParam String branchId) {
+    public ProjectResourceFileDto save(@RequestBody SaveProjectResourceRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
-        ResourceFileDto result = mapper.fromModelToDto(
+        ProjectResourceFileDto result = mapper.fromModelToDto(
                 service.save(request.getResourceId(), request.getContent(), branchId));
         branchWriter.syncCurrent(branchId, "Update resource " + request.getResourceId());
         return result;

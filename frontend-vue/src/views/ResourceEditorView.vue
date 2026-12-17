@@ -31,9 +31,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
-import { api, formatSize } from '../api/client'
-import { getEcosystemResource, getTestResource, saveEcosystemResource, saveTestResource } from '../api/catalog'
-import type { ResourceFile } from '../api/types'
+import { formatSize } from '../api/client'
+import { getProjectResource, saveProjectResource } from '../api/catalog'
+import type { ProjectResourceFile } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const queryProject = computed(() => String(route.query.projectId || ''))
@@ -45,17 +45,8 @@ const resourceId = computed(() => {
 })
 const project = computed(() => resourceId.value.split('/').filter(Boolean)[0] || queryProject.value)
 const { branchId, isMain } = useProjectBranch(project)
-const workspace = computed(() => project.value)
-const scope = computed(() => resourceId.value.includes('/ecosystems/resources/') ? 'ecosystem' : 'test')
-const resourcePath = computed(() => {
-  for (const prefix of ['/ecosystems/resources/', '/tests/resources/']) {
-    const index = resourceId.value.indexOf(prefix)
-    if (index >= 0) return resourceId.value.slice(index + prefix.length)
-  }
-  return ''
-})
 const content = ref('')
-const file = ref<ResourceFile | null>(null)
+const file = ref<ProjectResourceFile | null>(null)
 const status = ref('loading…')
 const note = ref('Loading file…')
 const error = ref('')
@@ -67,7 +58,7 @@ async function load() {
   error.value = ''
   try {
     if (!branchId.value) return
-    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(resourceId.value, branchId.value) : await getTestResource(resourceId.value, branchId.value)
+    file.value = await getProjectResource(resourceId.value, branchId.value)
     content.value = file.value.content || ''
     status.value = file.value.editable ? 'editable' : 'read-only'
     note.value = file.value.editable ? `${file.value.kind} · ${formatSize(file.value.size)} · edit and save` : `Preview is not available for ${file.value.kind || 'this file'}.`
@@ -77,9 +68,8 @@ async function save() {
   busy.value = true; note.value = 'saving…'
   try {
     if (!branchId.value) return
-    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(resourceId.value, branchId.value) : await getTestResource(resourceId.value, branchId.value)
-    if (scope.value === 'ecosystem') await saveEcosystemResource(resourceId.value, content.value, branchId.value)
-    else await saveTestResource(resourceId.value, content.value, branchId.value)
+    file.value = await getProjectResource(resourceId.value, branchId.value)
+    await saveProjectResource(resourceId.value, content.value, branchId.value)
     await load(); note.value = 'Saved.'
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }

@@ -14,15 +14,17 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.resource.model;
+package com.ecosystem.radar.projectresource.mapper;
 
-import lombok.Data;
+import com.ecosystem.radar.projectresource.dto.ProjectResourceDto;
+import com.ecosystem.radar.projectresource.dto.ProjectResourceFileDto;
+import com.ecosystems.radar.projectresource.model.ProjectResource;
+import com.ecosystems.radar.projectresource.model.ProjectResourceFile;
+import org.mapstruct.Mapper;
 
-@Data
-public class ResourceEntry {
-    private String path;
-    private String resourceId;
-    private long size;
-    private String kind;
-    private boolean editable;
+@Mapper(componentModel = "spring")
+public interface ProjectResourceMapper {
+    ProjectResourceDto fromModelToDto(ProjectResource resource);
+
+    ProjectResourceFileDto fromModelToDto(ProjectResourceFile file);
 }

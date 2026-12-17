@@ -14,18 +14,12 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.tests.resource.mapper;
+package com.ecosystems.radar.projectresource.model;
 
-import com.ecosystem.radar.tests.resource.dto.ResourceEntryDto;
-import com.ecosystem.radar.tests.resource.dto.ResourceFileDto;
-import com.ecosystems.radar.resource.model.ResourceEntry;
-import com.ecosystems.radar.resource.model.ResourceFile;
-import org.mapstruct.Mapper;
+import lombok.Data;
 
-@Mapper(componentModel = "spring")
-public interface ResourceMapper {
-
-    ResourceEntryDto fromModelToDto(ResourceEntry entry);
-
-    ResourceFileDto fromModelToDto(ResourceFile file);
+@Data
+public class SaveProjectResourceRequest {
+    private String resourceId;
+    private String content;
 }

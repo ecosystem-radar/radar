@@ -56,7 +56,7 @@ export interface EcosystemSummary {
   tags?: Record<string, number>
 }
 
-export interface ResourceEntry {
+export interface ProjectResource {
   path: string
   resourceId?: string
   size: number
@@ -64,7 +64,7 @@ export interface ResourceEntry {
   editable: boolean
 }
 
-export interface ResourceFile extends ResourceEntry {
+export interface ProjectResourceFile extends ProjectResource {
   content?: string | null
 }
 

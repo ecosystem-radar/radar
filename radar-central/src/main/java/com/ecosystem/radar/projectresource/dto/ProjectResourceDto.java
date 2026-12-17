@@ -14,13 +14,17 @@
  * limitations under the License.
  */
 
-package com.ecosystems.ecosystem.model;
+package com.ecosystem.radar.projectresource.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 @Data
-@EqualsAndHashCode(callSuper = true)
-public class ResourceFile extends ResourceEntry {
-    private String content;
+@AllArgsConstructor
+public class ProjectResourceDto {
+    private String path;
+    private String resourceId;
+    private long size;
+    private String kind;
+    private boolean editable;
 }

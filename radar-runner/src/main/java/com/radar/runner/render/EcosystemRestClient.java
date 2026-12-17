@@ -71,7 +71,7 @@ public class EcosystemRestClient {
             Files.writeString(root.resolve(name + ".json"), source);
 
             String resourceRoot = "/" + projectId + "/ecosystems/resources";
-            String resourcesResponse = get(ecosystemUrl + "/api/ecosystems/resources?resourceId=" + encode(resourceRoot)
+            String resourcesResponse = get(ecosystemUrl + "/api/project-resources?resourceId=" + encode(resourceRoot)
                     + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
             JsonNode resourcesJson = json.readTree(resourcesResponse);
             int downloaded = 0;
@@ -87,7 +87,7 @@ public class EcosystemRestClient {
                     throw new IllegalStateException("resource escapes ecosystem directory: " + path);
                 }
                 String resourceId = entry.path("resourceId").asText(resourceRoot + "/" + path);
-                String resourceResponse = get(ecosystemUrl + "/api/ecosystems/resource?resourceId=" + encode(resourceId)
+                String resourceResponse = get(ecosystemUrl + "/api/project-resources/file?resourceId=" + encode(resourceId)
                         + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
                 String content = json.readTree(resourceResponse).path("content").asText("");
                 Files.createDirectories(target.getParent());

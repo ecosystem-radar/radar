@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.resource.service;
+package com.ecosystems.radar.projectresource.service;
 
 import com.ecosystems.radar.project.ProjectRepository;
-import com.ecosystems.radar.resource.model.ResourceEntry;
-import com.ecosystems.radar.resource.model.ResourceFile;
+import com.ecosystems.radar.projectresource.model.ProjectResource;
+import com.ecosystems.radar.projectresource.model.ProjectResourceFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -35,10 +35,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Reads and edits the test resources of a project. */
+/** Reads and edits project resources under tests/resources and ecosystems/resources. */
 @Service
 @RequiredArgsConstructor
-public class TestResourceService {
+public class ProjectResourceService {
 
     /** Resources above this size are not shown in the browser editor. */
     public static final long MAX_EDITABLE_BYTES = 1024L * 1024L;
@@ -52,28 +52,30 @@ public class TestResourceService {
             "so", "dylib", "woff", "woff2", "ttf", "otf", "eot", "doc", "docx", "xls", "xlsx",
             "ppt", "pptx", "mp4", "mov", "avi", "webm");
 
-    private static final String ROOT = "tests/resources";
+    private static final String TEST_ROOT = "tests/resources";
+    private static final String ECOSYSTEM_ROOT = "ecosystems/resources";
 
     private final ProjectRepository projects;
 
-    public List<ResourceEntry> list(String resourceId, String branchId) {
+    public List<ProjectResource> list(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
-        String relative = relative(resourceId);
+        String rootName = root(resourceId);
+        String relative = relative(resourceId, rootName);
         if (!relative.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "resourceId must be a resource root: " + resourceId);
         }
-        Path root = resourcesRoot(projectId, branchId);
+        Path root = root(projectId, branchId, rootName);
         if (!Files.isDirectory(root)) {
             return List.of();
         }
         try (Stream<Path> stream = Files.walk(root)) {
-            List<ResourceEntry> entries = new ArrayList<>();
+            List<ProjectResource> entries = new ArrayList<>();
             stream.filter(Files::isRegularFile)
                     .sorted(Comparator.comparing(path -> root.relativize(path).toString()))
                     .forEach(path -> {
-                        ResourceEntry item = entry(root, path);
-                        item.setResourceId(resourceId(projectId, item.getPath()));
+                        ProjectResource item = entry(root, path);
+                        item.setResourceId(resourceId(projectId, rootName, item.getPath()));
                         entries.add(item);
                     });
             return entries;
@@ -83,15 +85,16 @@ public class TestResourceService {
         }
     }
 
-    public ResourceFile read(String resourceId, String branchId) {
+    public ProjectResourceFile read(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
-        String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId, branchId);
+        String rootName = root(resourceId);
+        String relative = relative(resourceId, rootName);
+        Path root = root(projectId, branchId, rootName);
         Path file = resolve(root, relative);
         if (!Files.isRegularFile(file)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + resourceId);
         }
-        ResourceEntry entry = entry(root, file);
+        ProjectResource entry = entry(root, file);
         String content = null;
         if (entry.isEditable()) {
             try {
@@ -101,9 +104,9 @@ public class TestResourceService {
                         "cannot read resource: " + error.getMessage());
             }
         }
-        ResourceFile result = new ResourceFile();
+        ProjectResourceFile result = new ProjectResourceFile();
         result.setPath(entry.getPath());
-        result.setResourceId(resourceId(projectId, entry.getPath()));
+        result.setResourceId(resourceId(projectId, rootName, entry.getPath()));
         result.setSize(entry.getSize());
         result.setKind(entry.getKind());
         result.setEditable(entry.isEditable());
@@ -113,8 +116,9 @@ public class TestResourceService {
 
     public void createFolder(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
-        String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId, branchId);
+        String rootName = root(resourceId);
+        String relative = relative(resourceId, rootName);
+        Path root = root(projectId, branchId, rootName);
         Path directory = resolve(root, relative);
         if (Files.exists(directory)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -130,8 +134,9 @@ public class TestResourceService {
 
     public void deleteFolder(String resourceId, String branchId) {
         String projectId = projects.projectId(resourceId);
-        String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId, branchId);
+        String rootName = root(resourceId);
+        String relative = relative(resourceId, rootName);
+        Path root = root(projectId, branchId, rootName);
         Path directory = resolve(root, relative);
         if (!Files.isDirectory(directory)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -152,52 +157,55 @@ public class TestResourceService {
         }
     }
 
-    public ResourceFile save(String resourceId, String content, String branchId) {
+    public ProjectResourceFile save(String resourceId, String content, String branchId) {
         String projectId = projects.projectId(resourceId);
-        String relative = relative(resourceId);
-        Path root = resourcesRoot(projectId, branchId);
+        String rootName = root(resourceId);
+        String relative = relative(resourceId, rootName);
+        Path root = root(projectId, branchId, rootName);
         Path file = resolve(root, relative);
-        if (!Files.isRegularFile(file)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + relative);
+        if (Files.isDirectory(file)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "resource is a folder: " + relative);
         }
-        ResourceEntry entry = entry(root, file);
-        if (!entry.isEditable()) {
+        if (Files.isRegularFile(file) && !entry(root, file).isEditable()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "file is too large or is not a text file: " + relative);
         }
         try {
+            Files.createDirectories(file.getParent());
             Files.writeString(file, content, StandardCharsets.UTF_8);
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "cannot save resource: " + error.getMessage());
         }
-        return read(resourceId(projectId, relative), branchId);
+        return read(resourceId(projectId, rootName, relative), branchId);
     }
 
-    private String relative(String resourceId) {
+    private String root(String resourceId) {
         String relative;
         try {
             relative = projects.relativePath(resourceId);
         } catch (IllegalArgumentException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, error.getMessage());
         }
-        if (relative.equals(ROOT)) return "";
-        if (!relative.startsWith(ROOT + "/")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "resourceId must point under /tests/resources/: " + resourceId);
-        }
-        return relative.substring(ROOT.length() + 1);
+        if (relative.equals(TEST_ROOT) || relative.startsWith(TEST_ROOT + "/")) return TEST_ROOT;
+        if (relative.equals(ECOSYSTEM_ROOT) || relative.startsWith(ECOSYSTEM_ROOT + "/")) return ECOSYSTEM_ROOT;
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "resourceId must point under /tests/resources/ or /ecosystems/resources/: " + resourceId);
     }
 
-    private static String resourceId(String projectId, String path) {
-        return "/" + projectId + "/" + ROOT + "/" + path;
+    private String relative(String resourceId, String rootName) {
+        String relative = projects.relativePath(resourceId);
+        if (relative.equals(rootName)) return "";
+        return relative.substring(rootName.length() + 1);
     }
 
-    private Path resourcesRoot(String projectId, String branchId) {
-        if (projectId.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectId is required");
-        }
-        return projects.projectRoot(projectId, branchId).resolve("tests/resources").normalize();
+    private Path root(String projectId, String branchId, String rootName) {
+        return projects.projectRoot(projectId, branchId).resolve(rootName).normalize();
+    }
+
+    private static String resourceId(String projectId, String rootName, String path) {
+        return "/" + projectId + "/" + rootName + "/" + path;
     }
 
     private Path resolve(Path root, String relative) {
@@ -211,7 +219,7 @@ public class TestResourceService {
         return file;
     }
 
-    private ResourceEntry entry(Path root, Path file) {
+    private ProjectResource entry(Path root, Path file) {
         String path = root.relativize(file).toString().replace('\\', '/');
         long size;
         try {
@@ -220,7 +228,7 @@ public class TestResourceService {
             size = 0;
         }
         String kind = kind(file);
-        ResourceEntry entry = new ResourceEntry();
+        ProjectResource entry = new ProjectResource();
         entry.setPath(path);
         entry.setSize(size);
         entry.setKind(kind);
@@ -253,7 +261,6 @@ public class TestResourceService {
                 }
             }
         } catch (IOException ignored) {
-            // Treat unreadable files as binary; they cannot be edited anyway.
             return true;
         }
         return false;

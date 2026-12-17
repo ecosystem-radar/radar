@@ -206,7 +206,7 @@ public class FeatureTestContainerService {
         Files.writeString(target, sourceJson.path("content").asText(""));
 
         String resourceRootId = "/" + projectId + "/tests/resources";
-        String resources = get(centralUrl + "/api/resources?resourceId=" + encode(resourceRootId)
+        String resources = get(centralUrl + "/api/project-resources?resourceId=" + encode(resourceRootId)
                 + "&branchId=" + encode(branchId));
         for (JsonNode entry : json.readTree(resources)) {
             if (!entry.path("editable").asBoolean(false)) continue;
@@ -215,7 +215,7 @@ public class FeatureTestContainerService {
             Path file = resourceRoot.resolve(path).normalize();
             if (!file.startsWith(resourceRoot)) continue;
             String resourceId = entry.path("resourceId").asText(resourceRootId + "/" + path);
-            String content = json.readTree(get(centralUrl + "/api/resources/file?resourceId="
+            String content = json.readTree(get(centralUrl + "/api/project-resources/file?resourceId="
                     + encode(resourceId) + "&branchId=" + encode(branchId))).path("content").asText("");
             Files.createDirectories(file.getParent());
             Files.writeString(file, content);

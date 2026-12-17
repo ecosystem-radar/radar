@@ -14,16 +14,13 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.ecosystem.dto;
+package com.ecosystems.radar.projectresource.model;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class SaveEcosystemResourceRequest {
-    private String resourceId;
+@EqualsAndHashCode(callSuper = true)
+public class ProjectResourceFile extends ProjectResource {
     private String content;
 }

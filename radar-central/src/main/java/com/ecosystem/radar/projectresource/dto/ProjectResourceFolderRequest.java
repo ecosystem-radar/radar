@@ -14,17 +14,11 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.ecosystem.dto;
+package com.ecosystem.radar.projectresource.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
-@AllArgsConstructor
-public class ResourceEntryDto {
-    private String path;
+public class ProjectResourceFolderRequest {
     private String resourceId;
-    private long size;
-    private String kind;
-    private boolean editable;
 }
