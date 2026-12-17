@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,9 +27,12 @@ COPY radar-core-steps/build.gradle.kts radar-core-steps/build.gradle.kts
 COPY radar-runner/build.gradle.kts radar-runner/build.gradle.kts
 # Maven Central occasionally rate-limits concurrent Gradle builds (HTTP 429).
 # Retry dependency resolution with a short backoff before giving up.
-RUN set -eux; \
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eux; \
+    (while sleep 20; do echo "Gradle dependencies are still resolving..."; done) & \
+    heartbeat=$!; \
+    trap 'kill $heartbeat 2>/dev/null || true' EXIT; \
     for attempt in 1 2 3 4; do \
-        if gradle --no-daemon :radar-central:dependencies > /tmp/gradle-deps.log 2>&1; then \
+        if gradle --no-daemon --console=plain :radar-central:dependencies > /tmp/gradle-deps.log 2>&1; then \
             break; \
         fi; \
         cat /tmp/gradle-deps.log; \
@@ -42,9 +46,9 @@ COPY radar-projects/src radar-projects/src
 COPY radar/src radar/src
 COPY radar-core-steps/src radar-core-steps/src
 COPY radar-central/src radar-central/src
-RUN set -eux; \
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eux; \
     for attempt in 1 2 3 4; do \
-        if gradle --no-daemon :radar-central:bootJar > /tmp/gradle-build.log 2>&1; then \
+        if gradle --no-daemon --console=plain :radar-central:bootJar > /tmp/gradle-build.log 2>&1; then \
             break; \
         fi; \
         cat /tmp/gradle-build.log; \

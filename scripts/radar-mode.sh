@@ -289,13 +289,17 @@ start_release_stack() {
   echo "Release mode ready: http://localhost:8092"
 }
 
+build_feature_executor_image() {
+  if [ ! -f "$ROOT/radar-feature-executor/Dockerfile" ]; then
+    return 0
+  fi
+  echo "Building Radar feature executor image (Gradle dependency cache is shared between runs)..."
+  DOCKER_BUILDKIT=1 docker build --progress=plain -f "$ROOT/radar-feature-executor/Dockerfile" -t radar-feature-executor:local "$ROOT"
+}
+
 start_dev_stack() {
   echo "Starting development stack..."
-  if [ -f "$ROOT/radar-feature-executor/Dockerfile" ]; then
-    echo "Building Radar feature executor image..."
-    docker build -f "$ROOT/radar-feature-executor/Dockerfile" -t radar-feature-executor:local "$ROOT"
-  fi
-  docker compose -f "$DEV_COMPOSE" up -d --build
+  DOCKER_BUILDKIT=1 docker compose -f "$DEV_COMPOSE" up -d --build
   if ! wait_central; then
     echo "Development central did not become ready on http://localhost:8090" >&2
     exit 1
@@ -303,6 +307,8 @@ start_dev_stack() {
   if [ "$CLEAN" -eq 1 ]; then
     register_runner || { echo "Could not register the runner." >&2; exit 1; }
   fi
+  echo "Core stack is up; building feature executor image..."
+  build_feature_executor_image
   start_dev_runner
   echo "Development mode ready: http://localhost:8092"
 }

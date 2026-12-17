@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,12 +25,23 @@ COPY ecosystem/build.gradle.kts ecosystem/build.gradle.kts
 COPY ecosystem-core-units/build.gradle.kts ecosystem-core-units/build.gradle.kts
 COPY radar-central/build.gradle.kts radar-central/build.gradle.kts
 COPY radar-runner/build.gradle.kts radar-runner/build.gradle.kts
-RUN gradle --no-daemon :radar-feature-executor:dependencies > /dev/null
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eux; \
+    (while sleep 20; do echo "Gradle dependencies are still resolving..."; done) & \
+    heartbeat=$!; \
+    trap 'kill $heartbeat 2>/dev/null || true' EXIT; \
+    for attempt in 1 2 3 4; do \
+        if gradle --no-daemon --console=plain :radar-feature-executor:dependencies > /tmp/gradle-deps.log 2>&1; then \
+            break; \
+        fi; \
+        cat /tmp/gradle-deps.log; \
+        if [ "$attempt" = "4" ]; then exit 1; fi; \
+        sleep $((attempt * 30)); \
+    done
 COPY radar-projects/src radar-projects/src
 COPY radar/src radar/src
 COPY radar-core-steps/src radar-core-steps/src
 COPY radar-feature-executor/src radar-feature-executor/src
-RUN gradle --no-daemon :radar-feature-executor:bootJar
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked gradle --no-daemon --console=plain :radar-feature-executor:bootJar
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
