@@ -67,7 +67,6 @@ public class ProjectSettingsService {
         dto.setGitUrl(text(parameters.get("url")));
         dto.setHasToken(!text(parameters.get("token")).isBlank());
         dto.setBranch(mainBranchName(project));
-        dto.setRadarPath(text(parameters.get("radarPath")));
         dto.setWebhookUrl("/api/projects/" + projectId + "/git-webhook");
         dto.setHasWebhookSecret(!text(parameters.get("webhookSecret")).isBlank());
         dto.setCheckoutState(text(parameters.get("checkoutState")));

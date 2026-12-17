@@ -75,7 +75,7 @@ radar install runner central
 ./start-cli.sh gitlab-init ~/code/my-project
 ```
 
-`gitlab-init` asks for the project name, email, Git branch and radar folder (`.` by default; radar files live at the repository root), writes
+`gitlab-init` asks for the project name, email and Git branch, writes
 `radar-config.yaml` at the repository root and scaffolds one REST ecosystem, one plan and one
 feature. Commit and push it, then import the repository from **Projects → Add GitLab project** with its URL
 and token. Local projects can be created directly from **Projects → Add local project**. Projects are stored in the `radar_projects` Docker volume; no local folder is mounted.

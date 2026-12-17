@@ -41,6 +41,7 @@ All notable changes to radar are documented in this file. The format follows
 - Corrected the GHCR image paths in `docker-compose.release.yml`; the release stack now pulls the published images from `ghcr.io/ecosystem-radar/radar/*`.
 - The project tree no longer duplicates `tests/features` and `tests/plans` when feature and plan models already carry full project-relative IDs.
 - Project scaffolding now creates the shared `ecosystems/definitions` and `ecosystems/resources` layout and uses project-relative feature, ecosystem and step-resource references.
+- GitLab projects are now always root-only: `radarPath` was removed from `radar-config.yaml`, CLI scaffolding, project settings and integration metadata; repository import validates the radar structure at the repository root.
 - SnakeYAML parsers are no longer shared between concurrent requests; parallel plan-list requests no longer fail with a spurious `expected <document start>` error.
 
 ### Removed

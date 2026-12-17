@@ -27,11 +27,8 @@ def resolve_workspace(path):
     return (requested if requested.is_absolute() else config.WORKSPACE / requested).resolve()
 
 
-def create_project(path, name, email, branch, radar_path):
+def create_project(path, name, email, branch):
     target = resolve_workspace(path)
-    radar_root = (target / (radar_path or ".")).resolve()
-    if not radar_root.is_relative_to(target):
-        raise RadarError("radar folder must stay inside the project")
     config_file = target / "radar-config.yaml"
     if config_file.exists():
         raise RadarError(f"radar-config.yaml already exists: {config_file}")
@@ -43,7 +40,7 @@ def create_project(path, name, email, branch, radar_path):
         if not relative or relative.startswith("#"):
             continue
         renamed = "/".join(part.replace("example", name) for part in relative.split("/"))
-        destination = radar_root / renamed
+        destination = target / renamed
         if destination.exists():
             skipped.append(str(destination.relative_to(target)))
             continue
@@ -61,9 +58,8 @@ def create_project(path, name, email, branch, radar_path):
         f"  id: {uuid.uuid4()}\n"
         "  integration: git\n"
         f"  email: {email}\n"
-        f"  branch: {branch}\n"
-        f"  radarPath: {radar_path or '.'}\n",
+        f"  branch: {branch}\n",
         encoding="utf-8",
     )
     created.insert(0, "radar-config.yaml")
-    return target, radar_root, created, skipped
+    return target, created, skipped

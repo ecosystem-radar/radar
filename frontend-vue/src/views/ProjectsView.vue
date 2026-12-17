@@ -43,7 +43,7 @@
       <div class="create-field"><label>Repository URL</label><input v-model="url" placeholder="http://host.docker.internal:8929/lab/project.git"></div>
       <div class="create-field"><label>Access token</label><input v-model="token" type="password" placeholder="GitLab personal access token"></div>
       <div class="create-field"><label>Branch</label><input v-model="branch" placeholder="main"></div>
-      <p class="add-local-copy">Project name and radar path are read from <code>radar-config.yaml</code>. <code>localhost</code> is mapped to <code>host.docker.internal</code> automatically.</p>
+      <p class="add-local-copy">Project name and branch are read from <code>radar-config.yaml</code>. <code>localhost</code> is mapped to <code>host.docker.internal</code> automatically.</p>
       <div v-if="addError" class="page-error">{{ addError }}</div>
       <div class="create-actions"><button class="btn btn-ghost" type="button" @click="addDialog?.close()">Cancel</button><button class="btn btn-primary" type="submit" :disabled="busy">{{ busy ? 'Checking out…' : 'Create project' }}</button></div>
     </form>

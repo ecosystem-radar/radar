@@ -107,8 +107,7 @@ Every command is also available through `python3 cli/radar.py <group> <command>`
 radar gitlab-init
 ```
 
-It asks for the project name, account email, Git branch and the radar folder
-inside the repository (`.` by default; radar files live at the repository root), then creates:
+It asks for the project name, account email and Git branch, then creates:
 
 ```text
 radar-config.yaml
@@ -120,9 +119,7 @@ radar-config.yaml
 ./tests/resources/<project>/http/http-get-request-params.json
 ```
 
-Commit and push these files. The Radar Git import reads the project name,
-branch and radar path from `radar-config.yaml`; only the repository URL and
-access token are entered in the UI. Pass a path to initialize another checkout:
+Commit and push these files. Radar files live at the repository root. The Radar Git import reads the project name and branch from `radar-config.yaml`; only the repository URL and access token are entered in the UI. Pass a path to initialize another checkout:
 `radar gitlab-init ~/code/billing-service`.
 
 ## Examples

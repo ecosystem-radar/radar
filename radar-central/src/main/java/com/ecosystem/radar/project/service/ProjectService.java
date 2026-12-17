@@ -121,7 +121,7 @@ public class ProjectService {
         GitProjectService.GitLabImport imported;
         try {
             imported = gitProjectService.cloneGitLab(projectId, initialBranchId, request.getBranch(), request.getUrl(),
-                    request.getToken(), null, null);
+                    request.getToken(), null);
         } catch (RuntimeException error) {
             removeProjectFiles(projectId);
             throw error;
@@ -166,7 +166,6 @@ public class ProjectService {
                     .put("url", request.getUrl())
                     .put("token", request.getToken())
                     .put("branch", imported.branch())
-                    .put("radarPath", imported.radarPath())
                     .put("checkoutState", "READY")
                     .put("lastCheckoutAt", Instant.now().toString()));
             integration.setProject(entity);

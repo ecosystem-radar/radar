@@ -59,12 +59,10 @@ def gitlab_init(args):
             f"invalid project name: {name!r}. Use lowercase Latin letters, digits and hyphens, e.g. billing-service")
     email = (args.email or ask("Email for authorization", config.EMAIL)).strip()
     branch = (args.branch or ask("Git branch", "main")).strip() or "main"
-    radar_path = (args.radar_path or ask("Radar folder inside project", ".")).strip() or "."
 
-    target, radar_root, created, skipped = create_project(
-        args.path, name, email, branch, radar_path)
+    target, created, skipped = create_project(
+        args.path, name, email, branch)
     print(f"Project root: {target}")
-    print(f"Radar root:   {radar_root}")
     print(f"Config:       {target / 'radar-config.yaml'}")
     if created:
         print("\nCreated:")
@@ -78,6 +76,5 @@ def gitlab_init(args):
     print(f"  Name:       {name}")
     print(f"  Email:      {email}")
     print(f"  Branch:     {branch}")
-    print(f"  Radar path: {radar_path}")
     print("\nNext: commit and push the generated files, then import the repository in Radar")
     print("      using only its repository URL and access token.")

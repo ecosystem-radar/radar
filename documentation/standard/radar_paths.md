@@ -53,7 +53,7 @@ The branch folder is the branch UUID, never the human branch name. Human names
 (`main`, `feature/login`) are labels stored in `project_branches.name` and shown
 only in the UI.
 
-A branch has a `main` boolean. A project may have several main branches, and
+Radar files always live at the Git repository root; there is no project subfolder setting. A branch has a `main` boolean. A project may have several main branches, and
 each main branch is immutable: its files cannot be changed directly. Local main
 branches are updated only by merging a working branch into the chosen main; GitLab
 projects are merged in GitLab. The oldest main branch is the repository base.

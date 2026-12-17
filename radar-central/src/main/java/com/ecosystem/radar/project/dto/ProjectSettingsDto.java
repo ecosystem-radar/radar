@@ -29,7 +29,6 @@ public class ProjectSettingsDto {
     private String gitUrl;
     private boolean hasToken;
     private String branch;
-    private String radarPath;
     private String webhookUrl;
     private boolean hasWebhookSecret;
     private String checkoutState;

@@ -57,7 +57,7 @@ public class GitProjectService {
     private final ProjectBranchRepository branches;
     private final org.springframework.core.io.ResourceLoader resourceLoader;
 
-    public record GitLabImport(String name, String externalId, String branch, String radarPath, List<String> branches) {
+    public record GitLabImport(String name, String externalId, String branch, List<String> branches) {
     }
 
     /** Creates the main worktree as a normal local Git repository. */
@@ -82,7 +82,7 @@ public class GitProjectService {
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
     public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, String requestedBranch, String url,
-                                    String token, String email, String radarPathRequest) {
+                                    String token, String email) {
         if (url == null || url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
@@ -108,11 +108,6 @@ public class GitProjectService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "project.name is missing in radar-config.yaml");
             }
-            String radarPath = first(string(config, "radarPath"), radarPathRequest, ".");
-            if (!".".equals(radarPath)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "radarPath must be \".\" in the branch worktree layout");
-            }
             if (!Files.isDirectory(repo.resolve("tests/features"))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "radar project structure not found in the repository root. "
@@ -128,7 +123,7 @@ public class GitProjectService {
                 if (!value.isBlank() && !branches.contains(value)) branches.add(value);
             }
             if (!branches.contains(branch)) branches.add(0, branch);
-            return new GitLabImport(name, externalId, branch, radarPath, branches.stream().sorted().toList());
+            return new GitLabImport(name, externalId, branch, branches.stream().sorted().toList());
         } catch (RuntimeException error) {
             deleteTree(repo);
             if (error instanceof ResponseStatusException) throw error;

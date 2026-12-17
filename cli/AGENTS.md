@@ -64,7 +64,6 @@ project:
   integration: git
   email: user@example.com
   branch: main
-  radarPath: .
   url: http://host.docker.internal:8929/group/project.git
 ```
 

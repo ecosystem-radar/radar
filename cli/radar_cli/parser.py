@@ -45,7 +45,6 @@ def build_parser():
     gitlab_init.add_argument("--name")
     gitlab_init.add_argument("--email")
     gitlab_init.add_argument("--branch")
-    gitlab_init.add_argument("--radar-path")
     gitlab_init.set_defaults(func=project.gitlab_init)
 
     runner_parser = groups.add_parser("runner", help="runner management")

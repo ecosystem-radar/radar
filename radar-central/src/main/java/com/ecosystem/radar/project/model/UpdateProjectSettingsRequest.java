@@ -24,6 +24,5 @@ public class UpdateProjectSettingsRequest {
     private String gitUrl;
     private String token;
     private String branch;
-    private String radarPath;
     private String webhookSecret;
 }
