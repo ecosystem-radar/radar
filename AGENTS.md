@@ -224,7 +224,7 @@ files do not require an image rebuild.
 ## Self-testing flow
 
 ```bash
-curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml&branchId=00000000-0000-0000-0000-000000000011'
+curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml&branchId=00000000-0000-0000-0000-000000000011'
 ```
 
 ## Invariants
@@ -237,7 +237,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
-- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id, branchId)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/radar/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Project resources are served by the unified `/api/project-resources` controller for both `/tests/resources` and `/ecosystems/resources`; files use full `resourceId` plus `branchId`, while lists use the folder resourceId.
+- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/dev/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id, branchId)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Project resources are served by the unified `/api/project-resources` controller for both `/tests/resources` and `/ecosystems/resources`; files use full `resourceId` plus `branchId`, while lists use the folder resourceId.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.
@@ -281,12 +281,12 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, plus the combined `radar-selftesting`.
-- Self-testing features: `projects/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl`,
+- Self-testing features: `projects/00000000-0000-0000-0000-000000000001/tests/features/database.rfl`,
   `graphq.rfl`, `http.rfl`, `kafka.rfl`, `redis.rfl`,
   `mongodb.rfl`, and `assertions.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
-- Full plan: `projects/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml`; it switches
-  SQL, GraphQL, HTTP, Kafka and Redis ecosystems per feature, followed by general
-  JSON/XML assertions.
+- Full plan: `projects/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml`;
+  it runs every self-testing feature. `prod/radar-minmal-regression.yaml` is the Kafka, MySQL
+  and Chromium subset; the remaining focused plans live under `tests/plans/dev/`.
 - CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq#cli`).
 - AI: `/chat-console` streams the factory over SSE; the same factory is available to external agents over MCP at `http://localhost:8097/mcp`.

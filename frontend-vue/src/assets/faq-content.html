@@ -279,8 +279,8 @@ radar plan status &lt;run-id&gt;</pre>
             <p>For a one-off synchronous run, use <code>radar plan run my/plan.yaml</code>.</p>
 
             <div class="faq-callout">
-              The full self-check is <code>radar/radar-full-testing.yaml</code> — six features across
-              database, GraphQL, HTTP, Kafka and Chromium ecosystems.
+              The full self-check is <code>prod/radar-full-regression.yaml</code> — every radar feature.
+              The shorter <code>prod/radar-minmal-regression.yaml</code> covers Kafka, MySQL and Chromium.
             </div>
           </article>
 <article class="faq-page" id="units" data-title="Units &amp; resources">
@@ -449,7 +449,7 @@ python3 cli/radar.py ecosystem ls</pre>
             <p>Inspect ecosystem definitions, then start a plan and follow it:</p>
             <pre class="faq-code">radar ecosystem ls</pre>
             <pre class="faq-code">radar plan ls
-radar plan start radar/radar-full-testing.yaml
+radar plan start prod/radar-full-regression.yaml
 radar plan status &lt;run-id&gt;</pre>
             <p><code>plan start</code> returns immediately with a run id; poll it with
               <code>plan status</code>. The table shows each feature, its ecosystem and result.</p>

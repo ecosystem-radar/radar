@@ -40,7 +40,7 @@ Feature files live under a project's test tree:
 
 Any folder and file name is allowed. Feature references are project-relative paths
 starting with `/tests/features/` and are used by plans and the API (for example
-`/tests/features/radar/http.rfl`).
+`/tests/features/http.rfl`).
 
 Step resources live under the project's resource root and are referenced as project-relative paths starting with `/tests/resources/`:
 

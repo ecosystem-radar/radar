@@ -16,5 +16,5 @@ name: radar-grpc-testing
 displayName: Radar gRPC self-testing plan
 description: gRPC health check against the grpc-server unit.
 features:
-  - feature: /tests/features/radar/grpc.rfl
+  - feature: /tests/features/grpc.rfl
     ecosystem: /ecosystems/definitions/radar-grpc.json

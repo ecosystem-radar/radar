@@ -42,7 +42,7 @@ public class FeatureExecutorApplication {
     public static void main(String[] args) {
         Path work = Path.of(env("WORK", "/work"));
         Path result = Path.of(env("RESULT", "/result/result.json"));
-        String featurePath = env("FEATURE", "/00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl");
+        String featurePath = env("FEATURE", "/00000000-0000-0000-0000-000000000001/tests/features/http.rfl");
         String branchId = env("BRANCH", "");
         if (branchId.isBlank()) throw new IllegalStateException("BRANCH is required");
         String normalizedFeature = featurePath.startsWith("/") ? featurePath.substring(1) : featurePath;

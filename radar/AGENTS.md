@@ -33,10 +33,10 @@ GET  /api/feature/resources
 GET  /api/project-resources?resourceId=<tests-resources-root>&branchId=... resource map (path, size, kind, editable)
 GET  /api/project-resources/file?resourceId=<tests-resource-id>&branchId=... one resource; content only when editable
 PUT  /api/project-resources/file             save a resource {resourceId, content} (text; creates a new file if needed)
-GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
+GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/database.rfl&branchId=...
 POST /api/feature/source
 PUT  /api/feature/source
-DELETE /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
+DELETE /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/database.rfl&branchId=...
 GET  /api/scansteps/steps
 GET  /api/scansteps/steps/{name}/source
 ```
@@ -88,7 +88,7 @@ each scenario. The self-testing feature uses it to clean all database tables.
 
 ## Feature plans
 
-Feature plans live under `projects/00000000-0000-0000-0000-000000000001/tests/plans/<area>/*.yaml` and run features
+Feature plans live under `projects/00000000-0000-0000-0000-000000000001/tests/plans/prod/` or `tests/plans/dev/` and run features
 sequentially. Example:
 
 ```yaml
@@ -96,9 +96,9 @@ name: radar-all-functionalities-testing
 displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, GraphQL and HTTP grounds.
 features:
-  - feature: /tests/features/radar/database.rfl
+  - feature: /tests/features/database.rfl
     ecosystem: /ecosystems/definitions/radar-database.json
-  - feature: /tests/features/radar/graphq.rfl
+  - feature: /tests/features/graphq.rfl
     ecosystem: /ecosystems/definitions/radar-graphql.json
 ```
 
@@ -106,11 +106,11 @@ Endpoints:
 
 ```text
 GET  /api/feature/plan/plans
-GET  /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
+GET  /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml
 POST /api/feature/plan/source
 PUT  /api/feature/plan/source
-DELETE /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
-POST /api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
+DELETE /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml
+POST /api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml
 POST /api/feature/plan/stop?id=...
 GET  /api/feature/plan/history/{id}
 ```
@@ -284,9 +284,9 @@ There are no global DB/Kafka properties in radar `application.yml`.
 
 ```text
 Features:
-  projects/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl
-  projects/00000000-0000-0000-0000-000000000001/tests/features/radar/graphq.rfl
-  projects/00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl
+  projects/00000000-0000-0000-0000-000000000001/tests/features/database.rfl
+  projects/00000000-0000-0000-0000-000000000001/tests/features/graphq.rfl
+  projects/00000000-0000-0000-0000-000000000001/tests/features/http.rfl
 
 Database resources: projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/db/
 GraphQL resources:  projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/graphql/

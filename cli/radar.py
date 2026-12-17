@@ -20,7 +20,7 @@ Usage:
     radar ecosystem ls
     radar ecosystem start radar-http
     radar gitlab-init ~/code/my-project
-    radar plan start radar/radar-full-testing.yaml
+    radar plan start prod/radar-full-regression.yaml
 """
 
 import sys

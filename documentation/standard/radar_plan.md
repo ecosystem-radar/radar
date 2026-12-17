@@ -28,7 +28,7 @@ Plan files live under a project's test tree:
 - Any folder and any file name are allowed.
 - The extension must be `.yaml`.
 - Plan paths are relative to `tests/plans` and are used by the API and UI, for
-  example `radar/radar-full-testing.yaml`.
+  example `prod/radar-full-regression.yaml`.
 - Files are UTF-8 YAML.
 
 A plan belongs to a project; feature paths inside the plan are relative to that
@@ -44,7 +44,7 @@ displayName: Radar HTTP self-testing
 description: Verifies the HTTP steps against the self-testing REST server.
 
 features:
-  - feature: /tests/features/radar/http.rfl
+  - feature: /tests/features/http.rfl
     ecosystem: /ecosystems/definitions/radar-http.json
 ```
 
@@ -61,7 +61,7 @@ Feature entry fields:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `feature` | yes | Project-relative feature path, for example `/tests/features/radar/http.rfl`. |
+| `feature` | yes | Project-relative feature path, for example `/tests/features/http.rfl`. |
 | `ecosystem` | yes | Project-relative ecosystem file path, for example `/ecosystems/definitions/radar-http.json`. |
 
 YAML comments are allowed.
@@ -98,7 +98,7 @@ on its own, including its step imports.
 
 ```text
 plan
-  └── feature: /tests/features/radar/http.rfl   → feature language: imports, scenarios, steps
+  └── feature: /tests/features/http.rfl   → feature language: imports, scenarios, steps
       ecosystem: /ecosystems/definitions/radar-http.json → environment used for that run
 ```
 

@@ -12,13 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: radar-postgresql-testing
-displayName: Radar PostgreSQL driver version test plan
-description: PostgreSQL 17, PostgreSQL 12 and mixed-driver read features.
+name: radar-minmal-regression
+displayName: Radar minimal regression
+description: Kafka, MySQL and Chromium regression.
 features:
-  - feature: /tests/features/radar/database-17.rfl
-    ecosystem: /ecosystems/definitions/radar-database.json
-  - feature: /tests/features/radar/database-12.rfl
-    ecosystem: /ecosystems/definitions/radar-database.json
-  - feature: /tests/features/radar/database-mixed.rfl
-    ecosystem: /ecosystems/definitions/radar-database.json
+  - feature: /tests/features/kafka.rfl
+    ecosystem: /ecosystems/definitions/radar-kafka.json
+  - feature: /tests/features/mysql.rfl
+    ecosystem: /ecosystems/definitions/radar-mysql.json
+  - feature: /tests/features/chromium.rfl
+    ecosystem: /ecosystems/definitions/radar-chromium.json

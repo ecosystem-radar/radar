@@ -34,12 +34,14 @@ projects/00000000-0000-0000-0000-000000000001/
 │       └── redis/
 └── tests/
     ├── features/
-    │   └── radar/
-    │       ├── database.rfl
-    │       ├── graphq.rfl
-    │       └── http.rfl
+    │   ├── database.rfl
+    │   ├── graphq.rfl
+    │   └── http.rfl
     ├── plans/
-    │   └── radar/radar-full-testing.yaml
+    │   ├── prod/
+    │   │   ├── radar-minmal-regression.yaml
+    │   │   └── radar-full-regression.yaml
+    │   └── dev/
     └── resources/
         └── radar/
             ├── db/
@@ -103,7 +105,7 @@ browser unit for browser-rendering checks.
 - The self-testing feature inserts a row and reads it back:
 
 ```text
-tests/features/radar/database.rfl
+tests/features/database.rfl
 ```
 
 ## Ground generation
@@ -119,13 +121,13 @@ files here.
   `radar-kafka` and `radar-chromium`.
 - GraphQL query fixtures contain `query`, `variables` and `response` in one JSON file.
 - HTTP call fixtures contain request matching and response in one JSON file.
-- Plan files live under `tests/plans/<area>/*.yaml`; each plan has a name,
+- Plan files live under `tests/plans/prod/*.yaml` or `tests/plans/dev/*.yaml`; each plan has a name,
   description, and feature/ecosystem pairs.
 - Use the dedicated ecosystem for each feature when running a plan.
 
 ## Kafka and JSON/XML assertions
 
-`tests/features/radar/kafka.rfl` uses the `radar-kafka` ground and the
+`tests/features/kafka.rfl` uses the `radar-kafka` ground and the
 `radar/kafka/message.json` resource. JSON and XML assertion steps live in the
 `json` and `xml` scan-step groups; `assertions.rfl` exercises both with
 fixture resources, and the GraphQL feature uses the general JSON assertions over

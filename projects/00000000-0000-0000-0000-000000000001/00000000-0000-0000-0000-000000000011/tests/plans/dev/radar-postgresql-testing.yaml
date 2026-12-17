@@ -12,9 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: radar-runtime-python-testing
-displayName: Radar runtime Python test plan
-description: Execute a Python script in a runtime image next to the ground.
+name: radar-postgresql-testing
+displayName: Radar PostgreSQL driver version test plan
+description: PostgreSQL 17, PostgreSQL 12 and mixed-driver read features.
 features:
-  - feature: /tests/features/radar/runtime-python.rfl
+  - feature: /tests/features/database-17.rfl
+    ecosystem: /ecosystems/definitions/radar-database.json
+  - feature: /tests/features/database-12.rfl
+    ecosystem: /ecosystems/definitions/radar-database.json
+  - feature: /tests/features/database-mixed.rfl
     ecosystem: /ecosystems/definitions/radar-database.json

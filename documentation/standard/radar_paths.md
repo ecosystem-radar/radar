@@ -31,8 +31,8 @@ slash and the project id, exactly as before:
 Examples:
 
 ```text
-/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl
-/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml
+/00000000-0000-0000-0000-000000000001/tests/features/mysql.rfl
+/00000000-0000-0000-0000-000000000001/tests/plans/dev/radar-mysql-testing.yaml
 /00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json
 /00000000-0000-0000-0000-000000000001/tests/resources/radar/db/radar-db-connection.yaml
 ```
@@ -74,7 +74,7 @@ Examples:
 
 ```yaml
 features:
-  - feature: /tests/features/radar/redis.rfl
+  - feature: /tests/features/redis.rfl
     ecosystem: /ecosystems/definitions/radar-redis.json
 ```
 

@@ -132,7 +132,7 @@ radar ecosystem ls
 radar branch ls
 radar branch create feature/test
 radar plan ls --branch feature/test
-radar plan start radar/radar-full-testing.yaml --branch feature/test
+radar plan start prod/radar-full-regression.yaml --branch feature/test
 radar plan status <run-id>
 radar branch merge feature/test
 ```

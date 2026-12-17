@@ -30,6 +30,7 @@ All notable changes to radar are documented in this file. The format follows
 - Ecosystem definitions now live under `ecosystems/definitions/` (with arbitrary subfolders) and all ecosystems share mandatory `ecosystems/resources/`. Ecosystem JSON references resources as project-relative paths beginning `/ecosystems/resources/`; resource IDs use the same shared root, the API addresses resources by project instead of by ecosystem, and the UI and runner use shared resources.
 - Runner ground and feature requests no longer repeat `projectId`; it is resolved from the full `ecosystemId` or `featureId`.
 - Test and ecosystem resources are now one `ProjectResource` feature served by `ProjectResourceService` and `/api/project-resources`; files are addressed by full `resourceId` plus `branchId`, lists use the folder resourceId, and the old `/api/resources` and `/api/ecosystems/resources` routes were removed.
+- The built-in self-testing project now keeps its features directly under `tests/features/` and splits plans into `tests/plans/prod/` and `tests/plans/dev/`. Prod contains `radar-minmal-regression.yaml` (Kafka, MySQL, Chromium) and `radar-full-regression.yaml` (all features).
 - Branch selection is now passed explicitly through controllers, services and repositories. The request-thread branch context and the test-resource ThreadLocal context were removed; the feature executor uses its explicit branch and tests-directory configuration.
 
 ### Fixed
