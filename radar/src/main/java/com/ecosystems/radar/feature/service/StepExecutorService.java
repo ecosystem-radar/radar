@@ -17,11 +17,11 @@
 package com.ecosystems.radar.feature.service;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
-import com.ecosystems.radar.scansteps.model.MatchedStep;
-import com.ecosystems.radar.scansteps.model.StepDefinition;
-import com.ecosystems.radar.scansteps.model.ScanContext;
-import com.ecosystems.radar.scansteps.registry.ScanStepRegistry;
-import com.ecosystems.radar.feature.model.Step;
+import com.ecosystems.radar.step.model.MatchedStep;
+import com.ecosystems.radar.step.model.StepDefinition;
+import com.ecosystems.radar.step.model.ScanContext;
+import com.ecosystems.radar.step.registry.ScanStepRegistry;
+import com.ecosystems.radar.step.model.Step;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 

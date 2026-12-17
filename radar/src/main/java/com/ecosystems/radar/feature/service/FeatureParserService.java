@@ -30,9 +30,9 @@ import java.util.regex.Pattern;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.feature.model.Feature;
-import com.ecosystems.radar.feature.model.Scenario;
+import com.ecosystems.radar.scenario.Scenario;
 import com.ecosystems.radar.feature.model.StepImport;
-import com.ecosystems.radar.feature.model.Step;
+import com.ecosystems.radar.step.model.Step;
 import org.springframework.stereotype.Component;
 
 /** Minimal parser for radar scenario files: Feature/Scenario/Given/When/Then/And/But. */

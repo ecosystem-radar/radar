@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.feature.model;
 
+import com.ecosystems.radar.scenario.Scenario;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;

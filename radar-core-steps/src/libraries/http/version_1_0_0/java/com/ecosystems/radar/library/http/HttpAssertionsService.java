@@ -17,7 +17,7 @@
 package com.ecosystems.radar.library.http;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
-import com.ecosystems.radar.scansteps.model.ScanContext;
+import com.ecosystems.radar.step.model.ScanContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import org.springframework.stereotype.Service;

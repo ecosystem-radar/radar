@@ -17,8 +17,8 @@
 package com.ecosystems.radar.library.kafka;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
-import com.ecosystems.radar.scansteps.model.ScanContext;
-import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
+import com.ecosystems.radar.step.model.ScanContext;
+import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;

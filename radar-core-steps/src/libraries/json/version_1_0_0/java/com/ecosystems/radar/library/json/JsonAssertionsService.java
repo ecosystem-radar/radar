@@ -17,8 +17,8 @@
 package com.ecosystems.radar.library.json;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
-import com.ecosystems.radar.scansteps.model.ScanContext;
-import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
+import com.ecosystems.radar.step.model.ScanContext;
+import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;

@@ -17,8 +17,8 @@
 package com.ecosystems.radar.library.redis;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
-import com.ecosystems.radar.scansteps.model.ScanContext;
-import com.ecosystems.radar.scansteps.repository.TestStepResourcesRepository;
+import com.ecosystems.radar.step.model.ScanContext;
+import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
