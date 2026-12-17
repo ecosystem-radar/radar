@@ -55,7 +55,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { getEcosystems, getPlanRun, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
+import { getEcosystems, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
 import type { EcosystemSummary, Plan } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { showPlanPanel } from '../ui/planPanel'
@@ -176,8 +176,8 @@ async function removeBranch() {
 async function poll() {
   for (let attempt = 0; attempt < 240 && !stopped; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 1500))
-    const state = await getPlanRun(runId)
-    if (state.status !== 'RUNNING') return
+    const state = await getPlanHistory(runId)
+    if (!['QUEUED', 'RUNNING', 'STOPPING'].includes(state.status)) return
   }
 }
 

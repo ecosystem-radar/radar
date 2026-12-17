@@ -221,7 +221,7 @@ files do not require an image rebuild.
 ## Self-testing flow
 
 ```bash
-curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/run?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml&branchId=00000000-0000-0000-0000-000000000011'
+curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml&branchId=00000000-0000-0000-0000-000000000011'
 ```
 
 ## Invariants

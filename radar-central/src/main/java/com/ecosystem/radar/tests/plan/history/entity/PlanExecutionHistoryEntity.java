@@ -7,8 +7,6 @@ package com.ecosystem.radar.tests.plan.history.entity;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -27,10 +25,9 @@ import org.hibernate.type.SqlTypes;
 public class PlanExecutionHistoryEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "plan_id", nullable = false, unique = true, length = 1024)
+    @Column(name = "plan_id", nullable = false, length = 1024)
     private String planId;
 
     @Column(name = "branch_id", nullable = false)
@@ -38,9 +35,6 @@ public class PlanExecutionHistoryEntity {
 
     @Column(name = "plan_name", nullable = false, length = 255)
     private String planName;
-
-    @Column(name = "run_id", length = 64)
-    private String runId;
 
     @Column(nullable = false, length = 32)
     private String status;

@@ -12,7 +12,7 @@ import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
-import com.ecosystems.radar.plan.service.PlanExecutionService;
+import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -31,7 +31,7 @@ public class ProjectBranchService {
     private final ProjectEntityRepository projects;
     private final ProjectIntegrationRepository integrations;
     private final GitProjectService git;
-    private final PlanExecutionService executions;
+    private final PlanExecutionFacade executions;
 
     @Transactional(readOnly = true)
     public List<ProjectBranchDto> list(String projectId) {
@@ -71,7 +71,7 @@ public class ProjectBranchService {
         if (isMain(project, branch)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The main branch cannot be deleted");
         }
-        requireNoRunningPlan(branchId);
+        requireNoRunningPlan(projectId, branchId);
         ProjectIntegrationEntity integration = integration(projectId);
         if ("gitlab".equals(integration.getType())) {
             String url = text(integration, "url");
@@ -94,7 +94,7 @@ public class ProjectBranchService {
         if (isMain(project, branch)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The main branch cannot be merged");
         }
-        requireNoRunningPlan(branchId);
+        requireNoRunningPlan(projectId, branchId);
         git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
         git.mergeIntoMain(projectId, project.getMainBranchId(), branch.getName(),
                 "Merge branch '" + branch.getName() + "'");
@@ -184,8 +184,10 @@ public class ProjectBranchService {
         return branch;
     }
 
-    private void requireNoRunningPlan(UUID branchId) {
-        if (executions.running().stream().anyMatch(state -> branchId.toString().equals(state.getBranchId()))) {
+    private void requireNoRunningPlan(String projectId, UUID branchId) {
+        if (executions.history(projectId, branchId.toString()).stream()
+                .anyMatch(run -> "QUEUED".equals(run.getStatus()) || "RUNNING".equals(run.getStatus())
+                        || "STOPPING".equals(run.getStatus()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A plan is running on this branch; wait for it to finish before changing the branch");
         }

@@ -4,10 +4,10 @@
  */
 package com.ecosystem.radar.tests.plan.service;
 
+import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
+import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.model.PlanItem;
-import com.ecosystems.radar.plan.model.PlanRunState;
-import com.ecosystems.radar.plan.service.PlanExecutionService;
 import com.ecosystems.radar.project.ProjectBranchContext;
 import com.ecosystems.radar.project.ProjectRepository;
 import java.nio.file.Files;
@@ -23,9 +23,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class FeatureTemporaryPlanService {
 
     private final ProjectRepository projects;
-    private final PlanExecutionService executions;
+    private final PlanExecutionFacade executions;
 
-    public PlanRunState start(String featureId, String ecosystemId, String branchId) {
+    public PlanExecutionHistoryDto start(String featureId, String ecosystemId, String branchId) {
         ProjectBranchContext.set(branchId);
         String projectId = projects.projectId(featureId);
         String relativeFeature = projects.relativePath(featureId);
@@ -53,6 +53,6 @@ public class FeatureTemporaryPlanService {
         String planId = "/" + projectId + "/tests/plans/tmp/" + featureSlug + "-" + ecosystemName + "-tmp-plan.yaml";
         Plan plan = new Plan(planId, projectId, featureName + "-tmp-plan", featureName + " temporary plan",
                 "Temporary plan for " + featureId, List.of(new PlanItem(featureId, ecosystemId)));
-        return executions.start(plan, planId, branchId);
+        return executions.start(plan, branchId);
     }
 }

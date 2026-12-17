@@ -50,12 +50,13 @@ def run(args):
     deadline = time.monotonic() + 1800
     state = started
     while time.monotonic() < deadline:
-        state = CLIENT.get(url(config.TESTS_URL, f"/api/feature/plan/runs/{urllib.parse.quote(str(run_id))}"))
-        if state.get("status") != "RUNNING":
+        history = CLIENT.get(url(config.TESTS_URL, f"/api/feature/plan/history/{urllib.parse.quote(str(run_id))}"))
+        if history.get("status") not in ("QUEUED", "RUNNING", "STOPPING"):
             break
         time.sleep(2)
     else:
         raise RadarError(f"feature run {run_id} timed out")
+    state = history.get("state") or {}
     item = next((value for value in (state.get("features") or []) if value.get("featureId") == feature_id),
                 None)
     if item is None:
@@ -63,8 +64,8 @@ def run(args):
                      if value.get("featureId") == feature_id), None)
     result = item.get("featureResult") if item else None
     print(f"Feature: {feature_id}")
-    status = (result or {}).get("status") or (item or {}).get("status") or state.get("status", "unknown")
-    duration = (result or {}).get("durationMs") or (item or {}).get("durationMs") or state.get("durationMs", 0)
+    status = (result or {}).get("status") or (item or {}).get("status") or history.get("status", "unknown")
+    duration = (result or {}).get("durationMs") or (item or {}).get("durationMs") or history.get("durationMs", 0)
     print(f"Status:  {status} ({duration} ms)")
     if (item or {}).get("error"):
         print(f"Error:   {item['error']}")

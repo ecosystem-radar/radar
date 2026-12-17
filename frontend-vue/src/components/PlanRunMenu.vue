@@ -90,7 +90,7 @@ const error = ref('')
 const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
 const panelHeight = ref(Number(localStorage.getItem('radar.vue.planPanel.height')) || 340)
 const openPlans = reactive<Record<string, boolean>>({})
-const runningEntries = computed(() => entries.value.filter((entry) => entry.history?.status === 'RUNNING' || entry.state?.status === 'RUNNING'))
+const runningEntries = computed(() => entries.value.filter((entry) => ['QUEUED', 'RUNNING', 'STOPPING'].includes(entry.history?.status || entry.state?.status || '')))
 const openFeatures = reactive<Record<string, boolean>>({})
 let timer: ReturnType<typeof setTimeout> | null = null
 let alive = true

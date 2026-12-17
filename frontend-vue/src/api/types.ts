@@ -123,6 +123,7 @@ export interface PlanRunState {
   currentFeatureIndex?: number
   currentFeatureId?: string | null
   currentEcosystemId?: string | null
+  currentGroundId?: string | null
   features?: PlanFeatureExecutionResult[]
   featureStatuses?: PlanFeatureExecutionResult[]
   error?: string | null

@@ -556,8 +556,8 @@ GET    /api/units</pre>
 GET    /api/scansteps/steps
 GET    /api/feature/plan/plans
 POST   /api/feature/plan/start?planId=...
-GET    /api/feature/plan/runs/{id}
-POST   /api/feature/plan/run?planId=...</pre>
+POST   /api/feature/plan/stop?id=...
+GET    /api/feature/plan/history/{id}</pre>
 
             <p>radar-central authenticates with the HttpOnly <code>radar_user</code> cookie. The
               ecosystem and tests services are unauthenticated on the local stack. Grounds are started

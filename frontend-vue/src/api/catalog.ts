@@ -66,12 +66,12 @@ export const deleteEcosystemFolder = (ecosystemId: string, path: string, branchI
   api(`/launcher-api/api/ecosystems/resources/folder?ecosystemId=${encodeURIComponent(ecosystemId)}&path=${encodeURIComponent(path)}&branchId=${encodeURIComponent(branchId)}`, { method: 'DELETE' })
 
 export const startFeature = (featureId: string, ecosystemId: string, branchId: string) =>
-  api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/start-feature?featureId=${encodeURIComponent(featureId)}&ecosystemId=${encodeURIComponent(ecosystemId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'POST' })
-export const getPlanRun = (id: string) =>
-  api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/runs/${encodeURIComponent(id)}`)
+  api<import('./types').PlanExecutionHistory>(`/tests-api/api/feature/plan/start-feature?featureId=${encodeURIComponent(featureId)}&ecosystemId=${encodeURIComponent(ecosystemId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'POST' })
+export const getPlanHistory = (id: string) =>
+  api<import('./types').PlanExecutionHistory>(`/tests-api/api/feature/plan/history/${encodeURIComponent(id)}`)
 
 export const startPlan = (planId: string, branchId: string) =>
-  api<import('./types').PlanRunState>(`/tests-api/api/feature/plan/start?planId=${encodeURIComponent(planId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'POST' })
+  api<import('./types').PlanExecutionHistory>(`/tests-api/api/feature/plan/start?planId=${encodeURIComponent(planId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'POST' })
 
 export const getPlanHistories = (projectId: string, branchId: string) =>
   api<import('./types').PlanExecutionHistory[]>(`/tests-api/api/feature/plan/history?projectId=${encodeURIComponent(projectId)}&branchId=${encodeURIComponent(branchId)}`)

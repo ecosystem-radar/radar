@@ -110,19 +110,17 @@ GET  /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests
 POST /api/feature/plan/source
 PUT  /api/feature/plan/source
 DELETE /api/feature/plan/source?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
-POST /api/feature/plan/run?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
 POST /api/feature/plan/start?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml
-GET  /api/feature/plan/runs/{id}
+POST /api/feature/plan/stop?id=...
+GET  /api/feature/plan/history/{id}
 ```
 
-`/start` launches asynchronously and returns a run id; `/runs/{id}` reports the
-current feature and completed feature results for live UI progress. `/run` keeps
-the synchronous full-result behavior.
-
-For each plan item, radar-central calls the runner to start the branch-scoped ground, runs the feature, and then
-continues with the next item. The result reuses `FeatureResultDto` for each
-feature and reports per-item status, duration, nested feature result and error,
-plus the overall plan status.
+`/start` creates the history row immediately and queues the run; the history row id
+is the run id. The frontend polls `/history/{id}` (or `/history?projectId=&branchId=`)
+and renders the persisted state. `/stop` requests cancellation through the same
+single-thread queue. For each plan item, radar-central calls the runner to start the
+branch-scoped ground, runs the feature, stops the ground, and then continues with the
+next item.
 
 ## Language specification
 
