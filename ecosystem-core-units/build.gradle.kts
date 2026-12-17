@@ -60,9 +60,6 @@ val unitExtensions = listOf(
     UnitExtension("docker-service", "docker-service", "1.0.0",
         "com.ecosystems.units.unit.dockerservice.version_1_0_0", "docker-service",
         "com.ecosystems.units.unit.dockerservice.version_1_0_0.service.DockerServiceUnitService"),
-    UnitExtension("graphql-server", "graphql-server", "1.0.0",
-        "com.ecosystems.units.unit.graphqlserver.version_1_0_0", "graphql-server",
-        "com.ecosystems.units.unit.graphqlserver.version_1_0_0.service.GraphqlServerUnitService"),
     UnitExtension("grpc-server", "grpc-server", "1.0.0",
         "com.ecosystems.units.unit.grpcserver.version_1_0_0", "grpc-server",
         "com.ecosystems.units.unit.grpcserver.version_1_0_0.service.GrpcServerUnitService"),
@@ -84,9 +81,6 @@ val unitExtensions = listOf(
     UnitExtension("redis", "redis", "7",
         "com.ecosystems.units.unit.redis.version_7", "redis",
         "com.ecosystems.units.unit.redis.version_7.service.RedisUnitService"),
-    UnitExtension("runtime-graphql-federation-router", "router", "1.30.1",
-        "com.ecosystems.units.unit.router.version_1_30_1", "runtime-graphql-federation-router",
-        "com.ecosystems.units.unit.router.version_1_30_1.service.RouterUnitService"),
 )
 
 val packageUnitExtensions by tasks.registering {

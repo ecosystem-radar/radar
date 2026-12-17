@@ -39,13 +39,11 @@ Starting the frontend therefore starts those dependencies.
 radar_dbdata             -> Postgres data (named volume)
 radar_projects           -> project working copies (named volume)
 radar_extensions         -> packaged extension catalogs and jars (named volume)
-./ground                 -> generated grounds, compose and logs
-/var/run/docker.sock     -> local runner Docker Compose lifecycle
 ```
 
-at `/units`; unit changes do not require an ecosystem image rebuild.
-`radar_tests` mounts tests and ground; feature/connection changes do not require
-a radar rebuild.
+The local runner runs on the host and uses the host Docker socket; generated grounds
+live under the repository's `docker/ground/` directory. Unit changes are published
+through the hub image and the extension volume.
 
 ## Commands
 
@@ -53,9 +51,9 @@ a radar rebuild.
 cd docker
 docker compose up -d --build
 docker compose ps
-docker compose logs -f radar-runner radar_tests
+docker compose logs -f radar_central
 
-docker compose up -d --build --force-recreate radar_tests
+docker compose up -d --build --force-recreate radar_central
 
 docker compose down
 ```

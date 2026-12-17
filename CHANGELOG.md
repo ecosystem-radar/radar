@@ -32,6 +32,7 @@ All notable changes to radar are documented in this file. The format follows
 - Test and ecosystem resources are now one `ProjectResource` feature served by `ProjectResourceService` and `/api/project-resources`; files are addressed by full `resourceId` plus `branchId`, lists use the folder resourceId, and the old `/api/resources` and `/api/ecosystems/resources` routes were removed.
 - The built-in self-testing project now keeps its features directly under `tests/features/` and splits plans into `tests/plans/prod/` and `tests/plans/dev/`. Prod contains `radar-minmal-regression.yaml` (Kafka, MySQL, Chromium) and `radar-full-regression.yaml` (all features).
 - radar-central no longer declares ground/ecosystem rendering settings or documents removed ground endpoints; ground lifecycle lives only in the runner.
+- Remaining unused ground/ecosystem configuration fields were removed from the shared properties, service defaults and Compose environment. Architecture and step-source documentation now reflects the library/central/runner split.
 - Branch selection is now passed explicitly through controllers, services and repositories. The request-thread branch context and the test-resource ThreadLocal context were removed; the feature executor uses its explicit branch and tests-directory configuration.
 
 ### Fixed
@@ -45,6 +46,7 @@ All notable changes to radar are documented in this file. The format follows
 ### Removed
 - The `execution-orchestrator` service and its separate ground control path were removed; plans now use `radar-central -> radar-runner` directly. The ground control panel and the CLI ecosystem start/status/stop commands were removed until a new orchestrator is designed.
 - Direct single-feature run state was removed; all feature execution now runs through a plan and its `PlanRunState`. The unused `FeatureRunState`, `FeatureStepState`, `FeatureRunRegistry` and their DTOs/endpoints were deleted.
+- GraphQL support was removed for now: GraphQL libraries/steps, GraphQL server and router units, central Spring GraphQL, and GraphQL project assets, plans and documentation were deleted. It will be reintroduced separately.
 
 ## [0.1.1] - 2026-12-14
 

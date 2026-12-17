@@ -20,7 +20,7 @@ Main REST API and database owner of the radar stack.
 
 ## Stack and role
 
-- Spring Boot 3.5, Java 21, Spring MVC, Spring GraphQL placeholder, JPA, Flyway.
+- Spring Boot 3.5, Java 21, Spring MVC, JPA, Flyway.
 - Owns the only Flyway migration set in the repository.
 - Talks to Postgres; never talks to Docker.
 - Stores chat sessions, transcripts and the per-user LLM provider settings.
@@ -92,7 +92,6 @@ models. Services map request → model → entity for creates and update the loa
 entity from the incoming model for updates. Controllers only map models to DTOs;
 services do not depend on DTOs.
 
-GraphQL is currently a placeholder (`hello`); REST is the real interface.
 
 ## Database
 

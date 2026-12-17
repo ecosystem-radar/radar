@@ -17,7 +17,6 @@
 package com.ecosystems;
 
 import java.nio.file.Path;
-import java.time.Duration;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -25,8 +24,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Data
 @ConfigurationProperties(prefix = "ecosystem")
 public class EcosystemProperties {
-    private Path ecosystemsDirectory;
     private Path groundDirectory;
     private Path unitsDirectory;
-    private Duration schemaDownloadTimeout;
 }

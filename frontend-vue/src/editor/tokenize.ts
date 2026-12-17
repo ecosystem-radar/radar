@@ -19,7 +19,7 @@ import type { SyntaxToken } from './scopes'
 export type TokenizerKey =
   | 'rfl' | 'json' | 'yaml' | 'python' | 'plain'
   | 'javascript' | 'typescript' | 'java' | 'kotlin' | 'groovy' | 'csharp'
-  | 'cpp' | 'go' | 'rust' | 'ruby' | 'php' | 'sql' | 'graphql'
+  | 'cpp' | 'go' | 'rust' | 'ruby' | 'php' | 'sql'
   | 'xml' | 'html' | 'css' | 'scss' | 'markdown' | 'shell' | 'dockerfile'
   | 'toml' | 'ini' | 'properties' | 'csv' | 'tsv'
   | 'protobuf' | 'avro' | 'thrift' | 'json5' | 'jsonc' | 'jsonl' | 'har' | 'xquery' | 'xslt' | 'xsd'
@@ -295,7 +295,6 @@ const CODE_KEYWORDS: Record<string, string[]> = {
   protobuf: ['syntax', 'package', 'import', 'option', 'message', 'enum', 'service', 'rpc', 'returns', 'repeated', 'optional', 'required', 'reserved', 'oneof', 'map', 'stream', 'extend', 'group', 'true', 'false'],
   thrift: ['namespace', 'include', 'cpp_include', 'typedef', 'enum', 'senum', 'const', 'struct', 'union', 'exception', 'service', 'extends', 'required', 'optional', 'oneway', 'void', 'throws', 'list', 'set', 'map', 'true', 'false'],
   sql: ['add', 'all', 'alter', 'and', 'any', 'as', 'asc', 'backup', 'between', 'by', 'case', 'check', 'column', 'constraint', 'create', 'database', 'default', 'delete', 'desc', 'distinct', 'drop', 'exec', 'exists', 'foreign', 'from', 'full', 'group', 'having', 'in', 'index', 'inner', 'insert', 'into', 'is', 'join', 'key', 'left', 'like', 'limit', 'not', 'null', 'offset', 'on', 'or', 'order', 'outer', 'primary', 'procedure', 'right', 'rownum', 'select', 'set', 'table', 'top', 'truncate', 'union', 'unique', 'update', 'values', 'view', 'where', 'with', 'true', 'false'],
-  graphql: ['query', 'mutation', 'subscription', 'fragment', 'on', 'type', 'interface', 'union', 'enum', 'input', 'scalar', 'schema', 'extend', 'directive', 'implements', 'true', 'false', 'null'],
   shell: ['if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'function', 'in', 'select', 'time', 'local', 'export', 'readonly', 'return', 'exit', 'echo', 'printf', 'cd', 'pwd', 'set', 'unset', 'shift', 'source', 'alias', 'true', 'false'],
   dockerfile: ['FROM', 'RUN', 'CMD', 'LABEL', 'MAINTAINER', 'EXPOSE', 'ENV', 'ADD', 'COPY', 'ENTRYPOINT', 'VOLUME', 'USER', 'WORKDIR', 'ARG', 'ONBUILD', 'STOPSIGNAL', 'HEALTHCHECK', 'SHELL']
 }
@@ -516,7 +515,7 @@ export function tokenize(source: string, language: TokenizerKey): SyntaxToken[] 
   else if (language === 'json5' || language === 'jsonc' || language === 'jsonl' || language === 'har' || language === 'avro') tokens = jsonLoose(source)
   else if (language === 'csv' || language === 'tsv' || language === 'plain') tokens = []
   else if (language === 'toml' || language === 'ini' || language === 'properties') tokens = keyValue(source)
-  else tokens = genericCode(source, language, language === 'sql' ? '--' : '//', language === 'shell' || language === 'dockerfile' || language === 'graphql')
+  else tokens = genericCode(source, language, language === 'sql' ? '--' : '//', language === 'shell' || language === 'dockerfile')
   return normalize(tokens)
 }
 
@@ -539,7 +538,7 @@ const EXTENSIONS: Record<string, TokenizerKey> = {
   '.ts': 'typescript', '.tsx': 'typescript', '.java': 'java', '.kt': 'kotlin', '.kts': 'kotlin',
   '.groovy': 'groovy', '.cs': 'csharp', '.c': 'cpp', '.h': 'cpp', '.cpp': 'cpp', '.cc': 'cpp',
   '.cxx': 'cpp', '.hpp': 'cpp', '.go': 'go', '.rs': 'rust', '.rb': 'ruby', '.php': 'php',
-  '.sql': 'sql', '.graphql': 'graphql', '.gql': 'graphql', '.xml': 'xml', '.html': 'html',
+  '.sql': 'sql', '.xml': 'xml', '.html': 'html',
   '.htm': 'html', '.css': 'css', '.scss': 'scss', '.md': 'markdown', '.markdown': 'markdown',
   '.sh': 'shell', '.toml': 'toml', '.ini': 'ini', '.properties': 'properties', '.csv': 'csv', '.tsv': 'tsv',
   '.proto': 'protobuf', '.avsc': 'avro', '.thrift': 'thrift', '.json5': 'json5', '.jsonc': 'jsonc',

@@ -19,12 +19,12 @@ import { computed, onMounted, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import { api } from '../api/client'
 interface Step { name: string; group: string; type?: string; description?: string; stepDefinition?: string[]; parameters?: Array<{ name: string; description?: string }> }
-const labels: Record<string, string> = { graphql: 'GraphQL', database: 'Database', kafka: 'Kafka', json: 'JSON', xml: 'XML', chromium: 'Chromium' }
+const labels: Record<string, string> = { database: 'Database', kafka: 'Kafka', json: 'JSON', xml: 'XML', chromium: 'Chromium' }
 const steps = ref<Step[]>([])
 const query = ref('')
 const selectedTag = ref('all')
 const error = ref('')
-const groupOrder = ['graphql', 'database', 'kafka', 'json', 'xml', 'chromium']
+const groupOrder = ['database', 'kafka', 'json', 'xml', 'chromium']
 const groups = computed(() => [...new Set(steps.value.map((step) => step.group).filter(Boolean))].sort((a, b) => { const order = (name: string) => groupOrder.indexOf(name) < 0 ? 99 : groupOrder.indexOf(name); return order(a) - order(b) || a.localeCompare(b) }))
 const tags = computed(() => [{ name: 'all', label: 'All', count: steps.value.length }, ...groups.value.map((group) => ({ name: group, label: labels[group] || group, count: steps.value.filter((step) => step.group === group).length }))])
 function matches(step: Step) {

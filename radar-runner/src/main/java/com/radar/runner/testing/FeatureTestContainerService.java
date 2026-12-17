@@ -93,8 +93,7 @@ public class FeatureTestContainerService {
                     "-e", "FEATURE=" + featureId,
                     "-e", "BRANCH=" + branchId,
                     "-e", "STEPS=/steps",
-                    "-e", "LIBRARIES=/libraries",
-                    "-e", "GRAPHQL_URL=http://radar-graphql-router:4000/"));
+                    "-e", "LIBRARIES=/libraries"));
             if (runtime != null) {
                 command.add("-e");
                 command.add("RADAR_RUNTIME_URL=" + runtime.url());

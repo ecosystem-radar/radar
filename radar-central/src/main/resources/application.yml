@@ -35,10 +35,6 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
-  graphql:
-    graphiql:
-      enabled: true
-
 server:
   port: 8080
 
@@ -51,5 +47,3 @@ radar:
   runner-url: ${RADAR_RUNNER_URL:http://host.docker.internal:8091}
   tests-directory: ${RADAR_TESTS_DIRECTORY:/projects/00000000-0000-0000-0000-000000000001/tests}
   projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}
-  graphql-url: ${RADAR_GRAPHQL_URL:http://localhost:24000/}
-  timeout-seconds: ${RADAR_TIMEOUT_SECONDS:30}

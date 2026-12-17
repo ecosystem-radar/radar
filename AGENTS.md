@@ -29,7 +29,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
 | `ecosystem/` | Ecosystem models/services and rendering library used by radar-central and radar-runner | Java 21 library, no HTTP service |
 | `ecosystem-core-units/` | Unit implementations and unit resources packaged as extension jars | Java 21 library |
-| `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
+| `radar-runner/` | Execution plane: ground sessions, Docker Compose and feature containers | Spring Boot 3.5 MVC, `radar-runner:local` |
 | `radar/` | Feature/plan engine and test contracts used by radar-central | Java 21 library |
 | `radar-core-steps/` | Versioned scan step implementations and resources | Java 21 library |
 | `frontend-vue/` | Vue control-room UI served by nginx | Vue 3, Vite, TypeScript, `radar_frontend_vue` |
@@ -37,7 +37,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
 | `projects/00000000-0000-0000-0000-000000000001/` | Built-in project branch worktrees (base branch UUID folder) | Data files |
-| `test/` | Curl smoke scripts | Bash |
+| `test/` | Test notes; no scripts currently checked in | Markdown |
 
 Root Gradle project (`settings.gradle.kts`) includes:
 
@@ -79,21 +79,21 @@ radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
 ecosystem ──> projects/<project>/<branch>/ecosystems/definitions + ecosystems/resources + unit resources
-             writes docker/ground/<eco>
+             renders docker/ground/<ground>
 
-radar-runner ──> :ecosystem (unit registry)
-                                 projects/<project>/<branch>/ecosystems/definitions
+radar-runner ──> :ecosystem (unit rendering)
+                                 projects via radar-central REST
                                  docker/ground (compose files)
                                  host Docker socket
-                                 radar_tests (network attachment)
 
-radar ──> projects/00000000-0000-0000-0000-000000000001/tests + docker/ground + self-testing DB
-frontend ──> nginx proxy to ecosystem, radar, radar-central
+radar ──> project feature/plan/testing core
+frontend ──> nginx proxy to radar-central, agent server and hub
 ```
 
-Important: **ecosystem renders; radar-runner executes.** radar-central starts and
-stops grounds and runs features through the runner. Do not put Docker start/stop
-logic into ecosystem or radar. Do not make ecosystem depend on the runner.
+Important: **ecosystem renders; radar-runner executes.** radar-central delegates
+ground start/stop and feature runs to the runner's internal HTTP API. Do not put
+Docker start/stop logic into ecosystem or radar. Do not make ecosystem depend on
+the runner.
 
 ## Quick task routing
 
@@ -108,7 +108,6 @@ logic into ecosystem or radar. Do not make ecosystem depend on the runner.
 | Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend-vue` source |
 | CLI commands, project scaffolding, `start-cli.sh` | `cli/README.md` |
 | Compose services, ports, volumes, startup order | `docker/AGENTS.md` |
-| Curl smoke scripts | `test/AGENTS.md` |
 
 ## Runtime topology
 
@@ -118,9 +117,8 @@ Compose project is `radar`; network is `radar_default`.
 | --- | --- | --- |
 | `radar_frontend_vue` | 8092 | `http://localhost:8092/` |
 | `radar_hub` | 8098 | `http://localhost:8098/extensions/` |
-| `radar_central` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
-| `radar_tests` | 8094 | `http://localhost:8094/` |
-| `radar-runner` | internal | `http://host.docker.internal:8091:8080/` |
+| `radar_central` | 8090 | `http://localhost:8090/api/...` |
+| `radar-runner` (host process) | 8091 | `http://localhost:8091/internal/runner/...` |
 | `radar_mcp_server` | 8097 | `http://localhost:8097/mcp` |
 | `radar_db` | 5434 | Postgres `radar`/`radar`/`radar` |
 
@@ -129,8 +127,8 @@ Frontend nginx routes:
 ```text
 /               -> Vue SPA (frontend-vue)
 /api/           -> radar-central
-/launcher-api/  -> ecosystem
-/tests-api/     -> radar_tests
+/launcher-api/  -> radar-central
+/tests-api/     -> radar-central
 ```
 
 ## Primary flows
@@ -148,10 +146,10 @@ POST /api/feature/plan/start?planId=...&branchId=...
 ### Run a feature
 
 ```text
-radar_tests reads projects/00000000-0000-0000-0000-000000000001/tests/features/**
+feature executor reads the selected feature and project tests resources through radar-central
   -> parses radar scenarios (English syntax)
-  -> matches imported steps from radar/src/main/resources/scansteps/<family>/<step>/version_<x>/definition.yaml
-  -> executes database/GraphQL/Kafka steps
+  -> matches imported steps from radar-core-steps/src/scansteps/<family>/<step>/version_<x>/resources/definition.yaml
+  -> executes database/Kafka steps
   -> returns per-scenario/per-step PASSED/FAILED/SKIPPED
 ```
 
@@ -162,8 +160,8 @@ GET  /api/feature/catalog
 GET  /api/scansteps/steps
 ```
 
-Feature-specific ecosystems are `radar-database`, `radar-graphql`, `radar-http`,
-`radar-kafka`, `radar-redis` and `radar-mongodb`; `radar-selftesting` remains as a combined
+Feature-specific ecosystems are `radar-database`, `radar-http`, `radar-kafka`,
+`radar-redis`, `radar-mongodb` and `radar-chromium`; `radar-selftesting` remains as a combined
 all-in-one ground.
 The plan uses the dedicated ecosystems so each feature starts the minimum stack.
 
@@ -187,12 +185,8 @@ cd docker
 # full stack
 docker compose up -d --build
 
-# ground/test UI stack (also starts radar-central because frontend depends on it)
-docker compose up -d --build --force-recreate \
-  radar-runner radar_frontend_vue
-
 # rebuild one service
-docker compose up -d --build --force-recreate radar_tests
+docker compose up -d --build --force-recreate radar_central
 
 # stop everything
 docker compose down
@@ -254,7 +248,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   routes still look stale after unusual container changes, recreate
   `radar_frontend_vue`.
 - One running ground per ecosystem is enough; multiple grounds are permitted.
-- Step names are prefixed with their family: `body-`, `chromium-`, `graphql-`, `http-`, `json-`,
+- Step names are prefixed with their family: `body-`, `chromium-`, `http-`, `json-`,
   `kafka-`, `redis-`, `sql-database-`, `xml-`.
 - Shared step helpers (connections, clients, resource readers) live under
   `facility/<family>/`; step packages hold only model, repository and service.
@@ -276,11 +270,9 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Settings: `/settings`; General, Account, Tokens, Editor themes and Appearance tabs. The Tokens tab
   stores the user's provider URL + OpenAPI token. The top-right profile name
   opens Account settings.
-- Ecosystems: `radar-database`, `radar-graphql`, `radar-http`, `radar-kafka`,
+- Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, plus the combined `radar-selftesting`.
-- Self-testing features: `projects/00000000-0000-0000-0000-000000000001/tests/features/database.rfl`,
-  `graphq.rfl`, `http.rfl`, `kafka.rfl`, `redis.rfl`,
-  `mongodb.rfl`, and `assertions.rfl`.
+- Self-testing features live directly under `projects/00000000-0000-0000-0000-000000000001/tests/features/*.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml`;
   it runs every self-testing feature. `prod/radar-minmal-regression.yaml` is the Kafka, MySQL

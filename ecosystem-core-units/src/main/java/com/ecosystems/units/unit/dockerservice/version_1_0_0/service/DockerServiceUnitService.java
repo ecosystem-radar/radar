@@ -63,7 +63,7 @@ public class DockerServiceUnitService implements EcosystemUnitService {
         Integer port = UnitJson.integer(node, "port");
         int published = port == null ? 8080 : port;
         UnitEndpoint endpoint = new UnitEndpoint(name, name,
-                "http://" + name + ":" + published + "/graphql", true);
+                "http://" + name + ":" + published, true);
         return new DockerServiceEcosystemUnit(name, UnitJson.text(node, "image"),
                 port, mounts, definition, List.of(tag), endpoint);
     }

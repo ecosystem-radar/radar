@@ -14,8 +14,8 @@
 
 type: docker-service
 version: "1.0.0"
-description: Real container service with mounted configuration and router healthcheck.
-healthchecked: true
+description: Real container service with mounted configuration.
+healthchecked: false
 directory: docker-service/version_1_0_0
 parameters:
   - name: name
@@ -29,7 +29,7 @@ parameters:
     description: Docker image reference for the service.
   - name: port
     values: integer
-    description: Optional container port. Defaults to 8080. Leave unset unless a router or external access requires it.
+    description: Optional container port. Defaults to 8080. Leave unset unless external access requires it.
   - name: mounts
     values: array<object>
     description: Resource files mounted into the service. Each item has resource and target.

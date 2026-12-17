@@ -50,7 +50,6 @@ public class FeatureExecutorApplication {
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
                 work.resolve("projects").resolve(projectId).resolve(branchId).resolve("tests").toString());
-        System.setProperty("radar.graphql-url", env("GRAPHQL_URL", "http://radar-graphql-router:4000/"));
         int exit = 0;
         try (ConfigurableApplicationContext context = new SpringApplicationBuilder(FeatureExecutorApplication.class)
                 .web(WebApplicationType.NONE).run(args)) {

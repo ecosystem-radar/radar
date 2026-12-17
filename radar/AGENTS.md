@@ -16,20 +16,19 @@
 
 # radar — AGENTS.md
 
-Feature/step runner and the radar self-testing API.
+Core feature, plan and step library exposed by radar-central and executed by the feature executor.
 
 ## Runtime
 
-- Spring Boot 3.5 Spring MVC (`radar_tests`, host 8094).
-- Reads features, plans and resources from `projects/<project>/<branchId>/tests`; every file API receives `branchId` in addition to the entity ID.
-- Does not own Docker; radar-central calls the local runner for ground lifecycle and feature execution.
+- Java library with Spring components; no standalone HTTP service.
+- Reads features, plans and resources from `projects/<project>/<branchId>/tests`; the API layer passes `branchId` explicitly with every file ID.
+- Does not own Docker; radar-central exposes the APIs and radar-runner executes features in disposable containers.
 - No database/Redis of its own.
 
 ## Endpoints
 
 ```text
 GET  /api/feature/catalog?branchId=...
-GET  /api/feature/resources
 GET  /api/project-resources?resourceId=<tests-resources-root>&branchId=... resource map (path, size, kind, editable)
 GET  /api/project-resources/file?resourceId=<tests-resource-id>&branchId=... one resource; content only when editable
 PUT  /api/project-resources/file             save a resource {resourceId, content} (text; creates a new file if needed)
@@ -92,14 +91,14 @@ Feature plans live under `projects/00000000-0000-0000-0000-000000000001/tests/pl
 sequentially. Example:
 
 ```yaml
-name: radar-all-functionalities-testing
-displayName: Radar all available functionality test plan
-description: End-to-end radar self-check across SQL, GraphQL and HTTP grounds.
+name: radar-full-regression
+displayName: Radar full regression
+description: End-to-end radar self-check across database and HTTP grounds.
 features:
   - feature: /tests/features/database.rfl
     ecosystem: /ecosystems/definitions/radar-database.json
-  - feature: /tests/features/graphq.rfl
-    ecosystem: /ecosystems/definitions/radar-graphql.json
+  - feature: /tests/features/http.rfl
+    ecosystem: /ecosystems/definitions/radar-http.json
 ```
 
 Endpoints:
@@ -134,7 +133,7 @@ The published definitions are:
 Each step version is a package under:
 
 ```text
-radar-core-steps/src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/<step>/version_<x>/
+radar-core-steps/src/scansteps/<family>/<step>/version_<x>/java/com/ecosystems/radar/step/scanstep/<family>/<step>/version_<x>/
   model/       # StepDefinition + executable service references
   repository/  # loads definition.yaml
   service/     # implements ScanStep: getStepDefinition() and execute()
@@ -143,14 +142,14 @@ radar-core-steps/src/main/java/com/ecosystems/radar/scansteps/scanstep/<family>/
 A step with another version is a separate step: its own classes, resources and
 `package`/`version` in `definition.yaml`.
 
-Families are `postgresql`, `graphql`, `kafka`, `http`, `chromium`, `redis`, `xml` and `body`.
+Families are `postgresql`, `kafka`, `http`, `chromium`, `redis`, `xml`, `json` and `body`.
 
 Shared step helpers that talk to infrastructure — connections, clients, resource
 readers — live under `src/libraries/<library>/version_<version>/java/com/ecosystems/radar/library/<family>/`
 (for example `radar-core-steps/src/libraries/redis/version_5_2_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`). Step packages contain only
 `model`, `repository` and `service`; never put shared code inside a step.
 
-PostgreSQL steps share the `scansteps/scanstep/postgresql/` package and are split by
+PostgreSQL steps share the `step.scanstep.postgresql` package and are split by
 step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
 `queryequals` and `queryequalsordered`.
 
@@ -158,7 +157,6 @@ Definitions/resources are grouped by family and version:
 
 ```text
 radar-core-steps/src/scansteps/http/get/version_1_0_0/resources/definition.yaml
-radar-core-steps/src/scansteps/graphql/query/version_1_0_0/resources/definition.yaml
 radar-core-steps/src/scansteps/kafka/produce/version_1_0_0/resources/definition.yaml
 radar-core-steps/src/libraries/kafka/version_3_9_1/resources/facility.yaml
 ```
@@ -214,10 +212,6 @@ Current step packages include:
 postgresql.clean, postgresql.insert, postgresql.read,
 postgresql.findlike, postgresql.query, postgresql.querycount,
 postgresql.queryequals, postgresql.queryequalsordered,
-graphql.mutation, graphql.query, graphql.querypoll,
-graphql.responsenoerrors, graphql.fieldnotempty,
-graphql.fieldequalsvalue, graphql.fieldequalsnumber,
-graphql.fieldequalsrequestfield,
 http.get, http.post, http.put, http.delete,
 http.status, http.fieldequals, http.requestheader, http.responseheader,
 kafka.produce,
@@ -285,33 +279,27 @@ There are no global DB/Kafka properties in radar `application.yml`.
 ```text
 Features:
   projects/00000000-0000-0000-0000-000000000001/tests/features/database.rfl
-  projects/00000000-0000-0000-0000-000000000001/tests/features/graphq.rfl
   projects/00000000-0000-0000-0000-000000000001/tests/features/http.rfl
 
 Database resources: projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/db/
-GraphQL resources:  projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/graphql/
 HTTP resources:     projects/00000000-0000-0000-0000-000000000001/tests/resources/radar/http/
 Table:              self_testing (created by the Postgres facility init.sql)
 
-Scenarios: SQL read/LIKE/count/equality, GraphQL query/mutation/poll, and HTTP
-GET/POST/PUT/DELETE.
+Scenarios: SQL read/LIKE/count/equality and HTTP GET/POST/PUT/DELETE.
 ```
 
-It has no router; database-only feature runs are allowed.
+Database-only feature runs are allowed.
 
 ## Build
 
 ```bash
 ./gradlew :radar:compileJava
-docker build -t radar_tests:local radar
 ```
 
-Rebuild the image for Java/resource changes. Feature files and connection YAMLs
-are mounted and do not require a rebuild.
+Feature files and connection YAMLs are project data and do not require a rebuild.
 
 ## Gotchas
 
-- No GraphQL router is required for database-only features.
 - Feature catalog uses `FeatureParserService`; multiline continuation lines must
   be indented deeper than the step line.
 - Step templates and features must stay English-only.
@@ -322,8 +310,7 @@ are mounted and do not require a rebuild.
 
 Kafka steps cover topic create/delete/list, keyed produce, first/last/partition-offset
 read, bounded polling, and key/value assertions. Generic assertion steps live in
-the `json` and `xml` groups; GraphQL feature assertions use the general JSON
-steps over the recorded response body.
+the `json` and `xml` groups.
 
 ## Java conventions (mandatory)
 

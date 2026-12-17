@@ -26,7 +26,6 @@ server:
   port: ${RUNNER_PORT:8091}
 
 ecosystem:
-  ecosystems-directory: ${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:/ecosystems}
   url: ${ECOSYSTEM_URL:http://localhost:8090}
 
 radar:

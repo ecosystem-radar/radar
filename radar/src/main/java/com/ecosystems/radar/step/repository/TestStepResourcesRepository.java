@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.error.YAMLException;
 
-/** Reads GraphQL documents and variables from tests/resources. */
+/** Reads test resource documents and variables from tests/resources. */
 @Component
 public class TestStepResourcesRepository {
 

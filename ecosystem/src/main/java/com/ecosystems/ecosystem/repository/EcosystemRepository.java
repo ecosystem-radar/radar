@@ -121,10 +121,6 @@ public class EcosystemRepository {
         throw new RuntimeException("ecosystem not found: " + ecosystemId);
     }
 
-    public String projectId(String ecosystemId) {
-        return projects.projectId(ecosystemId);
-    }
-
     private static String ecosystemName(Path file) {
         String name = file.getFileName().toString();
         return name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;

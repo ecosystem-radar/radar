@@ -24,7 +24,6 @@ import com.ecosystems.ground.service.UnitDockerComposeRenderService;
 import com.ecosystems.units.unit.dockerservice.version_1_0_0.model.DockerServiceEcosystemUnit;
 import com.ecosystems.units.unit.ground.DockerComposeYamlPart;
 import com.ecosystems.units.unit.ground.UnitRenderContext;
-import com.ecosystems.units.unit.router.version_1_30_1.model.RouterEcosystemUnit;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -70,42 +69,19 @@ public class DockerServiceDockerComposeGroundService implements UnitDockerCompos
             service.put("depends_on", dependencies);
         }
 
-        boolean usedByRouter = context.getUnits().stream()
-                .filter(candidate -> candidate instanceof RouterEcosystemUnit)
-                .map(candidate -> (RouterEcosystemUnit) candidate)
-                .anyMatch(router -> router.getServices() != null
-                        && router.getServices().contains(serviceUnit.getName()));
-        if (usedByRouter) {
-            int port = serviceUnit.getPort() == null ? 8080 : serviceUnit.getPort();
-            Map<String, Object> healthcheck = new LinkedHashMap<>();
-            healthcheck.put("test", List.of("CMD", "curl", "-fsS", "-X", "POST",
-                    "http://127.0.0.1:" + port + "/graphql",
-                    "-H", "Content-Type: application/json",
-                    "-d", "{\"query\":\"{ _service { sdl } }\"}"));
-            healthcheck.put("interval", "5s");
-            healthcheck.put("timeout", "5s");
-            healthcheck.put("retries", 60);
-            healthcheck.put("start_period", "300s");
-            service.put("healthcheck", healthcheck);
-        }
         return new DockerComposeYamlPart(serviceUnit.getName(), service, containerName);
     }
 
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
             String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
         DockerServiceEcosystemUnit serviceUnit = (DockerServiceEcosystemUnit) unit;
-        boolean usedByRouter = units.stream()
-                .filter(candidate -> candidate instanceof RouterEcosystemUnit)
-                .map(candidate -> (RouterEcosystemUnit) candidate)
-                .anyMatch(router -> router.getServices() != null
-                        && router.getServices().contains(serviceUnit.getName()));
         return new UnitDockerComposeDefinition(
                 serviceUnit.getName(),
                 unit.getUnitDefinition().getType(),
                 serviceUnit.getName(),
                 ecosystem + "-ground-" + serviceUnit.getName(),
                 serviceUnit.getImage(),
-                usedByRouter);
+                false);
     }
 
     public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {

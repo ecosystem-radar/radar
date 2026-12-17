@@ -110,14 +110,12 @@ services:
       SPRING_DATASOURCE_PASSWORD: radar
       PROJECTS_DIRECTORY: /projects
       RADAR_HUB_URL: http://radar-hub:80
-      RADAR_GRAPHQL_URL: http://host.docker.internal:24000/
       RADAR_RUNNER_URL: http://host.docker.internal:8091
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - radar_projects:/projects
     ports:
-      # GraphQL: http://localhost:8090/graphql, GraphiQL: /graphiql
       - "8090:8080"
     depends_on:
       radar_db:

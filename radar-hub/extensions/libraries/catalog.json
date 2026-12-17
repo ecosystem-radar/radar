@@ -1,7 +1,6 @@
 {
   "libraries": [
     {"name":"chromium","version":"1.0.0","file":"chromium/chromium-v_1_0_0.jar","description":"Chromium DevTools helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"4caf7d5f8c7e4c4b4ed6371b06eb0e415606a41ef0243bd2dc42c62a23c1c290"},
-    {"name":"graphql","version":"1.0.0","file":"graphql/graphql-v_1_0_0.jar","description":"GraphQL client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"c44119934043376ce03173bf0f69428a0ce43540339d1de7f3d24b1acac584a8"},
     {"name":"grpc","version":"1.0.0","file":"grpc/grpc-v_1_0_0.jar","description":"gRPC client and standard health-check helpers.","dependencies":["io.grpc:grpc-okhttp:1.71.0","io.grpc:grpc-netty-shaded:1.71.0","io.grpc:grpc-protobuf:1.71.0","io.grpc:grpc-stub:1.71.0","io.grpc:grpc-services:1.71.0"],"hash":"921bc477b321f232eedff6686967493505644cdb575b140066ea747427fbe05a"},
     {"name":"http","version":"1.0.0","file":"http/http-v_1_0_0.jar","description":"HTTP client and response assertions.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"81dce8b77881576b06f365e60e36188dc739250e16cc5446304ec322521f1957"},
     {"name":"json","version":"1.0.0","file":"json/json-v_1_0_0.jar","description":"JSON assertion helpers.","dependencies":["com.fasterxml.jackson.core:jackson-databind:2.19.0"],"hash":"25f593a1d549e814a6527d571e7552fa183b7cad5391f4dcb46f609ebb838892"},

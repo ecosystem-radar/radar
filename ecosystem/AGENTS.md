@@ -89,9 +89,7 @@ Available versions:
 kafka                 3.9.0
 postgresql-database   17
 redis                 7
-runtime-graphql-federation-router 1.30.1
 http-rest-server      1.0.0
-graphql-server        1.0.0
 chromium-browser      1.0.0
 docker-service        1.0.0
 ```
@@ -109,30 +107,6 @@ resource: a `.txt` file of redis-cli commands or a `.json` object of key/value
 pairs. The template lives at
 `ecosystem/src/main/resources/ecosystems/units/redis/`; the unit mounts the
 resource at `/config/<file>` and the entrypoint loads it before reporting healthy.
-
-### GraphQL server unit
-
-`type: graphql-server` runs a fixture-backed GraphQL server. JSON fields:
-
-```json
-{
-  "name": "my-graphql",
-  "type": "graphql-server",
-  "schema": "graphql/schema.graphql",
-  "queries": ["graphql/get-user.json", "graphql/create-user.json"],
-  "port": 24000
-}
-```
-
-- `schema` and `queries` are project-relative paths under `/ecosystems/resources/`.
-- Schema and query fixtures are mounted read-only at `/config` by Compose; they
-  are deliberately not baked into the Docker image.
-- Each query fixture is one JSON file containing `query`, optional `variables`,
-  and `response`. The response is returned when the operation name and variables
-  match.
-- The server exposes `POST /graphql`, `GET /schema`, and `GET /health`.
-- `_service { sdl }` returns the schema for Apollo Router composition.
-- Router services may reference the unit by name.
 
 ### Chromium browser unit
 

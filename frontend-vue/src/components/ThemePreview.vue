@@ -44,7 +44,6 @@ const samples: Record<TokenizerKey, Sample> = {
   ruby: { label: 'Ruby', code: `class Answer\n  attr_reader :status, :port\n  def initialize\n    @status = 'ok'\n    @port = 8000\n  end\nend` },
   php: { label: 'PHP', code: `<?php\nclass Answer {\n    public string $status = 'ok';\n    public int $port = 8000;\n}` },
   sql: { label: 'SQL', code: `SELECT name, port\nFROM services\nWHERE enabled = true\n  AND port >= 8000\nORDER BY name;` },
-  graphql: { label: 'GraphQL', code: `query Service {\n  service(name: "billing-service") {\n    name\n    port\n    enabled\n  }\n}` },
   xml: { label: 'XML', code: `<?xml version="1.0"?>\n<service name="billing-service" port="8000">\n  <status>ok</status>\n</service>` },
   html: { label: 'HTML', code: `<!doctype html>\n<html lang="en">\n  <body class="page">\n    <h1>Radar</h1>\n  </body>\n</html>` },
   css: { label: 'CSS', code: `.status {\n  color: #7fd49a;\n  padding: 8px 12px;\n  border-radius: 6px;\n}` },
@@ -55,8 +54,8 @@ const samples: Record<TokenizerKey, Sample> = {
   toml: { label: 'TOML', code: `[service]\nname = "billing-service"\nport = 8000\nenabled = true` },
   ini: { label: 'INI', code: `[service]\nname = billing-service\nport = 8000\nenabled = true` },
   properties: { label: 'Properties', code: `service.name=billing-service\nservice.port=8000\nservice.enabled=true` },
-  csv: { label: 'CSV', code: `name,port,enabled\nbilling-service,8000,true\ngraphql-router,24000,true` },
-  tsv: { label: 'TSV', code: `name\tport\tenabled\nbilling-service\t8000\ttrue\ngraphql-router\t24000\ttrue` },
+  csv: { label: 'CSV', code: `name,port,enabled\nbilling-service,8000,true\napi-router,24000,true` },
+  tsv: { label: 'TSV', code: `name\tport\tenabled\nbilling-service\t8000\ttrue\napi-router\t24000\ttrue` },
   protobuf: { label: 'Protocol Buffers', code: `syntax = "proto3";
 
 message Service {
@@ -85,7 +84,7 @@ message Service {
   "port": 8000
 }` },
   jsonl: { label: 'JSON Lines', code: `{"name":"billing-service","port":8000}
-{"name":"graphql-router","port":24000}` },
+{"name":"api-router","port":24000}` },
   har: { label: 'HTTP Archive', code: `{
   "log": {
     "version": "1.2",

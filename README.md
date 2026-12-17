@@ -42,7 +42,7 @@ it as an isolated **ground** with its own Docker network, and verifies it with h
 - **Simple to define.** One JSON ecosystem plus resource files. The UI offers autocompletion, and the
   built-in AI assistant can draft ecosystems and scenarios with you.
 - **Readable checks.** Radar Feature Language (RFL) — close to human language — used in `.rfl` files, with a reusable step library
-  and assertions for HTTP, GraphQL, SQL, Kafka, JSON and XML.
+  and assertions for HTTP, SQL, Kafka, JSON and XML.
 
 ![A ground: services in their own isolated network, with a scenario asserting every hop](documentation/images/ground-flow.png)
 
@@ -197,7 +197,6 @@ what a scenario usually needs to touch:
   from `.txt` commands or a `.json` key/value map.
 - **MongoDB** — insert, count, find, update, delete and clear documents; field assertions and polling.
 - **HTTP** — GET/POST/PUT/DELETE, status codes, request and response headers.
-- **GraphQL** — queries, mutations and polling.
 - **gRPC** — standard health-service checks against a gRPC unit.
 - **Browser** — open a page and assert its title or text in a real Chromium.
 - **JSON / XML** — path assertions, field counts, whole-resource comparison.

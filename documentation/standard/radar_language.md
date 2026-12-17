@@ -54,7 +54,7 @@ is a project-relative path, not a path relative to the feature file.
 Step definitions are shipped by radar:
 
 ```text
-radar/src/main/resources/scansteps/<family>/<step>/version_<x>/definition.yaml
+radar-core-steps/src/scansteps/<family>/<step>/version_<x>/resources/definition.yaml
 ```
 
 Feature files are UTF-8.

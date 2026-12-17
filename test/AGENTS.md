@@ -16,7 +16,7 @@
 
 # test — AGENTS.md
 
-Curl-based smoke/integration scripts. These are not a unit test suite.
+Test notes. No curl-based smoke scripts are currently checked in.
 
 ## Current scripts
 

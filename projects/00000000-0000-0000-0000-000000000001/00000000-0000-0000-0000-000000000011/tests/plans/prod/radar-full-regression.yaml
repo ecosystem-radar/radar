@@ -24,8 +24,6 @@ features:
     ecosystem: /ecosystems/definitions/radar-database.json
   - feature: /tests/features/database-mixed.rfl
     ecosystem: /ecosystems/definitions/radar-database.json
-  - feature: /tests/features/graphq.rfl
-    ecosystem: /ecosystems/definitions/radar-graphql.json
   - feature: /tests/features/http.rfl
     ecosystem: /ecosystems/definitions/radar-http.json
   - feature: /tests/features/kafka.rfl

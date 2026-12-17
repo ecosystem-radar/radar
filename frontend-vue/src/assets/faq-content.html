@@ -295,8 +295,6 @@ radar plan status &lt;run-id&gt;</pre>
               <tbody>
                 <tr><td><code>http-rest-server</code></td><td><code>http-rest-servers</code></td><td>REST server answering the JSON call files.</td></tr>
                 <tr><td><code>postgresql-database</code></td><td><code>databases</code></td><td>Postgres 17 database.</td></tr>
-                <tr><td><code>graphql-server</code></td><td><code>graphql-servers</code></td><td>GraphQL server with a schema and query files.</td></tr>
-                <tr><td><code>router</code></td><td><code>routers</code></td><td>GraphQL federation router.</td></tr>
                 <tr><td><code>kafka</code></td><td><code>kafka</code></td><td>Single-node Kafka.</td></tr>
                 <tr><td><code>chromium-browser</code></td><td><code>chromium-browsers</code></td><td>Headless Chromium over CDP.</td></tr>
                 <tr><td><code>docker-service</code></td><td><code>docker-services</code></td><td>Any container with mounted configuration.</td></tr>
@@ -377,7 +375,7 @@ Feature: HTTP service smoke test
             <h3>How a step finds its implementation</h3>
             <p>The step library lists every step (<code>radar step ls</code>, or the
               <a href="/scan-steps">Steps library</a> page). Definitions live in
-              <code>radar/src/main/resources/scansteps/&lt;group&gt;/&lt;name&gt;/definition.yaml</code>:</p>
+              <code>radar-core-steps/src/scansteps/&lt;group&gt;/&lt;name&gt;/resources/definition.yaml</code>:</p>
             <pre class="faq-code">name: "http-get"
 type: "http"
 stepDefinition:
@@ -554,7 +552,7 @@ GET    /api/project-resources?resourceId=&lt;root&gt;
 GET    /api/project-resources/file?resourceId=&lt;file&gt;
 GET    /api/units</pre>
 
-            <h3>radar_tests</h3>
+            <h3>radar-central — tests API</h3>
             <pre class="faq-code">GET    /api/feature/catalog
 GET    /api/scansteps/steps
 GET    /api/feature/plan/plans

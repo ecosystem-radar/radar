@@ -25,17 +25,14 @@ projects/00000000-0000-0000-0000-000000000001/
 ├── ecosystems/
 │   ├── definitions/
 │   │   ├── radar-database.json
-│   │   ├── radar-graphql.json
 │   │   ├── radar-http.json
 │   │   └── radar-selftesting.json  # combined ground
 │   └── resources/                 # shared by all definitions
-│       ├── graphql/
 │       ├── http/
 │       └── redis/
 └── tests/
     ├── features/
     │   ├── database.rfl
-    │   ├── graphq.rfl
     │   └── http.rfl
     ├── plans/
     │   ├── prod/
@@ -51,10 +48,6 @@ projects/00000000-0000-0000-0000-000000000001/
             │   ├── query_count/
             │   ├── query_any_order/
             │   └── query_ordered/
-            ├── graphql/
-            │   ├── get-user/{query.graphql,variables.json}
-            │   ├── create-user/{query.graphql,variables.json}
-            │   └── hello/{query.graphql,variables.json}
             └── http/
                 ├── get-user/parameters.json
                 ├── create-user/body.json
@@ -74,12 +67,10 @@ kafka                 3.9.0
 redis                 7
 router                1.30.1
 http-rest-server      1.0.0
-graphql-server        1.0.0
 chromium-browser      1.0.0
 ```
 
-`radar-database` contains only the database; `radar-graphql` contains the mock
-GraphQL server and router; `radar-http` contains only the mock HTTP server.
+`radar-database` contains only the database; `radar-http` contains only the mock HTTP server.
 `radar-chromium` contains a raw-HTML HTTP page server and a headless Chromium
 browser unit for browser-rendering checks.
 `radar-redis` contains two prefilled redis units (one from `.txt`, one from
@@ -101,7 +92,7 @@ browser unit for browser-rendering checks.
 - Scenario-specific resources live in their own folder under
   `tests/resources/radar/db/`.
 - Database connection YAML paths are relative to `tests/resources`.
-- Step definitions live in `radar/src/main/resources/scansteps`.
+- Step definitions live under `radar-core-steps/src/scansteps`.
 - The self-testing feature inserts a row and reads it back:
 
 ```text
@@ -110,16 +101,15 @@ tests/features/database.rfl
 
 ## Ground generation
 
-Ecosystem definitions are read by `radar_ecosystem`; generated files go to
-`docker/ground/<ecosystem>` and are disposable. Do not edit generated ground
-files here.
+Ecosystem definitions are read by `radar-central`; the runner renders them into
+`docker/ground/<ecosystem>` and the generated ground is disposable. Do not edit
+generated ground files here.
 
 ## Gotchas
 
 - The Postgres facility creates `self_testing` on first database initialization.
-- Feature plans switch between `radar-database`, `radar-graphql`, `radar-http`,
+- Feature plans switch between `radar-database`, `radar-http`,
   `radar-kafka` and `radar-chromium`.
-- GraphQL query fixtures contain `query`, `variables` and `response` in one JSON file.
 - HTTP call fixtures contain request matching and response in one JSON file.
 - Plan files live under `tests/plans/prod/*.yaml` or `tests/plans/dev/*.yaml`; each plan has a name,
   description, and feature/ecosystem pairs.
@@ -130,5 +120,4 @@ files here.
 `tests/features/kafka.rfl` uses the `radar-kafka` ground and the
 `radar/kafka/message.json` resource. JSON and XML assertion steps live in the
 `json` and `xml` scan-step groups; `assertions.rfl` exercises both with
-fixture resources, and the GraphQL feature uses the general JSON assertions over
-its response body.
+fixture resources, and general JSON/XML assertions verify their bodies.

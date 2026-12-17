@@ -25,9 +25,4 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class RadarProperties {
     private Path testsDirectory;
     private Path projectsDirectory;
-    private Path groundDirectory;
-    private String graphqlUrl;
-    private int timeoutSeconds;
-    private String ecosystemUrl;
-    private int planStartTimeoutSeconds = 300;
 }
