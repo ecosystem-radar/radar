@@ -5,7 +5,6 @@ stack to GitHub Container Registry:
 
 ```text
 ghcr.io/ecosystem-radar/radar/radar-central
-ghcr.io/ecosystem-radar/radar/radar-execution-orchestrator
 ghcr.io/ecosystem-radar/radar/radar-hub
 ghcr.io/ecosystem-radar/radar/radar-frontend-vue
 ghcr.io/ecosystem-radar/radar/radar-ai

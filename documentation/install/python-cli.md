@@ -50,7 +50,6 @@ Every GitHub Release includes the exact `radar-cli` wheel and sdist, plus the
 
 ```bash
 radar ecosystem ls
-radar ecosystem start radar-http
 radar plan run radar/radar-full-testing.yaml
 radar --help
 radar --version

@@ -154,7 +154,6 @@ jobs:
           IMAGE_BASE="ghcr.io/${GITHUB_REPOSITORY}"
           IMAGE_NAMES=(
             "radar-central"
-            "radar-execution-orchestrator"
             "radar-hub"
             "radar-frontend-vue"
             "radar-ai"

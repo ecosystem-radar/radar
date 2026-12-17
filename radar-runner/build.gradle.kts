@@ -31,7 +31,6 @@ repositories { mavenCentral() }
 
 dependencies {
     implementation(project(":radar-projects"))
-    implementation(project(":execution-orchestrator"))
     implementation(project(":ecosystem"))
     implementation("org.springframework.boot:spring-boot-starter-web")
     compileOnly("org.projectlombok:lombok")

@@ -17,7 +17,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  { path: '/', redirect: '/ground' },
+  { path: '/', redirect: '/projects' },
   { path: '/projects', alias: '/projects.html', name: 'projects', component: () => import('../views/ProjectsView.vue'), meta: { title: 'Projects', crumbs: ['Projects'], page: 'projects' } },
   { path: '/project', alias: '/project.html', name: 'project', component: () => import('../views/ProjectView.vue'), meta: { title: 'Project', crumbs: ['Projects'], page: 'project', projectTree: true } },
   { path: '/project-settings', alias: '/project-settings.html', name: 'project-settings', component: () => import('../views/ProjectSettingsView.vue'), meta: { title: 'Project settings', crumbs: ['Projects', 'Settings'], page: 'project', projectTree: true } },
@@ -31,7 +31,6 @@ const routes = [
   { path: '/scan-steps', alias: '/scan-steps.html', name: 'scan-steps', component: () => import('../views/StepsView.vue'), meta: { title: 'Steps library', crumbs: ['Steps library'], page: 'scan-steps' } },
   { path: '/step-view', alias: '/step-view.html', name: 'step-view', component: () => import('../views/StepView.vue'), meta: { title: 'Step', crumbs: ['Steps library', 'Definition'], page: 'step-view' } },
   { path: '/runtimes', alias: '/runtimes.html', name: 'runtimes', component: () => import('../views/RuntimesView.vue'), meta: { title: 'Runtimes', crumbs: ['Runtimes'], page: 'runtimes' } },
-  { path: '/ground', alias: '/ground.html', name: 'ground', component: () => import('../views/GroundView.vue'), meta: { title: 'Control panel', crumbs: ['Control panel'], page: 'ground' } },
   { path: '/chat-console', alias: '/chat-console.html', name: 'chat-console', component: () => import('../views/ChatConsoleView.vue'), meta: { title: 'AI console', crumbs: ['AI console'], page: 'chat-console' } },
   { path: '/faq', alias: '/faq.html', name: 'faq', component: () => import('../views/FaqView.vue'), meta: { title: 'F.A.Q.', crumbs: ['F.A.Q.'], page: 'faq', bare: true } },
   { path: '/settings', alias: '/settings.html', name: 'settings', component: () => import('../views/SettingsView.vue'), meta: { title: 'Settings', crumbs: ['Settings'], page: 'settings' } },

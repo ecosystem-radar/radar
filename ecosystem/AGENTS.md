@@ -214,8 +214,7 @@ Root project dependency: radar-runner depends on this project.
   rebuild for the running service.
 - Ecosystem JSON is mounted from `projects/00000000-0000-0000-0000-000000000001/ecosystems`; changing it does not
   require an ecosystem rebuild.
-- Start/stop/logs are handled by radar-runner; ground state and
-  the public status API live in execution-orchestrator.
+- Start/stop/logs are handled by radar-runner for plan execution; there is no separate ground control service.
 - No test suite.
 
 ## Source editor API

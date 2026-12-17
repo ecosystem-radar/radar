@@ -28,6 +28,4 @@ public class LocalRunnerProperties {
     private Path groundDirectory = Path.of("/ground");
     /** Host path of the same directory, used by docker compose relative bindings. */
     private Path hostGroundDirectory;
-    /** Test runner container joined to a ground network after start. */
-    private String testRunnerContainer = "radar_tests";
 }

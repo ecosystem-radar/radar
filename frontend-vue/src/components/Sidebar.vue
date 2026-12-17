@@ -64,7 +64,6 @@ onMounted(async () => { const stored = Number.parseFloat(localStorage.getItem('r
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
 const navigation = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },
-  { to: '/ground', label: 'Control panel', icon: 'radar' },
   { to: '/eco-units', label: 'Units library', icon: 'cube' },
   { to: '/scan-steps', label: 'Steps library', icon: 'test-step' },
   { to: '/runtimes', label: 'Runtimes', icon: 'docker' },

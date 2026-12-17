@@ -29,7 +29,6 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
 | `radar_central` | `../radar-central` | 8090 |
 | `radar_frontend_vue` | `../frontend-vue` | 8092 |
-| `radar_execution_orchestrator` | `../execution-orchestrator` | 8095 |
 
 `radar_frontend_vue` depends on `radar_central`, which depends on `radar_db`.
 Starting the frontend therefore starts those dependencies.
@@ -54,7 +53,7 @@ a radar rebuild.
 cd docker
 docker compose up -d --build
 docker compose ps
-docker compose logs -f radar_execution_orchestrator radar_tests
+docker compose logs -f radar-runner radar_tests
 
 docker compose up -d --build --force-recreate radar_tests
 
@@ -64,28 +63,13 @@ docker compose down
 `--build` rebuilds services with build sections using cache. Use `--force-recreate`
 to guarantee container recreation. `--pull` updates base images.
 
-## Ground flow
-
-```bash
-curl -X POST http://localhost:8090/api/ecosystems/radar-selftesting/createGround
-curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
-curl http://localhost:8095/api/grounds/radar-selftesting/status
-curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
-```
-
-`docker/ground` is disposable and gitignored. `docker/dbdata` is a real data
-directory; deleting it is destructive.
-
 ## Gotchas
 
 - YAML indentation is load-bearing; validate with `docker compose config -q`.
-- the local runner runs against the host daemon through the mounted socket;
-  the execution orchestrator has no Docker access.
+- the local runner runs against the host daemon through the mounted socket.
 - Nginx resolves upstream service names dynamically through Docker DNS, so
   normal container recreation does not require a frontend restart.
-- `radar_tests` reaches the launcher through the hyphenated aliases
-  `radar-execution-orchestrator` because Java `HttpClient` does
-  not accept underscore hosts.
+-
 - Do not commit generated ground or data directories.
 
 ## Project, extension and database volumes

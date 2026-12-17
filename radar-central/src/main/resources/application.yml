@@ -58,4 +58,3 @@ radar:
   graphql-url: ${RADAR_GRAPHQL_URL:http://localhost:24000/}
   timeout-seconds: ${RADAR_TIMEOUT_SECONDS:30}
   ecosystem-url: ${RADAR_ECOSYSTEM_URL:http://radar-central:8080}
-  orchestrator-url: ${RADAR_ORCHESTRATOR_URL:http://radar-execution-orchestrator:8080}

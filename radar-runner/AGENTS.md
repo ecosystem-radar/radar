@@ -16,82 +16,72 @@
 
 # radar-runner — AGENTS.md
 
-Execution-plane service for Docker Compose grounds. It implements the `Runner`
-contract from `execution-orchestrator`; the orchestrator owns ground state and
-lifecycle, this service only executes commands and reports runtime facts.
+Execution-plane service for Docker Compose grounds and feature test containers.
+radar-central calls it directly for plan and feature execution.
 
 ## Role and dependency
 
 - Spring Boot 3.5 Spring MVC service, external port 8091. It is started with
-  `./start-runner.sh`, not by Docker Compose; the orchestrator calls it through
-  `host.docker.internal:8091`.
-- Gradle dependencies: `implementation(project(":execution-orchestrator"))` for
-  `Runner`, commands and models, and `implementation(project(":ecosystem"))` for
-  ecosystem/unit definitions.
-- Implements the `Runner` model in `LocalDockerRunner`; execution is in
-  `LocalDockerRunnerService` (`RunnerService`). The public entry point is
-  `./start-runner.sh`, which also creates `~/.radar/ranner/config.yaml`.
-- The runner reads unit and step extensions from its local `~/.radar/ranner/cache`,
+  `./start-runner.sh`.
+- Gradle dependencies: `radar-projects` (branch-aware project paths) and
+  `ecosystem` (unit definitions/rendering).
+- Reads unit and step extensions from its local `~/.radar/runner/cache`,
   re-downloading jars whose SHA-256 hash changed; step resources are extracted
   under `cache/steps/scansteps`.
-  synchronized from radar-hub. Docker/macOS is implemented under
-  `backend/dockermac`; Docker Windows and Kubernetes are placeholders.
 - Uses the mounted Docker socket to inspect containers and run Compose.
-- Attaches `radar_tests` to a started ground network.
-- Owns **no** ground state or ground history: `GroundStateService` and
-  `GroundLifecycleService` live in `execution-orchestrator`.
+- Attaches feature test containers to the branch-scoped ground network.
+- Owns no database and no durable ground history.
 
 ## Internal API
 
 ```text
-POST /internal/runner/commands   # RunnerCommand -> RunnerCommandResult
-GET  /internal/runner/health    # RunnerHealth
-
-`./start-runner.sh --runner-id=... --central-url=...` saves the runner
-configuration and starts the process.
-POST /internal/runner/grounds/start
-POST /internal/runner/features/run
-POST /internal/runner/grounds/stop
+POST /internal/runner/grounds/start      {projectId, branchId, ecosystem}
+POST /internal/runner/features/run       {groundId, projectId, branchId, featureId}
+POST /internal/runner/grounds/stop       {groundId}
+GET  /internal/runner/grounds/{id}
+GET  /internal/runner/grounds/current
 ```
 
-Commands: `START`, `STOP`, `STATUS`, `LOGS`, `ATTACH_TESTS`; the
-orchestrator sends `ecosystem` and `ecosystemUnit`, and this service resolves the
-unit to the actual Docker container.
+The branch id is mandatory. Ground names and Compose projects include it:
+
+```text
+<ecosystem>-<branchId>-ground
+```
+
+The feature test container runs on `<ground>-ground_default` and receives
+`BRANCH` and `FEATURE`; it downloads the feature and resources from central for
+that branch.
 
 ## Structure
 
 ```text
 com.radar.runner
-├── runner                 # LocalDockerRunner, LocalDockerRunnerService, RunnerController
-├── dockercompose          # DockerComposeService, HostMountResolver, network linker
-├── containerinspector     # docker inspect wrapper
-├── groundstatus           # raw RunnerGroundStatus from ecosystem + docker inspect
-├── containerlogs          # raw docker logs for one component
+├── testing                # GroundSessionService, FeatureTestContainerService, RunnerTestController
+├── render                 # GroundRenderer, EcosystemRestClient, GroundName
+├── backend/dockermac      # DockerComposeService, HostMountResolver
+├── attach                 # RunnerAttachService (central project attach)
+├── extensions             # extension cache
+├── home                   # runner config/home
 ├── config                 # LocalRunnerProperties
 └── RadarRunnerApplication
 ```
 
 Key classes:
 
-- `LocalDockerRunner` — metadata model; `LocalDockerRunnerService` creates it
-  once with `LocalDockerRunnerDefinition` and executes `RunnerCommand`s.
+- `GroundSessionService` — owns one active ground session at a time.
+- `GroundRenderer` — downloads the branch's ecosystem and renders the ground.
+- `FeatureTestContainerService` — downloads feature/resources for the branch,
+  starts the feature executor container and collects its result.
 - `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
   or `down`.
-- `RunnerStatusService` — returns raw `RunnerComponent` data (state, health,
-  image, architecture); display status and elapsed times are built by the
-  orchestrator.
-- `RunnerUnitLogsService` — `docker logs` for one ecosystem unit; it maps the
-unit to its container internally.
-- `TestRunnerContainerNetworkLinker` — links `radar_tests` to
-  `<ground>-ground_default` and unlinks stale ground networks.
 
 ## Compose paths
 
 `DockerComposeService` derives:
 
 ```text
-composeFile      = /ground/<ecosystem>/docker-compose.yml
-projectName      = <ecosystem>-ground
+composeFile      = /ground/<ecosystem>-<branchId>/docker-compose.yml
+projectName      = <ecosystem>-<branchId>-ground
 projectDirectory = host ground path (for --project-directory)
 ```
 
@@ -100,8 +90,7 @@ stable. Build contexts resolve against the container ground path.
 
 ## Build
 
-The Dockerfile uses repository-root context because of the ecosystem and
-orchestrator Gradle dependencies:
+The Dockerfile uses repository-root context:
 
 ```bash
 docker build -f radar-runner/Dockerfile -t radar-runner:local .
@@ -113,9 +102,8 @@ docker build -f radar-runner/Dockerfile -t radar-runner:local .
 - Compose file metadata (`labels`) and ecosystem unit definitions must stay
   aligned.
 - Multiple grounds can run; don't reintroduce a single-ground guard.
-- If radar_tests is recreated while a ground is running, restart it and call
-  `attachTests` through the orchestrator (or restart the ground).
-- Do not add `/api/grounds/**` endpoints here; those belong to the orchestrator.
+- Do not add `/api/grounds/**` endpoints here; radar-central drives ground
+  lifecycle for plans.
 
 ## Java conventions (mandatory)
 
@@ -128,17 +116,3 @@ docker build -f radar-runner/Dockerfile -t radar-runner:local .
 - Services accept CRUD request models (`CreateRequest`, `UpdateRequest`) and map
   them to models with MapStruct. Services return models and must not depend on
   DTO classes.
-- Persistence entities are `*Entity` classes in an `entity` package. Domain models
-  in `model` are plain `@Data` classes and must not contain JPA annotations.
-- Use named MapStruct methods: `fromModelToDto`, `fromCreateRequestToModel`,
-  `fromUpdateRequestToModel`, `fromModelToEntity`, `fromEntityToModel`, and
-  `updateEntityFromModel`.
-- Create flow: request → model → entity → save → entity → model → controller DTO.
-- Update flow: load entity; request → model; update the loaded entity from the
-  model; save; entity → model. Do not copy fields manually.
-- Controllers convert models to DTOs only. Do not map request models to entities
-  in controllers.
-- Call MapStruct methods directly in controllers, for example
-  `mapper.fromModelToDto(model)`. Do not add private `toDto` wrapper methods.
-- Do not use Project Reactor. No `Mono`, `Flux`, `Mono.fromCallable`,
-  `subscribeOn`, `Schedulers`, or Spring MVC endpoints. Use blocking Spring MVC.

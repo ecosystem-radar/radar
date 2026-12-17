@@ -33,6 +33,9 @@ All notable changes to radar are documented in this file. The format follows
 - Plan execution history now uses an atomic PostgreSQL upsert per plan, so starting a plan while an older run is still running cannot violate the unique plan-path constraint; stale run callbacks are ignored by run id.
 - Corrected the GHCR image paths in `docker-compose.release.yml`; the release stack now pulls the published images from `ghcr.io/ecosystem-radar/radar/*`.
 
+### Removed
+- The `execution-orchestrator` service and its separate ground control path were removed; plans now use `radar-central -> radar-runner` directly. The ground control panel and the CLI ecosystem start/status/stop commands were removed until a new orchestrator is designed.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

@@ -22,9 +22,7 @@ Feature/step runner and the radar self-testing API.
 
 - Spring Boot 3.5 Spring MVC (`radar_tests`, host 8094).
 - Reads features, plans and resources from `projects/<project>/<branchId>/tests`; every file API receives `branchId` in addition to the entity ID.
-- Reads generated ground files from `/ground` (`docker/ground`).
-- Does not own Docker; the local runner (called by execution-orchestrator) starts/stops grounds and links the
-  runner to the ground network.
+- Does not own Docker; radar-central calls the local runner for ground lifecycle and feature execution.
 - No database/Redis of its own.
 
 ## Endpoints
@@ -123,8 +121,7 @@ GET  /api/feature/plan/runs/{id}
 current feature and completed feature results for live UI progress. `/run` keeps
 the synchronous full-result behavior.
 
-For each plan item, radar prepares its ecosystem ground through
-`ECOSYSTEM_URL` + `ORCHESTRATOR_URL`, waits for `UP`, runs the feature, then
+For each plan item, radar-central calls the runner to start the branch-scoped ground, runs the feature, and then
 continues with the next item. The result reuses `FeatureResultDto` for each
 feature and reports per-item status, duration, nested feature result and error,
 plus the overall plan status.
@@ -322,8 +319,7 @@ are mounted and do not require a rebuild.
 - Feature catalog uses `FeatureParserService`; multiline continuation lines must
   be indented deeper than the step line.
 - Step templates and features must stay English-only.
-- If the runner is recreated while a ground is running, restart it and call
-  `POST /api/grounds/<ground>/attachTests` (or restart the ground).
+- If the runner is recreated while a ground is running, restart it and rerun the plan.
 - No Gradle/JUnit test suite; verify with the self-testing feature.
 
 ## Kafka and JSON/XML assertions

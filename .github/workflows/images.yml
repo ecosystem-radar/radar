@@ -46,9 +46,6 @@ jobs:
           - image: radar-central
             context: .
             file: radar-central/Dockerfile
-          - image: radar-execution-orchestrator
-            context: .
-            file: execution-orchestrator/Dockerfile
           - image: radar-hub
             context: radar-hub
             file: radar-hub/Dockerfile

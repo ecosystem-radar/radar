@@ -43,7 +43,7 @@ the frontend and uses `docker compose` only for the central installation.
 
 ```text
 radar install --check | runner | central | runner central
-radar ecosystem ls | status <name> | start <name> | stop <name>
+radar ecosystem ls
 radar feature ls [--project P] [--branch B] | run <feature> [--ecosystem E]
 radar step ls
 radar plan ls | start <plan> | status <run-id> | run <plan>
@@ -76,7 +76,7 @@ id, type and email; projects are imported from Git, not mounted from the host.
 Environment variables (all optional):
 
 ```text
-RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_ORCHESTRATOR_URL, RADAR_CORE_URL
+RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_CORE_URL
 RADAR_PROJECT_ID, RADAR_WORKSPACE, RADAR_USER_EMAIL
 ```
 

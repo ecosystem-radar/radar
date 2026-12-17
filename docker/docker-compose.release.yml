@@ -46,7 +46,6 @@ services:
       AGENT_SERVER_PORT: "8096"
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-central:8080
-      ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: 00000000-0000-0000-0000-000000000001
     depends_on:
       radar_db:
@@ -65,7 +64,6 @@ services:
     environment:
       POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
       ECOSYSTEM_API_URL: http://radar-central:8080
-      ORCHESTRATOR_API_URL: http://radar-execution-orchestrator:8080
       RADAR_PROJECT_ID: 00000000-0000-0000-0000-000000000001
     ports:
       - "8097:8097"
@@ -126,24 +124,6 @@ services:
     depends_on:
       - radar_central
       - radar_hub
-      - radar_execution_orchestrator
-
-  radar_execution_orchestrator:
-    image: ghcr.io/ecosystem-radar/radar/radar-execution-orchestrator:__RADAR_VERSION__
-    container_name: radar_execution_orchestrator
-    restart: unless-stopped
-    networks:
-      default:
-        aliases:
-          - radar-execution-orchestrator
-    environment:
-      RUNNER_URL: http://host.docker.internal:8091
-      RUNNER_ID: local-docker
-      RUNNER_TYPE: docker-mac
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    ports:
-      - "8095:8080"
 
 volumes:
   radar_dbdata:

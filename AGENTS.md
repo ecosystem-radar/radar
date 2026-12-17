@@ -29,7 +29,6 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
 | `ecosystem/` | Ecosystem models/services and rendering library used by radar-central and radar-runner | Java 21 library, no HTTP service |
 | `ecosystem-core-units/` | Unit implementations and unit resources packaged as extension jars | Java 21 library |
-| `execution-orchestrator/` | Ground state/lifecycle, runner registry; delegates execution to runners, no Docker | Spring Boot 3.5 MVC, `radar_execution_orchestrator:local` |
 | `radar-runner/` | Execution plane: Docker Compose lifecycle and `LocalDockerRunner` | Spring Boot 3.5 MVC, `radar-runner:local` |
 | `radar/` | Feature/plan engine and test contracts used by radar-central | Java 21 library |
 | `radar-core-steps/` | Versioned scan step implementations and resources | Java 21 library |
@@ -43,7 +42,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 Root Gradle project (`settings.gradle.kts`) includes:
 
 ```text
-radar-central, ecosystem, radar, execution-orchestrator, radar-runner
+radar-central, ecosystem, radar, radar-runner
 ```
 
 `ai`, `frontend`, `projects/00000000-0000-0000-0000-000000000001`, `docker` and `test` are outside Gradle.
@@ -74,27 +73,24 @@ Plan execution history is keyed by `(planId, branchId)`.
 
 ```text
 radar-central ──> radar_db
-ai ──> radar_db (LangGraph checkpoints), ecosystem REST, execution orchestrator, the user's LLM provider
+ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
 ecosystem ──> projects/00000000-0000-0000-0000-000000000001/ecosystems + ecosystem unit resources
              writes docker/ground/<eco>
 
-execution-orchestrator ──> runner contract only (no Docker, no ecosystem rendering)
-radar-runner ──> :execution-orchestrator (runner contract)
-                                 :ecosystem (unit registry)
+radar-runner ──> :ecosystem (unit registry)
                                  projects/00000000-0000-0000-0000-000000000001/ecosystems (definitions)
                                  docker/ground (compose files)
                                  host Docker socket
                                  radar_tests (network attachment)
 
 radar ──> projects/00000000-0000-0000-0000-000000000001/tests + docker/ground + self-testing DB
-frontend ──> nginx proxy to ecosystem, execution-orchestrator, radar, radar-central
+frontend ──> nginx proxy to ecosystem, radar, radar-central
 ```
 
-Important: **ecosystem renders; radar-runner executes; the
-execution-orchestrator owns state and lifecycle.** Do not put Docker start/stop
-logic into ecosystem or the orchestrator. Do not make ecosystem depend on the
-runner.
+Important: **ecosystem renders; radar-runner executes.** radar-central starts and
+stops grounds and runs features through the runner. Do not put Docker start/stop
+logic into ecosystem or radar. Do not make ecosystem depend on the runner.
 
 ## Quick task routing
 
@@ -103,7 +99,6 @@ runner.
 | Chat sessions/transcripts, provider settings | `radar-central/AGENTS.md` |
 | Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
 | Ecosystem JSON, units, facilities, generated compose, `createGround` | `ecosystem/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
-| Start/stop a ground, ground state/lifecycle, runner registry | `execution-orchestrator/AGENTS.md` |
 | Docker Compose execution, container inspection/logs, test-runner network link | `radar-runner/AGENTS.md` |
 | Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
@@ -122,7 +117,6 @@ Compose project is `radar`; network is `radar_default`.
 | `radar_hub` | 8098 | `http://localhost:8098/extensions/` |
 | `radar_central` | 8090 | `http://localhost:8090/api/...`, `/graphql`, `/graphiql` |
 | `radar_tests` | 8094 | `http://localhost:8094/` |
-| `radar_execution_orchestrator` | 8095 | `http://localhost:8095/` |
 | `radar-runner` | internal | `http://host.docker.internal:8091:8080/` |
 | `radar_mcp_server` | 8097 | `http://localhost:8097/mcp` |
 | `radar_db` | 5434 | Postgres `radar`/`radar`/`radar` |
@@ -133,29 +127,20 @@ Frontend nginx routes:
 /               -> Vue SPA (frontend-vue)
 /api/           -> radar-central
 /launcher-api/  -> ecosystem
-/orchestrator-api/ -> execution-orchestrator
 /tests-api/     -> radar_tests
 ```
 
 ## Primary flows
 
-### Create and run a ground
+Grounds are created only by plan execution. There is no separate ground control
+plane; `radar-central` drives the runner directly:
 
-1. `POST http://localhost:8090/api/ecosystems/{eco}/createGround`
-   — ecosystem reads `projects/00000000-0000-0000-0000-000000000001/ecosystems/{eco}/{eco}.json`, copies unit
-   templates, and writes `docker/ground/{eco}`.
-2. `POST http://localhost:8095/api/grounds/{eco}/start`
-   — the execution-orchestrator records `STARTING`, asks its registered runner to
-   run `docker compose build` + `up -d --wait`, then the local runner attaches
-   `radar_tests` to `<eco>-ground_default`.
-3. `GET http://localhost:8095/api/grounds/{eco}/status`
-   — the orchestrator asks the runner for raw component data and builds the
-   public status/table from its own state.
-4. `GET http://localhost:8095/api/grounds/{eco}/units/{unit}/logs`
-   — container logs.
-5. `POST http://localhost:8095/api/grounds/{eco}/stop`.
-
-`GET http://localhost:8095/api/grounds` lists runner ground status.
+```text
+POST /api/feature/plan/start?planId=...&branchId=...
+  -> runner /internal/runner/grounds/start {projectId, branchId, ecosystem}
+  -> runner /internal/runner/features/run {groundId, projectId, branchId, featureId}
+  -> runner /internal/runner/grounds/stop
+```
 
 ### Run a feature
 
@@ -186,7 +171,7 @@ The plan uses the dedicated ecosystems so each feature starts the minimum stack.
 ```text
 browser -> frontend /agent-api -> radar_agent_server (SSE)
 radar-central stores the session, transcript and the user's provider settings
-radar_agent_server -> ecosystem REST + execution orchestrator + the user's LLM provider
+radar_agent_server -> ecosystem REST + the user's LLM provider
 ```
 
 There is no Celery, Redis, Elasticsearch or RAG pipeline in the stack.
@@ -203,7 +188,7 @@ docker compose up -d --build
 
 # ground/test UI stack (also starts radar-central because frontend depends on it)
 docker compose up -d --build --force-recreate \
-  radar-runner radar_execution_orchestrator radar_tests radar_frontend_vue
+  radar-runner radar_frontend_vue
 
 # rebuild one service
 docker compose up -d --build --force-recreate radar_tests
@@ -216,7 +201,6 @@ Build/compile from repository root:
 
 ```bash
 ./gradlew :ecosystem:compileJava
-./gradlew :execution-orchestrator:compileJava
 ./gradlew :radar-runner:compileJava
 ./gradlew :radar:compileJava
 
@@ -239,14 +223,7 @@ files do not require an image rebuild.
 ## Self-testing flow
 
 ```bash
-curl -X POST http://localhost:8090/api/ecosystems/radar-selftesting/createGround
-curl -X POST 'http://localhost:8095/api/grounds/radar-selftesting/start?async=true'
-curl http://localhost:8095/api/grounds/radar-selftesting/status
-curl -X POST 'http://localhost:8094/api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl'
-curl -X POST 'http://localhost:8094/api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/graphq.rfl'
-curl -X POST 'http://localhost:8094/api/feature/run?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/http.rfl'
-curl -X POST 'http://localhost:8094/api/feature/plan/run?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml'
-curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
+curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/run?planId=/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-full-testing.yaml&branchId=00000000-0000-0000-0000-000000000011'
 ```
 
 ## Invariants
@@ -261,7 +238,7 @@ curl -X POST http://localhost:8095/api/grounds/radar-selftesting/stop
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
 - File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/radar-mysql/radar-mysql.json`. Resolve them with `ProjectRepository.file(id)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, test-step resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml` and `/tests/features/radar/mysql.rfl`; the document loader prepends the project id.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
-- Docker socket mount on `radar-runner` is privileged; dev only. The execution-orchestrator has no Docker access.
+- Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.
 - Feature files and step definitions are English-only.
 - Feature scenarios may use `Before every feature:`/`Background:` for setup; it runs before each scenario.

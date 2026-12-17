@@ -23,7 +23,6 @@ COPY radar-core-steps/build.gradle.kts radar-core-steps/build.gradle.kts
 COPY ecosystem/build.gradle.kts ecosystem/build.gradle.kts
 COPY ecosystem-core-units/build.gradle.kts ecosystem-core-units/build.gradle.kts
 COPY radar-central/build.gradle.kts radar-central/build.gradle.kts
-COPY execution-orchestrator/build.gradle.kts execution-orchestrator/build.gradle.kts
 COPY radar-runner/build.gradle.kts radar-runner/build.gradle.kts
 RUN gradle --no-daemon :radar:dependencies > /dev/null
 COPY radar-projects/src radar-projects/src

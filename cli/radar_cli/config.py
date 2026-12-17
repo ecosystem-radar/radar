@@ -23,7 +23,6 @@ ROOT = CLI_DIR.parent
 
 TESTS_URL = os.getenv("RADAR_TESTS_URL", "http://localhost:8092/tests-api")
 ECOSYSTEM_URL = os.getenv("RADAR_ECOSYSTEM_URL", "http://localhost:8092/launcher-api")
-ORCHESTRATOR_URL = os.getenv("RADAR_ORCHESTRATOR_URL", "http://localhost:8095")
 CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090")
 
 WORKSPACE = Path(os.getenv("RADAR_WORKSPACE", Path.cwd()))

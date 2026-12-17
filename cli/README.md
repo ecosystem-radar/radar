@@ -22,7 +22,6 @@ and is published as the `radar-cli` package.
 ```text
 tests API            http://localhost:8092/tests-api
 ecosystem API        http://localhost:8092/launcher-api
-radar_execution_orchestrator http://localhost:8095
 radar_central        http://localhost:8090
 ```
 
@@ -77,10 +76,7 @@ radar runner autostart status       show macOS runner login autostart state
 radar runner autostart enable       enable macOS runner login autostart
 radar runner autostart disable      disable macOS runner login autostart
 
-radar ecosystem ls [--project P] [--branch B]  list ecosystems, project, unit count, ground state
-radar ecosystem status <name>      component status of one ground
-radar ecosystem start <name>       create the ground if needed and start it
-radar ecosystem stop <name>        stop a ground
+radar ecosystem ls [--project P] [--branch B]  list ecosystem definitions
 
 radar branch ls [--project P]       list branches (id, name, main)
 radar branch create <name> [--project P]
@@ -148,7 +144,6 @@ Environment variables:
 ```text
 RADAR_TESTS_URL                     default http://localhost:8092/tests-api
 RADAR_ECOSYSTEM_URL                 default http://localhost:8092/launcher-api
-RADAR_ORCHESTRATOR_URL              default http://localhost:8095
 RADAR_CORE_URL                      default http://localhost:8090
 RADAR_PROJECT_ID                    default built-in radar-project id
 RADAR_WORKSPACE                     default current folder (gitlab-init)

@@ -19,7 +19,6 @@ package com.ecosystems.radar.featureplan.service;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.feature.model.FeatureResult;
 import com.ecosystems.radar.feature.model.TestStatus;
-import com.ecosystems.radar.feature.service.TestFeatureService;
 import com.ecosystems.radar.featureplan.model.FeaturePlan;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItem;
 import com.ecosystems.radar.featureplan.model.FeaturePlanItemResult;
@@ -36,8 +35,6 @@ import org.springframework.stereotype.Service;
 public class FeaturePlanService {
 
     private final FeaturePlanRepository repository;
-    private final TestFeatureService features;
-    private final GroundLifecycleClient grounds;
 
     @Autowired(required = false)
     private PlanFeatureExecutor remoteExecutor;
@@ -83,13 +80,11 @@ public class FeaturePlanService {
                 String error = null;
                 FeatureResult featureResult = null;
                 try {
-                    if (remoteExecutor != null) {
-                        featureResult = remoteExecutor.run(plan.getProjectId(), branchId,
-                                ecosystemName(item.getEcosystemId()), fullFeaturePath);
-                    } else {
-                        grounds.prepare(ecosystemName(item.getEcosystemId()));
-                        featureResult = features.run(fullFeaturePath);
+                    if (remoteExecutor == null) {
+                        throw new TestFailureException("no plan executor is configured");
                     }
+                    featureResult = remoteExecutor.run(plan.getProjectId(), branchId,
+                            ecosystemName(item.getEcosystemId()), fullFeaturePath);
                     status = featureResult.getStatus();
                     if (!TestStatus.PASSED.equals(status)) {
                         anyFailed = true;
@@ -98,7 +93,7 @@ public class FeaturePlanService {
                     status = TestStatus.FAILED;
                     error = e.getMessage();
                     anyFailed = true;
-                    if (remoteExecutor != null) remoteExecutor.reset(); else grounds.reset();
+                    if (remoteExecutor != null) remoteExecutor.reset();
                 }
                 FeaturePlanItemResult itemResult = new FeaturePlanItemResult(
                         item.getFeatureId(),
@@ -118,7 +113,7 @@ public class FeaturePlanService {
                     elapsedMillis(planStart),
                     List.copyOf(results));
         } finally {
-            if (remoteExecutor != null) remoteExecutor.reset(); else grounds.stopCurrent();
+            if (remoteExecutor != null) remoteExecutor.reset();
         }
     }
 

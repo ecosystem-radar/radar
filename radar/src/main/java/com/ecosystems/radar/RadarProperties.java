@@ -29,6 +29,5 @@ public class RadarProperties {
     private String graphqlUrl;
     private int timeoutSeconds;
     private String ecosystemUrl;
-    private String orchestratorUrl;
     private int planStartTimeoutSeconds = 300;
 }

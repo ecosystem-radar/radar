@@ -12,7 +12,7 @@ pnpm dev
 ```
 
 The dev server listens on http://localhost:8094 and proxies `/api`,
-`/tests-api`, `/launcher-api`, `/orchestrator-api`, `/hub-api` and `/agent-api`
+`/tests-api`, `/launcher-api`, `/hub-api` and `/agent-api`
 to the local backend stack.
 
 ## Production
