@@ -52,9 +52,17 @@ public class TestResourceService {
             "so", "dylib", "woff", "woff2", "ttf", "otf", "eot", "doc", "docx", "xls", "xlsx",
             "ppt", "pptx", "mp4", "mov", "avi", "webm");
 
+    private static final String ROOT = "tests/resources";
+
     private final ProjectRepository projects;
 
-    public List<ResourceEntry> list(String projectId) {
+    public List<ResourceEntry> list(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String relative = relative(resourceId);
+        if (!relative.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "resourceId must be a resource root: " + resourceId);
+        }
         Path root = resourcesRoot(projectId);
         if (!Files.isDirectory(root)) {
             return List.of();
@@ -63,7 +71,11 @@ public class TestResourceService {
             List<ResourceEntry> entries = new ArrayList<>();
             stream.filter(Files::isRegularFile)
                     .sorted(Comparator.comparing(path -> root.relativize(path).toString()))
-                    .forEach(path -> { ResourceEntry item = entry(root, path); item.setResourceId("/" + projectId + "/tests/resources/" + item.getPath()); entries.add(item); });
+                    .forEach(path -> {
+                        ResourceEntry item = entry(root, path);
+                        item.setResourceId(resourceId(projectId, item.getPath()));
+                        entries.add(item);
+                    });
             return entries;
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
@@ -71,11 +83,13 @@ public class TestResourceService {
         }
     }
 
-    public ResourceFile read(String projectId, String relative) {
+    public ResourceFile read(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String relative = relative(resourceId);
         Path root = resourcesRoot(projectId);
         Path file = resolve(root, relative);
         if (!Files.isRegularFile(file)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + relative);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + resourceId);
         }
         ResourceEntry entry = entry(root, file);
         String content = null;
@@ -89,7 +103,7 @@ public class TestResourceService {
         }
         ResourceFile result = new ResourceFile();
         result.setPath(entry.getPath());
-        result.setResourceId("/" + projectId + "/tests/resources/" + entry.getPath());
+        result.setResourceId(resourceId(projectId, entry.getPath()));
         result.setSize(entry.getSize());
         result.setKind(entry.getKind());
         result.setEditable(entry.isEditable());
@@ -97,7 +111,9 @@ public class TestResourceService {
         return result;
     }
 
-    public void createFolder(String projectId, String relative) {
+    public void createFolder(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String relative = relative(resourceId);
         Path root = resourcesRoot(projectId);
         Path directory = resolve(root, relative);
         if (Files.exists(directory)) {
@@ -112,7 +128,9 @@ public class TestResourceService {
         }
     }
 
-    public void deleteFolder(String projectId, String relative) {
+    public void deleteFolder(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String relative = relative(resourceId);
         Path root = resourcesRoot(projectId);
         Path directory = resolve(root, relative);
         if (!Files.isDirectory(directory)) {
@@ -134,7 +152,9 @@ public class TestResourceService {
         }
     }
 
-    public ResourceFile save(String projectId, String relative, String content) {
+    public ResourceFile save(String resourceId, String content) {
+        String projectId = projects.projectId(resourceId);
+        String relative = relative(resourceId);
         Path root = resourcesRoot(projectId);
         Path file = resolve(root, relative);
         if (!Files.isRegularFile(file)) {
@@ -151,7 +171,26 @@ public class TestResourceService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "cannot save resource: " + error.getMessage());
         }
-        return read(projectId, relative);
+        return read(resourceId(projectId, relative));
+    }
+
+    private String relative(String resourceId) {
+        String relative;
+        try {
+            relative = projects.relativePath(resourceId);
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, error.getMessage());
+        }
+        if (relative.equals(ROOT)) return "";
+        if (!relative.startsWith(ROOT + "/")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "resourceId must point under /tests/resources/: " + resourceId);
+        }
+        return relative.substring(ROOT.length() + 1);
+    }
+
+    private static String resourceId(String projectId, String path) {
+        return "/" + projectId + "/" + ROOT + "/" + path;
     }
 
     private Path resourcesRoot(String projectId) {

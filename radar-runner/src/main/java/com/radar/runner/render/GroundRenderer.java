@@ -53,11 +53,6 @@ public class GroundRenderer {
     private final GroundService grounds;
     private final EcosystemRestClient downloads;
 
-    public void render(String name, String projectId, String branchId) {
-        String ecosystemId = "/" + projectId + "/ecosystems/definitions/" + name + ".json";
-        renderInternal(ecosystemId, name, branchId);
-    }
-
     public void render(String ecosystemId) {
         render(ecosystemId, null);
     }

@@ -57,7 +57,7 @@ public class FeatureTestContainerService {
     @org.springframework.beans.factory.annotation.Value("${ecosystem.url:http://localhost:8090}")
     private String centralUrl;
 
-    public JsonNode run(GroundSessionService.GroundSession ground, String projectId, String branchId,
+    public JsonNode run(GroundSessionService.GroundSession ground, String branchId,
                         String featureId, Path runRoot) {
         String runId = UUID.randomUUID().toString();
         String container = "radar-feature-" + runId;
@@ -205,7 +205,8 @@ public class FeatureTestContainerService {
         JsonNode sourceJson = json.readTree(source);
         Files.writeString(target, sourceJson.path("content").asText(""));
 
-        String resources = get(centralUrl + "/api/resources?projectId=" + encode(projectId)
+        String resourceRootId = "/" + projectId + "/tests/resources";
+        String resources = get(centralUrl + "/api/resources?resourceId=" + encode(resourceRootId)
                 + "&branchId=" + encode(branchId));
         for (JsonNode entry : json.readTree(resources)) {
             if (!entry.path("editable").asBoolean(false)) continue;
@@ -213,8 +214,9 @@ public class FeatureTestContainerService {
             if (path.isBlank()) continue;
             Path file = resourceRoot.resolve(path).normalize();
             if (!file.startsWith(resourceRoot)) continue;
-            String content = json.readTree(get(centralUrl + "/api/resources/file?projectId="
-                    + encode(projectId) + "&path=" + encode(path) + "&branchId=" + encode(branchId))).path("content").asText("");
+            String resourceId = entry.path("resourceId").asText(resourceRootId + "/" + path);
+            String content = json.readTree(get(centralUrl + "/api/resources/file?resourceId="
+                    + encode(resourceId) + "&branchId=" + encode(branchId))).path("content").asText("");
             Files.createDirectories(file.getParent());
             Files.writeString(file, content);
         }

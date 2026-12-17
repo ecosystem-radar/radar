@@ -92,6 +92,7 @@ function currentPath() {
   if (route.name === 'plan-edit') return projectRelativeId(String(route.query.planId || ''))
   if (route.name === 'ecosystem-edit') return projectRelativeId(String(route.query.ecosystemId || ''))
   if (route.name === 'resource-edit') {
+    if (route.query.resourceId) return projectRelativeId(String(route.query.resourceId))
     const scope = String(route.query.scope || 'test')
     return scope === 'ecosystem'
       ? `ecosystems/resources/${String(route.query.path || '')}`
@@ -103,8 +104,12 @@ function currentPath() {
 function featureHref(featureId: string) { return { path: '/feature-edit', query: { featureId: featureId, projectId: props.project, branchId: branchId.value } } }
 function planHref(planId: string) { return { path: '/plan-edit', query: { planId: planId, projectId: props.project, branchId: branchId.value } } }
 function ecosystemHref(ecosystemId: string) { return { path: '/ecosystem-edit', query: { ecosystemId, workspace: props.project, projectId: props.project, branchId: branchId.value } } }
+function resourceId(scope: 'test' | 'ecosystem', path: string) {
+  const root = `/${activeRoot()}/${scope === 'ecosystem' ? 'ecosystems' : 'tests'}/resources`
+  return path ? `${root}/${path}` : root
+}
 function resourceHref(scope: 'test' | 'ecosystem', path: string) {
-  return { path: '/resource-edit', query: { projectId: props.project, branchId: branchId.value, scope, path } }
+  return { path: '/resource-edit', query: { resourceId: resourceId(scope, path), branchId: branchId.value } }
 }
 
 async function load() {
@@ -116,7 +121,7 @@ async function load() {
       api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<Plan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
-      api<ResourceEntry[]>(`/tests-api/api/resources?projectId=${encodeURIComponent(activeRoot())}&branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
+      api<ResourceEntry[]>(`/tests-api/api/resources?resourceId=${encodeURIComponent(resourceId('test', ''))}&branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
     ])
     const root = makeNode('', activeRoot())
     ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
@@ -127,7 +132,7 @@ async function load() {
     ownPlans.forEach((item) => { const plan = item.planId || ''; addFile(root, { path: projectRelativeId(plan), name: plan.split('/').pop() || '', href: planHref(plan), icon: 'plan', title: projectRelativePath(plan, props.project), current: false }) })
     ownEcosystems.forEach((item) => { const path = projectRelativeId(item.ecosystemId); addFile(root, { path, name: item.ecosystemId.split('/').pop() || '', href: ecosystemHref(item.ecosystemId), icon: 'ecosystem', title: path, current: false }) })
     resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `tests/resources/${item.path}`, size: item.size, current: false }))
-    const ecosystemResources = await api<ResourceEntry[]>(`/launcher-api/api/ecosystems/resources?projectId=${encodeURIComponent(activeRoot())}&branchId=${encodeURIComponent(branchId.value)}`).catch(() => [])
+    const ecosystemResources = await api<ResourceEntry[]>(`/launcher-api/api/ecosystems/resources?resourceId=${encodeURIComponent(resourceId('ecosystem', ''))}&branchId=${encodeURIComponent(branchId.value)}`).catch(() => [])
     ecosystemResources.filter((entry) => !entry.path.split('/').some((part) => part.startsWith('.'))).forEach((entry) => addFile(root, { path: `ecosystems/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path), icon: 'file', title: `ecosystems/resources/${entry.path}`, size: entry.size, current: false }))
     markResourceRoot(root, 'tests/resources', 'test')
     markResourceRoot(root, 'ecosystems/resources', 'ecosystem')
@@ -152,8 +157,9 @@ async function createFolder(node: TreeNode) {
   if (!trimmed || !/^[A-Za-z0-9._-]+$/.test(trimmed)) { window.alert('Use letters, digits, dots, underscores or hyphens.'); return }
   const path = node.resourcePath ? `${node.resourcePath}/${trimmed}` : trimmed
   try {
-    if (node.resourceScope === 'ecosystem') await api('/launcher-api/api/ecosystems/resources/folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: activeRoot(), path }) })
-    else await api(`/tests-api/api/resources/folder?branchId=${encodeURIComponent(branchId.value)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: activeRoot(), path }) })
+    const folderId = resourceId(node.resourceScope || 'test', path)
+    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/resources/folder?branchId=${encodeURIComponent(branchId.value)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resourceId: folderId }) })
+    else await api(`/tests-api/api/resources/folder?branchId=${encodeURIComponent(branchId.value)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resourceId: folderId }) })
     await load()
   } catch (e) { window.alert(`Could not create folder: ${e instanceof Error ? e.message : e}`) }
 }
@@ -162,8 +168,9 @@ async function removeFolder(node: TreeNode) {
   menu.value = null
   if (!window.confirm(`Remove folder “${node.resourcePath}” and all files inside it?`)) return
   try {
-    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/resources/folder?projectId=${encodeURIComponent(activeRoot())}&path=${encodeURIComponent(node.resourcePath || '')}&branchId=${encodeURIComponent(branchId.value)}`, { method: 'DELETE' })
-    else await api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(activeRoot())}&path=${encodeURIComponent(node.resourcePath || '')}&branchId=${encodeURIComponent(branchId.value)}`, { method: 'DELETE' })
+    const folderId = resourceId(node.resourceScope || 'test', node.resourcePath || '')
+    if (node.resourceScope === 'ecosystem') await api(`/launcher-api/api/ecosystems/resources/folder?resourceId=${encodeURIComponent(folderId)}&branchId=${encodeURIComponent(branchId.value)}`, { method: 'DELETE' })
+    else await api(`/tests-api/api/resources/folder?resourceId=${encodeURIComponent(folderId)}&branchId=${encodeURIComponent(branchId.value)}`, { method: 'DELETE' })
     await load()
   } catch (e) { window.alert(`Could not remove folder: ${e instanceof Error ? e.message : e}`) }
 }

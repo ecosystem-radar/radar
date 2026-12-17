@@ -44,37 +44,35 @@ public class ResourceController {
     private final ProjectBranchWriteService branchWriter;
 
     @GetMapping
-    public List<ResourceEntryDto> list(@RequestParam(required = false) String projectId, @RequestParam String branchId) {
-        return service.list(projectId).stream().map(mapper::fromModelToDto).toList();
+    public List<ResourceEntryDto> list(@RequestParam String resourceId, @RequestParam String branchId) {
+        return service.list(resourceId).stream().map(mapper::fromModelToDto).toList();
     }
 
     @GetMapping("/file")
-    public ResourceFileDto file(@RequestParam(required = false) String projectId,
-                                @RequestParam String path, @RequestParam String branchId) {
-        return mapper.fromModelToDto(service.read(projectId, path));
+    public ResourceFileDto file(@RequestParam String resourceId, @RequestParam String branchId) {
+        return mapper.fromModelToDto(service.read(resourceId));
     }
 
     @PostMapping("/folder")
     public void createFolder(@RequestBody ResourceFolderRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable();
-        service.createFolder(request.getProjectId(), request.getPath());
-        branchWriter.syncCurrent("Create folder " + request.getPath());
+        service.createFolder(request.getResourceId());
+        branchWriter.syncCurrent("Create folder " + request.getResourceId());
     }
 
     @DeleteMapping("/folder")
-    public void deleteFolder(@RequestParam(required = false) String projectId,
-                             @RequestParam String path, @RequestParam String branchId) {
+    public void deleteFolder(@RequestParam String resourceId, @RequestParam String branchId) {
         branchWriter.requireWritable();
-        service.deleteFolder(projectId, path);
-        branchWriter.syncCurrent("Delete folder " + path);
+        service.deleteFolder(resourceId);
+        branchWriter.syncCurrent("Delete folder " + resourceId);
     }
 
     @PutMapping("/file")
     public ResourceFileDto save(@RequestBody SaveResourceContentRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable();
         ResourceFileDto result = mapper.fromModelToDto(
-                service.save(request.getProjectId(), request.getPath(), request.getContent()));
-        branchWriter.syncCurrent("Update resource " + request.getPath());
+                service.save(request.getResourceId(), request.getContent()));
+        branchWriter.syncCurrent("Update resource " + request.getResourceId());
         return result;
     }
 }

@@ -20,7 +20,6 @@ import lombok.Data;
 
 @Data
 public class SaveResourceContentRequest {
-    private String projectId;
-    private String path;
+    private String resourceId;
     private String content;
 }

@@ -34,9 +34,9 @@ The unit catalog/source API is served by radar-central backed by radar-hub.
 
 ```text
 GET  /api/ecosystems
-GET  /api/ecosystems/resources?projectId=     resource map (path, size, kind, editable)
-GET  /api/ecosystems/resource?projectId=&path= one shared resource; content only when editable
-POST /api/ecosystems/resources                save a shared resource (editor and engineer)
+GET  /api/ecosystems/resources?resourceId=<ecosystems-resources-root>  resource map (path, size, kind, editable)
+GET  /api/ecosystems/resource?resourceId=<resource-id>                 one shared resource; content only when editable
+POST /api/ecosystems/resources                                         save a shared resource {resourceId, content}
 GET  /api/grounds
 ```
 
@@ -152,7 +152,7 @@ See `radar/AGENTS.md` for the Chromium steps.
 `projects/<project>/<branch>/ecosystems/resources`. Body:
 
 ```json
-{"projectId": "<projectId>", "path": "http/greeting.json", "content": "{...}"}
+{"resourceId": "/<projectId>/ecosystems/resources/http/greeting.json", "content": "{...}"}
 ```
 
 Use it for HTTP REST call fixtures and other ecosystem resource files that

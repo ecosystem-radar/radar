@@ -73,13 +73,13 @@ public class PlanExecutionService {
                 String status;
                 String error = null;
                 try {
-                    groundId = runners.startGround(plan.getProjectId(), branchId, item.getEcosystemId());
+                    groundId = runners.startGround(branchId, item.getEcosystemId());
                     state.setCurrentGroundId(groundId);
                     history.saveProgress(historyId, state);
                     if (history.isStopping(historyId)) {
                         status = "STOPPED";
                     } else {
-                        featureResult = runners.runFeature(groundId, plan.getProjectId(), branchId,
+                        featureResult = runners.runFeature(groundId, branchId,
                                 item.getFeatureId());
                         status = featureResult.getStatus();
                         if (!TestStatus.PASSED.equals(status)) anyFailed = true;

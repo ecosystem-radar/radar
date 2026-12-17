@@ -94,35 +94,35 @@ public class EcosystemController {
     }
 
     @GetMapping("/resources")
-    public List<ResourceEntryDto> resources(@RequestParam String projectId, @RequestParam String branchId) {
-        return ecosystemService.resources(projectId).stream().map(mapper::fromModelToDto).toList();
+    public List<ResourceEntryDto> resources(@RequestParam String resourceId, @RequestParam String branchId) {
+        return ecosystemService.resources(resourceId).stream().map(mapper::fromModelToDto).toList();
     }
 
     @GetMapping("/resource")
-    public ResourceFileDto resource(@RequestParam String projectId, @RequestParam String path, @RequestParam String branchId) {
-        return mapper.fromModelToDto(ecosystemService.resource(projectId, path));
+    public ResourceFileDto resource(@RequestParam String resourceId, @RequestParam String branchId) {
+        return mapper.fromModelToDto(ecosystemService.resource(resourceId));
     }
 
     @PostMapping("/resources")
     public Map<String, String> saveResource(@RequestBody SaveEcosystemResourceRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable();
-        String path = ecosystemService.saveResource(request.getProjectId(), request.getPath(), request.getContent());
-        branchWriter.syncCurrent("Update ecosystem resource " + path);
-        return Map.of("projectId", request.getProjectId(), "path", path);
+        String path = ecosystemService.saveResource(request.getResourceId(), request.getContent());
+        branchWriter.syncCurrent("Update ecosystem resource " + request.getResourceId());
+        return Map.of("resourceId", request.getResourceId(), "path", path);
     }
 
     @PostMapping("/resources/folder")
     public void createResourceFolder(@RequestBody SaveEcosystemResourceRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable();
-        ecosystemService.createResourceFolder(request.getProjectId(), request.getPath());
-        branchWriter.syncCurrent("Create ecosystem folder " + request.getPath());
+        ecosystemService.createResourceFolder(request.getResourceId());
+        branchWriter.syncCurrent("Create ecosystem folder " + request.getResourceId());
     }
 
     @DeleteMapping("/resources/folder")
-    public void deleteResourceFolder(@RequestParam String projectId, @RequestParam String path, @RequestParam String branchId) {
+    public void deleteResourceFolder(@RequestParam String resourceId, @RequestParam String branchId) {
         branchWriter.requireWritable();
-        ecosystemService.deleteResourceFolder(projectId, path);
-        branchWriter.syncCurrent("Delete ecosystem folder " + path);
+        ecosystemService.deleteResourceFolder(resourceId);
+        branchWriter.syncCurrent("Delete ecosystem folder " + resourceId);
     }
 
     private static String ecosystemName(String ecosystemId) {

@@ -322,6 +322,7 @@ radar plan status &lt;run-id&gt;</pre>
             <ul class="faq-list">
               <li>Unit inputs live under <code>ecosystems/resources/</code>, shared by all ecosystem definitions.</li>
               <li>Paths inside the JSON are project-relative, for example <code>/ecosystems/resources/http/hello.json</code>.</li>
+              <li>The resource API addresses files by full <code>resourceId</code> plus <code>branchId</code>; the list uses the folder resourceId.</li>
               <li>Feature step parameters live under <code>/tests/resources/</code> and use the same project-relative style.</li>
               <li>Use the Resources panel at the bottom of the ecosystem, feature and plan editors to browse and edit them; images, audio and files over 1 MB are read-only in the browser.</li>
             </ul>
@@ -549,8 +550,8 @@ DELETE /api/openapi-token</pre>
 GET    /api/ecosystems/source?ecosystemId=
 PUT    /api/ecosystems/source
 POST   /api/ecosystems/source
-GET    /api/ecosystems/resources?projectId=
-GET    /api/ecosystems/resource?projectId=&amp;path=
+GET    /api/ecosystems/resources?resourceId=&lt;root&gt;
+GET    /api/ecosystems/resource?resourceId=&lt;file&gt;
 GET    /api/grounds
 POST   /api/grounds/cleanup
 GET    /api/units</pre>

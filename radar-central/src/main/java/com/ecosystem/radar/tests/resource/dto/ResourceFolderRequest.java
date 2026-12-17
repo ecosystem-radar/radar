@@ -20,6 +20,5 @@ import lombok.Data;
 
 @Data
 public class ResourceFolderRequest {
-    private String projectId;
-    private String path;
+    private String resourceId;
 }

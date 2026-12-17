@@ -27,9 +27,9 @@ public class RunnerClient {
     @Value("${radar.runner-url:http://host.docker.internal:8091}")
     private String runnerUrl;
 
-    public String startGround(String projectId, String branchId, String ecosystemId) {
+    public String startGround(String branchId, String ecosystemId) {
         JsonNode started = post("/internal/runner/grounds/start",
-                Map.of("projectId", projectId, "branchId", branchId, "ecosystemId", ecosystemId));
+                Map.of("branchId", branchId, "ecosystemId", ecosystemId));
         String groundId = started.path("groundId").asText(null);
         if (groundId == null || groundId.isBlank()) {
             throw new IllegalStateException("runner did not return a ground id");
@@ -37,11 +37,10 @@ public class RunnerClient {
         return groundId;
     }
 
-    public FeatureExecutionResult runFeature(String groundId, String projectId, String branchId, String featureId) {
+    public FeatureExecutionResult runFeature(String groundId, String branchId, String featureId) {
         try {
             JsonNode result = post("/internal/runner/features/run",
-                    Map.of("groundId", groundId, "projectId", projectId, "branchId", branchId,
-                            "featureId", featureId));
+                    Map.of("groundId", groundId, "branchId", branchId, "featureId", featureId));
             return json.treeToValue(result, FeatureExecutionResult.class);
         } catch (Exception error) {
             throw new IllegalStateException("runner feature failed: " + error.getMessage(), error);

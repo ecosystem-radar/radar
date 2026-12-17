@@ -132,60 +132,66 @@ public class EcosystemRepository {
         }
     }
 
-    public void createResourceFolder(String projectId, String path) {
+    public void createResourceFolder(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String path = resourceRelative(resourceId);
         Path directory = resourcesDirectory(projectId);
         Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + path);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + resourceId);
         }
         if (Files.exists(target)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "folder already exists: " + path);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "folder already exists: " + resourceId);
         }
         try {
             Files.createDirectories(target);
         } catch (IOException error) {
-            throw new RuntimeException("cannot create resource folder " + path + ": " + error.getMessage(), error);
+            throw new RuntimeException("cannot create resource folder " + resourceId + ": " + error.getMessage(), error);
         }
     }
 
-    public void deleteResourceFolder(String projectId, String path) {
+    public void deleteResourceFolder(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String path = resourceRelative(resourceId);
         Path directory = resourcesDirectory(projectId);
         Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory) || !Files.isDirectory(target)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "folder not found: " + path);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "folder not found: " + resourceId);
         }
         try (Stream<Path> paths = Files.walk(target)) {
             paths.sorted(Comparator.reverseOrder()).forEach(file -> {
                 try {
                     Files.deleteIfExists(file);
                 } catch (IOException error) {
-                    throw new RuntimeException("cannot delete resource folder " + path + ": " + error.getMessage(), error);
+                    throw new RuntimeException("cannot delete resource folder " + resourceId + ": " + error.getMessage(), error);
                 }
             });
         } catch (IOException error) {
-            throw new RuntimeException("cannot delete resource folder " + path + ": " + error.getMessage(), error);
+            throw new RuntimeException("cannot delete resource folder " + resourceId + ": " + error.getMessage(), error);
         }
     }
 
-    public String saveResource(String projectId, String path, String content) {
+    public String saveResource(String resourceId, String content) {
+        String projectId = projects.projectId(resourceId);
+        String path = resourceRelative(resourceId);
         Path directory = resourcesDirectory(projectId);
         if (path.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path must not be empty");
         }
         Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + path);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + resourceId);
         }
         if (Files.isRegularFile(target) && !entry(directory, target).isEditable()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "file is too large or is not a text file: " + path);
+                    "file is too large or is not a text file: " + resourceId);
         }
         try {
             java.nio.file.Files.createDirectories(target.getParent());
             java.nio.file.Files.writeString(target, content);
             return path;
         } catch (IOException error) {
-            throw new RuntimeException("cannot save ecosystem resource " + path + ": " + error.getMessage(), error);
+            throw new RuntimeException("cannot save ecosystem resource " + resourceId + ": " + error.getMessage(), error);
         }
     }
 
@@ -206,7 +212,13 @@ public class EcosystemRepository {
         return name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;
     }
 
-    public List<ResourceEntry> listResources(String projectId) {
+    public List<ResourceEntry> listResources(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String relative = resourceRelative(resourceId);
+        if (!relative.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "resourceId must be a resource root: " + resourceId);
+        }
         Path directory = resourcesDirectory(projectId);
         if (!Files.isDirectory(directory)) {
             return List.of();
@@ -215,7 +227,7 @@ public class EcosystemRepository {
             return stream.filter(Files::isRegularFile)
                     .map(path -> {
                         ResourceEntry item = entry(directory, path);
-                        item.setResourceId("/" + projectId + "/ecosystems/resources/" + item.getPath());
+                        item.setResourceId(resourceId(projectId, item.getPath()));
                         return item;
                     })
                     .sorted(Comparator.comparing(ResourceEntry::getPath))
@@ -225,19 +237,21 @@ public class EcosystemRepository {
         }
     }
 
-    public ResourceFile readResource(String projectId, String path) {
+    public ResourceFile readResource(String resourceId) {
+        String projectId = projects.projectId(resourceId);
+        String path = resourceRelative(resourceId);
         Path directory = resourcesDirectory(projectId);
         if (path.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path must not be empty");
         }
         Path file = directory.resolve(path).normalize();
         if (!file.startsWith(directory) || file.equals(directory) || !Files.isRegularFile(file)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + path);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + resourceId);
         }
         ResourceEntry entry = entry(directory, file);
         ResourceFile result = new ResourceFile();
         result.setPath(entry.getPath());
-        result.setResourceId("/" + projectId + "/ecosystems/resources/" + entry.getPath());
+        result.setResourceId(resourceId(projectId, entry.getPath()));
         result.setSize(entry.getSize());
         result.setKind(entry.getKind());
         result.setEditable(entry.isEditable());
@@ -250,6 +264,26 @@ public class EcosystemRepository {
             }
         }
         return result;
+    }
+
+    private String resourceRelative(String resourceId) {
+        String relative;
+        try {
+            relative = projects.relativePath(resourceId);
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, error.getMessage());
+        }
+        String root = "ecosystems/resources";
+        if (relative.equals(root)) return "";
+        if (!relative.startsWith(root + "/")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "resourceId must point under /ecosystems/resources/: " + resourceId);
+        }
+        return relative.substring(root.length() + 1);
+    }
+
+    private static String resourceId(String projectId, String path) {
+        return "/" + projectId + "/ecosystems/resources/" + path;
     }
 
     private Path resourcesDirectory(String projectId) {

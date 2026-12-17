@@ -46,28 +46,28 @@ export const getEcosystemSource = (ecosystemId: string, branchId: string) =>
 export const saveEcosystemSource = (ecosystemId: string, content: string, branchId: string) =>
   api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'PUT'))
 
-export const getTestResources = (project: string, branchId: string) =>
-  api<ResourceEntry[]>(`/tests-api/api/resources?projectId=${encodeURIComponent(project)}&branchId=${encodeURIComponent(branchId)}`)
-export const getTestResource = (project: string, path: string, branchId: string) =>
-  api<ResourceFile>(`/tests-api/api/resources/file?projectId=${encodeURIComponent(project)}&path=${encodeURIComponent(path)}&branchId=${encodeURIComponent(branchId)}`)
-export const saveTestResource = (project: string, path: string, content: string, branchId: string) =>
-  api(`/tests-api/api/resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ projectId: project, path, content }, 'PUT'))
+export const getTestResources = (resourceId: string, branchId: string) =>
+  api<ResourceEntry[]>(`/tests-api/api/resources?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
+export const getTestResource = (resourceId: string, branchId: string) =>
+  api<ResourceFile>(`/tests-api/api/resources/file?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
+export const saveTestResource = (resourceId: string, content: string, branchId: string) =>
+  api(`/tests-api/api/resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content }, 'PUT'))
 
-export const getEcosystemResources = (projectId: string, branchId: string) =>
-  api<ResourceEntry[]>(`/launcher-api/api/ecosystems/resources?projectId=${encodeURIComponent(projectId)}&branchId=${encodeURIComponent(branchId)}`)
-export const getEcosystemResource = (projectId: string, path: string, branchId: string) =>
-  api<ResourceFile>(`/launcher-api/api/ecosystems/resource?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(path)}&branchId=${encodeURIComponent(branchId)}`)
-export const saveEcosystemResource = (projectId: string, path: string, content: string, branchId: string) =>
-  api(`/launcher-api/api/ecosystems/resources?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ projectId, path, content }))
+export const getEcosystemResources = (resourceId: string, branchId: string) =>
+  api<ResourceEntry[]>(`/launcher-api/api/ecosystems/resources?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
+export const getEcosystemResource = (resourceId: string, branchId: string) =>
+  api<ResourceFile>(`/launcher-api/api/ecosystems/resource?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
+export const saveEcosystemResource = (resourceId: string, content: string, branchId: string) =>
+  api(`/launcher-api/api/ecosystems/resources?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content }))
 
-export const createTestFolder = (project: string, path: string, branchId: string) =>
-  api(`/tests-api/api/resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ projectId: project, path }))
-export const deleteTestFolder = (project: string, path: string, branchId: string) =>
-  api(`/tests-api/api/resources/folder?projectId=${encodeURIComponent(project)}&path=${encodeURIComponent(path)}&branchId=${encodeURIComponent(branchId)}`, { method: 'DELETE' })
-export const createEcosystemFolder = (projectId: string, path: string, branchId: string) =>
-  api(`/launcher-api/api/ecosystems/resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ projectId, path }))
-export const deleteEcosystemFolder = (projectId: string, path: string, branchId: string) =>
-  api(`/launcher-api/api/ecosystems/resources/folder?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(path)}&branchId=${encodeURIComponent(branchId)}`, { method: 'DELETE' })
+export const createTestFolder = (resourceId: string, branchId: string) =>
+  api(`/tests-api/api/resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId }))
+export const deleteTestFolder = (resourceId: string, branchId: string) =>
+  api(`/tests-api/api/resources/folder?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'DELETE' })
+export const createEcosystemFolder = (resourceId: string, branchId: string) =>
+  api(`/launcher-api/api/ecosystems/resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId }))
+export const deleteEcosystemFolder = (resourceId: string, branchId: string) =>
+  api(`/launcher-api/api/ecosystems/resources/folder?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'DELETE' })
 
 export const startFeature = (featureId: string, ecosystemId: string, branchId: string) =>
   api<import('./types').PlanExecutionHistory>(`/tests-api/api/feature/plan/start-feature?featureId=${encodeURIComponent(featureId)}&ecosystemId=${encodeURIComponent(ecosystemId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'POST' })

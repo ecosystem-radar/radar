@@ -30,9 +30,9 @@ Feature/step runner and the radar self-testing API.
 ```text
 GET  /api/feature/catalog?branchId=...
 GET  /api/feature/resources
-GET  /api/resources?projectId=&branchId=...   resource map (path, size, kind, editable)
-GET  /api/resources/file?projectId=&path=&branchId=... one resource; content only when editable
-PUT  /api/resources/file                     save a resource (text, existing file only)
+GET  /api/resources?resourceId=<tests-resources-root>&branchId=... resource map (path, size, kind, editable)
+GET  /api/resources/file?resourceId=<tests-resource-id>&branchId=... one resource; content only when editable
+PUT  /api/resources/file                     save a resource {resourceId, content} (text, existing file only)
 GET  /api/feature/source?featureId=/00000000-0000-0000-0000-000000000001/tests/features/radar/database.rfl&branchId=...
 POST /api/feature/source
 PUT  /api/feature/source
@@ -44,8 +44,8 @@ GET  /api/scansteps/steps/{name}/source
 Feature and plan catalogs return the parsed models; feature execution results are mapped to DTOs.
 `/source` reads and writes a feature file; the tests mount must remain writable
 for editor saves. `/api/resources` and `/api/ecosystems/resources` power the resource panels in the feature, plan
-and ecosystem editors: they list `tests/resources` and shared `ecosystems/resources`, refuse
-paths outside those roots, and mark images, audio, other binaries and files above
+and ecosystem editors: they list `tests/resources` and shared `ecosystems/resources` by folder resourceId,
+accept only full resource IDs under those roots, and mark images, audio, other binaries and files above
 1 MB as not editable (`editable=false`, no content).
 
 ## Feature parsing

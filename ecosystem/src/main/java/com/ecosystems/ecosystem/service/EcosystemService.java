@@ -41,23 +41,23 @@ public class EcosystemService {
         return repository.create(ecosystemId, content);
     }
 
-    public List<ResourceEntry> resources(String projectId) {
-        return repository.listResources(projectId);
+    public List<ResourceEntry> resources(String resourceId) {
+        return repository.listResources(resourceId);
     }
 
-    public ResourceFile resource(String projectId, String path) {
-        return repository.readResource(projectId, path);
+    public ResourceFile resource(String resourceId) {
+        return repository.readResource(resourceId);
     }
 
-    public String saveResource(String projectId, String path, String content) {
-        return repository.saveResource(projectId, path, content);
+    public String saveResource(String resourceId, String content) {
+        return repository.saveResource(resourceId, content);
     }
 
-    public void createResourceFolder(String projectId, String path) {
-        repository.createResourceFolder(projectId, path);
+    public void createResourceFolder(String resourceId) {
+        repository.createResourceFolder(resourceId);
     }
 
-    public void deleteResourceFolder(String projectId, String path) {
-        repository.deleteResourceFolder(projectId, path);
+    public void deleteResourceFolder(String resourceId) {
+        repository.deleteResourceFolder(resourceId);
     }
 }

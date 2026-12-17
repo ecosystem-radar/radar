@@ -85,7 +85,10 @@ Aliases:
 
 Ecosystem JSON uses the same form for its resources, for example
 `/ecosystems/resources/http/get-user.json`. The loader prepends the project id
-and resolves the file in the branch whose plan/feature/ecosystem is being used. A document in one branch cannot reference files
+and resolves the file in the branch whose plan/feature/ecosystem is being used.
+Resource APIs address a file by its full `resourceId` plus `branchId`; an API
+list of project resources takes the folder resourceId (`/<projectId>/tests/resources`
+or `/<projectId>/ecosystems/resources`). A document in one branch cannot reference files
 in another branch.
 
 ## Branch worktrees
