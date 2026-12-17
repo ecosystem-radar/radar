@@ -113,7 +113,7 @@ public class DockerServiceDockerComposeGroundService implements UnitDockerCompos
         List<UnitFile> files = new ArrayList<>();
         for (int i = 0; i < serviceUnit.getMounts().size(); i++) {
             DockerServiceEcosystemUnit.Mount mount = serviceUnit.getMounts().get(i);
-            Path source = context.getResourcesDirectory().resolve(mount.getResource()).normalize();
+            Path source = context.resource(mount.getResource());
             try {
                 String file = source.getFileName().toString();
                 files.add(new UnitFile("services/" + serviceUnit.getName() + "/mount-" + i + "-" + file,

@@ -17,8 +17,8 @@ displayName: Radar PostgreSQL driver version test plan
 description: PostgreSQL 17, PostgreSQL 12 and mixed-driver read features.
 features:
   - feature: /tests/features/radar/database-17.rfl
-    ecosystem: /ecosystems/radar-database/radar-database.json
+    ecosystem: /ecosystems/definitions/radar-database.json
   - feature: /tests/features/radar/database-12.rfl
-    ecosystem: /ecosystems/radar-database/radar-database.json
+    ecosystem: /ecosystems/definitions/radar-database.json
   - feature: /tests/features/radar/database-mixed.rfl
-    ecosystem: /ecosystems/radar-database/radar-database.json
+    ecosystem: /ecosystems/definitions/radar-database.json

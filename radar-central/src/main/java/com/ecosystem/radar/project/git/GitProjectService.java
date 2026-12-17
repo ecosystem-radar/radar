@@ -46,8 +46,8 @@ public class GitProjectService {
     private static final String GIT_EMAIL = "rikardbergemail@gmail.com";
     private static final List<String> TEMPLATE_FILES = List.of(
             "README.md",
-            "ecosystems/example/example.json",
-            "ecosystems/example/resources/http/hello.json",
+            "ecosystems/definitions/example.json",
+            "ecosystems/resources/http/hello.json",
             "tests/features/example/hello.rfl",
             "tests/plans/example/example.yaml",
             "tests/resources/example/http/hello-parameters.json");

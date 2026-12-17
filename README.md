@@ -94,10 +94,10 @@ when they are empty. Inside them, you decide how everything is organised.
 ```text
 my-project/
 ├── ecosystems/                     # required — radar looks here for environments
-│   └── example/                    # required — folder name = ecosystem name
-│       ├── example.json            # required — file name = folder name
-│       └── resources/              # required — any folders; files used by the ecosystem (may be empty)
-│           └── http/hello.json
+│   ├── definitions/                # required — any folders; *.json ecosystem files (may be empty)
+│   │   └── example.json
+│   └── resources/                  # required — shared by all ecosystems; any folders/files (may be empty)
+│       └── http/hello.json
 ├── tests/                          # required — scenarios and their data
 │   ├── features/                   # required — any folders; *.rfl files (may be empty)
 │   │   └── example/rest-api-answers-feature.rfl
@@ -112,21 +112,23 @@ my-project/
 
 | Fixed path | You organise inside |
 | --- | --- |
-| `ecosystems/<name>/<name>.json` | nothing — the folder and file names must match |
-| `ecosystems/<name>/resources/` | any folders and files, e.g. `http/hello.json`, `config/app.yaml` |
+| `ecosystems/definitions/` | any folders; each ecosystem is one `.json` file with any name, e.g. `services/http.json` |
+| `ecosystems/resources/` | any folders and files shared by every ecosystem, e.g. `http/hello.json`, `config/app.yaml` |
 | `tests/features/` | any folders; each feature is one `.rfl` file with any name, e.g. `payments/checkout.rfl` |
 | `tests/plans/` | any folders; each plan is one `.yaml` file with any name, e.g. `payments/checkout.yaml` |
 | `tests/resources/` | any folders and files referenced by steps, e.g. `payments/http/create.json` |
 
-You cannot rename the fixed folders (`ecosystems`, `tests`, `features`, `plans`, `resources`) or break
-the `<name>/<name>.json` pairing. Everything below them is yours: split by domain, service or team.
+You cannot rename the fixed folders (`ecosystems`, `definitions`, `tests`, `features`, `plans`, `resources`).
+Everything below them is yours: split by domain, service or team. Ecosystem definitions may live in
+arbitrary subfolders under `ecosystems/definitions/`; all ecosystems share one `ecosystems/resources/` root.
 
 Feature and plan names are free: `tests/features/payments/checkout.rfl` and
 `tests/features/users/profile.rfl` are both valid — only the fixed folder, the extension and the
 relative reference in a plan matter.
 
-References are relative to those roots: ecosystem `calls`/`mounts` to the ecosystem's `resources/`, a
-plan's `feature:` to `tests/features/`, and step resources to `tests/resources/`.
+References inside project files are project-relative paths beginning with `/`: ecosystem
+`calls`/`mounts` use `/ecosystems/resources/...`, a plan's `feature:` uses `/tests/features/...`, and
+step resources use `/tests/resources/...`.
 
 The smallest useful project has one ecosystem and at least one feature; the plans and resources folders
 can start empty.
@@ -148,13 +150,13 @@ version is a separate unit implementation:
       "name": "example-rest",
       "type": "http-rest-server",
       "version": "1.0.0",
-      "calls": ["http/hello.json"]
+      "calls": ["/ecosystems/resources/http/hello.json"]
     }
   ]
 }
 ```
 
-`resources/http/hello.json` defines the request the server matches and the response it returns:
+`ecosystems/resources/http/hello.json` defines the request the server matches and the response it returns:
 
 ```json
 {
@@ -218,7 +220,7 @@ displayName: Example REST project plan
 description: Starts the example REST ground and verifies the hello world endpoint.
 features:
   - feature: /tests/features/example/rest-api-answers-feature.rfl
-    ecosystem: /ecosystems/example/example.json
+    ecosystem: /ecosystems/definitions/example.json
 ```
 
 Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):

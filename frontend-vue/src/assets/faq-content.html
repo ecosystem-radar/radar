@@ -12,10 +12,11 @@
             </figure>
 
             <h3 id="concept-ecosystem">Ecosystem — the project definition</h3>
-            <p>An ecosystem is a small JSON file plus a resources folder. It lists the microservices a
-              test needs — a REST API, a database, Kafka, a browser — and how they are wired. Because
-              it is only a definition, you can keep several ecosystems in one project, review changes
-              in git, and reuse the same stack for many features.</p>
+            <p>An ecosystem is a small JSON definition under <code>ecosystems/definitions/</code>.
+              All definitions share one <code>ecosystems/resources/</code> folder. The definition lists
+              the microservices a test needs — a REST API, a database, Kafka, a browser — and how they
+              are wired. Because it is only a definition, you can keep several ecosystems in one
+              project, review changes in git, and reuse the same stack for many features.</p>
 
             <figure class="faq-figure">
               <img src="/faq-images/ecosystem-services.svg" alt="One ecosystem JSON file launches four services inside a single ground">
@@ -25,7 +26,7 @@
             <pre class="faq-code">{
   "name": "my-stack",
   "http-rest-servers": [
-    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["http/hello.json"]}
+    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["/ecosystems/resources/http/hello.json"]}
   ],
   "databases": [
     {"name": "db", "type": "postgresql-database", "version": "17",
@@ -78,12 +79,14 @@ radar plan start example/example-full-cover-check.yaml</pre>
 <article class="faq-page" id="ecosystem" data-title="Ecosystem anatomy">
             <div class="faq-page-kicker">Step by step · 1</div>
             <h2>Ecosystem anatomy</h2>
-            <p>An ecosystem is a folder with one JSON file and a <code>resources/</code> folder. The JSON
-              declares units; the resources hold the data those units serve. The folder name and the
-              <code>name</code> field should match — radar reads the folder name.</p>
+            <p>An ecosystem is a JSON file under <code>ecosystems/definitions/</code>. The
+              <code>name</code> field and the file name should match — radar reads the file name. All
+              definitions share one <code>ecosystems/resources/</code> folder, so a resource can be
+              reused by any ecosystem in the project.</p>
 
-            <pre class="faq-tree-view">projects/00000000-0000-0000-0000-000000000001/ecosystems/my-http/
-├── my-http.json
+            <pre class="faq-tree-view">projects/00000000-0000-0000-0000-000000000001/ecosystems/
+├── definitions/
+│   └── my-http.json
 └── resources/
     └── http/
         └── hello.json</pre>
@@ -96,7 +99,7 @@ radar plan start example/example-full-cover-check.yaml</pre>
       "name": "my-rest",
       "type": "http-rest-server",
       "version": "1.0.0",
-      "calls": ["http/hello.json"]
+      "calls": ["/ecosystems/resources/http/hello.json"]
     }
   ]
 }</pre>
@@ -108,7 +111,7 @@ radar plan start example/example-full-cover-check.yaml</pre>
                 <tr><td><code>name</code> (unit)</td><td>Service name inside the ground network. Features reach it as <code>http://my-rest</code>.</td></tr>
                 <tr><td><code>type</code></td><td>Which unit template to use — here <code>http-rest-server</code>.</td></tr>
                 <tr><td><code>version</code></td><td>Unit version — required; resolves which unit implementation is used (for example <code>1.0.0</code>).</td></tr>
-                <tr><td><code>calls</code></td><td>Files under <code>resources/</code> that describe the endpoints this server answers.</td></tr>
+                <tr><td><code>calls</code></td><td>Project-relative paths under <code>/ecosystems/resources/</code> that describe the endpoints this server answers.</td></tr>
               </tbody>
             </table>
 
@@ -126,8 +129,9 @@ radar plan start example/example-full-cover-check.yaml</pre>
             <p>A plan starts this ground automatically when a feature needs it.</p>
 
             <div class="faq-callout">
-              <strong>Naming rule.</strong> The folder, the JSON <code>name</code> and the ground name
-              are the same string. Use <code>[A-Za-z0-9][A-Za-z0-9_-]*</code>.
+              <strong>Naming rule.</strong> The definition file name, the JSON <code>name</code> and the
+              ground name are the same string. Use <code>[A-Za-z0-9][A-Za-z0-9_-]*</code>; definitions
+              may sit in arbitrary subfolders under <code>ecosystems/definitions/</code>.
             </div>
           </article>
 <article class="faq-page" id="rest" data-title="Add a REST server">
@@ -137,7 +141,7 @@ radar plan start example/example-full-cover-check.yaml</pre>
               <code>GET /hello</code>. It needs exactly two files.</p>
 
             <h3>1. Define the ecosystem</h3>
-            <p><code>projects/00000000-0000-0000-0000-000000000001/ecosystems/my-http/my-http.json</code></p>
+            <p><code>projects/00000000-0000-0000-0000-000000000001/ecosystems/definitions/my-http.json</code></p>
             <pre class="faq-code">{
   "name": "my-http",
   "http-rest-servers": [
@@ -145,13 +149,13 @@ radar plan start example/example-full-cover-check.yaml</pre>
       "name": "my-rest",
       "type": "http-rest-server",
       "version": "1.0.0",
-      "calls": ["http/hello.json"]
+      "calls": ["/ecosystems/resources/http/hello.json"]
     }
   ]
 }</pre>
 
             <h3>2. Describe the endpoint</h3>
-            <p><code>projects/00000000-0000-0000-0000-000000000001/ecosystems/my-http/resources/http/hello.json</code></p>
+            <p><code>projects/00000000-0000-0000-0000-000000000001/ecosystems/resources/http/hello.json</code></p>
             <pre class="faq-code">{
   "request": {
     "method": "GET",
@@ -179,9 +183,9 @@ radar plan start example/example-full-cover-check.yaml</pre>
               nothing is published on the host by default.</p>
 
             <h3>Add a second endpoint</h3>
-            <p>Create another file under <code>resources/http/</code> and list it in
+            <p>Create another file under <code>ecosystems/resources/http/</code> and list it in
               <code>calls</code>:</p>
-            <pre class="faq-code">"calls": ["http/hello.json", "http/bye.json"]</pre>
+            <pre class="faq-code">"calls": ["/ecosystems/resources/http/hello.json", "/ecosystems/resources/http/bye.json"]</pre>
             <pre class="faq-code">{
   "request": {"method": "GET", "path": "/bye"},
   "response": {"status": 200, "body": {"message": "bye"}}
@@ -253,7 +257,7 @@ displayName: My first plan
 description: Start the example REST ground and verify the hello endpoint.
 features:
   - feature: /tests/features/my/hello.rfl
-    ecosystem: /ecosystems/my-http/my-http.json</pre>
+    ecosystem: /ecosystems/definitions/my-http.json</pre>
 
             <table class="faq-table">
               <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
@@ -303,7 +307,7 @@ radar plan status &lt;run-id&gt;</pre>
             <pre class="faq-code">{
   "name": "my-stack",
   "http-rest-servers": [
-    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["http/hello.json"]}
+    {"name": "api", "type": "http-rest-server", "version": "1.0.0", "calls": ["/ecosystems/resources/http/hello.json"]}
   ],
   "databases": [
     {"name": "db", "type": "postgresql-database", "version": "17", "database": "my_db",
@@ -316,9 +320,9 @@ radar plan status &lt;run-id&gt;</pre>
 
             <h3>Resource rules</h3>
             <ul class="faq-list">
-              <li>Unit inputs live under the ecosystem's <code>resources/</code> folder.</li>
-              <li>Paths inside the JSON are relative to <code>resources/</code> — <code>http/hello.json</code>, not the full disk path.</li>
-              <li>Feature step parameters live under <code>tests/resources/</code> and are referenced the same way.</li>
+              <li>Unit inputs live under <code>ecosystems/resources/</code>, shared by all ecosystem definitions.</li>
+              <li>Paths inside the JSON are project-relative, for example <code>/ecosystems/resources/http/hello.json</code>.</li>
+              <li>Feature step parameters live under <code>/tests/resources/</code> and use the same project-relative style.</li>
               <li>Use the Resources panel at the bottom of the ecosystem, feature and plan editors to browse and edit them; images, audio and files over 1 MB are read-only in the browser.</li>
             </ul>
 
@@ -542,11 +546,11 @@ DELETE /api/openapi-token</pre>
 
             <h3>ecosystem</h3>
             <pre class="faq-code">GET    /api/ecosystems
-GET    /api/ecosystems/{name}/source
-PUT    /api/ecosystems/{name}/source
-POST   /api/ecosystems/{name}/createGround
-GET    /api/ecosystems/{name}/resources
-GET    /api/ecosystems/{name}/resource?path=
+GET    /api/ecosystems/source?ecosystemId=
+PUT    /api/ecosystems/source
+POST   /api/ecosystems/source
+GET    /api/ecosystems/resources?projectId=
+GET    /api/ecosystems/resource?projectId=&amp;path=
 GET    /api/grounds
 POST   /api/grounds/cleanup
 GET    /api/units</pre>

@@ -6,7 +6,7 @@
       "type": "http-rest-server",
       "version": "1.0.0",
       "calls": [
-        "http/hello.json"
+        "/ecosystems/resources/http/hello.json"
       ]
     }
   ]

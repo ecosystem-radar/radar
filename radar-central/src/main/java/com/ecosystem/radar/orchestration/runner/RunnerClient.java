@@ -27,9 +27,9 @@ public class RunnerClient {
     @Value("${radar.runner-url:http://host.docker.internal:8091}")
     private String runnerUrl;
 
-    public String startGround(String projectId, String branchId, String ecosystem) {
+    public String startGround(String projectId, String branchId, String ecosystemId) {
         JsonNode started = post("/internal/runner/grounds/start",
-                Map.of("projectId", projectId, "branchId", branchId, "ecosystem", ecosystem));
+                Map.of("projectId", projectId, "branchId", branchId, "ecosystemId", ecosystemId));
         String groundId = started.path("groundId").asText(null);
         if (groundId == null || groundId.isBlank()) {
             throw new IllegalStateException("runner did not return a ground id");

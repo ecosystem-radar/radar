@@ -113,8 +113,8 @@ inside the repository (`.` by default; radar files live at the repository root),
 ```text
 radar-config.yaml
 ./README.md
-./ecosystems/<project>/<project>.json
-./ecosystems/<project>/resources/http/hello.json
+./ecosystems/definitions/<project>.json
+./ecosystems/resources/http/hello.json
 ./tests/features/<project>/rest-api-answers-feature.rfl
 ./tests/plans/<project>/<project>-full-cover-check.yaml
 ./tests/resources/<project>/http/http-get-request-params.json

@@ -88,12 +88,11 @@ public class GraphqlServerDockerComposeGroundService
         List<UnitFile> files = new ArrayList<>(templateFiles(
                 context.getUnitsDirectory().resolve(server.getUnitDefinition().getDirectory()),
                 "graphql-servers/" + server.getName() + "/unit"));
-        Path resources = context.getResourcesDirectory();
         files.add(new UnitFile(
                 "graphql-servers/" + server.getName() + "/schema.graphql",
-                read(resources.resolve(server.getSchema()))));
+                read(context.resource(server.getSchema()))));
         for (String query : server.getQueries()) {
-            Path source = resources.resolve(query).normalize();
+            Path source = context.resource(query);
             files.add(new UnitFile(
                     "graphql-servers/" + server.getName() + "/queries/" + source.getFileName(),
                     read(source)));

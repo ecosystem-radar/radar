@@ -17,4 +17,4 @@ displayName: Radar runtime Python test plan
 description: Execute a Python script in a runtime image next to the ground.
 features:
   - feature: /tests/features/radar/runtime-python.rfl
-    ecosystem: /ecosystems/radar-database/radar-database.json
+    ecosystem: /ecosystems/definitions/radar-database.json

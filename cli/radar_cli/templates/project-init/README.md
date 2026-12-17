@@ -21,8 +21,8 @@ A minimal radar project with a REST ecosystem and a plan.
 ## Structure
 
 ```text
-ecosystems/example/example.json
-ecosystems/example/resources/http/hello.json
+ecosystems/definitions/example.json
+ecosystems/resources/http/hello.json
 tests/features/example/rest-api-answers-feature.rfl
 tests/plans/example/example-full-cover-check.yaml
 tests/resources/example/http/http-get-request-params.json

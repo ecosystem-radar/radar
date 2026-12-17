@@ -23,12 +23,15 @@ Source data for ecosystems and radar feature tests.
 ```text
 projects/00000000-0000-0000-0000-000000000001/
 ├── ecosystems/
-│   ├── radar-database/
-│   ├── radar-graphql/
-│   │   └── resources/graphql/
-│   ├── radar-http/
-│   │   └── resources/http/
-│   └── radar-selftesting/       # combined ground                  (optional per-ecosystem files)
+│   ├── definitions/
+│   │   ├── radar-database.json
+│   │   ├── radar-graphql.json
+│   │   ├── radar-http.json
+│   │   └── radar-selftesting.json  # combined ground
+│   └── resources/                 # shared by all definitions
+│       ├── graphql/
+│       ├── http/
+│       └── redis/
 └── tests/
     ├── features/
     │   └── radar/

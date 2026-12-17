@@ -40,9 +40,9 @@ public class RunnerTestController {
 
     @PostMapping("/grounds/start")
     public Map<String, Object> start(@RequestBody Map<String, String> body) {
-        GroundSessionService.GroundSession session = grounds.start(body.get("projectId"), body.get("branchId"), body.get("ecosystem"));
+        GroundSessionService.GroundSession session = grounds.start(body.get("projectId"), body.get("branchId"), body.get("ecosystemId"));
         return Map.of("groundId", session.id(), "projectId", session.projectId(),
-                "ecosystem", session.ecosystem(), "network", session.network(),
+                "ecosystemId", session.ecosystem(), "network", session.network(),
                 "status", "UP", "startedAt", session.startedAt().toString());
     }
 

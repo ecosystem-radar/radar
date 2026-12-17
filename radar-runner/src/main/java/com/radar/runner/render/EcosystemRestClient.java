@@ -54,7 +54,7 @@ public class EcosystemRestClient {
     private String ecosystemUrl;
 
     public Downloaded download(String name, String projectIdRequest, String branchId) {
-        return download("/" + projectIdRequest + "/ecosystems/" + name + "/" + name + ".json", branchId);
+        return download("/" + projectIdRequest + "/ecosystems/definitions/" + name + ".json", branchId);
     }
 
     public Downloaded download(String ecosystemId, String branchId) {
@@ -63,17 +63,18 @@ public class EcosystemRestClient {
         Path root = home.getTempDirectory().resolve("ecosystems")
                 .resolve(branchId == null || branchId.isBlank() ? "default" : branchId)
                 .resolve(name).normalize();
+        String normalizedId = ecosystemId.startsWith("/") ? ecosystemId.substring(1) : ecosystemId;
+        String projectId = normalizedId.contains("/") ? normalizedId.substring(0, normalizedId.indexOf('/')) : "unknown";
         try {
             delete(root);
             Files.createDirectories(root.resolve("resources"));
             String sourceResponse = get(ecosystemUrl + "/api/ecosystems/source?ecosystemId=" + encode(ecosystemId)
                     + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
             JsonNode sourceJson = json.readTree(sourceResponse);
-            String projectId = sourceJson.path("projectId").asText("unknown");
             String source = sourceJson.path("content").asText("");
             Files.writeString(root.resolve(name + ".json"), source);
 
-            String resourcesResponse = get(ecosystemUrl + "/api/ecosystems/resources?ecosystemId=" + encode(ecosystemId)
+            String resourcesResponse = get(ecosystemUrl + "/api/ecosystems/resources?projectId=" + encode(projectId)
                     + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
             JsonNode resourcesJson = json.readTree(resourcesResponse);
             int downloaded = 0;
@@ -88,7 +89,7 @@ public class EcosystemRestClient {
                 if (!target.startsWith(root.resolve("resources"))) {
                     throw new IllegalStateException("resource escapes ecosystem directory: " + path);
                 }
-                String resourceResponse = get(ecosystemUrl + "/api/ecosystems/resource?ecosystemId=" + encode(ecosystemId)
+                String resourceResponse = get(ecosystemUrl + "/api/ecosystems/resource?projectId=" + encode(projectId)
                         + "&path=" + encode(path)
                         + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
                 String content = json.readTree(resourceResponse).path("content").asText("");

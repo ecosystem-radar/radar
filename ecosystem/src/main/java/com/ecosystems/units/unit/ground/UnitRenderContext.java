@@ -32,4 +32,18 @@ public class UnitRenderContext {
     private Path previousGroundDirectory;
     private Path unitsDirectory;
     private Set<EcosystemUnit> units;
+
+    /** Resolves a project-relative resource path against the shared ecosystem resources directory. */
+    public Path resource(String path) {
+        String prefix = "/ecosystems/resources/";
+        if (path == null || !path.startsWith(prefix)) {
+            throw new IllegalStateException("resource path must start with " + prefix + ": " + path);
+        }
+        Path root = resourcesDirectory.toAbsolutePath().normalize();
+        Path target = root.resolve(path.substring(prefix.length())).normalize();
+        if (!target.startsWith(root)) {
+            throw new IllegalStateException("resource path escapes ecosystem resources: " + path);
+        }
+        return target;
+    }
 }

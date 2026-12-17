@@ -211,7 +211,7 @@ public class ProjectService {
             branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(entity.getId()).ifPresent(main -> {
                 Path root = projectFiles.branchRoot(entity.getId(), main.getId().toString());
                 project.setFolderPath(root.toString());
-                project.setEcosystems(countDirectories(root.resolve("ecosystems")));
+                project.setEcosystems(countFiles(root.resolve("ecosystems/definitions"), ".json"));
                 project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
                 project.setFeatures(countFiles(root.resolve("tests/features"), ".rfl"));
             });
@@ -230,15 +230,6 @@ public class ProjectService {
             }
         } catch (IOException ignored) {
             // Filesystem cleanup is best effort; the database state is authoritative.
-        }
-    }
-
-    private long countDirectories(Path directory) {
-        if (!Files.isDirectory(directory)) return 0;
-        try (var stream = Files.list(directory)) {
-            return stream.filter(Files::isDirectory).count();
-        } catch (IOException e) {
-            return 0;
         }
     }
 

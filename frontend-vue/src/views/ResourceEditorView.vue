@@ -40,8 +40,6 @@ const project = computed(() => String(route.query.projectId || ''))
 const { branchId, isMain } = useProjectBranch(project)
 const workspace = computed(() => project.value)
 const scope = computed(() => String(route.query.scope || 'test') === 'ecosystem' ? 'ecosystem' : 'test')
-const ecosystem = computed(() => String(route.query.ecosystem || ''))
-const ecosystemId = computed(() => `/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
 const resourcePath = computed(() => String(route.query.path || ''))
 const content = ref('')
 const file = ref<ResourceFile | null>(null)
@@ -56,7 +54,7 @@ async function load() {
   error.value = ''
   try {
     if (!branchId.value) return
-    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystemId.value, resourcePath.value, branchId.value) : await getTestResource(workspace.value, resourcePath.value, branchId.value)
+    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(workspace.value, resourcePath.value, branchId.value) : await getTestResource(workspace.value, resourcePath.value, branchId.value)
     content.value = file.value.content || ''
     status.value = file.value.editable ? 'editable' : 'read-only'
     note.value = file.value.editable ? `${file.value.kind} · ${formatSize(file.value.size)} · edit and save` : `Preview is not available for ${file.value.kind || 'this file'}.`
@@ -66,13 +64,13 @@ async function save() {
   busy.value = true; note.value = 'saving…'
   try {
     if (!branchId.value) return
-    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(ecosystemId.value, resourcePath.value, branchId.value) : await getTestResource(workspace.value, resourcePath.value, branchId.value)
-    if (scope.value === 'ecosystem') await saveEcosystemResource(ecosystemId.value, resourcePath.value, content.value, branchId.value)
+    file.value = scope.value === 'ecosystem' ? await getEcosystemResource(workspace.value, resourcePath.value, branchId.value) : await getTestResource(workspace.value, resourcePath.value, branchId.value)
+    if (scope.value === 'ecosystem') await saveEcosystemResource(workspace.value, resourcePath.value, content.value, branchId.value)
     else await saveTestResource(workspace.value, resourcePath.value, content.value, branchId.value)
     await load(); note.value = 'Saved.'
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }
 onMounted(load)
-watch([project, workspace, scope, ecosystem, resourcePath, branchId], load)
+watch([project, workspace, scope, resourcePath, branchId], load)
 </script>

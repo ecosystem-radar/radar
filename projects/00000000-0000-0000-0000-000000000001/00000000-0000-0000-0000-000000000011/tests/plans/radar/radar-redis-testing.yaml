@@ -3,4 +3,4 @@ displayName: Radar redis self-testing
 description: Starts the radar-redis ground and verifies the redis prefill and steps.
 features:
   - feature: /tests/features/radar/redis.rfl
-    ecosystem: /ecosystems/radar-redis/radar-redis.json
+    ecosystem: /ecosystems/definitions/radar-redis.json

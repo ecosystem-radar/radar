@@ -22,7 +22,7 @@ and radar-runner; it does **not** start or stop Docker and exposes no HTTP API.
 ## Role
 
 - Plain Java library; no HTTP service and no Spring Boot application class.
-- Reads ecosystem JSON from every `projects/<project>/ecosystems` directory and returns `projectId`.
+- Reads ecosystem JSON from `projects/<project>/<branch>/ecosystems/definitions` recursively and returns `projectId`.
 - Copies unit templates from `ecosystem-core-units/src/main/resources/ecosystems/units`.
 - Writes generated files to `docker/ground/<ecosystem>`.
 - No Docker socket, database or Redis.
@@ -34,10 +34,9 @@ The unit catalog/source API is served by radar-central backed by radar-hub.
 
 ```text
 GET  /api/ecosystems
-GET  /api/ecosystems/{ecosystem}/resources     resource map (path, size, kind, editable)
-GET  /api/ecosystems/{ecosystem}/resource?path= one resource; content only when editable
-POST /api/ecosystems/{ecosystem}/resources     save a resource (editor and engineer)
-POST /api/ecosystems/{ecosystem}/createGround
+GET  /api/ecosystems/resources?projectId=     resource map (path, size, kind, editable)
+GET  /api/ecosystems/resource?projectId=&path= one shared resource; content only when editable
+POST /api/ecosystems/resources                save a shared resource (editor and engineer)
 GET  /api/grounds
 ```
 
@@ -127,7 +126,7 @@ resource at `/config/<file>` and the entrypoint loads it before reporting health
 }
 ```
 
-- `schema` and `queries` are relative to the ecosystem's `resources/`.
+- `schema` and `queries` are project-relative paths under `/ecosystems/resources/`.
 - Schema and query fixtures are mounted read-only at `/config` by Compose; they
   are deliberately not baked into the Docker image.
 - Each query fixture is one JSON file containing `query`, optional `variables`,
@@ -149,11 +148,11 @@ See `radar/AGENTS.md` for the Chromium steps.
 
 ### Ecosystem resource files
 
-`POST /api/ecosystems/{ecosystem}/resources` writes a resource under
-`projects/<project>/ecosystems/<ecosystem>/resources`. Body:
+`POST /api/ecosystems/resources` writes a shared resource under
+`projects/<project>/<branch>/ecosystems/resources`. Body:
 
 ```json
-{"path": "http/greeting.json", "content": "{...}"}
+{"projectId": "<projectId>", "path": "http/greeting.json", "content": "{...}"}
 ```
 
 Use it for HTTP REST call fixtures and other ecosystem resource files that
@@ -169,11 +168,11 @@ or other non-JSON pages. JSON fields:
 {
   "name": "my-http",
   "type": "http-rest-server",
-  "calls": ["http/get-user.json", "http/create-user.json"]
+  "calls": ["/ecosystems/resources/http/get-user.json", "/ecosystems/resources/http/create-user.json"]
 }
 ```
 
-- `calls` paths are relative to the ecosystem's `resources/`.
+- `calls` paths are project-relative paths under `/ecosystems/resources/`.
 - Each call file contains a `request` matcher (`method`, `path`, optional
   `query`, optional `headers`, optional JSON `body`) and a `response` with
   `status`, optional `headers`, and optional JSON `body`.
@@ -196,7 +195,7 @@ Generated ground is disposable output; never edit it as source.
 
 ## Test ecosystem
 
-`projects/00000000-0000-0000-0000-000000000001/ecosystems/radar-selftesting` defines a PostgreSQL unit. Its
+`projects/00000000-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000011/ecosystems/definitions/radar-selftesting.json` defines a PostgreSQL unit. Its
 facility Dockerfile initializes the `self_testing` table.
 
 ## Build
@@ -212,18 +211,17 @@ Root project dependency: radar-runner depends on this project.
 
 - Unit files are mounted at `/units`; changing them does not require an image
   rebuild for the running service.
-- Ecosystem JSON is mounted from `projects/00000000-0000-0000-0000-000000000001/ecosystems`; changing it does not
+- Ecosystem definitions and shared resources live under `projects/<project>/<branch>/ecosystems`; changing them does not
   require an ecosystem rebuild.
 - Start/stop/logs are handled by radar-runner for plan execution; there is no separate ground control service.
 - No test suite.
 
 ## Source editor API
 
-`GET /api/ecosystems/{ecosystem}/source` reads the raw ecosystem JSON.
-`PUT /api/ecosystems/{ecosystem}/source` validates JSON and writes it back.
-`POST /api/ecosystems/source` creates a new ecosystem; `DELETE /api/ecosystems/source?ecosystem=...`
-removes its directory. Query source/save endpoints support nested ecosystem identifiers. The
-ecosystems mount must remain writable for editor saves.
+`GET /api/ecosystems/source?ecosystemId=...` reads the raw ecosystem JSON.
+`PUT /api/ecosystems/source` validates JSON and writes it back.
+`POST /api/ecosystems/source` creates a new ecosystem. Ecosystem IDs are full project-relative
+`/ecosystems/definitions/<path>.json` paths. The ecosystems mount must remain writable for editor saves.
 
 ## Java conventions (mandatory)
 

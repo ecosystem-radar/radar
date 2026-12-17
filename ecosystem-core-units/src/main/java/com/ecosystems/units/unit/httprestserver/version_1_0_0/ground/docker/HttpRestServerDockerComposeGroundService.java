@@ -87,9 +87,8 @@ public class HttpRestServerDockerComposeGroundService
         List<UnitFile> files = new ArrayList<>(templateFiles(
                 context.getUnitsDirectory().resolve(server.getUnitDefinition().getDirectory()),
                 "http-rest-servers/" + server.getName() + "/unit"));
-        Path resources = context.getResourcesDirectory();
         for (String call : server.getCalls()) {
-            Path source = resources.resolve(call).normalize();
+            Path source = context.resource(call);
             files.add(new UnitFile(
                     "http-rest-servers/" + server.getName() + "/calls/" + source.getFileName(),
                     read(source)));

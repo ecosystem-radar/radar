@@ -15,11 +15,11 @@
       "name": "radar-graphql-server",
       "type": "graphql-server",
       "version": "1.0.0",
-      "schema": "graphql/schema.graphql",
+      "schema": "/ecosystems/resources/graphql/schema.graphql",
       "queries": [
-        "graphql/user.json",
-        "graphql/create-user.json",
-        "graphql/hello.json"
+        "/ecosystems/resources/graphql/user.json",
+        "/ecosystems/resources/graphql/create-user.json",
+        "/ecosystems/resources/graphql/hello.json"
       ]
     }
   ],
@@ -40,10 +40,10 @@
       "type": "http-rest-server",
       "version": "1.0.0",
       "calls": [
-        "http/get-user.json",
-        "http/create-user.json",
-        "http/update-user.json",
-        "http/delete-user.json"
+        "/ecosystems/resources/http/get-user.json",
+        "/ecosystems/resources/http/create-user.json",
+        "/ecosystems/resources/http/update-user.json",
+        "/ecosystems/resources/http/delete-user.json"
       ]
     }
   ]

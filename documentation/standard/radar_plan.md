@@ -45,7 +45,7 @@ description: Verifies the HTTP steps against the self-testing REST server.
 
 features:
   - feature: /tests/features/radar/http.rfl
-    ecosystem: /ecosystems/radar-http/radar-http.json
+    ecosystem: /ecosystems/definitions/radar-http.json
 ```
 
 Top-level fields:
@@ -62,7 +62,7 @@ Feature entry fields:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `feature` | yes | Project-relative feature path, for example `/tests/features/radar/http.rfl`. |
-| `ecosystem` | yes | Project-relative ecosystem file path, for example `/ecosystems/radar-http/radar-http.json`. |
+| `ecosystem` | yes | Project-relative ecosystem file path, for example `/ecosystems/definitions/radar-http.json`. |
 
 YAML comments are allowed.
 
@@ -99,11 +99,11 @@ on its own, including its step imports.
 ```text
 plan
   └── feature: /tests/features/radar/http.rfl   → feature language: imports, scenarios, steps
-      ecosystem: /ecosystems/radar-http/radar-http.json → environment used for that run
+      ecosystem: /ecosystems/definitions/radar-http.json → environment used for that run
 ```
 
 - A plan references feature files; it does not embed them.
-- A plan references ecosystems by name; it does not define them.
+- A plan references ecosystem definition files; it does not define them.
 - The same feature may appear in several plans or several times in one plan.
 - Changing a feature file changes every plan that references it.
 - The plan format is not part of Radar Feature Language (RFL) and has no imports or
@@ -117,8 +117,8 @@ displayName: Example REST project plan
 description: Starts the example REST environment and verifies the hello world endpoint.
 
 features:
-  - feature: example/hello.rfl
-    ecosystem: example
+  - feature: /tests/features/example/hello.rfl
+    ecosystem: /ecosystems/definitions/example.json
 ```
 
 A feature referenced by this plan lives at `tests/features/example/hello.rfl` and

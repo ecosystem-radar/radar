@@ -1,9 +1,0 @@
-{
-  "request": {
-    "method": "DELETE",
-    "path": "/users/1"
-  },
-  "response": {
-    "status": 204
-  }
-}

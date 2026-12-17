@@ -98,9 +98,8 @@ public class RedisDockerComposeGroundService implements UnitDockerComposeRenderS
                 "redis/" + redis.getName() + "/unit"));
         String prefill = redis.getPrefill();
         if (prefill != null && !prefill.isBlank()) {
-            Path root = context.getResourcesDirectory().toAbsolutePath().normalize();
-            Path source = root.resolve(prefill).normalize();
-            if (!source.startsWith(root) || !Files.isRegularFile(source)) {
+            Path source = context.resource(prefill);
+            if (!Files.isRegularFile(source)) {
                 throw new IllegalStateException("redis prefill resource not found: " + prefill);
             }
             files.add(new UnitFile(

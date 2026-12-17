@@ -30,18 +30,23 @@ import { getEcosystemSource, saveEcosystemSource } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
-const ecosystem = computed(() => String(route.query.ecosystem || ''))
 const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
 const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
 const { branchId, isMain } = useProjectBranch(computed(() => project.value || workspace.value))
-const ecosystemId = computed(() => `/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`)
+const ecosystemId = computed(() => {
+  const explicit = String(route.query.ecosystemId || '')
+  if (explicit) return explicit
+  const legacy = String(route.query.ecosystem || '')
+  return legacy ? `/${workspace.value}/ecosystems/definitions/${legacy}.json` : ''
+})
+const ecosystem = computed(() => ecosystemId.value.split('/').pop()?.replace(/\.json$/, '') || '')
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
 const message = ref('')
 const loadError = ref('')
 const title = computed(() => ecosystem.value || 'Ecosystem')
-const displayPath = computed(() => projectRelativePath(`/${workspace.value}/ecosystems/${ecosystem.value}/${ecosystem.value}.json`, project.value))
+const displayPath = computed(() => projectRelativePath(ecosystemId.value, project.value))
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
@@ -56,5 +61,5 @@ async function save() {
   finally { busy.value = false }
 }
 onMounted(load)
-watch([ecosystem, workspace, branchId], load)
+watch([ecosystemId, workspace, branchId], load)
 </script>

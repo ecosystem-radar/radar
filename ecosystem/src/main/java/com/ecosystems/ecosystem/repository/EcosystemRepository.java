@@ -16,7 +16,6 @@
 
 package com.ecosystems.ecosystem.repository;
 
-import com.ecosystems.EcosystemProperties;
 import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ecosystem.model.ProjectEcosystem;
 import com.ecosystems.radar.project.ProjectRepository;
@@ -60,7 +59,6 @@ public class EcosystemRepository {
             "ppt", "pptx", "mp4", "mov", "avi", "webm");
 
     private final ObjectMapper mapper;
-    private final EcosystemProperties properties;
     private final ProjectRepository projects;
 
     /** Builds an ecosystem from a REST source document and the registered unit services. */
@@ -115,10 +113,11 @@ public class EcosystemRepository {
 
     public String create(String ecosystemId, String content) {
         Path file = projects.file(ecosystemId);
+        String projectId = projects.projectId(ecosystemId);
         String name = ecosystemName(file);
-        Path expected = projects.projectRoot(projects.projectId(ecosystemId))
-                .resolve("ecosystems").resolve(name).resolve(name + ".json").normalize();
-        if (!file.equals(expected) || !name.matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
+        Path root = definitionsDirectory(projectId);
+        if (!file.startsWith(root) || !file.getFileName().toString().endsWith(".json")
+                || !name.matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
             throw new RuntimeException("invalid ecosystem id: " + ecosystemId);
         }
         if (Files.exists(file)) throw new RuntimeException("ecosystem already exists: " + name);
@@ -133,8 +132,8 @@ public class EcosystemRepository {
         }
     }
 
-    public void createResourceFolder(String ecosystemId, String path) {
-        Path directory = resourcesDirectory(ecosystemId);
+    public void createResourceFolder(String projectId, String path) {
+        Path directory = resourcesDirectory(projectId);
         Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid resource path: " + path);
@@ -149,8 +148,8 @@ public class EcosystemRepository {
         }
     }
 
-    public void deleteResourceFolder(String ecosystemId, String path) {
-        Path directory = resourcesDirectory(ecosystemId);
+    public void deleteResourceFolder(String projectId, String path) {
+        Path directory = resourcesDirectory(projectId);
         Path target = directory.resolve(path).normalize();
         if (!target.startsWith(directory) || target.equals(directory) || !Files.isDirectory(target)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "folder not found: " + path);
@@ -168,8 +167,8 @@ public class EcosystemRepository {
         }
     }
 
-    public String saveResource(String ecosystemId, String path, String content) {
-        Path directory = resourcesDirectory(ecosystemId);
+    public String saveResource(String projectId, String path, String content) {
+        Path directory = resourcesDirectory(projectId);
         if (path.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path must not be empty");
         }
@@ -192,7 +191,9 @@ public class EcosystemRepository {
 
     private Path sourceFile(String ecosystemId) {
         Path file = projects.file(ecosystemId);
-        if (Files.isRegularFile(file) && file.getFileName().toString().endsWith(".json")) return file;
+        Path root = definitionsDirectory(projects.projectId(ecosystemId));
+        if (file.startsWith(root) && Files.isRegularFile(file)
+                && file.getFileName().toString().endsWith(".json")) return file;
         throw new RuntimeException("ecosystem not found: " + ecosystemId);
     }
 
@@ -205,14 +206,18 @@ public class EcosystemRepository {
         return name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;
     }
 
-    public List<ResourceEntry> listResources(String ecosystemId) {
-        Path directory = resourcesDirectory(ecosystemId);
+    public List<ResourceEntry> listResources(String projectId) {
+        Path directory = resourcesDirectory(projectId);
         if (!Files.isDirectory(directory)) {
             return List.of();
         }
         try (Stream<Path> stream = Files.walk(directory)) {
             return stream.filter(Files::isRegularFile)
-                    .map(path -> { ResourceEntry item = entry(directory, path); item.setResourceId(ecosystemId.substring(0, ecosystemId.lastIndexOf('/')) + "/resources/" + item.getPath()); return item; })
+                    .map(path -> {
+                        ResourceEntry item = entry(directory, path);
+                        item.setResourceId("/" + projectId + "/ecosystems/resources/" + item.getPath());
+                        return item;
+                    })
                     .sorted(Comparator.comparing(ResourceEntry::getPath))
                     .toList();
         } catch (IOException error) {
@@ -220,8 +225,8 @@ public class EcosystemRepository {
         }
     }
 
-    public ResourceFile readResource(String ecosystemId, String path) {
-        Path directory = resourcesDirectory(ecosystemId);
+    public ResourceFile readResource(String projectId, String path) {
+        Path directory = resourcesDirectory(projectId);
         if (path.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "resource path must not be empty");
         }
@@ -232,7 +237,7 @@ public class EcosystemRepository {
         ResourceEntry entry = entry(directory, file);
         ResourceFile result = new ResourceFile();
         result.setPath(entry.getPath());
-        result.setResourceId(ecosystemId.substring(0, ecosystemId.lastIndexOf('/')) + "/resources/" + entry.getPath());
+        result.setResourceId("/" + projectId + "/ecosystems/resources/" + entry.getPath());
         result.setSize(entry.getSize());
         result.setKind(entry.getKind());
         result.setEditable(entry.isEditable());
@@ -247,8 +252,12 @@ public class EcosystemRepository {
         return result;
     }
 
-    private Path resourcesDirectory(String ecosystemId) {
-        return sourceFile(ecosystemId).getParent().resolve("resources").normalize();
+    private Path resourcesDirectory(String projectId) {
+        return projects.projectRoot(projectId).resolve("ecosystems/resources").normalize();
+    }
+
+    private Path definitionsDirectory(String projectId) {
+        return projects.projectRoot(projectId).resolve("ecosystems/definitions").normalize();
     }
 
     private ResourceEntry entry(Path root, Path file) {
@@ -301,14 +310,17 @@ public class EcosystemRepository {
     public List<ProjectEcosystem> list() {
         List<ProjectEcosystem> ecosystems = new ArrayList<>();
         for (String projectId : projects.projectIds()) {
-            Path ecosystemsRoot = projects.projectRoot(projectId).resolve("ecosystems").normalize();
-            if (!Files.isDirectory(ecosystemsRoot)) continue;
-            try (Stream<Path> paths = Files.list(ecosystemsRoot)) {
-                paths.filter(Files::isDirectory)
-                        .filter(path -> Files.isRegularFile(path.resolve(path.getFileName() + ".json")))
+            Path root = definitionsDirectory(projectId);
+            if (!Files.isDirectory(root)) continue;
+            try (Stream<Path> paths = Files.walk(root)) {
+                paths.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".json"))
                         .sorted()
-                        .forEach(path -> ecosystems.add(new ProjectEcosystem(
-                                "/" + projectId + "/ecosystems/" + path.getFileName() + "/" + path.getFileName() + ".json", path.getFileName().toString())));
+                        .forEach(path -> {
+                            String relative = root.relativize(path).toString().replace('\\', '/');
+                            ecosystems.add(new ProjectEcosystem("/" + projectId + "/ecosystems/definitions/" + relative,
+                                    ecosystemName(path)));
+                        });
             } catch (IOException e) {
                 throw new RuntimeException("cannot list ecosystems: " + e.getMessage(), e);
             }

@@ -43,9 +43,9 @@ GET  /api/scansteps/steps/{name}/source
 
 Feature and plan catalogs return the parsed models; feature execution results are mapped to DTOs.
 `/source` reads and writes a feature file; the tests mount must remain writable
-for editor saves. `/api/resources` powers the resource panel in the feature, plan
-and ecosystem editors: it lists `projects/<project>/tests/resources`, refuses
-paths outside that root, and marks images, audio, other binaries and files above
+for editor saves. `/api/resources` and `/api/ecosystems/resources` power the resource panels in the feature, plan
+and ecosystem editors: they list `tests/resources` and shared `ecosystems/resources`, refuse
+paths outside those roots, and mark images, audio, other binaries and files above
 1 MB as not editable (`editable=false`, no content).
 
 ## Feature parsing
@@ -97,9 +97,9 @@ displayName: Radar all available functionality test plan
 description: End-to-end radar self-check across SQL, GraphQL and HTTP grounds.
 features:
   - feature: /tests/features/radar/database.rfl
-    ecosystem: /ecosystems/radar-database/radar-database.json
+    ecosystem: /ecosystems/definitions/radar-database.json
   - feature: /tests/features/radar/graphq.rfl
-    ecosystem: /ecosystems/radar-graphql/radar-graphql.json
+    ecosystem: /ecosystems/definitions/radar-graphql.json
 ```
 
 Endpoints:

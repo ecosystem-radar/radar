@@ -77,11 +77,11 @@ branches. Plan execution history is keyed by `(planId, branchId)`.
 radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
-ecosystem ──> projects/00000000-0000-0000-0000-000000000001/ecosystems + ecosystem unit resources
+ecosystem ──> projects/<project>/<branch>/ecosystems/definitions + ecosystems/resources + unit resources
              writes docker/ground/<eco>
 
 radar-runner ──> :ecosystem (unit registry)
-                                 projects/00000000-0000-0000-0000-000000000001/ecosystems (definitions)
+                                 projects/<project>/<branch>/ecosystems/definitions
                                  docker/ground (compose files)
                                  host Docker socket
                                  radar_tests (network attachment)
@@ -139,7 +139,7 @@ plane; `radar-central` drives the runner directly:
 
 ```text
 POST /api/feature/plan/start?planId=...&branchId=...
-  -> runner /internal/runner/grounds/start {projectId, branchId, ecosystem}
+  -> runner /internal/runner/grounds/start {projectId, branchId, ecosystemId}
   -> runner /internal/runner/features/run {groundId, projectId, branchId, featureId}
   -> runner /internal/runner/grounds/stop
 ```
@@ -236,7 +236,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
-- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/radar-mysql/radar-mysql.json`. Resolve them with `ProjectRepository.file(id)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, test-step resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml` and `/tests/features/radar/mysql.rfl`; the document loader prepends the project id.
+- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/radar/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.

@@ -24,6 +24,6 @@ Feature: Example REST service
 
   Scenario: REST service answers hello world
     Given Send HTTP GET request to '$rest/hello'
-        with parameters 'example/http/hello-parameters.json'
+        with parameters '/tests/resources/example/http/hello-parameters.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'

@@ -33,7 +33,7 @@ Examples:
 ```text
 /00000000-0000-0000-0000-000000000001/tests/features/radar/mysql.rfl
 /00000000-0000-0000-0000-000000000001/tests/plans/radar/radar-mysql-testing.yaml
-/00000000-0000-0000-0000-000000000001/ecosystems/radar-mysql/radar-mysql.json
+/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json
 /00000000-0000-0000-0000-000000000001/tests/resources/radar/db/radar-db-connection.yaml
 ```
 
@@ -62,8 +62,8 @@ project-relative document references.
 
 ## Document references
 
-Inside project documents (`.rfl` features, plan `.yaml` files and test-step
-resources), file references are project-relative paths with a leading slash,
+Inside project documents (`.rfl` features, plan `.yaml` files, ecosystem JSON
+and resources), file references are project-relative paths with a leading slash,
 without the project id and without the branch id:
 
 ```text
@@ -75,7 +75,7 @@ Examples:
 ```yaml
 features:
   - feature: /tests/features/radar/redis.rfl
-    ecosystem: /ecosystems/radar-redis/radar-redis.json
+    ecosystem: /ecosystems/definitions/radar-redis.json
 ```
 
 ```text
@@ -83,8 +83,9 @@ Aliases:
   db: '/tests/resources/radar/db/radar-db-connection.yaml'
 ```
 
-The loader prepends the project id and resolves the file in the branch whose
-plan/feature is being executed. A document in one branch cannot reference files
+Ecosystem JSON uses the same form for its resources, for example
+`/ecosystems/resources/http/get-user.json`. The loader prepends the project id
+and resolves the file in the branch whose plan/feature/ecosystem is being used. A document in one branch cannot reference files
 in another branch.
 
 ## Branch worktrees
@@ -110,9 +111,9 @@ project root:        /<projectId> (contains branch worktrees)
 branch root:         /<projectId>/<branchId>
 feature:             /<projectId>/tests/features/<path>.rfl
 plan:                /<projectId>/tests/plans/<path>.yaml
-ecosystem:           /<projectId>/ecosystems/<name>/<name>.json
+ecosystem:           /<projectId>/ecosystems/definitions/<name>.json
 test resource:       /<projectId>/tests/resources/<path>
-ecosystem resource:  /<projectId>/ecosystems/<name>/resources/<path>
+ecosystem resource:  /<projectId>/ecosystems/resources/<path>
 ```
 
 The runner mirrors this as:

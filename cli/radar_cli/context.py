@@ -83,7 +83,11 @@ def ecosystem_id(reference, project_id):
     value = reference.strip()
     if value.startswith("/"):
         return value
-    return f"/{project_id}/ecosystems/{value}/{value}.json"
+    if value.startswith("ecosystems/definitions/"):
+        return f"/{project_id}/{value}"
+    if value.endswith(".json"):
+        return f"/{project_id}/ecosystems/definitions/{value}"
+    return f"/{project_id}/ecosystems/definitions/{value}.json"
 
 
 def resolve_entity(reference, project=None, email=None, kind="entity"):

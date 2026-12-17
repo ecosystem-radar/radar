@@ -32,7 +32,6 @@ export interface TreeNode {
   dirs: TreeNode[]
   files: TreeEntry[]
   resourceScope?: 'test' | 'ecosystem'
-  resourceEcosystem?: string
   resourcePath?: string
   canAdd?: boolean
   canDelete?: boolean
@@ -63,12 +62,11 @@ export function addFile(root: TreeNode, entry: TreeEntry) {
   ensureDir(root, parentPath).files.push(entry)
 }
 
-export function markResourceRoot(root: TreeNode, path: string, scope: 'test' | 'ecosystem', ecosystem = '') {
+export function markResourceRoot(root: TreeNode, path: string, scope: 'test' | 'ecosystem') {
   const node = findNode(root, path)
   if (!node) return
   const walk = (current: TreeNode, relative: string) => {
     current.resourceScope = scope
-    current.resourceEcosystem = ecosystem
     current.resourcePath = relative
     current.canAdd = true
     current.canDelete = Boolean(relative)

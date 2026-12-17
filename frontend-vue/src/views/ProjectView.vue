@@ -39,7 +39,7 @@
     <section class="panel project-section">
       <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button class="btn btn-ghost" type="button" :disabled="isMain" :title="isMain ? 'Main is read-only; create a branch' : 'New ecosystem'" @click="createItem('ecosystem')">New ecosystem</button></div></div>
       <div v-if="!ecosystems.length" class="vue-empty">No ecosystems in this project yet.</div>
-      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.name" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystem: ecosystem.name, workspace: projectName, projectId: projectName, branchId: branchId } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">ecosystems/{{ ecosystem.name }}/{{ ecosystem.name }}.json</span></RouterLink>
+      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.ecosystemId" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystemId: ecosystem.ecosystemId, workspace: projectName, projectId: projectName, branchId: branchId } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(ecosystem.ecosystemId, projectName) }}</span></RouterLink>
     </section>
     <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
@@ -84,7 +84,7 @@ async function load() {
     projects.value = p
     features.value = f.filter((item) => visiblePath(String(item.featureId || '')))
     plans.value = pl.filter((item) => visiblePath(String(item.planId || '')))
-    ecosystems.value = e.filter((item) => item.ecosystemId === `/${projectName.value}/ecosystems/${item.name}/${item.name}.json`)
+    ecosystems.value = e.filter((item) => item.ecosystemId.startsWith(`/${projectName.value}/ecosystems/definitions/`))
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
 function openPlanPanel(path: string) { showPlanPanel({ project: projectName.value, onlyPlan: path, focusPlan: path, open: true, unfold: true }) }
@@ -101,8 +101,9 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
       await api(`/tests-api/api/feature/plan/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ planId: `/${root}/tests/plans/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))
       router.push({ path: '/plan-edit', query: { planId: `/${root}/tests/plans/${name}.yaml`, projectId: projectName.value, branchId: branchId.value } })
     } else {
-      await api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ ecosystemId: `/${root}/ecosystems/${name}/${name}.json`, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
-      router.push({ path: '/ecosystem-edit', query: { ecosystem: name, workspace: root, projectId: projectName.value, branchId: branchId.value } })
+      const ecosystemId = `/${root}/ecosystems/definitions/${name}.json`
+      await api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ ecosystemId, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
+      router.push({ path: '/ecosystem-edit', query: { ecosystemId, workspace: root, projectId: projectName.value, branchId: branchId.value } })
     }
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }

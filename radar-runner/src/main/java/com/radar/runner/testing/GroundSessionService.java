@@ -44,23 +44,29 @@ public class GroundSessionService {
     private final Object lock = new Object();
     private volatile GroundSession active;
 
-    public GroundSession start(String projectId, String branchId, String ecosystem) {
+    public GroundSession start(String projectId, String branchId, String ecosystemId) {
         synchronized (lock) {
             stopActive();
             testContainer.abortAll();
-            String groundName = GroundName.of(ecosystem, branchId);
-            log.info("starting ground {} for project {} branch {}", ecosystem, projectId, branchId);
-            renderer.render(ecosystem, projectId, branchId);
+            String name = ecosystemName(ecosystemId);
+            String groundName = GroundName.of(name, branchId);
+            log.info("starting ground {} for project {} branch {}", ecosystemId, projectId, branchId);
+            renderer.render(ecosystemId, branchId);
             var result = compose.start(groundName);
             if (result.getExitCode() != 0) {
-                throw new IllegalStateException("ground " + ecosystem + " failed to start: "
+                throw new IllegalStateException("ground " + ecosystemId + " failed to start: "
                         + String.join("\n", result.getOutput()));
             }
-            active = new GroundSession(UUID.randomUUID().toString(), projectId, branchId, ecosystem, groundName,
+            active = new GroundSession(UUID.randomUUID().toString(), projectId, branchId, ecosystemId, groundName,
                     properties.getGroundDirectory().resolve(groundName).toAbsolutePath().normalize(),
                     groundName + "-ground_default", Instant.now());
             return active;
         }
+    }
+
+    private static String ecosystemName(String ecosystemId) {
+        String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
+        return file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
     }
 
     public GroundSession require(String groundId) {

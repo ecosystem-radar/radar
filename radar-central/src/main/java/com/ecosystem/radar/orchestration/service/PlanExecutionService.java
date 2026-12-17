@@ -73,8 +73,7 @@ public class PlanExecutionService {
                 String status;
                 String error = null;
                 try {
-                    groundId = runners.startGround(plan.getProjectId(), branchId,
-                            ecosystemName(item.getEcosystemId()));
+                    groundId = runners.startGround(plan.getProjectId(), branchId, item.getEcosystemId());
                     state.setCurrentGroundId(groundId);
                     history.saveProgress(historyId, state);
                     if (history.isStopping(historyId)) {
@@ -150,13 +149,6 @@ public class PlanExecutionService {
         } catch (RuntimeException ignored) {
             return state.getDurationMs();
         }
-    }
-
-    private static String ecosystemName(String ecosystemId) {
-        String withoutExtension = ecosystemId.endsWith(".json")
-                ? ecosystemId.substring(0, ecosystemId.length() - 5) : ecosystemId;
-        int slash = withoutExtension.lastIndexOf('/');
-        return slash >= 0 ? withoutExtension.substring(slash + 1) : withoutExtension;
     }
 
     @EventListener(ApplicationReadyEvent.class)
