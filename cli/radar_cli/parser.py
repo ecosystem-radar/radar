@@ -17,8 +17,16 @@
 import argparse
 
 from radar_cli.commands import config as config_command
-from radar_cli.commands import ecosystem, feature, install, plan, project, runner, step
+from radar_cli.commands import branch, ecosystem, feature, install, plan, project, runner, step
 from radar_cli.version import __version__
+
+
+def add_context(command, branch=True, email=True):
+    command.add_argument("--project", help="project id or name (default RADAR_PROJECT_ID)")
+    if branch:
+        command.add_argument("--branch", help="branch name or id (default main)")
+    if email:
+        command.add_argument("--email", help="account email when resolving a project by name")
 
 
 def build_parser():
@@ -28,15 +36,20 @@ def build_parser():
 
     ecosystems = groups.add_parser("ecosystem", help="ecosystems and their grounds")
     ecosystem_commands = ecosystems.add_subparsers(dest="command", required=True)
-    ecosystem_commands.add_parser("ls", help="list ecosystems").set_defaults(func=ecosystem.ls)
+    eco_ls = ecosystem_commands.add_parser("ls", help="list ecosystems")
+    add_context(eco_ls)
+    eco_ls.set_defaults(func=ecosystem.ls)
     status = ecosystem_commands.add_parser("status", help="component status of a ground")
     status.add_argument("name")
+    add_context(status, branch=False)
     status.set_defaults(func=ecosystem.status)
     start = ecosystem_commands.add_parser("start", help="create and start a ground")
     start.add_argument("name")
+    add_context(start, branch=False)
     start.set_defaults(func=ecosystem.start)
     stop = ecosystem_commands.add_parser("stop", help="stop a ground")
     stop.add_argument("name")
+    add_context(stop, branch=False)
     stop.set_defaults(func=ecosystem.stop)
 
     gitlab_init = groups.add_parser("gitlab-init", help="create radar-config.yaml and a GitLab starter project")
@@ -61,9 +74,13 @@ def build_parser():
     ls.set_defaults(func=project.ls)
     features = groups.add_parser("feature", help="feature files")
     feature_commands = features.add_subparsers(dest="command", required=True)
-    feature_commands.add_parser("ls", help="list features").set_defaults(func=feature.ls)
+    feature_ls = feature_commands.add_parser("ls", help="list features")
+    add_context(feature_ls)
+    feature_ls.set_defaults(func=feature.ls)
     run = feature_commands.add_parser("run", help="run one feature")
     run.add_argument("feature")
+    run.add_argument("--ecosystem", help="ecosystem name or id; defaults to the plan's ecosystem")
+    add_context(run)
     run.set_defaults(func=feature.run)
 
     steps = groups.add_parser("step", help="scan steps")
@@ -72,16 +89,38 @@ def build_parser():
 
     plans = groups.add_parser("plan", help="feature plans")
     plan_commands = plans.add_subparsers(dest="command", required=True)
-    plan_commands.add_parser("ls", help="list plans").set_defaults(func=plan.ls)
+    plan_ls = plan_commands.add_parser("ls", help="list plans")
+    add_context(plan_ls)
+    plan_ls.set_defaults(func=plan.ls)
     start = plan_commands.add_parser("start", help="start a plan asynchronously")
     start.add_argument("plan")
+    add_context(start)
     start.set_defaults(func=plan.start)
     status = plan_commands.add_parser("status", help="plan run progress")
     status.add_argument("run_id")
     status.set_defaults(func=plan.status)
     run = plan_commands.add_parser("run", help="run a plan synchronously")
     run.add_argument("plan")
+    add_context(run)
     run.set_defaults(func=plan.run)
+
+    branches = groups.add_parser("branch", help="project branches")
+    branch_commands = branches.add_subparsers(dest="command", required=True)
+    branch_ls = branch_commands.add_parser("ls", help="list branches")
+    add_context(branch_ls, branch=False)
+    branch_ls.set_defaults(func=branch.ls)
+    branch_create = branch_commands.add_parser("create", help="create a local branch")
+    branch_create.add_argument("name")
+    add_context(branch_create, branch=False)
+    branch_create.set_defaults(func=branch.create)
+    branch_delete = branch_commands.add_parser("delete", help="delete a branch")
+    branch_delete.add_argument("name")
+    add_context(branch_delete, branch=False)
+    branch_delete.set_defaults(func=branch.delete)
+    branch_merge = branch_commands.add_parser("merge", help="merge a local branch into main")
+    branch_merge.add_argument("name")
+    add_context(branch_merge, branch=False)
+    branch_merge.set_defaults(func=branch.merge)
 
     settings = groups.add_parser("config", help="show endpoints and folders")
     settings.set_defaults(func=config_command.show)

@@ -20,9 +20,10 @@ Small Python client for the radar APIs. It uses only the Python standard library
 and is published as the `radar-cli` package.
 
 ```text
-radar_tests          http://localhost:8094
+tests API            http://localhost:8092/tests-api
+ecosystem API        http://localhost:8092/launcher-api
 radar_execution_orchestrator http://localhost:8095
-radar_central    http://localhost:8090
+radar_central        http://localhost:8090
 ```
 
 ## Install
@@ -76,29 +77,33 @@ radar runner autostart status       show macOS runner login autostart state
 radar runner autostart enable       enable macOS runner login autostart
 radar runner autostart disable      disable macOS runner login autostart
 
-radar ecosystem ls                 list ecosystems, project, unit count, ground state
+radar ecosystem ls [--project P] [--branch B]  list ecosystems, project, unit count, ground state
 radar ecosystem status <name>      component status of one ground
 radar ecosystem start <name>       create the ground if needed and start it
 radar ecosystem stop <name>        stop a ground
 
+radar branch ls [--project P]       list branches (id, name, main)
+radar branch create <name> [--project P]
+radar branch delete <name> [--project P]
+radar branch merge <name> [--project P]
 radar project ls                   list projects (prompts for email if needed)
 radar gitlab-init [path]           create radar-config.yaml and a starter project for Git import
 
-radar feature ls                   list feature files
-radar feature run <feature>        run one feature and print scenario results
+radar feature ls [--project P] [--branch B]  list feature files
+radar feature run <feature> [--ecosystem E] [--project P] [--branch B]  run one feature
 
 radar step ls                      list scan-step definitions
 
-radar plan ls                      list feature plans
-radar plan start <plan>            start a plan asynchronously, print the run id
+radar plan ls [--project P] [--branch B]  list feature plans
+radar plan start <plan> [--project P] [--branch B]  start a plan
 radar plan status <run-id>         show plan progress and feature results
-radar plan run <plan>              run a plan synchronously
+radar plan run <plan> [--project P] [--branch B]  run a plan
 
 radar config                       show endpoints, folders and workspace
 ```
 
 Every command is also available through `python3 cli/radar.py <group> <command>`;
-`radar --help` and `radar <group> --help` print the details.
+`radar --help` and `radar <group> --help` print the details. Commands default to the built-in project and its main branch; use `--project` and `--branch` to select another context. Branch arguments accept either a branch id or a human branch name.
 
 ## Create a project
 
@@ -107,16 +112,16 @@ radar gitlab-init
 ```
 
 It asks for the project name, account email, Git branch and the radar folder
-inside the repository (`radar` by default), then creates:
+inside the repository (`.` by default; radar files live at the repository root), then creates:
 
 ```text
 radar-config.yaml
-<radar folder>/README.md
-<radar folder>/ecosystems/<project>/<project>.json
-<radar folder>/ecosystems/<project>/resources/http/hello.json
-<radar folder>/tests/features/<project>/rest-api-answers-feature.rfl
-<radar folder>/tests/plans/<project>/<project>-full-cover-check.yaml
-<radar folder>/tests/resources/<project>/http/http-get-request-params.json
+./README.md
+./ecosystems/<project>/<project>.json
+./ecosystems/<project>/resources/http/hello.json
+./tests/features/<project>/rest-api-answers-feature.rfl
+./tests/plans/<project>/<project>-full-cover-check.yaml
+./tests/resources/<project>/http/http-get-request-params.json
 ```
 
 Commit and push these files. The Radar Git import reads the project name,
@@ -128,12 +133,12 @@ access token are entered in the UI. Pass a path to initialize another checkout:
 
 ```bash
 radar ecosystem ls
-radar ecosystem start radar-http
-radar ecosystem status radar-http
-radar ecosystem stop radar-http
-
-radar plan start radar/radar-full-testing.yaml
+radar branch ls
+radar branch create feature/test
+radar plan ls --branch feature/test
+radar plan start radar/radar-full-testing.yaml --branch feature/test
 radar plan status <run-id>
+radar branch merge feature/test
 ```
 
 ## Configuration
@@ -141,10 +146,11 @@ radar plan status <run-id>
 Environment variables:
 
 ```text
-RADAR_TESTS_URL                     default http://localhost:8094
-RADAR_ECOSYSTEM_URL                 default http://localhost:8093
-RADAR_ORCHESTRATOR_URL              execution orchestrator URL, default http://localhost:8095
+RADAR_TESTS_URL                     default http://localhost:8092/tests-api
+RADAR_ECOSYSTEM_URL                 default http://localhost:8092/launcher-api
+RADAR_ORCHESTRATOR_URL              default http://localhost:8095
 RADAR_CORE_URL                      default http://localhost:8090
+RADAR_PROJECT_ID                    default built-in radar-project id
 RADAR_WORKSPACE                     default current folder (gitlab-init)
 RADAR_USER_EMAIL                    optional account email
 ```

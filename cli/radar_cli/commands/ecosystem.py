@@ -14,24 +14,24 @@
 
 """radar ecosystem ..."""
 
-from radar_cli import config
+from radar_cli import config, context
 from radar_cli.errors import RadarError
 from radar_cli.http import CLIENT, url
 import urllib.parse
 from radar_cli.output import table
 
 
-def ecosystems():
-    return CLIENT.get(url(config.ECOSYSTEM_URL, "/api/ecosystems"))
+def ecosystems(args=None):
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None)) if args else config.PROJECT_ID
+    branch = context.resolve_branch(project, getattr(args, "branch", None) if args else None)
+    target = url(config.ECOSYSTEM_URL, "/api/ecosystems?" + context.query({"branchId": branch}))
+    return CLIENT.get(target)
 
 
-def ecosystem_id(value: str) -> str:
-    if "/" in value:
+def ecosystem_id(value: str, project_id: str) -> str:
+    if value.startswith("/"):
         return value
-    for item in ecosystems():
-        if item.get("name") == value:
-            return str(item.get("ecosystemId") or value)
-    return value
+    return context.ecosystem_id(value, project_id)
 
 
 def generated_grounds():
@@ -41,17 +41,18 @@ def generated_grounds():
         return set()
 
 
-def ls(_args):
+def ls(args):
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
     ground_names = generated_grounds()
     rows = []
-    for ecosystem in sorted(ecosystems(), key=lambda item: (item.get("ecosystemId", ""), item.get("name", ""))):
+    for ecosystem in sorted(ecosystems(args), key=lambda item: (item.get("ecosystemId", ""), item.get("name", ""))):
         name = ecosystem.get("name", "")
         tags = ecosystem.get("tags") or {}
         units = sum(tags.values()) if isinstance(tags, dict) else 0
         state = "-"
         if name in ground_names:
             try:
-                state = CLIENT.get(url(config.ORCHESTRATOR_URL, "/api/grounds/status?ecosystemId=" + urllib.parse.quote(ecosystem_id(name)))).get("overall") or "UNKNOWN"
+                state = CLIENT.get(url(config.ORCHESTRATOR_URL, "/api/grounds/status?ecosystemId=" + urllib.parse.quote(ecosystem_id(name, project)))).get("overall") or "UNKNOWN"
             except RadarError:
                 state = "UNKNOWN"
         rows.append([name, ecosystem.get("ecosystemId", ""), units, state])
@@ -62,7 +63,8 @@ def ls(_args):
 
 
 def status(args):
-    status_body = CLIENT.get(url(config.ORCHESTRATOR_URL, "/api/grounds/status?ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name))))
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    status_body = CLIENT.get(url(config.ORCHESTRATOR_URL, "/api/grounds/status?ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name, project))))
     print(f"Ground:   {args.name}")
     for key in ("overall", "startedAt", "elapsed", "message"):
         value = status_body.get(key)
@@ -79,14 +81,17 @@ def status(args):
 
 
 def start(args):
-    CLIENT.post(url(config.ECOSYSTEM_URL, f"/api/ecosystems/{args.name}/createGround"))
-    started = CLIENT.post(url(config.ORCHESTRATOR_URL, "/api/grounds/start?async=true&ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name))))
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    ecosystem = ecosystem_id(args.name, project)
+    CLIENT.post(url(config.ECOSYSTEM_URL, f"/api/ecosystems/{urllib.parse.quote(args.name)}/createGround"))
+    started = CLIENT.post(url(config.ORCHESTRATOR_URL, "/api/grounds/start?async=true&ecosystemId=" + urllib.parse.quote(ecosystem)))
     print(f"Ground '{args.name}' start requested.")
     print(f"State: {started.get('overall', 'unknown')}")
     print(f"Follow it with: radar ecosystem status {args.name}")
 
 
 def stop(args):
-    stopped = CLIENT.post(url(config.ORCHESTRATOR_URL, "/api/grounds/stop?ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name))))
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    stopped = CLIENT.post(url(config.ORCHESTRATOR_URL, "/api/grounds/stop?ecosystemId=" + urllib.parse.quote(ecosystem_id(args.name, project))))
     print(f"Ground '{args.name}' stop requested.")
     print(f"State: {stopped.get('overall', 'unknown')}")

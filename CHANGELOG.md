@@ -26,7 +26,7 @@ All notable changes to radar are documented in this file. The format follows
 - Projects are Git repositories with UUID branch worktrees under `<projectId>/<branchId>`; each project has `main_branch_id`, a `project_branches` table and branch IDs are passed separately from file IDs. Main is read-only and changes only by merge (local) or GitLab; local projects have one optional branch that is auto-deleted after merge, while GitLab branches are committed/pushed but never merged by radar. The UI now has a branch selector beside the run button, defaulting to main, and branch deletion removes its worktrees and plan history. Runner work directories, temporary plan execution and Docker ground names include the branch id.
 
 ### Changed
-- All file, plan, resource, ecosystem and runner APIs now require an explicit `branchId`; plan execution history stores it and the history dock follows the selected branch. Project branches are UUID folders and human branch names are UI labels only.
+- All file, plan, resource, ecosystem and runner APIs now require an explicit `branchId`; plan execution history stores it and the history dock follows the selected branch. Project branches are UUID folders and human branch names are UI labels only. The CLI now resolves project and branch context, accepts `--project`/`--branch` on feature, plan and ecosystem commands, and adds `radar branch ls/create/delete/merge`.
 
 ### Fixed
 - Starting a temporary plan now removes all other temporary-plan execution histories, so the dock keeps at most one temporary plan record and stale temp-run updates cannot recreate old records.

@@ -25,13 +25,14 @@ autocompletion: every command is a single run, Docker-CLI style.
 radar.py              entry point: calls radar_cli.app.main
 radar_cli/
   app.py              parse argv, run the handler, print RadarError
+  context.py          project/branch resolution for branch-aware commands
   parser.py           argparse wiring for every command group
   config.py           URLs, folders and env defaults
   errors.py           RadarError
   http.py             JSON client + radar_user cookie
   output.py           plain-text tables
   scaffold.py         gitlab-init (templates)
-  commands/           one module per group: ecosystem, project, feature, step, plan, config, install, runner
+  commands/           one module per group: branch, ecosystem, project, feature, step, plan, config, install, runner
 radar_cli/templates/  project-init template copied by `gitlab-init`
 ```
 
@@ -43,9 +44,10 @@ the frontend and uses `docker compose` only for the central installation.
 ```text
 radar install --check | runner | central | runner central
 radar ecosystem ls | status <name> | start <name> | stop <name>
-radar feature ls | run <feature>
+radar feature ls [--project P] [--branch B] | run <feature> [--ecosystem E]
 radar step ls
 radar plan ls | start <plan> | status <run-id> | run <plan>
+radar branch ls | create <name> | delete <name> | merge <name>
 radar config
 ```
 
@@ -75,10 +77,10 @@ Environment variables (all optional):
 
 ```text
 RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_ORCHESTRATOR_URL, RADAR_CORE_URL
-RADAR_WORKSPACE, RADAR_USER_EMAIL
+RADAR_PROJECT_ID, RADAR_WORKSPACE, RADAR_USER_EMAIL
 ```
 
-Defaults are derived from the repository root; `radar config` prints them.
+Feature, plan and ecosystem commands default to `RADAR_PROJECT_ID` (the built-in project) and its main branch; use `--project` and `--branch` to select another context. `radar branch` manages branches by project id or name. `radar config` prints the active values.
 
 ## Run
 

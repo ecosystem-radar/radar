@@ -23,3 +23,4 @@ def show(_args):
     print(f"ecosystem-url:    {config.ECOSYSTEM_URL}")
     print(f"orchestrator:     {config.ORCHESTRATOR_URL}")
     print(f"core-url:         {config.CORE_URL}")
+    print(f"project-id:       {config.PROJECT_ID}")

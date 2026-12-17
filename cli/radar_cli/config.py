@@ -21,12 +21,13 @@ PACKAGE_DIR = Path(__file__).resolve().parent
 CLI_DIR = PACKAGE_DIR.parent
 ROOT = CLI_DIR.parent
 
-TESTS_URL = os.getenv("RADAR_TESTS_URL", "http://localhost:8094")
-ECOSYSTEM_URL = os.getenv("RADAR_ECOSYSTEM_URL", "http://localhost:8093")
+TESTS_URL = os.getenv("RADAR_TESTS_URL", "http://localhost:8092/tests-api")
+ECOSYSTEM_URL = os.getenv("RADAR_ECOSYSTEM_URL", "http://localhost:8092/launcher-api")
 ORCHESTRATOR_URL = os.getenv("RADAR_ORCHESTRATOR_URL", "http://localhost:8095")
 CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090")
 
 WORKSPACE = Path(os.getenv("RADAR_WORKSPACE", Path.cwd()))
 EMAIL = os.getenv("RADAR_USER_EMAIL", "")
+PROJECT_ID = os.getenv("RADAR_PROJECT_ID", "00000000-0000-0000-0000-000000000001")
 
 TEMPLATES = PACKAGE_DIR / "templates" / "project-init"
