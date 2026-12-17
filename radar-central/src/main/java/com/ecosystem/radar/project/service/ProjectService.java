@@ -88,13 +88,12 @@ public class ProjectService {
         Project model = mapper.fromCreateRequestToModel(request);
         ProjectEntity entity = mapper.fromModelToEntity(model);
         String projectId = UUID.randomUUID().toString();
-        UUID mainBranchId = UUID.randomUUID();
+        UUID initialBranchId = UUID.randomUUID();
         entity.setId(projectId);
-        entity.setMainBranchId(mainBranchId);
         entity.setOrganization(findOrganization(request.getOrganizationId()));
         repository.saveAndFlush(entity);
         try {
-            ProjectBranchEntity main = branchService.createMainBranch(entity, mainBranchId, "main");
+            ProjectBranchEntity main = branchService.createMainBranch(entity, initialBranchId, "main");
             branchRepository.saveAndFlush(main);
             ProjectIntegrationEntity integration = new ProjectIntegrationEntity();
             integration.setName(entity.getName());
@@ -105,7 +104,7 @@ public class ProjectService {
                     .put("lastCheckoutAt", Instant.now().toString()));
             integration.setProject(entity);
             integrationRepository.save(integration);
-            gitProjectService.initializeLocal(projectId, mainBranchId, "main", entity.getName(), true);
+            gitProjectService.initializeLocal(projectId, initialBranchId, "main", entity.getName(), true);
             return withStats(entity);
         } catch (RuntimeException error) {
             removeProjectFiles(projectId);
@@ -118,10 +117,10 @@ public class ProjectService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         String projectId = UUID.randomUUID().toString();
-        UUID mainBranchId = UUID.randomUUID();
+        UUID initialBranchId = UUID.randomUUID();
         GitProjectService.GitLabImport imported;
         try {
-            imported = gitProjectService.cloneGitLab(projectId, mainBranchId, request.getBranch(), request.getUrl(),
+            imported = gitProjectService.cloneGitLab(projectId, initialBranchId, request.getBranch(), request.getUrl(),
                     request.getToken(), null, null);
         } catch (RuntimeException error) {
             removeProjectFiles(projectId);
@@ -151,10 +150,9 @@ public class ProjectService {
             entity.setId(projectId);
             entity.setName(name);
             entity.setOrganization(findOrganization(organizationId));
-            entity.setMainBranchId(mainBranchId);
-            repository.saveAndFlush(entity);
+                repository.saveAndFlush(entity);
 
-            ProjectBranchEntity main = branchService.createMainBranch(entity, mainBranchId, imported.branch());
+            ProjectBranchEntity main = branchService.createMainBranch(entity, initialBranchId, imported.branch());
             branchRepository.saveAndFlush(main);
             branchService.importRemoteBranches(entity, imported.branches().stream()
                     .filter(branch -> !branch.equals(imported.branch())).toList());
@@ -210,13 +208,13 @@ public class ProjectService {
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
             project.setBuiltIn(BuiltinProject.ID.equals(entity.getId()));
-            if (entity.getMainBranchId() != null) {
-                Path root = projectFiles.branchRoot(entity.getId(), entity.getMainBranchId().toString());
+            branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(entity.getId()).ifPresent(main -> {
+                Path root = projectFiles.branchRoot(entity.getId(), main.getId().toString());
                 project.setFolderPath(root.toString());
                 project.setEcosystems(countDirectories(root.resolve("ecosystems")));
                 project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
                 project.setFeatures(countFiles(root.resolve("tests/features"), ".rfl"));
-            }
+            });
         });
         return project;
     }

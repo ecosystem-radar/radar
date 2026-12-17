@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,8 +35,10 @@ public class ProjectBranchController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectBranchDto create(@PathVariable String projectId, @RequestBody Map<String, String> body) {
-        return service.create(projectId, body.get("name"));
+    public ProjectBranchDto create(@PathVariable String projectId, @RequestBody Map<String, Object> body) {
+        String name = body.get("name") == null ? null : String.valueOf(body.get("name"));
+        boolean main = Boolean.parseBoolean(String.valueOf(body.getOrDefault("main", false)));
+        return service.create(projectId, name, main);
     }
 
     @DeleteMapping("/{branchId}")
@@ -45,7 +48,13 @@ public class ProjectBranchController {
     }
 
     @PostMapping("/{branchId}/merge")
-    public ProjectBranchDto merge(@PathVariable String projectId, @PathVariable UUID branchId) {
-        return service.merge(projectId, branchId);
+    public ProjectBranchDto merge(@PathVariable String projectId, @PathVariable UUID branchId,
+                                  @RequestParam(required = false) String targetBranchId) {
+        return service.merge(projectId, branchId, targetBranchId);
+    }
+
+    @PostMapping("/{branchId}/main")
+    public ProjectBranchDto markMain(@PathVariable String projectId, @PathVariable UUID branchId) {
+        return service.markMain(projectId, branchId);
     }
 }

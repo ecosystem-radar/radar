@@ -4,10 +4,10 @@
  */
 package com.ecosystem.radar.project.git;
 
-import com.ecosystem.radar.project.entity.ProjectEntity;
-import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
+import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
+import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -53,18 +53,18 @@ public class GitProjectService {
             "tests/resources/example/http/hello-parameters.json");
 
     private final ProjectRepository projectFiles;
-    private final ProjectEntityRepository projectRepository;
     private final ProjectIntegrationRepository integrationRepository;
+    private final ProjectBranchRepository branches;
     private final org.springframework.core.io.ResourceLoader resourceLoader;
 
     public record GitLabImport(String name, String externalId, String branch, String radarPath, List<String> branches) {
     }
 
     /** Creates the main worktree as a normal local Git repository. */
-    public void initializeLocal(String projectId, UUID mainBranchId, String branchName, String projectName,
+    public void initializeLocal(String projectId, UUID baseBranchId, String branchName, String projectName,
                                 boolean copyTemplate) {
         Path project = projectDirectory(projectId);
-        Path repo = project.resolve(mainBranchId.toString());
+        Path repo = project.resolve(baseBranchId.toString());
         try {
             Files.createDirectories(repo);
             if (copyTemplate) copyTemplate(repo);
@@ -81,13 +81,13 @@ public class GitProjectService {
     }
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
-    public GitLabImport cloneGitLab(String projectId, UUID mainBranchId, String requestedBranch, String url,
+    public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, String requestedBranch, String url,
                                     String token, String email, String radarPathRequest) {
         if (url == null || url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         Path project = projectDirectory(projectId);
-        Path repo = project.resolve(mainBranchId.toString());
+        Path repo = project.resolve(baseBranchId.toString());
         String targetUrl = containerUrl(url);
         try {
             Files.createDirectories(project);
@@ -141,9 +141,9 @@ public class GitProjectService {
         }
     }
 
-    public void createWorktree(String projectId, UUID mainBranchId, UUID branchId, String branchName,
+    public void createWorktree(String projectId, UUID baseBranchId, UUID branchId, String branchName,
                                boolean fromRemote) {
-        Path main = mainRepo(projectId, mainBranchId);
+        Path main = baseRepo(projectId, baseBranchId);
         Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         if (Files.isDirectory(target)) return;
         try {
@@ -172,9 +172,9 @@ public class GitProjectService {
         }
     }
 
-    public void deleteWorktree(String projectId, UUID mainBranchId, UUID branchId, String branchName,
+    public void deleteWorktree(String projectId, UUID baseBranchId, UUID branchId, String branchName,
                                boolean deleteGitBranch) {
-        Path main = mainRepo(projectId, mainBranchId);
+        Path main = baseRepo(projectId, baseBranchId);
         Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         try {
             if (Files.exists(target)) {
@@ -210,8 +210,8 @@ public class GitProjectService {
         git(worktree, "push", "--quiet", authenticatedUrl(url, token), "HEAD:refs/heads/" + branchName);
     }
 
-    public void mergeIntoMain(String projectId, UUID mainBranchId, String branchName, String message) {
-        Path main = mainRepo(projectId, mainBranchId);
+    public void mergeIntoMain(String projectId, UUID baseBranchId, String branchName, String message) {
+        Path main = baseRepo(projectId, baseBranchId);
         try {
             git(main, "merge", "--no-ff", branchName, "-m", message);
         } catch (RuntimeException error) {
@@ -221,14 +221,14 @@ public class GitProjectService {
         }
     }
 
-    public void fetchRemote(String projectId, UUID mainBranchId, String url, String token) {
-        Path main = mainRepo(projectId, mainBranchId);
+    public void fetchRemote(String projectId, UUID baseBranchId, String url, String token) {
+        Path main = baseRepo(projectId, baseBranchId);
         git(main, "fetch", "--quiet", "--prune", authenticatedUrl(url, token),
                 "+refs/heads/*:refs/remotes/origin/*");
     }
 
-    public List<String> remoteBranches(String projectId, UUID mainBranchId) {
-        Path main = mainRepo(projectId, mainBranchId);
+    public List<String> remoteBranches(String projectId, UUID baseBranchId) {
+        Path main = baseRepo(projectId, baseBranchId);
         String output = git(main, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/");
         List<String> result = new ArrayList<>();
         for (String line : output.split("\\R")) {
@@ -260,18 +260,19 @@ public class GitProjectService {
     @Async
     public void refreshAsync(String projectId) {
         try {
-            ProjectEntity project = projectRepository.findById(projectId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
             ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
             ObjectNode parameters = parameters(integration);
-            if (!"gitlab".equals(integration.getType()) || project.getMainBranchId() == null) return;
+            if (!"gitlab".equals(integration.getType())) return;
+            ProjectBranchEntity base = branches
+                    .findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(projectId).orElse(null);
+            if (base == null) return;
             String url = text(parameters.get("url"), "");
             String token = text(parameters.get("token"), "");
-            fetchRemote(projectId, project.getMainBranchId(), url, token);
+            fetchRemote(projectId, base.getId(), url, token);
             String mainBranch = text(parameters.get("branch"), "");
             if (!mainBranch.isBlank()) {
-                Path main = mainRepo(projectId, project.getMainBranchId());
+                Path main = baseRepo(projectId, base.getId());
                 git(main, "reset", "--hard", "origin/" + mainBranch);
             }
             parameters.put("checkoutState", "READY");
@@ -339,8 +340,8 @@ public class GitProjectService {
         return projectFiles.root().resolve(projectId).normalize();
     }
 
-    private Path mainRepo(String projectId, UUID mainBranchId) {
-        return projectFiles.projectDirectory(projectId).resolve(mainBranchId.toString());
+    private Path baseRepo(String projectId, UUID baseBranchId) {
+        return projectFiles.projectDirectory(projectId).resolve(baseBranchId.toString());
     }
 
     private void copyTemplate(Path repo) throws IOException {

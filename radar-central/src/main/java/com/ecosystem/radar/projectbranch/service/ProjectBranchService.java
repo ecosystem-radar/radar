@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.projectbranch.service;
 
+import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
@@ -12,7 +13,6 @@ import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
-import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -40,24 +40,30 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto create(String projectId, String name) {
+        return create(projectId, name, false);
+    }
+
+    public ProjectBranchDto create(String projectId, String name, boolean main) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Branches of GitLab projects are managed in GitLab");
         }
-        if (branches.findByProject_IdOrderByCreatedAtAsc(projectId).size() >= 2) {
+        if (!main && branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream()
+                .anyMatch(branch -> !branch.isMain())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A local project can have only one branch in addition to main");
+                    "A local project can have only one working branch in addition to its main branches");
         }
         String branchName = requireBranchName(name);
         if (branches.existsByProject_IdAndName(projectId, branchName)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Branch already exists");
         }
-        ProjectBranchEntity branch = newBranch(project, branchName);
+        ProjectBranchEntity base = baseBranch(project);
+        ProjectBranchEntity branch = newBranch(project, branchName, main);
         branches.saveAndFlush(branch);
         try {
-            git.createWorktree(projectId, project.getMainBranchId(), branch.getId(), branchName, false);
+            git.createWorktree(projectId, base.getId(), branch.getId(), branchName, false);
         } catch (RuntimeException error) {
             branches.delete(branch);
             throw error;
@@ -68,8 +74,8 @@ public class ProjectBranchService {
     public void delete(String projectId, UUID branchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
-        if (isMain(project, branch)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The main branch cannot be deleted");
+        if (branch.isMain()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A main branch cannot be deleted");
         }
         requireNoRunningPlan(projectId, branchId);
         ProjectIntegrationEntity integration = integration(projectId);
@@ -84,6 +90,10 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto merge(String projectId, UUID branchId) {
+        return merge(projectId, branchId, null);
+    }
+
+    public ProjectBranchDto merge(String projectId, UUID branchId, String targetBranchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType())) {
@@ -91,18 +101,36 @@ public class ProjectBranchService {
                     "GitLab branches are merged in GitLab");
         }
         ProjectBranchEntity branch = requireBranch(project, branchId);
-        if (isMain(project, branch)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The main branch cannot be merged");
+        if (branch.isMain()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A main branch cannot be merged");
+        }
+        ProjectBranchEntity target;
+        if (targetBranchId == null || targetBranchId.isBlank()) {
+            target = baseBranch(project);
+        } else {
+            target = requireBranch(project, UUID.fromString(targetBranchId));
+            if (!target.isMain()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Merge target must be a main branch");
+            }
         }
         requireNoRunningPlan(projectId, branchId);
         git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
-        git.mergeIntoMain(projectId, project.getMainBranchId(), branch.getName(),
+        git.mergeIntoMain(projectId, target.getId(), branch.getName(),
                 "Merge branch '" + branch.getName() + "'");
-        ProjectBranchEntity main = branches.findById(project.getMainBranchId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Main branch is missing"));
-        ProjectBranchDto result = toDto(main);
+        ProjectBranchDto result = toDto(target);
         removeBranch(project, branch);
         return result;
+    }
+
+    public ProjectBranchDto markMain(String projectId, UUID branchId) {
+        ProjectEntity project = requireProject(projectId);
+        ProjectBranchEntity branch = requireBranch(project, branchId);
+        if (!branch.isMain()) {
+            branch.setMain(true);
+            branches.saveAndFlush(branch);
+        }
+        return toDto(branch);
     }
 
     public ProjectBranchEntity createMainBranch(ProjectEntity project, UUID branchId, String name) {
@@ -110,17 +138,19 @@ public class ProjectBranchService {
         branch.setId(branchId);
         branch.setProject(project);
         branch.setName(name);
+        branch.setMain(true);
         branch.setCreatedAt(Instant.now());
         return branch;
     }
 
     public void importRemoteBranches(ProjectEntity project, List<String> names) {
+        ProjectBranchEntity base = baseBranch(project);
         for (String name : names) {
             if (name == null || name.isBlank() || branches.existsByProject_IdAndName(project.getId(), name)) continue;
-            ProjectBranchEntity branch = newBranch(project, name);
+            ProjectBranchEntity branch = newBranch(project, name, false);
             branches.saveAndFlush(branch);
             try {
-                git.createWorktree(project.getId(), project.getMainBranchId(), branch.getId(), name, true);
+                git.createWorktree(project.getId(), base.getId(), branch.getId(), name, true);
             } catch (RuntimeException error) {
                 branches.delete(branch);
                 throw error;
@@ -134,8 +164,9 @@ public class ProjectBranchService {
         String url = text(integration, "url");
         String token = text(integration, "token");
         if (url.isBlank()) return;
-        git.fetchRemote(project.getId(), project.getMainBranchId(), url, token);
-        importRemoteBranches(project, git.remoteBranches(project.getId(), project.getMainBranchId()));
+        ProjectBranchEntity base = baseBranch(project);
+        git.fetchRemote(project.getId(), base.getId(), url, token);
+        importRemoteBranches(project, git.remoteBranches(project.getId(), base.getId()));
     }
 
     @Transactional(readOnly = true)
@@ -157,29 +188,21 @@ public class ProjectBranchService {
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity mainBranch(ProjectEntity project) {
-        if (project.getMainBranchId() == null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project has no main branch");
-        }
-        return branches.findById(project.getMainBranchId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Main branch is missing"));
-    }
-
-    public boolean isMain(ProjectEntity project, ProjectBranchEntity branch) {
-        return project.getMainBranchId() != null && project.getMainBranchId().equals(branch.getId());
+    public ProjectBranchEntity baseBranch(ProjectEntity project) {
+        return branches.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Project has no main branch"));
     }
 
     public ProjectBranchDto toDto(ProjectBranchEntity entity) {
-        ProjectEntity project = entity.getProject();
-        boolean main = project.getMainBranchId() != null && project.getMainBranchId().equals(entity.getId());
-        return new ProjectBranchDto(entity.getId(), entity.getName(), main);
+        return new ProjectBranchDto(entity.getId(), entity.getName(), entity.isMain());
     }
 
-    private ProjectBranchEntity newBranch(ProjectEntity project, String name) {
+    private ProjectBranchEntity newBranch(ProjectEntity project, String name, boolean main) {
         ProjectBranchEntity branch = new ProjectBranchEntity();
         branch.setId(UUID.randomUUID());
         branch.setProject(project);
         branch.setName(name);
+        branch.setMain(main);
         branch.setCreatedAt(Instant.now());
         return branch;
     }
@@ -194,7 +217,7 @@ public class ProjectBranchService {
     }
 
     private void removeBranch(ProjectEntity project, ProjectBranchEntity branch) {
-        git.deleteWorktree(project.getId(), project.getMainBranchId(), branch.getId(), branch.getName(), true);
+        git.deleteWorktree(project.getId(), baseBranch(project).getId(), branch.getId(), branch.getName(), true);
         branches.delete(branch);
     }
 

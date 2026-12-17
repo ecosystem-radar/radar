@@ -42,10 +42,9 @@ public class ProjectBranchWriteService {
 
     public ProjectBranchEntity requireWritable() {
         ProjectBranchEntity branch = currentBranch();
-        ProjectEntity project = branch.getProject();
-        if (project.getMainBranchId() != null && project.getMainBranchId().equals(branch.getId())) {
+        if (branch.isMain()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "The main branch is read-only; create a branch and merge it into main");
+                    "A main branch is read-only; create a branch and merge it into main");
         }
         return branch;
     }
@@ -53,7 +52,7 @@ public class ProjectBranchWriteService {
     public void syncCurrent(String message) {
         ProjectBranchEntity branch = currentBranch();
         ProjectEntity project = branch.getProject();
-        if (project.getMainBranchId() != null && project.getMainBranchId().equals(branch.getId())) return;
+        if (branch.isMain()) return;
         git.commitBranch(project.getId(), branch.getId(), message);
         ProjectIntegrationEntity integration = integrations.findByProject_Id(project.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));

@@ -28,7 +28,8 @@ def ls(args):
 
 def create(args):
     project = _project(args)
-    created = CLIENT.post(url(config.CORE_URL, f"/api/projects/{project}/branches"), {"name": args.name.strip()})
+    created = CLIENT.post(url(config.CORE_URL, f"/api/projects/{project}/branches"),
+                          {"name": args.name.strip(), "main": bool(getattr(args, "main", False))})
     print(f"Branch created: {created.get('name', args.name)}")
     print(f"ID:             {created.get('id', '')}")
 
@@ -43,5 +44,8 @@ def delete(args):
 def merge(args):
     project = _project(args)
     branch = context.resolve_branch(project, args.name)
-    result = CLIENT.post(url(config.CORE_URL, f"/api/projects/{project}/branches/{branch}/merge"))
+    target = getattr(args, "target", None)
+    target_id = context.resolve_branch(project, target) if target else None
+    query = f"?targetBranchId={target_id}" if target_id else ""
+    result = CLIENT.post(url(config.CORE_URL, f"/api/projects/{project}/branches/{branch}/merge{query}"))
     print(f"Merged {args.name} into {result.get('name', 'main')}")

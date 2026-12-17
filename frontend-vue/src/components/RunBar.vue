@@ -135,8 +135,9 @@ async function selectBranch(id: string) {
 async function newBranch() {
   const name = window.prompt('New branch name', '')
   if (!name || !name.trim()) return
+  const main = window.confirm('Create this branch as a main branch? Main branches are read-only and change only by merging into them.')
   try {
-    const created = await createBranch(props.project || '', name.trim())
+    const created = await createBranch(props.project || '', name.trim(), main)
     await reloadBranches()
     await select(created.id)
     await load()
@@ -147,12 +148,21 @@ async function newBranch() {
 
 async function mergeCurrent() {
   if (!branchId.value || isMain.value) return
-  if (!window.confirm('Merge this branch into main and delete the branch?')) return
+  const mains = branches.value.filter((item) => item.main)
+  if (!mains.length) return
+  let target = mains[0]
+  if (mains.length > 1) {
+    const answer = window.prompt(`Merge into which main branch? ${mains.map((item) => item.name).join(', ')}`, target.name)
+    if (!answer) return
+    const selected = mains.find((item) => item.name === answer.trim())
+    if (!selected) { error.value = 'Main branch not found'; return }
+    target = selected
+  }
+  if (!window.confirm(`Merge this branch into ${target.name} and delete the branch?`)) return
   try {
-    await mergeBranch(props.project || '', branchId.value)
+    await mergeBranch(props.project || '', branchId.value, target.id)
     await reloadBranches()
-    const main = branches.value.find((item) => item.main)
-    if (main) await select(main.id)
+    await select(target.id)
     await load()
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)

@@ -35,6 +35,9 @@ public class ProjectBranchEntity {
     @Column(nullable = false, length = 255)
     private String name;
 
+    @Column(nullable = false)
+    private boolean main;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 

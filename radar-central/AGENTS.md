@@ -97,7 +97,7 @@ GraphQL is currently a placeholder (`hello`); REST is the real interface.
 ## Database
 
 - Postgres defaults: `localhost:5434/radar`, user/password `radar`.
-- Migrations: `src/main/resources/db/migration/`; current schema is V13.
+- Migrations: `src/main/resources/db/migration/`; current schema is V17.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,

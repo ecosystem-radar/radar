@@ -18,7 +18,6 @@ export interface Project {
   id: string
   name: string
   description?: string | null
-  mainBranchId?: string
   integrationType?: string
   folderPath?: string
   ecosystems?: number

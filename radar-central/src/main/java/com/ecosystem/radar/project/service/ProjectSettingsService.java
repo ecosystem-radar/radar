@@ -61,9 +61,8 @@ public class ProjectSettingsService {
         dto.setId(project.getId());
         dto.setName(project.getName());
         dto.setIntegrationType(integration.getType());
-        if (project.getMainBranchId() != null) {
-            dto.setFolderPath(projectFiles.branchRoot(projectId, project.getMainBranchId().toString()).toString());
-        }
+        branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(projectId)
+                .ifPresent(main -> dto.setFolderPath(projectFiles.branchRoot(projectId, main.getId().toString()).toString()));
         dto.setExternalId(text(parameters.get("id")));
         dto.setGitUrl(text(parameters.get("url")));
         dto.setHasToken(!text(parameters.get("token")).isBlank());
@@ -126,8 +125,8 @@ public class ProjectSettingsService {
     }
 
     private String mainBranchName(ProjectEntity project) {
-        if (project.getMainBranchId() == null) return "";
-        return branchRepository.findById(project.getMainBranchId()).map(ProjectBranchEntity::getName).orElse("");
+        return branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId())
+                .map(ProjectBranchEntity::getName).orElse("");
     }
 
     private ProjectEntity project(String id) {

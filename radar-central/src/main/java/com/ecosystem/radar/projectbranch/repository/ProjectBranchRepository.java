@@ -14,6 +14,8 @@ public interface ProjectBranchRepository extends JpaRepository<ProjectBranchEnti
 
     List<ProjectBranchEntity> findByProject_IdOrderByCreatedAtAsc(String projectId);
 
+    Optional<ProjectBranchEntity> findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(String projectId);
+
     Optional<ProjectBranchEntity> findByIdAndProject_Id(UUID id, String projectId);
 
     boolean existsByProject_IdAndName(String projectId, String name);

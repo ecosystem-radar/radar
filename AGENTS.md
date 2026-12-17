@@ -36,7 +36,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-hub/` | Unit/step extension registry, packaged jars and source API | Python 3, standard library, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
-| `projects/00000000-0000-0000-0000-000000000001/` | Built-in project branch worktrees (main branch UUID folder) | Data files |
+| `projects/00000000-0000-0000-0000-000000000001/` | Built-in project branch worktrees (base branch UUID folder) | Data files |
 | `test/` | Curl smoke scripts | Bash |
 
 Root Gradle project (`settings.gradle.kts`) includes:
@@ -62,12 +62,14 @@ physical file is resolved through the shared `ProjectRepository`:
 <projectsRoot>/<projectId>/<branchId>/<project-relative path>
 ```
 
-`projects.main_branch_id` points at the immutable main branch row. Main is a normal
-Git checkout at `<projectId>/<mainBranchId>`; every other branch is a worktree at
-`<projectId>/<branchId>`. Human branch names are labels only. Local projects have
-one optional extra branch, merged automatically into main and then removed; GitLab
-branches are managed in GitLab and changed only by commit/push of non-main branches.
-Plan execution history is keyed by `(planId, branchId)`.
+Each branch has a `main` boolean. There may be several main branches in one
+project; every one is immutable and changes only by merging a non-main branch into
+it. The oldest main branch is the normal Git checkout (the repository base); other
+branches, including additional main branches, are worktrees at
+`<projectId>/<branchId>`. Human branch names are labels only. Local projects may
+have several main branches and one optional working branch, merged and then removed;
+GitLab branches are managed in GitLab and changed only by commit/push of non-main
+branches. Plan execution history is keyed by `(planId, branchId)`.
 
 ## Dependency direction
 
