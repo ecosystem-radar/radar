@@ -16,6 +16,9 @@
 
 package com.ecosystem.radar.tests.feature.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,6 +27,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SaveFeatureRequest {
+    @NonNull
+    @NotBlank
     private String featureId;
+    @NonNull
+    @NotNull
     private String content;
 }

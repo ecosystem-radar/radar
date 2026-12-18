@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.tests.feature.controller;
 
+import jakarta.validation.Valid;
+
 import com.ecosystem.radar.tests.feature.dto.FeatureSourceDto;
 import com.ecosystem.radar.tests.feature.dto.SaveFeatureRequest;
 import com.ecosystem.radar.tests.feature.mapper.FeatureMapper;
@@ -23,6 +25,7 @@ import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.feature.service.TestFeatureService;
 import java.util.List;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,7 +51,7 @@ public class FeatureController {
     }
 
     @PutMapping("/source")
-    public FeatureSourceDto save(@RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
+    public FeatureSourceDto save(@NonNull @Valid @RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         FeatureSourceDto result = mapper.fromModelToDto(runner.save(request.getFeatureId(), request.getContent(), branchId));
         branchWriter.syncCurrent(branchId, "Update " + request.getFeatureId());
@@ -63,7 +66,7 @@ public class FeatureController {
     }
 
     @PostMapping("/source")
-    public FeatureSourceDto create(@RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
+    public FeatureSourceDto create(@NonNull @Valid @RequestBody SaveFeatureRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         FeatureSourceDto result = mapper.fromModelToDto(runner.create(request.getFeatureId(), request.getContent(), branchId));
         branchWriter.syncCurrent(branchId, "Create " + request.getFeatureId());

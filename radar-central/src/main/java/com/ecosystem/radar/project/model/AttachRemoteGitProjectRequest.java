@@ -16,12 +16,16 @@
 
 package com.ecosystem.radar.project.model;
 
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class AttachRemoteGitProjectRequest {
     @NotBlank
+    @NonNull
     private String url;
     private String token;
     private String branch;

@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.auth.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.auth.model.AuthSession;
 import com.ecosystem.radar.auth.model.LoginRequest;
 import com.ecosystem.radar.auth.model.RegisterRequest;
@@ -49,7 +51,7 @@ public class AuthService {
         return userRepository.findById(id).map(this::session).orElse(session);
     }
 
-    public AuthSession register(RegisterRequest request) {
+    public AuthSession register(@NonNull RegisterRequest request) {
         if (userRepository.count() > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Registration is already complete");
         }
@@ -66,7 +68,7 @@ public class AuthService {
         return session(user);
     }
 
-    public AuthSession login(LoginRequest request) {
+    public AuthSession login(@NonNull LoginRequest request) {
         UserEntity user = userRepository.findByEmailIgnoreCase(request.getEmail())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
         return session(user);

@@ -16,9 +16,15 @@
 
 package com.ecosystem.radar.projectresource.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class ProjectResourceFolderRequest {
+    @NonNull
+    @NotBlank
     private String resourceId;
 }

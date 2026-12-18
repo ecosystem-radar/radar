@@ -4,6 +4,8 @@
  */
 package com.ecosystem.radar.project.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
 import com.ecosystem.radar.organization.repository.OrganizationRepository;
 import com.ecosystem.radar.project.entity.ProjectEntity;
@@ -86,7 +88,7 @@ public class ProjectService {
     }
 
     /** Creates a local project: local integration, main branch and a real Git repository. */
-    public Project create(CreateRequest request) {
+    public Project create(@NonNull CreateRequest request) {
         Project model = mapper.fromCreateRequestToModel(request);
         ProjectEntity entity = mapper.fromModelToEntity(model);
         String projectId = UUID.randomUUID().toString();
@@ -114,8 +116,8 @@ public class ProjectService {
         }
     }
 
-    public Project attachRemoteGitProject(AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
-        if (request.getUrl() == null || request.getUrl().isBlank()) {
+    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
+        if (request.getUrl().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         String projectId = UUID.randomUUID().toString();
@@ -186,7 +188,7 @@ public class ProjectService {
         }
     }
 
-    public Project update(String id, UpdateRequest request) {
+    public Project update(String id, @NonNull UpdateRequest request) {
         ProjectEntity entity = findEntity(id);
         Project incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);

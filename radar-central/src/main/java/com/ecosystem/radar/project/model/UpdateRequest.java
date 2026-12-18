@@ -16,13 +16,17 @@
 
 package com.ecosystem.radar.project.model;
 
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
 import java.util.UUID;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class UpdateRequest {
     @NotBlank
+    @NonNull
     private String name;
     private String description;
     private UUID organizationId;

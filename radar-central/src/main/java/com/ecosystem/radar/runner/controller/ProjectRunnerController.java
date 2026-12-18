@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.runner.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.runner.dto.ProjectRunnerDto;
 import com.ecosystem.radar.runner.service.ProjectRunnerService;
 import java.util.List;
@@ -47,7 +49,7 @@ public class ProjectRunnerController {
     @PostMapping("/projects/{projectId}/runners")
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectRunnerDto create(@PathVariable String projectId,
-                                   @RequestBody Map<String, String> body) {
+                                   @NonNull @RequestBody Map<String, String> body) {
         return service.create(projectId, body.get("name"), body.get("type"));
     }
 
@@ -59,12 +61,12 @@ public class ProjectRunnerController {
 
     @PostMapping("/runners/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectRunnerDto register(@RequestBody Map<String, String> body) {
+    public ProjectRunnerDto register(@NonNull @RequestBody Map<String, String> body) {
         return service.register(body.get("name"), body.get("type"));
     }
 
     @PostMapping("/runners/attach")
-    public ProjectRunnerDto attach(@RequestBody Map<String, String> body) {
+    public ProjectRunnerDto attach(@NonNull @RequestBody Map<String, String> body) {
         try {
             return service.attach(UUID.fromString(body.get("id")), body.get("type"));
         } catch (IllegalArgumentException error) {

@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.runtime.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.runtime.dto.CreateRuntimeRequest;
 import com.ecosystem.radar.runtime.dto.RuntimeDto;
 import com.ecosystem.radar.runtime.entity.CustomRuntimeEntity;
@@ -46,10 +48,10 @@ public class RuntimeService {
     }
 
     @Transactional
-    public RuntimeDto create(CreateRuntimeRequest request) {
-        String name = request.name().trim();
-        String version = request.version().trim();
-        String image = request.image().trim();
+    public RuntimeDto create(@NonNull CreateRuntimeRequest request) {
+        String name = request.getName().trim();
+        String version = request.getVersion().trim();
+        String image = request.getImage().trim();
         if (name.isBlank() || version.isBlank() || image.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "name, version and image are required");
         }
@@ -63,11 +65,11 @@ public class RuntimeService {
         entity.setName(name);
         entity.setVersion(version);
         entity.setImage(image);
-        entity.setPort(request.port() == null || request.port() < 1 || request.port() > 65535
-                ? 8000 : request.port());
-        entity.setHealthPath(blank(request.healthPath()) ? "/health" : request.healthPath().trim());
-        entity.setExecutePath(blank(request.executePath()) ? "/execute" : request.executePath().trim());
-        entity.setDescription(request.description() == null ? "" : request.description().trim());
+        entity.setPort(request.getPort() == null || request.getPort() < 1 || request.getPort() > 65535
+                ? 8000 : request.getPort());
+        entity.setHealthPath(blank(request.getHealthPath()) ? "/health" : request.getHealthPath().trim());
+        entity.setExecutePath(blank(request.getExecutePath()) ? "/execute" : request.getExecutePath().trim());
+        entity.setDescription(request.getDescription() == null ? "" : request.getDescription().trim());
         entity.setCreatedAt(Instant.now());
         return dto(custom.save(entity));
     }

@@ -16,12 +16,16 @@
 
 package com.ecosystem.radar.organization.model;
 
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class UpdateRequest {
     @NotBlank
+    @NonNull
     private String name;
     private String description;
 }

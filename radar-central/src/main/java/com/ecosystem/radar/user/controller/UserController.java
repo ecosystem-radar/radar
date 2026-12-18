@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.user.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.user.dto.UserDto;
 import com.ecosystem.radar.user.model.CreateRequest;
 import com.ecosystem.radar.user.model.UpdateRequest;
@@ -57,12 +59,12 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDto create(@Valid @RequestBody CreateRequest request) {
+    public UserDto create(@Valid @NonNull @RequestBody CreateRequest request) {
         return mapper.fromModelToDto(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public UserDto update(@PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
+    public UserDto update(@PathVariable UUID id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 

@@ -16,12 +16,25 @@
 
 package com.ecosystem.radar.runtime.dto;
 
-public record CreateRuntimeRequest(
-        String name,
-        String version,
-        String image,
-        Integer port,
-        String healthPath,
-        String executePath,
-        String description) {
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+
+@Data
+@NoArgsConstructor
+public class CreateRuntimeRequest {
+    @NonNull
+    @NotBlank
+    private String name;
+    @NonNull
+    @NotBlank
+    private String version;
+    @NonNull
+    @NotBlank
+    private String image;
+    private Integer port;
+    private String healthPath;
+    private String executePath;
+    private String description;
 }

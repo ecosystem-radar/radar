@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -81,9 +82,9 @@ public class GitProjectService {
     }
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
-    public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, String requestedBranch, String url,
+    public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, String requestedBranch, @NonNull String url,
                                     String token, String email) {
-        if (url == null || url.isBlank()) {
+        if (url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         Path project = projectDirectory(projectId);

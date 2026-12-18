@@ -16,18 +16,23 @@
 
 package com.ecosystem.radar.openapitoken.model;
 
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class SaveOpenApiTokenRequest {
     @NotBlank
     @Size(max = 4096)
+    @NonNull
     private String token;
 
     @NotBlank
     @Size(max = 1000)
+    @NonNull
     private String baseUrl;
 
     @Size(max = 64)
@@ -35,6 +40,7 @@ public class SaveOpenApiTokenRequest {
 
     @NotBlank
     @Size(max = 255)
+    @NonNull
     private String model;
 
     private double temperature;

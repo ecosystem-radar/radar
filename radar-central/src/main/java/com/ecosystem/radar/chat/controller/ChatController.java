@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.chat.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.chat.dto.ChatSessionDto;
 import com.ecosystem.radar.chat.mapper.ChatMapper;
@@ -82,7 +84,7 @@ public class ChatController {
     @PostMapping("/chat/message")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void appendMessage(
-            @Valid @RequestBody ChatMessageRequest request,
+            @Valid @NonNull @RequestBody ChatMessageRequest request,
             @CookieValue(value = COOKIE, required = false) String userId) {
         UUID user = authService.optionalUserId(userId);
         if (user != null) {

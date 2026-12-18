@@ -4,8 +4,6 @@
  */
 package com.ecosystem.radar.usersettings.model;
 
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.Data;
@@ -21,6 +19,5 @@ import lombok.NonNull;
 public class FoldingSettings {
 
     @NonNull
-    @JsonSetter(nulls = Nulls.SKIP)
     private Map<String, Map<String, FoldingProjectTreeSettings>> projectTree = new LinkedHashMap<>();
 }

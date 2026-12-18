@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.organization.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.organization.dto.OrganizationDto;
 import com.ecosystem.radar.organization.model.CreateRequest;
 import com.ecosystem.radar.organization.model.Organization;
@@ -57,12 +59,12 @@ public class OrganizationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrganizationDto create(@Valid @RequestBody CreateRequest request) {
+    public OrganizationDto create(@Valid @NonNull @RequestBody CreateRequest request) {
         return mapper.fromModelToDto(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public OrganizationDto update(@PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
+    public OrganizationDto update(@PathVariable UUID id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 

@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lombok.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,8 +33,8 @@ public class EditorThemeValidator {
             "background", "foreground", "caret", "selection", "lineHighlight",
             "gutterBackground", "gutterForeground", "border");
 
-    public void validate(JsonNode definition) {
-        if (definition == null || !definition.isObject()) {
+    public void validate(@NonNull JsonNode definition) {
+        if (!definition.isObject()) {
             throw bad("definition must be an object");
         }
         if (definition.path("schemaVersion").asInt(0) != 1) {

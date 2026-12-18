@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.dto.ProjectSettingsDto;
 import com.ecosystem.radar.project.model.UpdateProjectSettingsRequest;
@@ -48,7 +50,7 @@ public class ProjectSettingsController {
 
     @PutMapping("/settings")
     public ProjectSettingsDto update(@PathVariable String projectId,
-                                      @RequestBody UpdateProjectSettingsRequest request) {
+                                      @NonNull @RequestBody UpdateProjectSettingsRequest request) {
         return settingsService.update(projectId, request);
     }
 

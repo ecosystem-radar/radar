@@ -4,6 +4,8 @@
  */
 package com.ecosystem.radar.tests.plan.controller;
 
+import jakarta.validation.Valid;
+
 import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import com.ecosystem.radar.tests.plan.dto.PlanSourceDto;
 import com.ecosystem.radar.tests.plan.dto.SavePlanRequest;
@@ -13,6 +15,7 @@ import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.repository.PlanRepository;
 import java.util.List;
+import lombok.NonNull;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +50,7 @@ public class PlanController {
     }
 
     @PutMapping("/source")
-    public PlanSourceDto saveSource(@RequestBody SavePlanRequest request, @RequestParam String branchId) {
+    public PlanSourceDto saveSource(@NonNull @Valid @RequestBody SavePlanRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         PlanSourceDto result = new PlanSourceDto(request.getPlanId(),
                 repository.save(request.getPlanId(), request.getContent(), branchId));
@@ -63,7 +66,7 @@ public class PlanController {
     }
 
     @PostMapping("/source")
-    public PlanSourceDto createSource(@RequestBody SavePlanRequest request, @RequestParam String branchId) {
+    public PlanSourceDto createSource(@NonNull @Valid @RequestBody SavePlanRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         PlanSourceDto result = new PlanSourceDto(request.getPlanId(),
                 repository.create(request.getPlanId(), request.getContent(), branchId));

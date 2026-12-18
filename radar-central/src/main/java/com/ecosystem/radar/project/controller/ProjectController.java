@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.project.dto.ProjectDto;
 import com.ecosystem.radar.project.mapper.ProjectMapper;
@@ -62,7 +64,7 @@ public class ProjectController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDto create(@Valid @RequestBody CreateRequest request,
+    public ProjectDto create(@Valid @NonNull @RequestBody CreateRequest request,
                              @CookieValue(value = "radar_user", required = false) String userId) {
         if (request.getOrganizationId() == null) {
             request.setOrganizationId(authService.organizationId(userId));
@@ -72,7 +74,7 @@ public class ProjectController {
 
     @PostMapping({"/attachRemoteGitProject", "/attach-remote-git"})
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDto attachRemoteGitProject(@Valid @RequestBody AttachRemoteGitProjectRequest request,
+    public ProjectDto attachRemoteGitProject(@Valid @NonNull @RequestBody AttachRemoteGitProjectRequest request,
                                              @CookieValue(value = "radar_user", required = false) String userId) {
         UUID organizationId = authService.organizationId(userId);
         UUID user = authService.userId(userId);
@@ -80,7 +82,7 @@ public class ProjectController {
     }
 
     @PutMapping("/{id}")
-    public ProjectDto update(@PathVariable String id, @Valid @RequestBody UpdateRequest request) {
+    public ProjectDto update(@PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 

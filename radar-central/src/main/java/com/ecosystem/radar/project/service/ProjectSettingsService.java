@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.project.dto.ProjectSettingsDto;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
@@ -75,7 +77,7 @@ public class ProjectSettingsService {
         return dto;
     }
 
-    public ProjectSettingsDto update(String projectId, UpdateProjectSettingsRequest request) {
+    public ProjectSettingsDto update(String projectId, @NonNull UpdateProjectSettingsRequest request) {
         ProjectEntity project = project(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         ObjectNode parameters = gitProjectService.parameters(integration);

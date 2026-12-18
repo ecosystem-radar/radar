@@ -4,6 +4,8 @@
  */
 package com.ecosystem.radar.projectbranch.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.projectbranch.dto.ProjectBranchDto;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
 import java.util.List;
@@ -35,7 +37,7 @@ public class ProjectBranchController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectBranchDto create(@PathVariable String projectId, @RequestBody Map<String, Object> body) {
+    public ProjectBranchDto create(@PathVariable String projectId, @NonNull @RequestBody Map<String, Object> body) {
         String name = body.get("name") == null ? null : String.valueOf(body.get("name"));
         boolean main = Boolean.parseBoolean(String.valueOf(body.getOrDefault("main", false)));
         return service.create(projectId, name, main);

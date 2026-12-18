@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.openapitoken.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.openapitoken.dto.OpenApiTokenDto;
 import com.ecosystem.radar.openapitoken.mapper.OpenApiTokenMapper;
@@ -59,7 +61,7 @@ public class OpenApiTokenController {
 
     @PutMapping
     public OpenApiTokenDto save(
-            @Valid @RequestBody SaveOpenApiTokenRequest request,
+            @Valid @NonNull @RequestBody SaveOpenApiTokenRequest request,
             @CookieValue(value = COOKIE, required = false) String userId) {
         UUID user = authService.userId(userId);
         return mapper.fromModelToDto(service.save(user, request));

@@ -17,6 +17,20 @@
 package com.ecosystem.radar.editortheme.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
-public record SaveEditorThemeRequest(String name, String appearance, JsonNode definition) {
+@Data
+@NoArgsConstructor
+public class SaveEditorThemeRequest {
+    @NonNull
+    @NotBlank
+    private String name;
+    private String appearance;
+    @NonNull
+    @NotNull
+    private JsonNode definition;
 }

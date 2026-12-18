@@ -16,6 +16,10 @@
 
 package com.ecosystem.radar.ecosystem.controller;
 
+import jakarta.validation.Valid;
+
+import lombok.NonNull;
+
 import com.ecosystem.radar.ecosystem.dto.EcosystemSourceDto;
 import com.ecosystem.radar.ecosystem.dto.EcosystemSummaryDto;
 import com.ecosystem.radar.ecosystem.dto.SaveEcosystemSourceRequest;
@@ -71,7 +75,7 @@ public class EcosystemController {
     }
 
     @PutMapping("/source")
-    public EcosystemSourceDto save(@RequestBody SaveEcosystemSourceRequest request, @RequestParam String branchId) {
+    public EcosystemSourceDto save(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(), ecosystemName(request.getEcosystemId()),
                 ecosystemService.saveSource(request.getEcosystemId(), request.getContent(), branchId));
@@ -80,7 +84,7 @@ public class EcosystemController {
     }
 
     @PostMapping("/source")
-    public EcosystemSourceDto create(@RequestBody SaveEcosystemSourceRequest request, @RequestParam String branchId) {
+    public EcosystemSourceDto create(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(), ecosystemName(request.getEcosystemId()),
                 ecosystemService.create(request.getEcosystemId(), request.getContent(), branchId));

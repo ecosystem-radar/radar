@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.openapitoken.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.openapitoken.entity.OpenApiTokenEntity;
 import com.ecosystem.radar.openapitoken.mapper.OpenApiTokenMapper;
 import com.ecosystem.radar.openapitoken.model.OpenApiToken;
@@ -49,7 +51,7 @@ public class OpenApiTokenService {
     }
 
     /** One credential per user: saving replaces the token and provider settings. */
-    public OpenApiToken save(UUID userId, SaveOpenApiTokenRequest request) {
+    public OpenApiToken save(UUID userId, @NonNull SaveOpenApiTokenRequest request) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         OpenApiToken model = mapper.fromSaveRequestToModel(request);
         model.setProviderType(normalizeType(model.getProviderType()));

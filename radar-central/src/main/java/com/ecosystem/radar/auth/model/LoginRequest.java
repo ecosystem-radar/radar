@@ -16,13 +16,17 @@
 
 package com.ecosystem.radar.auth.model;
 
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class LoginRequest {
     @NotBlank
     @Email
+    @NonNull
     private String email;
 }

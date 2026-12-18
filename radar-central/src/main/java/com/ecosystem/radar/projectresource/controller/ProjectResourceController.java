@@ -16,6 +16,10 @@
 
 package com.ecosystem.radar.projectresource.controller;
 
+import jakarta.validation.Valid;
+
+import lombok.NonNull;
+
 import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystem.radar.projectresource.dto.ProjectResourceDto;
 import com.ecosystem.radar.projectresource.dto.ProjectResourceFileDto;
@@ -54,7 +58,7 @@ public class ProjectResourceController {
     }
 
     @PostMapping("/folder")
-    public void createFolder(@RequestBody ProjectResourceFolderRequest request, @RequestParam String branchId) {
+    public void createFolder(@NonNull @Valid @RequestBody ProjectResourceFolderRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         service.createFolder(request.getResourceId(), branchId);
         branchWriter.syncCurrent(branchId, "Create folder " + request.getResourceId());
@@ -68,7 +72,7 @@ public class ProjectResourceController {
     }
 
     @PutMapping("/file")
-    public ProjectResourceFileDto save(@RequestBody SaveProjectResourceRequest request, @RequestParam String branchId) {
+    public ProjectResourceFileDto save(@NonNull @Valid @RequestBody SaveProjectResourceRequest request, @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         ProjectResourceFileDto result = mapper.fromModelToDto(
                 service.save(request.getResourceId(), request.getContent(), branchId));

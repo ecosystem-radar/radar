@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.projectintegration.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.projectintegration.dto.ProjectIntegrationDto;
 import com.ecosystem.radar.projectintegration.model.CreateRequest;
 import com.ecosystem.radar.projectintegration.model.ProjectIntegration;
@@ -57,12 +59,12 @@ public class ProjectIntegrationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectIntegrationDto create(@Valid @RequestBody CreateRequest request) {
+    public ProjectIntegrationDto create(@Valid @NonNull @RequestBody CreateRequest request) {
         return mapper.fromModelToDto(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public ProjectIntegrationDto update(@PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
+    public ProjectIntegrationDto update(@PathVariable UUID id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 

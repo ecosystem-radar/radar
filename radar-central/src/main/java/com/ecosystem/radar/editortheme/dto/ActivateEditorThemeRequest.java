@@ -16,5 +16,15 @@
 
 package com.ecosystem.radar.editortheme.dto;
 
-public record ActivateEditorThemeRequest(String themeId) {
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+
+@Data
+@NoArgsConstructor
+public class ActivateEditorThemeRequest {
+    @NonNull
+    @NotBlank
+    private String themeId;
 }

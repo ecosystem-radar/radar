@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.user.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
 import com.ecosystem.radar.organization.repository.OrganizationRepository;
 import com.ecosystem.radar.user.entity.UserEntity;
@@ -51,14 +53,14 @@ public class UserService {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
-    public User create(CreateRequest request) {
+    public User create(@NonNull CreateRequest request) {
         User user = mapper.fromCreateRequestToModel(request);
         UserEntity entity = mapper.fromModelToEntity(user);
         entity.setOrganization(findOrganization(request.getOrganizationId()));
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public User update(UUID id, UpdateRequest request) {
+    public User update(UUID id, @NonNull UpdateRequest request) {
         UserEntity entity = findEntity(id);
         User incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);

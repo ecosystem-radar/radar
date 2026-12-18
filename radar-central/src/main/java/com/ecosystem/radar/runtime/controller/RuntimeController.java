@@ -16,8 +16,11 @@
 
 package com.ecosystem.radar.runtime.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.runtime.dto.CreateRuntimeRequest;
 import com.ecosystem.radar.runtime.dto.RuntimeDto;
+import jakarta.validation.Valid;
 import com.ecosystem.radar.runtime.service.RuntimeService;
 import java.util.List;
 import java.util.UUID;
@@ -43,7 +46,7 @@ public class RuntimeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RuntimeDto create(@RequestBody CreateRuntimeRequest request) { return service.create(request); }
+    public RuntimeDto create(@NonNull @Valid @RequestBody CreateRuntimeRequest request) { return service.create(request); }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.auth.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.auth.dto.AuthStatusDto;
 import com.ecosystem.radar.auth.mapper.AuthMapper;
 import com.ecosystem.radar.auth.model.AuthSession;
@@ -50,14 +52,14 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public AuthStatusDto register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+    public AuthStatusDto register(@Valid @NonNull @RequestBody RegisterRequest request, HttpServletResponse response) {
         AuthSession session = service.register(request);
         writeCookie(response, session);
         return mapper.fromModelToDto(session);
     }
 
     @PostMapping("/login")
-    public AuthStatusDto login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+    public AuthStatusDto login(@Valid @NonNull @RequestBody LoginRequest request, HttpServletResponse response) {
         AuthSession session = service.login(request);
         writeCookie(response, session);
         return mapper.fromModelToDto(session);

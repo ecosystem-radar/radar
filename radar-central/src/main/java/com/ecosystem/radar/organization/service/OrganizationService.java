@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.organization.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
 import com.ecosystem.radar.organization.mapper.OrganizationMapper;
 import com.ecosystem.radar.organization.model.CreateRequest;
@@ -48,13 +50,13 @@ public class OrganizationService {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
-    public Organization create(CreateRequest request) {
+    public Organization create(@NonNull CreateRequest request) {
         Organization organization = mapper.fromCreateRequestToModel(request);
         OrganizationEntity saved = repository.save(mapper.fromModelToEntity(organization));
         return mapper.fromEntityToModel(saved);
     }
 
-    public Organization update(UUID id, UpdateRequest request) {
+    public Organization update(UUID id, @NonNull UpdateRequest request) {
         OrganizationEntity entity = findEntity(id);
         Organization incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);

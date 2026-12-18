@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.editortheme.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.editortheme.dto.EditorLanguageDto;
 import com.ecosystem.radar.editortheme.dto.EditorThemeDto;
 import com.ecosystem.radar.editortheme.dto.SaveEditorThemeRequest;
@@ -61,13 +63,13 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public EditorThemeDto create(SaveEditorThemeRequest request) {
-        String name = clean(request.name());
+    public EditorThemeDto create(@NonNull SaveEditorThemeRequest request) {
+        String name = clean(request.getName());
         if (name.isBlank()) {
             throw bad("Theme name is required");
         }
-        String appearance = appearance(request.appearance());
-        validator.validate(request.definition());
+        String appearance = appearance(request.getAppearance());
+        validator.validate(request.getDefinition());
         Instant now = Instant.now();
         EditorThemeEntity entity = new EditorThemeEntity();
         entity.setId(UUID.randomUUID());
@@ -75,7 +77,7 @@ public class EditorThemeService {
         entity.setSlug(uniqueSlug(name));
         entity.setAppearance(appearance);
         entity.setSchemaVersion(1);
-        entity.setDefinition(request.definition());
+        entity.setDefinition(request.getDefinition());
         entity.setBuiltin(false);
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
@@ -83,19 +85,19 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public EditorThemeDto update(UUID id, SaveEditorThemeRequest request) {
+    public EditorThemeDto update(UUID id, @NonNull SaveEditorThemeRequest request) {
         EditorThemeEntity entity = find(id);
         if (entity.isBuiltin()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Built-in themes cannot be edited");
         }
-        String name = clean(request.name());
+        String name = clean(request.getName());
         if (name.isBlank()) {
             throw bad("Theme name is required");
         }
-        validator.validate(request.definition());
+        validator.validate(request.getDefinition());
         entity.setName(name);
-        entity.setAppearance(appearance(request.appearance()));
-        entity.setDefinition(request.definition());
+        entity.setAppearance(appearance(request.getAppearance()));
+        entity.setDefinition(request.getDefinition());
         entity.setUpdatedAt(Instant.now());
         return dto(themes.save(entity));
     }

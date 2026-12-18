@@ -16,12 +16,15 @@
 
 package com.ecosystem.radar.editortheme.controller;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.editortheme.dto.ActivateEditorThemeRequest;
 import com.ecosystem.radar.editortheme.dto.EditorLanguageDto;
 import com.ecosystem.radar.editortheme.dto.EditorThemeDto;
 import com.ecosystem.radar.editortheme.dto.SaveEditorThemeRequest;
 import com.ecosystem.radar.editortheme.service.EditorThemeService;
 import java.util.List;
+import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -49,12 +52,9 @@ public class EditorThemeController {
     public EditorThemeDto active() { return service.active(); }
 
     @PutMapping("/editor-themes/active")
-    public EditorThemeDto activate(@RequestBody ActivateEditorThemeRequest request) {
-        if (request.themeId() == null || request.themeId().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "themeId is required");
-        }
+    public EditorThemeDto activate(@NonNull @Valid @RequestBody ActivateEditorThemeRequest request) {
         try {
-            return service.activate(UUID.fromString(request.themeId()));
+            return service.activate(UUID.fromString(request.getThemeId()));
         } catch (IllegalArgumentException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "themeId must be a UUID");
         }
@@ -65,10 +65,10 @@ public class EditorThemeController {
 
     @PostMapping("/editor-themes")
     @ResponseStatus(HttpStatus.CREATED)
-    public EditorThemeDto create(@RequestBody SaveEditorThemeRequest request) { return service.create(request); }
+    public EditorThemeDto create(@NonNull @Valid @RequestBody SaveEditorThemeRequest request) { return service.create(request); }
 
     @PutMapping("/editor-themes/{id}")
-    public EditorThemeDto update(@PathVariable UUID id, @RequestBody SaveEditorThemeRequest request) {
+    public EditorThemeDto update(@PathVariable UUID id, @NonNull @Valid @RequestBody SaveEditorThemeRequest request) {
         return service.update(id, request);
     }
 

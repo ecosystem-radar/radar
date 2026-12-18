@@ -16,6 +16,9 @@
 
 package com.ecosystem.radar.tests.plan.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,6 +27,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SavePlanRequest {
+    @NonNull
+    @NotBlank
     private String planId;
+    @NonNull
+    @NotNull
     private String content;
 }

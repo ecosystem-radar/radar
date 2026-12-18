@@ -16,20 +16,26 @@
 
 package com.ecosystem.radar.chat.model;
 
+import lombok.NonNull;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
+@NoArgsConstructor
 public class ChatMessageRequest {
     @NotBlank
     @Size(max = 255)
+    @NonNull
     private String sessionId;
 
     @NotBlank
     @Size(max = 64)
+    @NonNull
     private String role;
 
     @NotBlank
+    @NonNull
     private String text;
 }

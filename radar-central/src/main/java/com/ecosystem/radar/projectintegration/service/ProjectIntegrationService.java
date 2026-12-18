@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.projectintegration.service;
 
+import lombok.NonNull;
+
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
@@ -51,7 +53,7 @@ public class ProjectIntegrationService {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
-    public ProjectIntegration create(CreateRequest request) {
+    public ProjectIntegration create(@NonNull CreateRequest request) {
         validateType(request.getType());
         ProjectIntegration integration = mapper.fromCreateRequestToModel(request);
         ProjectIntegrationEntity entity = mapper.fromModelToEntity(integration);
@@ -59,7 +61,7 @@ public class ProjectIntegrationService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public ProjectIntegration update(UUID id, UpdateRequest request) {
+    public ProjectIntegration update(UUID id, @NonNull UpdateRequest request) {
         validateType(request.getType());
         ProjectIntegrationEntity entity = findEntity(id);
         ProjectIntegration incoming = mapper.fromUpdateRequestToModel(request);
