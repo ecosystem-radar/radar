@@ -21,7 +21,6 @@ import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
@@ -34,5 +33,5 @@ public class UpdateRequest {
     private String description;
     @NonNull
     @NotNull
-    private UUID organizationId;
+    private String organizationId;
 }

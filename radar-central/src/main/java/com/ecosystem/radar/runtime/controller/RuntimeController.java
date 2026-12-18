@@ -23,7 +23,6 @@ import com.ecosystem.radar.runtime.dto.RuntimeDto;
 import jakarta.validation.Valid;
 import com.ecosystem.radar.runtime.service.RuntimeService;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -50,5 +49,5 @@ public class RuntimeController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) { service.delete(id); }
+    public void delete(@PathVariable String id) { service.delete(id); }
 }

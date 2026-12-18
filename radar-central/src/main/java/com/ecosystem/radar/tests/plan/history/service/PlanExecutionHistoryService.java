@@ -38,13 +38,13 @@ public class PlanExecutionHistoryService {
     private final ObjectMapper json;
 
     public synchronized PlanRunState create(Plan plan, String branchId) {
-        UUID branch = UUID.fromString(branchId);
+        String branch = UUID.fromString(branchId).toString();
         if (!repository.findByPlanIdAndBranchIdAndStatusIn(plan.getPlanId(), branch,
                 List.of("QUEUED", "RUNNING", "STOPPING")).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A plan is already queued or running for this plan and branch");
         }
-        UUID id = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
         repository.deleteByPlanIdAndBranchId(plan.getPlanId(), branch);
         if (temporary(plan.getPlanId())) {
             repository.deleteTemporaryExcept(plan.getPlanId(), branch);
@@ -77,7 +77,7 @@ public class PlanExecutionHistoryService {
         return state;
     }
 
-    public synchronized PlanRunState markRunning(UUID id) {
+    public synchronized PlanRunState markRunning(String id) {
         PlanExecutionHistoryEntity entity = required(id);
         if (!"QUEUED".equals(entity.getStatus())) return null;
         PlanRunState state = read(entity);
@@ -89,11 +89,11 @@ public class PlanExecutionHistoryService {
         return state;
     }
 
-    public synchronized boolean isStopping(UUID id) {
+    public synchronized boolean isStopping(String id) {
         return repository.findById(id).map(entity -> "STOPPING".equals(entity.getStatus())).orElse(false);
     }
 
-    public synchronized void saveProgress(UUID id, PlanRunState state) {
+    public synchronized void saveProgress(String id, PlanRunState state) {
         PlanExecutionHistoryEntity entity = required(id);
         if ("STOPPING".equals(entity.getStatus())) {
             state.setStatus("STOPPING");
@@ -105,7 +105,7 @@ public class PlanExecutionHistoryService {
         repository.save(entity);
     }
 
-    public synchronized PlanExecutionHistoryDto finish(UUID id, PlanRunState state, String status) {
+    public synchronized PlanExecutionHistoryDto finish(String id, PlanRunState state, String status) {
         PlanExecutionHistoryEntity entity = required(id);
         if (terminal(entity.getStatus())) return dto(entity);
         String finalStatus = "STOPPING".equals(entity.getStatus()) ? "STOPPED" : status;
@@ -125,7 +125,7 @@ public class PlanExecutionHistoryService {
         return dto(entity);
     }
 
-    public synchronized PlanExecutionHistoryDto requestStop(UUID id) {
+    public synchronized PlanExecutionHistoryDto requestStop(String id) {
         PlanExecutionHistoryEntity entity = required(id);
         if (terminal(entity.getStatus())) return dto(entity);
         PlanRunState state = read(entity);
@@ -137,7 +137,7 @@ public class PlanExecutionHistoryService {
         return dto(entity);
     }
 
-    public synchronized void finishStopped(UUID id) {
+    public synchronized void finishStopped(String id) {
         PlanExecutionHistoryEntity entity = required(id);
         if (terminal(entity.getStatus())) return;
         PlanRunState state = read(entity);
@@ -154,7 +154,7 @@ public class PlanExecutionHistoryService {
         repository.save(entity);
     }
 
-    public synchronized void failInterrupted(UUID id) {
+    public synchronized void failInterrupted(String id) {
         PlanExecutionHistoryEntity entity = required(id);
         if (terminal(entity.getStatus())) return;
         PlanRunState state = read(entity);
@@ -175,11 +175,11 @@ public class PlanExecutionHistoryService {
     @Transactional(readOnly = true)
     public synchronized List<PlanExecutionHistoryDto> list(String projectId, String branchId) {
         return repository.findByPlanIdStartingWithAndBranchIdOrderByStartedAtDesc("/" + projectId + "/",
-                UUID.fromString(branchId)).stream().map(this::dto).toList();
+                branchId).stream().map(this::dto).toList();
     }
 
     @Transactional(readOnly = true)
-    public synchronized Optional<PlanExecutionHistoryDto> get(UUID id) {
+    public synchronized Optional<PlanExecutionHistoryDto> get(String id) {
         return repository.findById(id).map(this::dto);
     }
 
@@ -188,7 +188,7 @@ public class PlanExecutionHistoryService {
         return repository.findByStatusIn(List.of("QUEUED", "RUNNING", "STOPPING")).stream().map(this::dto).toList();
     }
 
-    private PlanExecutionHistoryEntity required(UUID id) {
+    private PlanExecutionHistoryEntity required(String id) {
         return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "plan execution not found: " + id));
     }

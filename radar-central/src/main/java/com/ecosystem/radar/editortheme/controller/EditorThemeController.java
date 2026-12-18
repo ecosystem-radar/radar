@@ -54,27 +54,27 @@ public class EditorThemeController {
     @PutMapping("/editor-themes/active")
     public EditorThemeDto activate(@NonNull @Valid @RequestBody ActivateEditorThemeRequest request) {
         try {
-            return service.activate(UUID.fromString(request.getThemeId()));
+            return service.activate(UUID.fromString(request.getThemeId()).toString());
         } catch (IllegalArgumentException error) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "themeId must be a UUID");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "themeId must be a valid identifier");
         }
     }
 
     @GetMapping("/editor-themes/{id}")
-    public EditorThemeDto get(@PathVariable UUID id) { return service.get(id); }
+    public EditorThemeDto get(@PathVariable String id) { return service.get(id); }
 
     @PostMapping("/editor-themes")
     @ResponseStatus(HttpStatus.CREATED)
     public EditorThemeDto create(@NonNull @Valid @RequestBody SaveEditorThemeRequest request) { return service.create(request); }
 
     @PutMapping("/editor-themes/{id}")
-    public EditorThemeDto update(@PathVariable UUID id, @NonNull @Valid @RequestBody SaveEditorThemeRequest request) {
+    public EditorThemeDto update(@PathVariable String id, @NonNull @Valid @RequestBody SaveEditorThemeRequest request) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/editor-themes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) { service.delete(id); }
+    public void delete(@PathVariable String id) { service.delete(id); }
 
     @GetMapping("/editor-languages")
     public List<EditorLanguageDto> languages() { return service.languages(); }

@@ -17,12 +17,11 @@
 package com.ecosystem.radar.openapitoken.model;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class OpenApiToken {
-    private UUID userId;
+    private String userId;
     private String token;
     private String baseUrl;
     private String providerType;

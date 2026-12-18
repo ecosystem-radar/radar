@@ -16,7 +16,6 @@ import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.repository.PlanRepository;
 import java.util.List;
 import lombok.NonNull;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -88,7 +87,7 @@ public class PlanController {
     }
 
     @PostMapping("/stop")
-    public ResponseEntity<PlanExecutionHistoryDto> stop(@RequestParam UUID id) {
+    public ResponseEntity<PlanExecutionHistoryDto> stop(@RequestParam String id) {
         return ResponseEntity.ok(executions.stop(id));
     }
 
@@ -98,7 +97,7 @@ public class PlanController {
     }
 
     @GetMapping("/history/{id}")
-    public ResponseEntity<PlanExecutionHistoryDto> historyById(@PathVariable UUID id) {
+    public ResponseEntity<PlanExecutionHistoryDto> historyById(@PathVariable String id) {
         return ResponseEntity.ok(executions.history(id));
     }
 }

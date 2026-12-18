@@ -20,7 +20,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -47,11 +46,11 @@ public class UserSettingsService {
     private final UserRepository userRepository;
     private final UserSettingsMapper mapper;
 
-    public UserSettings find(@NonNull UUID userId) {
+    public UserSettings find(@NonNull String userId) {
         return mapper.fromEntityToModel(findOrCreate(userId));
     }
 
-    public UserSettings save(@NonNull UUID userId, @NonNull SaveUserSettingsRequest request) {
+    public UserSettings save(@NonNull String userId, @NonNull SaveUserSettingsRequest request) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         UserSettingsEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null) {
@@ -70,11 +69,11 @@ public class UserSettingsService {
     }
 
     /** Removes every user's folding state for a deleted branch. */
-    public void removeBranch(@NonNull String projectId, @NonNull UUID branchId) {
+    public void removeBranch(@NonNull String projectId, @NonNull String branchId) {
         removeTreeEntries(projectId, branchId.toString());
     }
 
-    private UserSettingsEntity findOrCreate(@NonNull UUID userId) {
+    private UserSettingsEntity findOrCreate(@NonNull String userId) {
         UserSettingsEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity != null) return entity;
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);

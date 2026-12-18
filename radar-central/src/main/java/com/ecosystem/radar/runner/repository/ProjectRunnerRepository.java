@@ -19,11 +19,10 @@ package com.ecosystem.radar.runner.repository;
 import com.ecosystem.radar.runner.entity.ProjectRunnerEntity;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ProjectRunnerRepository extends JpaRepository<ProjectRunnerEntity, UUID> {
+public interface ProjectRunnerRepository extends JpaRepository<ProjectRunnerEntity, String> {
     List<ProjectRunnerEntity> findByProject_IdOrderByCreatedAtAsc(String projectId);
 
-    Optional<ProjectRunnerEntity> findByIdAndProject_Id(UUID id, String projectId);
+    Optional<ProjectRunnerEntity> findByIdAndProject_Id(String id, String projectId);
 }

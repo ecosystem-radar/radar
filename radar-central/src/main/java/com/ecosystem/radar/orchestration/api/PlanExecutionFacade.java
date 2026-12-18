@@ -7,7 +7,6 @@ package com.ecosystem.radar.orchestration.api;
 import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystems.radar.plan.model.Plan;
 import java.util.List;
-import java.util.UUID;
 
 /** Public orchestration contract; all plan starts and stops go through this facade. */
 public interface PlanExecutionFacade {
@@ -16,9 +15,9 @@ public interface PlanExecutionFacade {
 
     PlanExecutionHistoryDto start(Plan plan, String branchId);
 
-    PlanExecutionHistoryDto stop(UUID id);
+    PlanExecutionHistoryDto stop(String id);
 
     List<PlanExecutionHistoryDto> history(String projectId, String branchId);
 
-    PlanExecutionHistoryDto history(UUID id);
+    PlanExecutionHistoryDto history(String id);
 }

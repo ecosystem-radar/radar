@@ -25,7 +25,6 @@ import com.ecosystem.radar.organization.model.Organization;
 import com.ecosystem.radar.organization.model.UpdateRequest;
 import com.ecosystem.radar.organization.repository.OrganizationRepository;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -46,7 +45,7 @@ public class OrganizationService {
     }
 
     @Transactional(readOnly = true)
-    public Organization findById(UUID id) {
+    public Organization findById(String id) {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
@@ -56,18 +55,18 @@ public class OrganizationService {
         return mapper.fromEntityToModel(saved);
     }
 
-    public Organization update(UUID id, @NonNull UpdateRequest request) {
+    public Organization update(String id, @NonNull UpdateRequest request) {
         OrganizationEntity entity = findEntity(id);
         Organization incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(UUID id) {
+    public void delete(String id) {
         repository.delete(findEntity(id));
     }
 
-    private OrganizationEntity findEntity(UUID id) {
+    private OrganizationEntity findEntity(String id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
     }

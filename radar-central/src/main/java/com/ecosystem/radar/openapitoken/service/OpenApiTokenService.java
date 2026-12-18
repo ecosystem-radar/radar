@@ -26,7 +26,6 @@ import com.ecosystem.radar.openapitoken.repository.OpenApiTokenRepository;
 import com.ecosystem.radar.user.repository.UserRepository;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
@@ -42,17 +41,17 @@ public class OpenApiTokenService {
     private final OpenApiTokenMapper mapper;
 
     @Transactional(readOnly = true)
-    public OpenApiToken find(UUID userId) {
+    public OpenApiToken find(String userId) {
         return repository.findByUser_Id(userId).map(mapper::fromEntityToModel).orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public OpenApiToken credentialFor(UUID userId) {
+    public OpenApiToken credentialFor(String userId) {
         return repository.findByUser_Id(userId).map(mapper::fromEntityToModel).orElse(null);
     }
 
     /** One credential per user: saving replaces the token and provider settings. */
-    public OpenApiToken save(UUID userId, @NonNull SaveOpenApiTokenRequest request) {
+    public OpenApiToken save(String userId, @NonNull SaveOpenApiTokenRequest request) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         OpenApiToken model = mapper.fromSaveRequestToModel(request);
         model.setProviderType(normalizeType(model.getProviderType()));
@@ -71,7 +70,7 @@ public class OpenApiTokenService {
         return providerType == null || providerType.isBlank() ? "openai" : providerType.trim();
     }
 
-    public void delete(UUID userId) {
+    public void delete(String userId) {
         repository.findByUser_Id(userId).ifPresent(repository::delete);
     }
 }

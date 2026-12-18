@@ -27,7 +27,6 @@ import com.ecosystem.radar.openapitoken.model.OpenApiToken;
 import com.ecosystem.radar.openapitoken.model.SaveOpenApiTokenRequest;
 import com.ecosystem.radar.openapitoken.service.OpenApiTokenService;
 import jakarta.validation.Valid;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,7 +53,7 @@ public class OpenApiTokenController {
     @GetMapping
     public ResponseEntity<OpenApiTokenDto> get(
             @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
-        UUID user = authService.userId(userId);
+        String user = authService.userId(userId);
         OpenApiToken token = service.find(user);
         return token == null
                 ? ResponseEntity.noContent().build()
@@ -65,7 +64,7 @@ public class OpenApiTokenController {
     public OpenApiTokenDto save(
             @Valid @NonNull @RequestBody SaveOpenApiTokenRequest request,
             @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
-        UUID user = authService.userId(userId);
+        String user = authService.userId(userId);
         return mapper.fromModelToDto(service.save(user, request));
     }
 

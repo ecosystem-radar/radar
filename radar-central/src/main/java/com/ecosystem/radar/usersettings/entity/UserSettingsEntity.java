@@ -6,11 +6,10 @@ package com.ecosystem.radar.usersettings.entity;
 
 import com.ecosystem.radar.user.entity.UserEntity;
 import com.ecosystem.radar.usersettings.model.FoldingSettings;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
@@ -37,8 +36,7 @@ import org.hibernate.type.SqlTypes;
 public class UserSettingsEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    private String id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
@@ -54,4 +52,9 @@ public class UserSettingsEntity {
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
+
+    @PrePersist
+    void assignId() {
+        if (id == null) id = UUID.randomUUID().toString();
+    }
 }

@@ -10,7 +10,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,13 +24,13 @@ import org.hibernate.type.SqlTypes;
 public class PlanExecutionHistoryEntity {
 
     @Id
-    private UUID id;
+    private String id;
 
     @Column(name = "plan_id", nullable = false, length = 1024)
     private String planId;
 
     @Column(name = "branch_id", nullable = false)
-    private UUID branchId;
+    private String branchId;
 
     @Column(name = "plan_name", nullable = false, length = 255)
     private String planName;

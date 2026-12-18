@@ -17,14 +17,13 @@
 package com.ecosystem.radar.runner.dto;
 
 import java.time.Instant;
-import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
 @AllArgsConstructor
 public class ProjectRunnerDto {
-    private UUID id;
+    private String id;
     private String projectId;
     private String projectName;
     private String name;

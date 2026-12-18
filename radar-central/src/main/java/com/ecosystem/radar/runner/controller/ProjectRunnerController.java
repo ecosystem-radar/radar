@@ -22,7 +22,6 @@ import com.ecosystem.radar.runner.dto.ProjectRunnerDto;
 import com.ecosystem.radar.runner.service.ProjectRunnerService;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -55,7 +54,7 @@ public class ProjectRunnerController {
 
     @DeleteMapping("/projects/{projectId}/runners/{runnerId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String projectId, @PathVariable UUID runnerId) {
+    public void delete(@PathVariable String projectId, @PathVariable String runnerId) {
         service.delete(projectId, runnerId);
     }
 
@@ -68,7 +67,7 @@ public class ProjectRunnerController {
     @PostMapping("/runners/attach")
     public ProjectRunnerDto attach(@NonNull @RequestBody Map<String, String> body) {
         try {
-            return service.attach(UUID.fromString(body.get("id")), body.get("type"));
+            return service.attach(body.get("id"), body.get("type"));
         } catch (IllegalArgumentException error) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Invalid runner id");
@@ -77,7 +76,7 @@ public class ProjectRunnerController {
 
     @PostMapping("/runners/{runnerId}/heartbeat")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void heartbeat(@PathVariable UUID runnerId) {
+    public void heartbeat(@PathVariable String runnerId) {
         service.heartbeat(runnerId);
     }
 }

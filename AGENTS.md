@@ -36,7 +36,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-hub/` | Unit/step extension registry, packaged jars and source API | Python 3, standard library, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
-| `projects/00000000-0000-0000-0000-000000000001/` | Managed radar-project branch worktrees (base branch UUID folder) | Data files |
+| `projects/00000000-0000-0000-0000-000000000001/` | Managed radar-project branch worktrees (base branch ID folder) | Data files |
 | `test/` | Test notes; no scripts currently checked in | Markdown |
 
 Root Gradle project (`settings.gradle.kts`) includes:
@@ -55,7 +55,7 @@ Every project is a Git repository. File IDs stay project-relative:
 /<projectId>/<project-relative path>
 ```
 
-A branch is an explicit parameter (`branchId`, a UUID from `project_branches`) passed through
+A branch is an explicit parameter (`branchId`, a string ID from `project_branches`) passed through
 controllers, services and repositories; there is no request-thread or other ambient branch context.
 The physical file is resolved through the shared `ProjectRepository`:
 
@@ -231,6 +231,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Do not commit `docker/dbdata`, `docker/ground/*`, `.env`, or real credentials.
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
+- Identifiers are strings everywhere. Java models, DTOs, entities and API parameters use `String`; Postgres ID columns use `VARCHAR(36)`. Never declare `java.util.UUID` as a field, parameter, response type or database column. When a new ID is needed, generate it with `UUID.randomUUID().toString()`.
 - File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/dev/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id, branchId)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Project resources are served by the unified `/api/project-resources` controller for both `/tests/resources` and `/ecosystems/resources`; files use full `resourceId` plus `branchId`, while lists use the folder resourceId.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.

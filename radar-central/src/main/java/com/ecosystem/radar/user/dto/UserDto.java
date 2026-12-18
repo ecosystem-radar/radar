@@ -18,17 +18,16 @@ package com.ecosystem.radar.user.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class UserDto {
-    private UUID id;
+    private String id;
     @NotBlank
     private String name;
     @NotBlank
     @Email
     private String email;
-    private UUID organizationId;
+    private String organizationId;
     private String defaultProject;
 }

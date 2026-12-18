@@ -24,7 +24,6 @@ import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.dto.ProjectSettingsDto;
 import com.ecosystem.radar.project.model.UpdateProjectSettingsRequest;
 import com.ecosystem.radar.project.service.ProjectSettingsService;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;

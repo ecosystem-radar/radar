@@ -42,14 +42,14 @@ embedded in an entity ID.
 
 ## Branch context
 
-Every file operation also receives a `branchId` (the UUID from
+Every file operation also receives a `branchId` (the string ID from
 `project_branches`). The physical file is:
 
 ```text
 <projectsRoot>/<projectId>/<branchId>/<project-relative file path>
 ```
 
-The branch folder is the branch UUID, never the human branch name. Human names
+The branch folder is the branch ID string, never the human branch name. Human names
 (`main`, `feature/login`) are labels stored in `project_branches.name` and shown
 only in the UI.
 
@@ -101,7 +101,7 @@ Each project is a Git repository:
 ```
 
 The oldest main branch is the normal checkout. Every additional branch, including
-other main branches, is a Git worktree in its own UUID-named directory. Local
+other main branches, is a Git worktree in its own branch-ID-named directory. Local
 projects may have several main branches and at most one working branch; the
 working branch is removed automatically after it is merged into a chosen main,
 together with its worktree and plan execution history. Branch names cannot be

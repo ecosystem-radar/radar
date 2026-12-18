@@ -16,7 +16,6 @@
 
 package com.ecosystem.radar.project.model;
 
-import java.util.UUID;
 import lombok.Data;
 
 @Data
@@ -24,7 +23,7 @@ public class Project {
     private String id;
     private String name;
     private String description;
-    private UUID organizationId;
+    private String organizationId;
     private String integrationType;
     private String folderPath;
     private long ecosystems;

@@ -16,7 +16,6 @@
 
 package com.ecosystem.radar.project.dto;
 
-import java.util.UUID;
 import lombok.Data;
 
 @Data

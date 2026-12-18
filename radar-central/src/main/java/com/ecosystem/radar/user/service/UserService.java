@@ -27,7 +27,6 @@ import com.ecosystem.radar.user.model.UpdateRequest;
 import com.ecosystem.radar.user.model.User;
 import com.ecosystem.radar.user.repository.UserRepository;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -49,7 +48,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public User findById(UUID id) {
+    public User findById(String id) {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
@@ -60,7 +59,7 @@ public class UserService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public User update(UUID id, @NonNull UpdateRequest request) {
+    public User update(String id, @NonNull UpdateRequest request) {
         UserEntity entity = findEntity(id);
         User incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
@@ -68,16 +67,16 @@ public class UserService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(UUID id) {
+    public void delete(String id) {
         repository.delete(findEntity(id));
     }
 
-    private OrganizationEntity findOrganization(UUID id) {
+    private OrganizationEntity findOrganization(String id) {
         return organizationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
     }
 
-    private UserEntity findEntity(UUID id) {
+    private UserEntity findEntity(String id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }

@@ -18,9 +18,8 @@ package com.ecosystem.radar.editortheme.repository;
 
 import com.ecosystem.radar.editortheme.entity.EditorThemeSettingEntity;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface EditorThemeSettingRepository extends JpaRepository<EditorThemeSettingEntity, UUID> {
+public interface EditorThemeSettingRepository extends JpaRepository<EditorThemeSettingEntity, String> {
     Optional<EditorThemeSettingEntity> findFirstByOrderByIdAsc();
 }

@@ -18,12 +18,11 @@ package com.ecosystem.radar.chat.repository;
 
 import com.ecosystem.radar.chat.entity.ChatMessageEntity;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ChatMessageRepository extends JpaRepository<ChatMessageEntity, UUID> {
+public interface ChatMessageRepository extends JpaRepository<ChatMessageEntity, String> {
 
-    List<ChatMessageEntity> findBySession_IdOrderByCreatedAtAsc(UUID sessionId);
+    List<ChatMessageEntity> findBySession_IdOrderByCreatedAtAsc(String sessionId);
 
-    void deleteBySession_Id(UUID sessionId);
+    void deleteBySession_Id(String sessionId);
 }

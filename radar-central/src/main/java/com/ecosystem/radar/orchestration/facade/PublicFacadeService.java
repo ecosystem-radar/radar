@@ -35,14 +35,14 @@ public class PublicFacadeService implements PlanExecutionFacade {
     @Override
     public PlanExecutionHistoryDto start(Plan plan, String branchId) {
         PlanRunState state = history.create(plan, branchId);
-        UUID id = UUID.fromString(state.getId());
+        String id = UUID.fromString(state.getId()).toString();
         executions.submit(id, plan, branchId);
         return history.get(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "plan execution not found: " + id));
     }
 
     @Override
-    public PlanExecutionHistoryDto stop(UUID id) {
+    public PlanExecutionHistoryDto stop(String id) {
         history.requestStop(id);
         executions.submitStop(id);
         return history.get(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -55,7 +55,7 @@ public class PublicFacadeService implements PlanExecutionFacade {
     }
 
     @Override
-    public PlanExecutionHistoryDto history(UUID id) {
+    public PlanExecutionHistoryDto history(String id) {
         return history.get(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "plan execution not found: " + id));
     }

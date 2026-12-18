@@ -19,10 +19,9 @@ package com.ecosystem.radar.editortheme.repository;
 import com.ecosystem.radar.editortheme.entity.EditorThemeEntity;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface EditorThemeRepository extends JpaRepository<EditorThemeEntity, UUID> {
+public interface EditorThemeRepository extends JpaRepository<EditorThemeEntity, String> {
     List<EditorThemeEntity> findAllByOrderByBuiltinDescNameAsc();
 
     Optional<EditorThemeEntity> findBySlug(String slug);

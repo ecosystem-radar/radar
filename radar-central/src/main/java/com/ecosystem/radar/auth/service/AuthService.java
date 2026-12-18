@@ -45,7 +45,7 @@ public class AuthService {
     public AuthSession status(@Nullable String userId) {
         AuthSession session = new AuthSession();
         session.setNeedsRegistration(userRepository.count() == 0);
-        UUID id = parse(userId);
+        String id = parse(userId);
         if (id == null) {
             return session;
         }
@@ -76,8 +76,8 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UUID userId(@Nullable String cookie) {
-        UUID id = parse(cookie);
+    public String userId(@Nullable String cookie) {
+        String id = parse(cookie);
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required");
         }
@@ -88,14 +88,14 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UUID optionalUserId(@Nullable String cookie) {
-        UUID id = parse(cookie);
+    public String optionalUserId(@Nullable String cookie) {
+        String id = parse(cookie);
         return id != null && userRepository.existsById(id) ? id : null;
     }
 
     @Transactional(readOnly = true)
-    public UUID organizationId(String userId) {
-        UUID id = parse(userId);
+    public String organizationId(String userId) {
+        String id = parse(userId);
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required");
         }
@@ -117,12 +117,12 @@ public class AuthService {
         return session;
     }
 
-    private UUID parse(@Nullable String value) {
+    private String parse(@Nullable String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
-            return UUID.fromString(value);
+            return UUID.fromString(value).toString();
         } catch (IllegalArgumentException e) {
             return null;
         }

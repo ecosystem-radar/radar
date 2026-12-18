@@ -27,7 +27,6 @@ import com.ecosystem.radar.chat.model.ChatMessageRequest;
 import com.ecosystem.radar.chat.model.ChatSession;
 import com.ecosystem.radar.chat.service.ChatSessionService;
 import jakarta.validation.Valid;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,7 +55,7 @@ public class ChatController {
     @GetMapping("/chat/session")
     public ResponseEntity<ChatSessionDto> currentSession(
             @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
-        UUID user = authService.optionalUserId(userId);
+        String user = authService.optionalUserId(userId);
         if (user == null) {
             return ResponseEntity.noContent().build();
         }
@@ -73,7 +72,7 @@ public class ChatController {
             @RequestParam String sessionId,
             @RequestParam(required = false) @Nullable String ecosystemId,
             @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
-        UUID user = authService.optionalUserId(userId);
+        String user = authService.optionalUserId(userId);
         if (user == null || sessionId.isBlank()) {
             return;
         }
@@ -88,7 +87,7 @@ public class ChatController {
     public void appendMessage(
             @Valid @NonNull @RequestBody ChatMessageRequest request,
             @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
-        UUID user = authService.optionalUserId(userId);
+        String user = authService.optionalUserId(userId);
         if (user != null) {
             chatSessions.append(user, request.getSessionId(), request.getRole(), request.getText());
         }
@@ -97,7 +96,7 @@ public class ChatController {
     @DeleteMapping("/chat/session")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void forgetSession(@CookieValue(value = COOKIE, required = false) @Nullable String userId) {
-        UUID user = authService.optionalUserId(userId);
+        String user = authService.optionalUserId(userId);
         if (user != null) {
             chatSessions.forget(user);
         }

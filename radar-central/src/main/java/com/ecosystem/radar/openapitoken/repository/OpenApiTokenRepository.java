@@ -18,10 +18,9 @@ package com.ecosystem.radar.openapitoken.repository;
 
 import com.ecosystem.radar.openapitoken.entity.OpenApiTokenEntity;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OpenApiTokenRepository extends JpaRepository<OpenApiTokenEntity, UUID> {
+public interface OpenApiTokenRepository extends JpaRepository<OpenApiTokenEntity, String> {
 
-    Optional<OpenApiTokenEntity> findByUser_Id(UUID userId);
+    Optional<OpenApiTokenEntity> findByUser_Id(String userId);
 }

@@ -27,7 +27,6 @@ import com.ecosystem.radar.projectintegration.model.ProjectIntegration;
 import com.ecosystem.radar.projectintegration.model.UpdateRequest;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -49,7 +48,7 @@ public class ProjectIntegrationService {
     }
 
     @Transactional(readOnly = true)
-    public ProjectIntegration findById(UUID id) {
+    public ProjectIntegration findById(String id) {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
@@ -61,7 +60,7 @@ public class ProjectIntegrationService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public ProjectIntegration update(UUID id, @NonNull UpdateRequest request) {
+    public ProjectIntegration update(String id, @NonNull UpdateRequest request) {
         validateType(request.getType());
         ProjectIntegrationEntity entity = findEntity(id);
         ProjectIntegration incoming = mapper.fromUpdateRequestToModel(request);
@@ -70,7 +69,7 @@ public class ProjectIntegrationService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(UUID id) {
+    public void delete(String id) {
         repository.delete(findEntity(id));
     }
 
@@ -81,7 +80,7 @@ public class ProjectIntegrationService {
         }
     }
 
-    private ProjectIntegrationEntity findEntity(UUID id) {
+    private ProjectIntegrationEntity findEntity(String id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
     }

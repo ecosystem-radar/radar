@@ -16,12 +16,11 @@
 
 package com.ecosystem.radar.organization.model;
 
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class Organization {
-    private UUID id;
+    private String id;
     private String name;
     private String description;
 }

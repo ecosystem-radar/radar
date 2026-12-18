@@ -26,7 +26,6 @@ import com.ecosystem.radar.organization.mapper.OrganizationMapper;
 import com.ecosystem.radar.organization.service.OrganizationService;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -53,7 +52,7 @@ public class OrganizationController {
     }
 
     @GetMapping("/{id}")
-    public OrganizationDto findById(@PathVariable UUID id) {
+    public OrganizationDto findById(@PathVariable String id) {
         return mapper.fromModelToDto(service.findById(id));
     }
 
@@ -64,13 +63,13 @@ public class OrganizationController {
     }
 
     @PutMapping("/{id}")
-    public OrganizationDto update(@PathVariable UUID id, @Valid @NonNull @RequestBody UpdateRequest request) {
+    public OrganizationDto update(@PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
+    public void delete(@PathVariable String id) {
         service.delete(id);
     }
 

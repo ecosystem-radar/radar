@@ -62,7 +62,7 @@ public class RuntimeService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "runtime already exists: " + name + "@" + version);
         }
         CustomRuntimeEntity entity = new CustomRuntimeEntity();
-        entity.setId(UUID.randomUUID());
+        entity.setId(UUID.randomUUID().toString());
         entity.setName(name);
         entity.setVersion(version);
         entity.setImage(image);
@@ -76,7 +76,7 @@ public class RuntimeService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public void delete(String id) {
         CustomRuntimeEntity entity = custom.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runtime not found"));
         custom.delete(entity);

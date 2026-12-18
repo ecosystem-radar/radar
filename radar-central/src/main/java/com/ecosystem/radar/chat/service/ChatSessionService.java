@@ -27,7 +27,6 @@ import com.ecosystem.radar.user.repository.UserRepository;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,7 +43,7 @@ public class ChatSessionService {
     private final ChatCheckpointCleanup checkpoints;
 
     @Transactional(readOnly = true)
-    public ChatSession findForUser(UUID userId) {
+    public ChatSession findForUser(String userId) {
         ChatSessionEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null) {
             return null;
@@ -62,14 +61,14 @@ public class ChatSessionService {
      * Keeps a single session per user: a different session id replaces the stored one
      * and drops its transcript, so the console can restore the latest conversation.
      */
-    public ChatSession remember(UUID userId, String sessionId) {
+    public ChatSession remember(String userId, String sessionId) {
         return mapper.fromEntityToModel(rememberEntity(userId, sessionId));
     }
 
     /**
      * Appends one transcript line, creating or replacing the session when needed.
      */
-    public void append(UUID userId, String sessionId, String role, String text) {
+    public void append(String userId, String sessionId, String role, String text) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         ChatSessionEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null || !sessionId.equals(entity.getSessionId())) {
@@ -88,7 +87,7 @@ public class ChatSessionService {
     /**
      * Remembers the ecosystem the session is working on, so follow-up turns can edit it.
      */
-    public void setEcosystemId(UUID userId, String sessionId, String ecosystemId) {
+    public void setEcosystemId(String userId, String sessionId, String ecosystemId) {
         repository.findByUser_Id(userId)
                 .filter(entity -> sessionId.equals(entity.getSessionId()))
                 .ifPresent(entity -> {
@@ -97,18 +96,18 @@ public class ChatSessionService {
                 });
     }
 
-    public void forget(UUID userId) {
+    public void forget(String userId) {
         repository.findByUser_Id(userId).ifPresent(entity -> {
             checkpoints.delete(entity.getSessionId());
             repository.delete(entity);
         });
     }
 
-    private ChatSessionEntity rememberEntity(UUID userId, String sessionId) {
+    private ChatSessionEntity rememberEntity(String userId, String sessionId) {
         return rememberEntity(userId, sessionId, OffsetDateTime.now(ZoneOffset.UTC));
     }
 
-    private ChatSessionEntity rememberEntity(UUID userId, String sessionId, OffsetDateTime now) {
+    private ChatSessionEntity rememberEntity(String userId, String sessionId, OffsetDateTime now) {
         ChatSessionEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null) {
             entity = new ChatSessionEntity();

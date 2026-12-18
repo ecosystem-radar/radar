@@ -59,7 +59,7 @@ public class ProjectRunnerService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported runner type");
         }
         ProjectRunnerEntity runner = new ProjectRunnerEntity();
-        runner.setId(UUID.randomUUID());
+        runner.setId(UUID.randomUUID().toString());
         runner.setProject(project);
         runner.setName(cleanName);
         runner.setType(cleanType);
@@ -68,7 +68,7 @@ public class ProjectRunnerService {
         return dto(runners.save(runner));
     }
 
-    public void delete(String projectId, UUID runnerId) {
+    public void delete(String projectId, String runnerId) {
         ProjectRunnerEntity runner = runners.findByIdAndProject_Id(runnerId, projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         runners.delete(runner);
@@ -81,7 +81,7 @@ public class ProjectRunnerService {
         return create(project.getId(), name, type);
     }
 
-    public ProjectRunnerDto attach(UUID runnerId, String type) {
+    public ProjectRunnerDto attach(String runnerId, String type) {
         ProjectRunnerEntity runner = runners.findById(runnerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         if (type != null && !runner.getType().equalsIgnoreCase(type.trim())) {
@@ -93,7 +93,7 @@ public class ProjectRunnerService {
         return dto(runners.save(runner));
     }
 
-    public void heartbeat(UUID runnerId) {
+    public void heartbeat(String runnerId) {
         ProjectRunnerEntity runner = runners.findById(runnerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         runner.setLastSeenAt(Instant.now());

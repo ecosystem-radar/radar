@@ -30,7 +30,6 @@ import com.ecosystem.radar.project.model.UpdateRequest;
 import com.ecosystem.radar.project.service.ProjectService;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -55,7 +54,7 @@ public class ProjectController {
 
     @GetMapping
     public List<ProjectDto> findAll(@CookieValue(value = "radar_user", required = false) @Nullable String userId) {
-        UUID organizationId = authService.organizationId(userId);
+        String organizationId = authService.organizationId(userId);
         return service.findAllForOrganization(organizationId).stream().map(mapper::fromModelToDto).toList();
     }
 
@@ -78,8 +77,8 @@ public class ProjectController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectDto attachRemoteGitProject(@Valid @NonNull @RequestBody AttachRemoteGitProjectRequest request,
                                              @CookieValue(value = "radar_user", required = false) @Nullable String userId) {
-        UUID organizationId = authService.organizationId(userId);
-        UUID user = authService.userId(userId);
+        String organizationId = authService.organizationId(userId);
+        String user = authService.userId(userId);
         return mapper.fromModelToDto(service.attachRemoteGitProject(request, organizationId, user));
     }
 

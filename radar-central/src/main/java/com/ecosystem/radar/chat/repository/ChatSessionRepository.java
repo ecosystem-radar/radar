@@ -18,10 +18,9 @@ package com.ecosystem.radar.chat.repository;
 
 import com.ecosystem.radar.chat.entity.ChatSessionEntity;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ChatSessionRepository extends JpaRepository<ChatSessionEntity, UUID> {
+public interface ChatSessionRepository extends JpaRepository<ChatSessionEntity, String> {
 
-    Optional<ChatSessionEntity> findByUser_Id(UUID userId);
+    Optional<ChatSessionEntity> findByUser_Id(String userId);
 }

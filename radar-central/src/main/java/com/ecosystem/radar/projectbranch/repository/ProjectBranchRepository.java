@@ -7,16 +7,15 @@ package com.ecosystem.radar.projectbranch.repository;
 import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ProjectBranchRepository extends JpaRepository<ProjectBranchEntity, UUID> {
+public interface ProjectBranchRepository extends JpaRepository<ProjectBranchEntity, String> {
 
     List<ProjectBranchEntity> findByProject_IdOrderByCreatedAtAsc(String projectId);
 
     Optional<ProjectBranchEntity> findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(String projectId);
 
-    Optional<ProjectBranchEntity> findByIdAndProject_Id(UUID id, String projectId);
+    Optional<ProjectBranchEntity> findByIdAndProject_Id(String id, String projectId);
 
     boolean existsByProject_IdAndName(String projectId, String name);
 

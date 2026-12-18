@@ -20,7 +20,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import lombok.RequiredArgsConstructor;
@@ -37,15 +36,15 @@ public class PlanExecutionService {
     private final RunnerClient runners;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    public void submit(UUID historyId, Plan plan, String branchId) {
+    public void submit(String historyId, Plan plan, String branchId) {
         executor.submit(() -> execute(historyId, plan, branchId));
     }
 
-    public void submitStop(UUID historyId) {
+    public void submitStop(String historyId) {
         executor.submit(() -> history.finishStopped(historyId));
     }
 
-    private void execute(UUID historyId, Plan plan, String branchId) {
+    private void execute(String historyId, Plan plan, String branchId) {
         PlanRunState state = history.markRunning(historyId);
         if (state == null) {
             history.finishStopped(historyId);
@@ -123,7 +122,7 @@ public class PlanExecutionService {
         }
     }
 
-    private void finishState(UUID historyId, PlanRunState state, String status) {
+    private void finishState(String historyId, PlanRunState state, String status) {
         state.setStatus(status);
         state.setFinishedAt(Instant.now().toString());
         state.setDurationMs(elapsed(state));

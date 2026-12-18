@@ -108,8 +108,11 @@ services do not depend on DTOs.
 
 ## Database
 
+
+- IDs are Java `String` and Postgres `VARCHAR(36)`. Never use UUID-typed columns or `java.util.UUID` fields/parameters; generate a string ID with `UUID.randomUUID().toString()` when needed.
+
 - Postgres defaults: `localhost:5434/radar`, user/password `radar`.
-- Migrations: `src/main/resources/db/migration/`; current schema is V20.
+- Migrations: `src/main/resources/db/migration/`; current schema is V21.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,

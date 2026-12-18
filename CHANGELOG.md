@@ -39,6 +39,7 @@ All notable changes to radar are documented in this file. The format follows
 - Added per-user project-tree fold state: `UserSettings` is stored one-to-one with the logged-in user, uses typed DTO/model fields with `foldingSettings` persisted as JSONB, restores expanded folders for each project and branch, and is cleaned for every user when a project or branch is deleted. The schema and extension rules are documented for future developers.
 - Required user-settings inputs and model fields now use Lombok `@NonNull` contracts instead of manual null guards; the project-wide rule is documented in the Java conventions.
 - Required request DTO fields and controller/service request parameters across the backend now use Lombok `@NonNull` contracts, with Jakarta validation at the HTTP boundary; manual null guards for required request fields were removed, and the runtime/editor-theme request records became typed classes.
+- Identifiers are now strings throughout: Java models, DTOs, entities and API parameters use `String`, and Postgres ID columns use `VARCHAR(36)`, even when values are generated from UUIDs. Migration V21 converted all UUID columns and restored foreign-key constraints.
 - Optional request fields and parameters now carry explicit Spring `@Nullable` annotations, and required private helper parameters are marked `@NonNull` (for example the user-settings cleanup helpers).
 
 ### Fixed

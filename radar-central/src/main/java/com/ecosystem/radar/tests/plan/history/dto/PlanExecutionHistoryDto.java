@@ -6,12 +6,11 @@ package com.ecosystem.radar.tests.plan.history.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class PlanExecutionHistoryDto {
-    private UUID id;
+    private String id;
     private String planId;
     private String branchId;
     private String planName;

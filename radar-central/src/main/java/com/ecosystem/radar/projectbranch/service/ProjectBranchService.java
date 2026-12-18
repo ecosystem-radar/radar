@@ -74,7 +74,7 @@ public class ProjectBranchService {
         return toDto(branch);
     }
 
-    public void delete(String projectId, UUID branchId) {
+    public void delete(String projectId, String branchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (branch.isMain()) {
@@ -92,11 +92,11 @@ public class ProjectBranchService {
         removeBranch(project, branch);
     }
 
-    public ProjectBranchDto merge(String projectId, UUID branchId) {
+    public ProjectBranchDto merge(String projectId, String branchId) {
         return merge(projectId, branchId, null);
     }
 
-    public ProjectBranchDto merge(String projectId, UUID branchId, @Nullable String targetBranchId) {
+    public ProjectBranchDto merge(String projectId, String branchId, @Nullable String targetBranchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType())) {
@@ -111,7 +111,7 @@ public class ProjectBranchService {
         if (targetBranchId == null || targetBranchId.isBlank()) {
             target = baseBranch(project);
         } else {
-            target = requireBranch(project, UUID.fromString(targetBranchId));
+            target = requireBranch(project, UUID.fromString(targetBranchId).toString());
             if (!target.isMain()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Merge target must be a main branch");
@@ -126,7 +126,7 @@ public class ProjectBranchService {
         return result;
     }
 
-    public ProjectBranchDto markMain(String projectId, UUID branchId) {
+    public ProjectBranchDto markMain(String projectId, String branchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (!branch.isMain()) {
@@ -136,7 +136,7 @@ public class ProjectBranchService {
         return toDto(branch);
     }
 
-    public ProjectBranchEntity createMainBranch(ProjectEntity project, UUID branchId, String name) {
+    public ProjectBranchEntity createMainBranch(ProjectEntity project, String branchId, String name) {
         ProjectBranchEntity branch = new ProjectBranchEntity();
         branch.setId(branchId);
         branch.setProject(project);
@@ -173,19 +173,19 @@ public class ProjectBranchService {
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity requireBranch(String projectId, UUID branchId) {
+    public ProjectBranchEntity requireBranch(String projectId, String branchId) {
         ProjectEntity project = requireProject(projectId);
         return requireBranch(project, branchId);
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity requireBranch(ProjectEntity project, UUID branchId) {
+    public ProjectBranchEntity requireBranch(ProjectEntity project, String branchId) {
         return branches.findByIdAndProject_Id(branchId, project.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found"));
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity requireBranch(UUID branchId) {
+    public ProjectBranchEntity requireBranch(String branchId) {
         return branches.findById(branchId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found"));
     }
@@ -202,7 +202,7 @@ public class ProjectBranchService {
 
     private ProjectBranchEntity newBranch(ProjectEntity project, String name, boolean main) {
         ProjectBranchEntity branch = new ProjectBranchEntity();
-        branch.setId(UUID.randomUUID());
+        branch.setId(UUID.randomUUID().toString());
         branch.setProject(project);
         branch.setName(name);
         branch.setMain(main);
@@ -210,7 +210,7 @@ public class ProjectBranchService {
         return branch;
     }
 
-    private void requireNoRunningPlan(String projectId, UUID branchId) {
+    private void requireNoRunningPlan(String projectId, String branchId) {
         if (executions.history(projectId, branchId.toString()).stream()
                 .anyMatch(run -> "QUEUED".equals(run.getStatus()) || "RUNNING".equals(run.getStatus())
                         || "STOPPING".equals(run.getStatus()))) {

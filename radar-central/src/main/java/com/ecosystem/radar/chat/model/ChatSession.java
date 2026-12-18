@@ -18,12 +18,11 @@ package com.ecosystem.radar.chat.model;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class ChatSession {
-    private UUID userId;
+    private String userId;
     private String sessionId;
     private String name;
     private OffsetDateTime createdAt;

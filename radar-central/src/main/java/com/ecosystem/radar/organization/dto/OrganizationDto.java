@@ -17,12 +17,11 @@
 package com.ecosystem.radar.organization.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class OrganizationDto {
-    private UUID id;
+    private String id;
     @NotBlank
     private String name;
     private String description;

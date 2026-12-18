@@ -59,7 +59,7 @@ public class EditorThemeService {
     }
 
     @Transactional(readOnly = true)
-    public EditorThemeDto get(UUID id) {
+    public EditorThemeDto get(String id) {
         return dto(find(id));
     }
 
@@ -73,7 +73,7 @@ public class EditorThemeService {
         validator.validate(request.getDefinition());
         Instant now = Instant.now();
         EditorThemeEntity entity = new EditorThemeEntity();
-        entity.setId(UUID.randomUUID());
+        entity.setId(UUID.randomUUID().toString());
         entity.setName(name);
         entity.setSlug(uniqueSlug(name));
         entity.setAppearance(appearance);
@@ -86,7 +86,7 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public EditorThemeDto update(UUID id, @NonNull SaveEditorThemeRequest request) {
+    public EditorThemeDto update(String id, @NonNull SaveEditorThemeRequest request) {
         EditorThemeEntity entity = find(id);
         if (entity.isBuiltin()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Built-in themes cannot be edited");
@@ -104,7 +104,7 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public void delete(String id) {
         EditorThemeEntity entity = find(id);
         if (entity.isBuiltin()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Built-in themes cannot be deleted");
@@ -121,11 +121,11 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public EditorThemeDto activate(UUID themeId) {
+    public EditorThemeDto activate(String themeId) {
         EditorThemeEntity theme = find(themeId);
         EditorThemeSettingEntity setting = settings.findFirstByOrderByIdAsc().orElseGet(() -> {
             EditorThemeSettingEntity created = new EditorThemeSettingEntity();
-            created.setId(UUID.randomUUID());
+            created.setId(UUID.randomUUID().toString());
             return created;
         });
         setting.setActiveThemeId(theme.getId());
@@ -145,7 +145,7 @@ public class EditorThemeService {
             boolean created = entity.getId() == null;
             Instant now = Instant.now();
             if (created) {
-                entity.setId(UUID.randomUUID());
+                entity.setId(UUID.randomUUID().toString());
                 entity.setSlug(builtin.slug());
                 entity.setCreatedAt(now);
             }
@@ -160,14 +160,14 @@ public class EditorThemeService {
         if (settings.findFirstByOrderByIdAsc().isEmpty()) {
             EditorThemeEntity dark = themes.findBySlug(DARK_SLUG).orElseThrow();
             EditorThemeSettingEntity setting = new EditorThemeSettingEntity();
-            setting.setId(UUID.randomUUID());
+            setting.setId(UUID.randomUUID().toString());
             setting.setActiveThemeId(dark.getId());
             settings.save(setting);
         }
     }
 
     private EditorThemeEntity activeTheme() {
-        UUID activeId = settings.findFirstByOrderByIdAsc()
+        String activeId = settings.findFirstByOrderByIdAsc()
                 .map(EditorThemeSettingEntity::getActiveThemeId)
                 .orElse(null);
         if (activeId != null) {
@@ -181,7 +181,7 @@ public class EditorThemeService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No editor themes configured"));
     }
 
-    private EditorThemeEntity find(UUID id) {
+    private EditorThemeEntity find(String id) {
         return themes.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Editor theme not found"));
     }

@@ -16,14 +16,13 @@
 
 package com.ecosystem.radar.user.model;
 
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class User {
-    private UUID id;
+    private String id;
     private String name;
     private String email;
-    private UUID organizationId;
+    private String organizationId;
     private String defaultProject;
 }

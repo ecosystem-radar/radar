@@ -16,17 +16,16 @@
 
 package com.ecosystem.radar.auth.model;
 
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class AuthSession {
     private boolean authenticated;
     private boolean needsRegistration;
-    private UUID userId;
+    private String userId;
     private String userName;
     private String email;
-    private UUID organizationId;
+    private String organizationId;
     private String organizationName;
     private String defaultProject;
 }

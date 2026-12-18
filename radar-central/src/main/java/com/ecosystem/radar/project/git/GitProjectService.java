@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -63,7 +62,7 @@ public class GitProjectService {
     }
 
     /** Creates the main worktree as a normal local Git repository. */
-    public void initializeLocal(String projectId, UUID baseBranchId, String branchName, String projectName,
+    public void initializeLocal(String projectId, String baseBranchId, String branchName, String projectName,
                                 boolean copyTemplate) {
         Path project = projectDirectory(projectId);
         Path repo = project.resolve(baseBranchId.toString());
@@ -83,7 +82,7 @@ public class GitProjectService {
     }
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
-    public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, @Nullable String requestedBranch,
+    public GitLabImport cloneGitLab(String projectId, String baseBranchId, @Nullable String requestedBranch,
                                     @NonNull String url, @Nullable String token, @Nullable String email) {
         if (url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
@@ -138,7 +137,7 @@ public class GitProjectService {
         }
     }
 
-    public void createWorktree(String projectId, UUID baseBranchId, UUID branchId, String branchName,
+    public void createWorktree(String projectId, String baseBranchId, String branchId, String branchName,
                                boolean fromRemote) {
         Path main = baseRepo(projectId, baseBranchId);
         Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
@@ -156,7 +155,7 @@ public class GitProjectService {
         }
     }
 
-    public Path repositoryPath(String projectId, UUID branchId) {
+    public Path repositoryPath(String projectId, String branchId) {
         return projectFiles.projectDirectory(projectId).resolve(branchId.toString());
     }
 
@@ -169,7 +168,7 @@ public class GitProjectService {
         }
     }
 
-    public void deleteWorktree(String projectId, UUID baseBranchId, UUID branchId, String branchName,
+    public void deleteWorktree(String projectId, String baseBranchId, String branchId, String branchName,
                                boolean deleteGitBranch) {
         Path main = baseRepo(projectId, baseBranchId);
         Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
@@ -192,22 +191,22 @@ public class GitProjectService {
         }
     }
 
-    public void commitBranch(String projectId, UUID branchId, String message) {
+    public void commitBranch(String projectId, String branchId, String message) {
         Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         commitAll(worktree, message);
     }
 
-    public void deleteRemoteBranch(String projectId, UUID branchId, String branchName, String url, String token) {
+    public void deleteRemoteBranch(String projectId, String branchId, String branchName, String url, String token) {
         Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         git(worktree, "push", "--quiet", authenticatedUrl(url, token), ":refs/heads/" + branchName);
     }
 
-    public void pushBranch(String projectId, UUID branchId, String branchName, String url, String token) {
+    public void pushBranch(String projectId, String branchId, String branchName, String url, String token) {
         Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         git(worktree, "push", "--quiet", authenticatedUrl(url, token), "HEAD:refs/heads/" + branchName);
     }
 
-    public void mergeIntoMain(String projectId, UUID baseBranchId, String branchName, String message) {
+    public void mergeIntoMain(String projectId, String baseBranchId, String branchName, String message) {
         Path main = baseRepo(projectId, baseBranchId);
         try {
             git(main, "merge", "--no-ff", branchName, "-m", message);
@@ -218,13 +217,13 @@ public class GitProjectService {
         }
     }
 
-    public void fetchRemote(String projectId, UUID baseBranchId, String url, String token) {
+    public void fetchRemote(String projectId, String baseBranchId, String url, String token) {
         Path main = baseRepo(projectId, baseBranchId);
         git(main, "fetch", "--quiet", "--prune", authenticatedUrl(url, token),
                 "+refs/heads/*:refs/remotes/origin/*");
     }
 
-    public List<String> remoteBranches(String projectId, UUID baseBranchId) {
+    public List<String> remoteBranches(String projectId, String baseBranchId) {
         Path main = baseRepo(projectId, baseBranchId);
         String output = git(main, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/");
         List<String> result = new ArrayList<>();
@@ -287,7 +286,7 @@ public class GitProjectService {
         }
     }
 
-    public String currentBranch(String projectId, UUID branchId) {
+    public String currentBranch(String projectId, String branchId) {
         return currentBranch(projectFiles.projectDirectory(projectId).resolve(branchId.toString()));
     }
 
@@ -337,7 +336,7 @@ public class GitProjectService {
         return projectFiles.root().resolve(projectId).normalize();
     }
 
-    private Path baseRepo(String projectId, UUID baseBranchId) {
+    private Path baseRepo(String projectId, String baseBranchId) {
         return projectFiles.projectDirectory(projectId).resolve(baseBranchId.toString());
     }
 

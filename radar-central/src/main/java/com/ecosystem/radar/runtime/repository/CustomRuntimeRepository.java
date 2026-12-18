@@ -19,10 +19,9 @@ package com.ecosystem.radar.runtime.repository;
 import com.ecosystem.radar.runtime.entity.CustomRuntimeEntity;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CustomRuntimeRepository extends JpaRepository<CustomRuntimeEntity, UUID> {
+public interface CustomRuntimeRepository extends JpaRepository<CustomRuntimeEntity, String> {
     List<CustomRuntimeEntity> findAllByOrderByCreatedAtAsc();
 
     Optional<CustomRuntimeEntity> findByNameAndVersion(String name, String version);

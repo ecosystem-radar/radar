@@ -28,9 +28,9 @@ public class ProjectBranchWriteService {
     private final GitProjectService git;
 
     public ProjectBranchEntity currentBranch(String branchId) {
-        UUID id;
+        String id;
         try {
-            id = UUID.fromString(branchId);
+            id = UUID.fromString(branchId).toString();
         } catch (IllegalArgumentException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid branchId");
         }

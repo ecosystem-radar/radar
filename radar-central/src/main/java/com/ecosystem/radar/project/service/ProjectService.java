@@ -68,7 +68,7 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public List<Project> findAllForOrganization(UUID organizationId) {
+    public List<Project> findAllForOrganization(String organizationId) {
         List<Project> projects = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         repository.findById(RadarProject.ID).map(this::withStats).ifPresent(project -> {
@@ -92,7 +92,7 @@ public class ProjectService {
         Project model = mapper.fromCreateRequestToModel(request);
         ProjectEntity entity = mapper.fromModelToEntity(model);
         String projectId = UUID.randomUUID().toString();
-        UUID initialBranchId = UUID.randomUUID();
+        String initialBranchId = UUID.randomUUID().toString();
         entity.setId(projectId);
         entity.setOrganization(findOrganization(request.getOrganizationId()));
         repository.saveAndFlush(entity);
@@ -116,12 +116,12 @@ public class ProjectService {
         }
     }
 
-    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, UUID organizationId, UUID userId) {
+    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, String organizationId, String userId) {
         if (request.getUrl().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
         String projectId = UUID.randomUUID().toString();
-        UUID initialBranchId = UUID.randomUUID();
+        String initialBranchId = UUID.randomUUID().toString();
         GitProjectService.GitLabImport imported;
         try {
             imported = gitProjectService.cloneGitLab(projectId, initialBranchId, request.getBranch(), request.getUrl(),
@@ -254,7 +254,7 @@ public class ProjectService {
         }
     }
 
-    private OrganizationEntity findOrganization(UUID id) {
+    private OrganizationEntity findOrganization(String id) {
         return organizationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
     }

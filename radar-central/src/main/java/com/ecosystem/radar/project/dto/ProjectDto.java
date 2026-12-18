@@ -17,7 +17,6 @@
 package com.ecosystem.radar.project.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
@@ -26,7 +25,7 @@ public class ProjectDto {
     @NotBlank
     private String name;
     private String description;
-    private UUID organizationId;
+    private String organizationId;
     private String integrationType;
     private String folderPath;
     private long ecosystems;

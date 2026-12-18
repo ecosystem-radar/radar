@@ -12,7 +12,6 @@ import com.ecosystem.radar.projectbranch.dto.ProjectBranchDto;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -47,18 +46,18 @@ public class ProjectBranchController {
 
     @DeleteMapping("/{branchId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String projectId, @PathVariable UUID branchId) {
+    public void delete(@PathVariable String projectId, @PathVariable String branchId) {
         service.delete(projectId, branchId);
     }
 
     @PostMapping("/{branchId}/merge")
-    public ProjectBranchDto merge(@PathVariable String projectId, @PathVariable UUID branchId,
+    public ProjectBranchDto merge(@PathVariable String projectId, @PathVariable String branchId,
                                   @RequestParam(required = false) @Nullable String targetBranchId) {
         return service.merge(projectId, branchId, targetBranchId);
     }
 
     @PostMapping("/{branchId}/main")
-    public ProjectBranchDto markMain(@PathVariable String projectId, @PathVariable UUID branchId) {
+    public ProjectBranchDto markMain(@PathVariable String projectId, @PathVariable String branchId) {
         return service.markMain(projectId, branchId);
     }
 }

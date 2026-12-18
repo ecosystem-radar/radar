@@ -17,12 +17,11 @@
 package com.ecosystem.radar.projectintegration.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import java.util.UUID;
 import lombok.Data;
 
 @Data
 public class ProjectIntegrationDto {
-    private UUID id;
+    private String id;
     private String name;
     private String type;
     private JsonNode integrationParameters;

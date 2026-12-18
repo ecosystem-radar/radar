@@ -4,7 +4,6 @@
  */
 package com.ecosystem.radar.projectbranch.dto;
 
-import java.util.UUID;
 
-public record ProjectBranchDto(UUID id, String name, boolean main) {
+public record ProjectBranchDto(String id, String name, boolean main) {
 }
