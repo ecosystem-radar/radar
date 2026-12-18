@@ -31,9 +31,10 @@ import { useRoute } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import ProjectTree from './ProjectTree.vue'
 import { getProjects } from '../api/catalog'
+import { projectIdFromQuery } from '../api/display'
 import type { Project } from '../api/types'
 const route = useRoute()
-const project = computed(() => String(route.query.projectId || ''))
+const project = computed(() => projectIdFromQuery(route.query))
 const projects = ref<Project[]>([])
 const projectName = computed(() => projects.value.find((item) => item.id === project.value)?.name || project.value)
 

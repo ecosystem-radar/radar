@@ -26,9 +26,10 @@ import { useRoute } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import AuthBadge from './AuthBadge.vue'
 import { getProjects } from '../api/catalog'
+import { projectIdFromQuery } from '../api/display'
 import type { Project } from '../api/types'
 const route = useRoute()
-const project = computed(() => String(route.query.projectId || ''))
+const project = computed(() => projectIdFromQuery(route.query))
 const projects = ref<Project[]>([])
 const projectLabel = computed(() => projects.value.find((item) => item.id === project.value)?.name || project.value)
 onMounted(async () => { try { projects.value = await getProjects() } catch { /* keep id */ } })

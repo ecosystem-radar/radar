@@ -178,7 +178,7 @@ function resourceId(scope: 'test' | 'ecosystem', path: string) {
   return path ? `${root}/${path}` : root
 }
 function resourceHref(scope: 'test' | 'ecosystem', path: string) {
-  return { path: '/resource-edit', query: { resourceId: resourceId(scope, path), branchId: branchId.value } }
+  return { path: '/resource-edit', query: { resourceId: resourceId(scope, path), projectId: props.project, branchId: branchId.value } }
 }
 
 function allFolderPaths(node: TreeNode, paths: string[] = []) {

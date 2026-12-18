@@ -25,3 +25,17 @@ export function projectRelativePath(path: string, projectId?: string) {
   }
   return relative
 }
+
+/** Resolves the project id from explicit query or an editor path. */
+export function projectIdFromQuery(query: Record<string, unknown>): string {
+  const explicit = query.projectId
+  if (typeof explicit === 'string' && explicit) return explicit
+  for (const key of ['featureId', 'planId', 'ecosystemId', 'resourceId']) {
+    const value = query[key]
+    if (typeof value !== 'string' || !value) continue
+    const project = value.split('/').filter(Boolean)[0]
+    if (project) return project
+  }
+  const workspace = query.workspace
+  return typeof workspace === 'string' ? workspace : ''
+}
