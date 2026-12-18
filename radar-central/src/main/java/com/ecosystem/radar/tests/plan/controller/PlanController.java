@@ -39,17 +39,17 @@ public class PlanController {
     private final ProjectBranchWriteService branchWriter;
 
     @GetMapping("/plans")
-    public List<Plan> plans(@RequestParam String branchId) {
+    public List<Plan> plans(@NonNull @RequestParam String branchId) {
         return repository.list(branchId);
     }
 
     @GetMapping("/source")
-    public PlanSourceDto source(@RequestParam String planId, @RequestParam String branchId) {
+    public PlanSourceDto source(@NonNull @RequestParam String planId, @NonNull @RequestParam String branchId) {
         return new PlanSourceDto(planId, repository.source(planId, branchId));
     }
 
     @PutMapping("/source")
-    public PlanSourceDto saveSource(@NonNull @Valid @RequestBody SavePlanRequest request, @RequestParam String branchId) {
+    public PlanSourceDto saveSource(@NonNull @Valid @RequestBody SavePlanRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         PlanSourceDto result = new PlanSourceDto(request.getPlanId(),
                 repository.save(request.getPlanId(), request.getContent(), branchId));
@@ -58,14 +58,14 @@ public class PlanController {
     }
 
     @DeleteMapping("/source")
-    public void deleteSource(@RequestParam String planId, @RequestParam String branchId) {
+    public void deleteSource(@NonNull @RequestParam String planId, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         repository.delete(planId, branchId);
         branchWriter.syncCurrent(branchId, "Delete " + planId);
     }
 
     @PostMapping("/source")
-    public PlanSourceDto createSource(@NonNull @Valid @RequestBody SavePlanRequest request, @RequestParam String branchId) {
+    public PlanSourceDto createSource(@NonNull @Valid @RequestBody SavePlanRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         PlanSourceDto result = new PlanSourceDto(request.getPlanId(),
                 repository.create(request.getPlanId(), request.getContent(), branchId));
@@ -74,30 +74,30 @@ public class PlanController {
     }
 
     @PostMapping("/start-feature")
-    public ResponseEntity<PlanExecutionHistoryDto> startFeature(@RequestParam String featureId,
-                                                                 @RequestParam String ecosystemId,
-                                                                 @RequestParam String branchId) {
+    public ResponseEntity<PlanExecutionHistoryDto> startFeature(@NonNull @RequestParam String featureId,
+                                                                 @NonNull @RequestParam String ecosystemId,
+                                                                 @NonNull @RequestParam String branchId) {
         return ResponseEntity.ok(temporaryPlans.start(featureId, ecosystemId, branchId));
     }
 
     @PostMapping("/start")
-    public ResponseEntity<PlanExecutionHistoryDto> start(@RequestParam String planId,
-                                                          @RequestParam String branchId) {
+    public ResponseEntity<PlanExecutionHistoryDto> start(@NonNull @RequestParam String planId,
+                                                          @NonNull @RequestParam String branchId) {
         return ResponseEntity.ok(executions.start(planId, branchId));
     }
 
     @PostMapping("/stop")
-    public ResponseEntity<PlanExecutionHistoryDto> stop(@RequestParam String id) {
+    public ResponseEntity<PlanExecutionHistoryDto> stop(@NonNull @RequestParam String id) {
         return ResponseEntity.ok(executions.stop(id));
     }
 
     @GetMapping("/history")
-    public List<PlanExecutionHistoryDto> history(@RequestParam String projectId, @RequestParam String branchId) {
+    public List<PlanExecutionHistoryDto> history(@NonNull @RequestParam String projectId, @NonNull @RequestParam String branchId) {
         return executions.history(projectId, branchId);
     }
 
     @GetMapping("/history/{id}")
-    public ResponseEntity<PlanExecutionHistoryDto> historyById(@PathVariable String id) {
+    public ResponseEntity<PlanExecutionHistoryDto> historyById(@NonNull @PathVariable String id) {
         return ResponseEntity.ok(executions.history(id));
     }
 }

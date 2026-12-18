@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.tests.step.controller;
 
+import lombok.NonNull;
 import com.ecosystem.radar.tests.step.dto.StepSourceDto;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.registry.ScanStepRegistry;
@@ -41,7 +42,7 @@ public class ScanStepController {
     }
 
     @GetMapping("/steps/{name}/source")
-    public StepSourceDto source(@PathVariable String name) {
+    public StepSourceDto source(@NonNull @PathVariable String name) {
         String content = sourceService.source(name)
                 .orElseThrow(() -> new IllegalArgumentException("step not found: " + name));
         return new StepSourceDto(name, content);

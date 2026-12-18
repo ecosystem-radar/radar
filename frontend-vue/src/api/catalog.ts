@@ -38,25 +38,37 @@ export const getFeatureSource = (featureId: string, branchId: string) =>
   api<{ featureId: string; content: string }>(`/tests-api/api/feature/source?featureId=${encodeURIComponent(featureId)}&branchId=${encodeURIComponent(branchId)}`)
 export const saveFeatureSource = (featureId: string, content: string, branchId: string) =>
   api(`/tests-api/api/feature/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ featureId, content }, 'PUT'))
+export const createFeatureSource = (featureId: string, content: string, branchId: string) =>
+  api(`/tests-api/api/feature/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ featureId, content }, 'POST'))
 
 export const getPlanSource = (planId: string, branchId: string) =>
   api<{ planId: string; content: string }>(`/tests-api/api/feature/plan/source?planId=${encodeURIComponent(planId)}&branchId=${encodeURIComponent(branchId)}`)
 export const savePlanSource = (planId: string, content: string, branchId: string) =>
   api(`/tests-api/api/feature/plan/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ planId, content }, 'PUT'))
+export const createPlanSource = (planId: string, content: string, branchId: string) =>
+  api(`/tests-api/api/feature/plan/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ planId, content }, 'POST'))
 
 export const getEcosystemSource = (ecosystemId: string, branchId: string) =>
   api<{ ecosystemId: string; name: string; content: string }>(`/launcher-api/api/ecosystems/source?ecosystemId=${encodeURIComponent(ecosystemId)}&branchId=${encodeURIComponent(branchId)}`)
 export const saveEcosystemSource = (ecosystemId: string, content: string, branchId: string) =>
   api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'PUT'))
+export const createEcosystemSource = (ecosystemId: string, content: string, branchId: string) =>
+  api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'POST'))
 
 export const getProjectResources = (resourceId: string, branchId: string) =>
   api<ProjectResource[]>(`/api/project-resources?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
+export const getProjectFolders = (resourceId: string, branchId: string) =>
+  api<string[]>(`/api/project-resources/folders?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
 export const getProjectResource = (resourceId: string, branchId: string) =>
   api<ProjectResourceFile>(`/api/project-resources/file?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
 export const saveProjectResource = (resourceId: string, content: string, branchId: string) =>
   api(`/api/project-resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content }, 'PUT'))
+export const createProjectResourceFile = (resourceId: string, branchId: string) =>
+  api(`/api/project-resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content: '' }, 'POST'))
 export const createProjectResourceFolder = (resourceId: string, branchId: string) =>
   api(`/api/project-resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId }))
+export const renameProjectResourceFolder = (resourceId: string, name: string, branchId: string) =>
+  api(`/api/project-resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, name }, 'PUT'))
 export const deleteProjectResourceFolder = (resourceId: string, branchId: string) =>
   api(`/api/project-resources/folder?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`, { method: 'DELETE' })
 

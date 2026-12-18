@@ -61,20 +61,20 @@ public class EditorThemeController {
     }
 
     @GetMapping("/editor-themes/{id}")
-    public EditorThemeDto get(@PathVariable String id) { return service.get(id); }
+    public EditorThemeDto get(@NonNull @PathVariable String id) { return service.get(id); }
 
     @PostMapping("/editor-themes")
     @ResponseStatus(HttpStatus.CREATED)
     public EditorThemeDto create(@NonNull @Valid @RequestBody SaveEditorThemeRequest request) { return service.create(request); }
 
     @PutMapping("/editor-themes/{id}")
-    public EditorThemeDto update(@PathVariable String id, @NonNull @Valid @RequestBody SaveEditorThemeRequest request) {
+    public EditorThemeDto update(@NonNull @PathVariable String id, @NonNull @Valid @RequestBody SaveEditorThemeRequest request) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/editor-themes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String id) { service.delete(id); }
+    public void delete(@NonNull @PathVariable String id) { service.delete(id); }
 
     @GetMapping("/editor-languages")
     public List<EditorLanguageDto> languages() { return service.languages(); }

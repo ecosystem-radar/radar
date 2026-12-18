@@ -54,21 +54,21 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public AuthStatusDto register(@Valid @NonNull @RequestBody RegisterRequest request, HttpServletResponse response) {
+    public AuthStatusDto register(@Valid @NonNull @RequestBody RegisterRequest request, @NonNull HttpServletResponse response) {
         AuthSession session = service.register(request);
         writeCookie(response, session);
         return mapper.fromModelToDto(session);
     }
 
     @PostMapping("/login")
-    public AuthStatusDto login(@Valid @NonNull @RequestBody LoginRequest request, HttpServletResponse response) {
+    public AuthStatusDto login(@Valid @NonNull @RequestBody LoginRequest request, @NonNull HttpServletResponse response) {
         AuthSession session = service.login(request);
         writeCookie(response, session);
         return mapper.fromModelToDto(session);
     }
 
     @PostMapping("/logout")
-    public void logout(HttpServletResponse response) {
+    public void logout(@NonNull HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE,
                 ResponseCookie.from(COOKIE, "").path("/").maxAge(Duration.ZERO).httpOnly(true).sameSite("Lax").build().toString());
     }

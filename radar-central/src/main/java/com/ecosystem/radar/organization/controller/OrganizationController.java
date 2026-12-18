@@ -52,7 +52,7 @@ public class OrganizationController {
     }
 
     @GetMapping("/{id}")
-    public OrganizationDto findById(@PathVariable String id) {
+    public OrganizationDto findById(@NonNull @PathVariable String id) {
         return mapper.fromModelToDto(service.findById(id));
     }
 
@@ -63,13 +63,13 @@ public class OrganizationController {
     }
 
     @PutMapping("/{id}")
-    public OrganizationDto update(@PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
+    public OrganizationDto update(@NonNull @PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String id) {
+    public void delete(@NonNull @PathVariable String id) {
         service.delete(id);
     }
 

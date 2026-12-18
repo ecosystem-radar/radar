@@ -35,21 +35,58 @@
   </div>
   <Teleport to="body">
     <div v-if="menu" class="editor-tree-menu" :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @click.stop>
-      <div class="editor-tree-menu-head">{{ menu.node.name }}</div>
-      <button v-if="menu.node.canAdd" type="button" @click="createFolder(menu.node)">Create folder</button>
-      <button v-if="menu.node.canDelete" class="is-danger" type="button" @click="removeFolder(menu.node)">Delete folder</button>
-      <div v-if="menu.node.required && !menu.node.canAdd && !menu.node.canDelete" class="editor-tree-menu-note">Protected folder</div>
+      <div class="editor-tree-menu-head">{{ menu.node.required ? `${menu.node.name} (protected)` : menu.node.name }}</div>
+      <button v-if="menu.node.canAdd" type="button" @click="openAction('create-folder', menu.node)">create folder</button>
+      <button v-if="menu.node.content === 'ecosystem'" type="button" @click="openAction('create-ecosystem', menu.node)">create ecosystem</button>
+      <button v-if="menu.node.content === 'feature'" type="button" @click="openAction('create-feature', menu.node)">create feature</button>
+      <button v-if="menu.node.content === 'plan'" type="button" @click="openAction('create-plan', menu.node)">create plan</button>
+      <button v-if="menu.node.content === 'resource'" type="button" @click="openAction('create-file', menu.node)">create file</button>
+      <button v-if="menu.node.canDelete" type="button" @click="openAction('rename-folder', menu.node)">rename folder</button>
+      <button v-if="menu.node.canDelete" class="is-danger" type="button" @click="openDelete(menu.node)">delete folder</button>
     </div>
   </Teleport>
+
+  <dialog ref="actionDialog" class="create-dialog add-project-dialog">
+    <form class="create-dialog-body" @submit.prevent="submitAction">
+      <div class="create-dialog-head">
+        <div><div class="eyebrow">project tree</div><h2>{{ actionConfig.title }}</h2></div>
+        <button class="icon-button" type="button" @click="closeAction"><AppIcon name="x" /></button>
+      </div>
+      <p v-if="actionNode" class="add-local-copy">in <code>{{ actionNode.path }}</code></p>
+      <div class="create-field"><label>{{ actionConfig.label }}</label><input v-model="actionName" :placeholder="actionConfig.placeholder" autofocus autocomplete="off"></div>
+      <div v-if="action === 'create-file'" class="create-field"><label>extension</label><input v-model="actionExtension" placeholder="json" autocomplete="off"></div>
+      <p v-if="action === 'create-file'" class="add-local-copy">files are always text.</p>
+      <div v-if="actionError" class="page-error">{{ actionError }}</div>
+      <div class="create-actions">
+        <button class="btn btn-ghost" type="button" @click="closeAction">cancel</button>
+        <button class="btn btn-primary" type="submit" :disabled="busy">{{ busy ? 'working…' : actionConfig.submit }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog ref="deleteDialog" class="create-dialog confirm-dialog">
+    <div class="create-dialog-body">
+      <div class="create-dialog-head">
+        <div><div class="eyebrow">project tree</div><h2>delete folder?</h2></div>
+        <button class="icon-button" type="button" @click="closeDelete"><AppIcon name="x" /></button>
+      </div>
+      <p class="confirm-copy">Delete <code>{{ deleteNode?.path }}</code> and everything inside?</p>
+      <div v-if="deleteError" class="page-error">{{ deleteError }}</div>
+      <div class="create-actions">
+        <button class="btn btn-ghost" type="button" @click="closeDelete">cancel</button>
+        <button class="btn btn-danger" type="button" :disabled="deleteBusy" @click="deleteFolder">{{ deleteBusy ? 'working…' : 'delete' }}</button>
+      </div>
+    </div>
+  </dialog>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import TreeFolder from './TreeFolder.vue'
-import { addFile, ensureDir, makeNode, markResourceRoot, sortTree, type TreeNode } from './projectTree'
+import { addFile, ensureDir, makeNode, markContentRoot, sortTree, type TreeNode } from './projectTree'
 import { api } from '../api/client'
-import { createProjectResourceFolder, deleteProjectResourceFolder, getProjectResources, getUserSettings, saveUserSettings } from '../api/catalog'
+import { createEcosystemSource, createFeatureSource, createPlanSource, createProjectResourceFile, createProjectResourceFolder, deleteProjectResourceFolder, getProjectFolders, getProjectResources, getUserSettings, renameProjectResourceFolder, saveUserSettings } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
 import type { EcosystemSummary, Feature, Plan, ProjectResource, FoldingSettings, SelectedFileSettings, UserSettings } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
@@ -81,6 +118,29 @@ function visible(path: string) {
 }
 const current = ref('')
 const menu = ref<{ x: number; y: number; node: TreeNode } | null>(null)
+type TreeAction = 'create-folder' | 'create-ecosystem' | 'create-feature' | 'create-plan' | 'create-file' | 'rename-folder'
+const actionDialog = ref<HTMLDialogElement | null>(null)
+const action = ref<TreeAction | null>(null)
+const actionNode = ref<TreeNode | null>(null)
+const actionName = ref('')
+const actionExtension = ref('json')
+const actionError = ref('')
+const busy = ref(false)
+const deleteDialog = ref<HTMLDialogElement | null>(null)
+const deleteNode = ref<TreeNode | null>(null)
+const deleteError = ref('')
+const deleteBusy = ref(false)
+const actionConfig = computed(() => {
+  switch (action.value) {
+    case 'create-folder': return { title: 'create folder', label: 'folder name', placeholder: 'example', submit: 'create' }
+    case 'create-ecosystem': return { title: 'create ecosystem', label: 'ecosystem name', placeholder: 'example', submit: 'create' }
+    case 'create-feature': return { title: 'create feature', label: 'feature name', placeholder: 'example', submit: 'create' }
+    case 'create-plan': return { title: 'create plan', label: 'plan name', placeholder: 'example', submit: 'create' }
+    case 'create-file': return { title: 'create file', label: 'file name', placeholder: 'example', submit: 'create' }
+    case 'rename-folder': return { title: 'rename folder', label: 'new folder name', placeholder: 'example', submit: 'rename' }
+    default: return { title: 'create', label: 'name', placeholder: '', submit: 'create' }
+  }
+})
 
 function editorPath() {
   if (route.name === 'feature-edit') return projectRelativeId(String(route.query.featureId || ''))
@@ -252,12 +312,17 @@ async function load() {
     return
   }
   try {
-    const [features, plans, ecosystems, resources, userSettings] = await Promise.all([
+    const [features, plans, ecosystems, resources, userSettings, definitionFolders, featureFolders, planFolders, testResourceFolders, ecosystemResourceFolders] = await Promise.all([
       api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<Plan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       getProjectResources(resourceId('test', ''), branchId.value).catch(() => []),
       getUserSettings().catch(() => null),
+      getProjectFolders(projectFolderId('ecosystems/definitions'), branchId.value).catch(() => []),
+      getProjectFolders(projectFolderId('tests/features'), branchId.value).catch(() => []),
+      getProjectFolders(projectFolderId('tests/plans'), branchId.value).catch(() => []),
+      getProjectFolders(projectFolderId('tests/resources'), branchId.value).catch(() => []),
+      getProjectFolders(projectFolderId('ecosystems/resources'), branchId.value).catch(() => []),
     ])
     foldingSettings.value = userSettings?.foldingSettings || { projectTree: {} }
     selectedFiles.value = userSettings?.selectedFiles || { projectFiles: {} }
@@ -266,6 +331,12 @@ async function load() {
     const root = makeNode('', activeRoot())
     ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
     ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => { ensureDir(root, path).required = true })
+    const addFolders = (base: string, folders: string[]) => folders.filter((path) => !path.split('/').some((part) => part.startsWith('.'))).forEach((path) => ensureDir(root, `${base}/${path}`))
+    addFolders('ecosystems/definitions', definitionFolders)
+    addFolders('tests/features', featureFolders)
+    addFolders('tests/plans', planFolders)
+    addFolders('tests/resources', testResourceFolders)
+    addFolders('ecosystems/resources', ecosystemResourceFolders)
     const ownFeatures = features.filter((item) => visible(String(item.featureId || '')))
     const ownPlans = plans.filter((item) => visible(String(item.planId || '')))
     const ownEcosystems = ecosystems.filter((item) => item.ecosystemId.startsWith(`/${activeRoot()}/ecosystems/definitions/`))
@@ -275,8 +346,11 @@ async function load() {
     resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `tests/resources/${item.path}`, size: item.size, current: false }))
     const ecosystemResources = await getProjectResources(resourceId('ecosystem', ''), branchId.value).catch(() => [])
     ecosystemResources.filter((entry) => !entry.path.split('/').some((part) => part.startsWith('.'))).forEach((entry) => addFile(root, { path: `ecosystems/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path), icon: 'file', title: `ecosystems/resources/${entry.path}`, size: entry.size, current: false }))
-    markResourceRoot(root, 'tests/resources', 'test')
-    markResourceRoot(root, 'ecosystems/resources', 'ecosystem')
+    markContentRoot(root, 'ecosystems/definitions', 'ecosystem')
+    markContentRoot(root, 'tests/features', 'feature')
+    markContentRoot(root, 'tests/plans', 'plan')
+    markContentRoot(root, 'ecosystems/resources', 'resource')
+    markContentRoot(root, 'tests/resources', 'resource')
     const markCurrent = (node: TreeNode) => { node.files.forEach((file) => { file.current = file.path === current.value }); node.dirs.forEach(markCurrent) }
     markCurrent(root)
     sortTree(root)
@@ -292,28 +366,153 @@ function openMenu(payload: { event: MouseEvent; node: TreeNode }) {
   menu.value = { x: payload.event.clientX / zoom, y: payload.event.clientY / zoom, node: payload.node }
 }
 
-async function createFolder(node: TreeNode) {
-  const name = window.prompt(`New folder in ${node.resourcePath || 'resources'}:`, '')
-  menu.value = null
-  if (name == null) return
-  const trimmed = name.trim()
-  if (!trimmed || !/^[A-Za-z0-9._-]+$/.test(trimmed)) { window.alert('Use letters, digits, dots, underscores or hyphens.'); return }
-  const path = node.resourcePath ? `${node.resourcePath}/${trimmed}` : trimmed
-  try {
-    const folderId = resourceId(node.resourceScope || 'test', path)
-    await createProjectResourceFolder(folderId, branchId.value)
-    await load()
-  } catch (e) { window.alert(`Could not create folder: ${e instanceof Error ? e.message : e}`) }
+function projectFolderId(path: string) {
+  return `/${props.project}/${path}`
 }
 
-async function removeFolder(node: TreeNode) {
+function contentName(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
+function errorText(error: unknown) {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function folderName(value: string) {
+  const name = value.trim()
+  if (!name || name === '.' || name === '..' || !/^[A-Za-z0-9._-]+$/.test(name)) {
+    throw new Error('Use letters, digits, dots, underscores or hyphens.')
+  }
+  return name
+}
+
+function openAction(kind: TreeAction, node: TreeNode) {
   menu.value = null
-  if (!window.confirm(`Remove folder “${node.resourcePath}” and all files inside it?`)) return
+  action.value = kind
+  actionNode.value = node
+  actionError.value = ''
+  actionName.value = kind === 'rename-folder' ? node.name : ''
+  actionExtension.value = 'json'
+  busy.value = false
+  void nextTick(() => actionDialog.value?.showModal())
+}
+
+function closeAction() {
+  actionDialog.value?.close()
+  action.value = null
+  actionNode.value = null
+}
+
+function openDelete(node: TreeNode) {
+  menu.value = null
+  deleteNode.value = node
+  deleteError.value = ''
+  deleteBusy.value = false
+  void nextTick(() => deleteDialog.value?.showModal())
+}
+
+function closeDelete() {
+  deleteDialog.value?.close()
+  deleteNode.value = null
+}
+
+function renameLocalPaths(oldPath: string, newPath: string) {
+  const prefix = `${oldPath}/`
+  const replacement = (value: string) => value === oldPath || value.startsWith(prefix)
+    ? `${newPath}${value.slice(oldPath.length)}`
+    : value
+  const currentProject = selectedFiles.value.projectFiles?.[props.project]
+  const currentBranch = currentProject?.[branchId.value]
+  if (currentBranch) {
+    const next = replacement(currentBranch)
+    if (next !== currentBranch) {
+      const copy = JSON.parse(JSON.stringify(selectedFiles.value)) as SelectedFileSettings
+      copy.projectFiles![props.project][branchId.value] = next
+      selectedFiles.value = copy
+    }
+  }
+  const expanded = expandedFolders.value.map(replacement)
+  if (expanded.some((path, index) => path !== expandedFolders.value[index])) expandedFolders.value = expanded
+}
+
+async function submitAction() {
+  const node = actionNode.value
+  const kind = action.value
+  if (!node || !kind) return
+  actionError.value = ''
+  busy.value = true
   try {
-    const folderId = resourceId(node.resourceScope || 'test', node.resourcePath || '')
-    await deleteProjectResourceFolder(folderId, branchId.value)
+    if (kind === 'create-folder') {
+      await createProjectResourceFolder(projectFolderId(`${node.path}/${folderName(actionName.value)}`), branchId.value)
+      closeAction()
+      await load()
+    } else if (kind === 'rename-folder') {
+      const name = folderName(actionName.value)
+      if (name === node.name) throw new Error('The folder already has that name.')
+      const parent = node.path.split('/').slice(0, -1).join('/')
+      const newPath = parent ? `${parent}/${name}` : name
+      await renameProjectResourceFolder(projectFolderId(node.path), name, branchId.value)
+      renameLocalPaths(node.path, newPath)
+      await persistTreeState()
+      closeAction()
+      await load()
+    } else if (kind === 'create-file') {
+      const name = actionName.value.trim()
+      const extension = actionExtension.value.trim().replace(/^\./, '')
+      if (!name || name === '.' || name === '..' || !/^[A-Za-z0-9._-]+$/.test(name)) throw new Error('Use letters, digits, dots, underscores or hyphens for the file name.')
+      if (!extension || !/^[A-Za-z0-9_-]+$/.test(extension)) throw new Error('Enter a file extension, for example json.')
+      const resourceId = projectFolderId(`${node.path}/${name}.${extension}`)
+      const branch = branchId.value
+      await createProjectResourceFile(resourceId, branch)
+      closeAction()
+      await load()
+      await router.push({ path: '/resource-edit', query: { resourceId, projectId: props.project, branchId: branch } })
+    } else {
+      const name = contentName(actionName.value)
+      if (!name) throw new Error('Enter a name.')
+      const path = projectFolderId(`${node.path}/${name}`)
+      const branch = branchId.value
+      if (kind === 'create-feature') {
+        const featureId = `${path}.rfl`
+        await createFeatureSource(featureId, `Feature: ${name}\n\n  ${name} feature.\n\nScenario: ${name}\n`, branch)
+        closeAction()
+        await load()
+        await router.push({ path: '/feature-edit', query: { featureId, projectId: props.project, branchId: branch } })
+      } else if (kind === 'create-plan') {
+        const planId = `${path}.yaml`
+        await createPlanSource(planId, `name: ${name}\ndisplayName: ${name}\nfeatures: []\n`, branch)
+        closeAction()
+        await load()
+        await router.push({ path: '/plan-edit', query: { planId, projectId: props.project, branchId: branch } })
+      } else {
+        const ecosystemId = `${path}.json`
+        await createEcosystemSource(ecosystemId, `${JSON.stringify({ name, version: '1.0.0' }, null, 2)}\n`, branch)
+        closeAction()
+        await load()
+        await router.push({ path: '/ecosystem-edit', query: { ecosystemId, workspace: props.project, projectId: props.project, branchId: branch } })
+      }
+    }
+  } catch (e) {
+    actionError.value = errorText(e)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function deleteFolder() {
+  const node = deleteNode.value
+  if (!node) return
+  deleteError.value = ''
+  deleteBusy.value = true
+  try {
+    await deleteProjectResourceFolder(projectFolderId(node.path), branchId.value)
+    closeDelete()
     await load()
-  } catch (e) { window.alert(`Could not remove folder: ${e instanceof Error ? e.message : e}`) }
+  } catch (e) {
+    deleteError.value = errorText(e)
+  } finally {
+    deleteBusy.value = false
+  }
 }
 
 function collapseAll() {

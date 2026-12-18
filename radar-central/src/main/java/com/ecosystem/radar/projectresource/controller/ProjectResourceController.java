@@ -24,6 +24,7 @@ import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystem.radar.projectresource.dto.ProjectResourceDto;
 import com.ecosystem.radar.projectresource.dto.ProjectResourceFileDto;
 import com.ecosystem.radar.projectresource.dto.ProjectResourceFolderRequest;
+import com.ecosystem.radar.projectresource.dto.RenameProjectFolderRequest;
 import com.ecosystem.radar.projectresource.mapper.ProjectResourceMapper;
 import com.ecosystems.radar.projectresource.model.SaveProjectResourceRequest;
 import com.ecosystems.radar.projectresource.service.ProjectResourceService;
@@ -48,31 +49,53 @@ public class ProjectResourceController {
     private final ProjectBranchWriteService branchWriter;
 
     @GetMapping
-    public List<ProjectResourceDto> list(@RequestParam String resourceId, @RequestParam String branchId) {
+    public List<ProjectResourceDto> list(@NonNull @RequestParam String resourceId, @NonNull @RequestParam String branchId) {
         return service.list(resourceId, branchId).stream().map(mapper::fromModelToDto).toList();
     }
 
+    @GetMapping("/folders")
+    public List<String> folders(@NonNull @RequestParam String resourceId, @NonNull @RequestParam String branchId) {
+        return service.listFolders(resourceId, branchId);
+    }
+
     @GetMapping("/file")
-    public ProjectResourceFileDto file(@RequestParam String resourceId, @RequestParam String branchId) {
+    public ProjectResourceFileDto file(@NonNull @RequestParam String resourceId, @NonNull @RequestParam String branchId) {
         return mapper.fromModelToDto(service.read(resourceId, branchId));
     }
 
+    @PutMapping("/folder")
+    public void renameFolder(@NonNull @Valid @RequestBody RenameProjectFolderRequest request,
+                             @NonNull @RequestParam String branchId) {
+        branchWriter.requireWritable(branchId);
+        service.renameFolder(request.getResourceId(), request.getName(), branchId);
+        branchWriter.syncCurrent(branchId, "Rename folder " + request.getResourceId());
+    }
+
     @PostMapping("/folder")
-    public void createFolder(@NonNull @Valid @RequestBody ProjectResourceFolderRequest request, @RequestParam String branchId) {
+    public void createFolder(@NonNull @Valid @RequestBody ProjectResourceFolderRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         service.createFolder(request.getResourceId(), branchId);
         branchWriter.syncCurrent(branchId, "Create folder " + request.getResourceId());
     }
 
     @DeleteMapping("/folder")
-    public void deleteFolder(@RequestParam String resourceId, @RequestParam String branchId) {
+    public void deleteFolder(@NonNull @RequestParam String resourceId, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         service.deleteFolder(resourceId, branchId);
         branchWriter.syncCurrent(branchId, "Delete folder " + resourceId);
     }
 
+    @PostMapping("/file")
+    public ProjectResourceFileDto create(@NonNull @Valid @RequestBody SaveProjectResourceRequest request, @NonNull @RequestParam String branchId) {
+        branchWriter.requireWritable(branchId);
+        ProjectResourceFileDto result = mapper.fromModelToDto(
+                service.createFile(request.getResourceId(), request.getContent(), branchId));
+        branchWriter.syncCurrent(branchId, "Create resource " + request.getResourceId());
+        return result;
+    }
+
     @PutMapping("/file")
-    public ProjectResourceFileDto save(@NonNull @Valid @RequestBody SaveProjectResourceRequest request, @RequestParam String branchId) {
+    public ProjectResourceFileDto save(@NonNull @Valid @RequestBody SaveProjectResourceRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         ProjectResourceFileDto result = mapper.fromModelToDto(
                 service.save(request.getResourceId(), request.getContent(), branchId));

@@ -26,13 +26,14 @@ export interface TreeEntry {
   current: boolean
 }
 
+export type TreeContent = 'ecosystem' | 'feature' | 'plan' | 'resource'
+
 export interface TreeNode {
   path: string
   name: string
   dirs: TreeNode[]
   files: TreeEntry[]
-  resourceScope?: 'test' | 'ecosystem'
-  resourcePath?: string
+  content?: TreeContent
   canAdd?: boolean
   canDelete?: boolean
   required?: boolean
@@ -63,12 +64,11 @@ export function addFile(root: TreeNode, entry: TreeEntry) {
   ensureDir(root, parentPath).files.push(entry)
 }
 
-export function markResourceRoot(root: TreeNode, path: string, scope: 'test' | 'ecosystem') {
+export function markContentRoot(root: TreeNode, path: string, content: TreeContent) {
   const node = findNode(root, path)
   if (!node) return
   const walk = (current: TreeNode, relative: string) => {
-    current.resourceScope = scope
-    current.resourcePath = relative
+    current.content = content
     current.canAdd = true
     current.canDelete = Boolean(relative)
     current.dirs.forEach((dir) => walk(dir, relative ? `${relative}/${dir.name}` : dir.name))

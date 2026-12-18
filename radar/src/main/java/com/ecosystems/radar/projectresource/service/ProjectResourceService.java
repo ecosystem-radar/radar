@@ -55,6 +55,9 @@ public class ProjectResourceService {
 
     private static final String TEST_ROOT = "tests/resources";
     private static final String ECOSYSTEM_ROOT = "ecosystems/resources";
+    private static final String DEFINITIONS_ROOT = "ecosystems/definitions";
+    private static final String FEATURES_ROOT = "tests/features";
+    private static final String PLANS_ROOT = "tests/plans";
 
     private final ProjectRepository projects;
 
@@ -83,6 +86,61 @@ public class ProjectResourceService {
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "cannot list resources: " + error.getMessage());
+        }
+    }
+
+    public List<String> listFolders(@NonNull String resourceId, @NonNull String branchId) {
+        String projectId = projects.projectId(resourceId);
+        String rootName = folderRoot(resourceId);
+        String relative = relative(resourceId, rootName);
+        Path root = root(projectId, branchId, rootName);
+        Path directory = relative.isEmpty() ? root : resolve(root, relative);
+        if (!Files.isDirectory(directory)) {
+            return List.of();
+        }
+        try (Stream<Path> stream = Files.walk(directory)) {
+            return stream.filter(Files::isDirectory)
+                    .filter(path -> !path.equals(directory))
+                    .map(path -> root.relativize(path).toString().replace('\\', '/'))
+                    .sorted()
+                    .toList();
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "cannot list project folders: " + error.getMessage());
+        }
+    }
+
+    public void renameFolder(@NonNull String folderId, @NonNull String name, @NonNull String branchId) {
+        String normalizedName = name.trim();
+        if (normalizedName.isBlank() || normalizedName.equals(".") || normalizedName.equals("..")
+                || !normalizedName.matches("[A-Za-z0-9._-]+")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Invalid folder name: " + name);
+        }
+        String projectId = projects.projectId(folderId);
+        String rootName = folderRoot(folderId);
+        String relative = relative(folderId, rootName);
+        if (relative.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Required folders cannot be renamed");
+        }
+        Path root = root(projectId, branchId, rootName);
+        Path source = resolve(root, relative);
+        if (!Files.isDirectory(source)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "folder not found: " + relative);
+        }
+        Path target = source.resolveSibling(normalizedName).normalize();
+        if (!target.startsWith(root) || target.equals(source)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid folder name: " + name);
+        }
+        if (Files.exists(target)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "folder already exists: " + target.getFileName());
+        }
+        try {
+            Files.move(source, target);
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "cannot rename folder: " + error.getMessage());
         }
     }
 
@@ -117,7 +175,7 @@ public class ProjectResourceService {
 
     public void createFolder(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
-        String rootName = root(resourceId);
+        String rootName = folderRoot(resourceId);
         String relative = relative(resourceId, rootName);
         Path root = root(projectId, branchId, rootName);
         Path directory = resolve(root, relative);
@@ -135,7 +193,7 @@ public class ProjectResourceService {
 
     public void deleteFolder(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
-        String rootName = root(resourceId);
+        String rootName = folderRoot(resourceId);
         String relative = relative(resourceId, rootName);
         Path root = root(projectId, branchId, rootName);
         Path directory = resolve(root, relative);
@@ -156,6 +214,26 @@ public class ProjectResourceService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "cannot delete folder: " + error.getMessage());
         }
+    }
+
+    public ProjectResourceFile createFile(@NonNull String resourceId, @NonNull String content, @NonNull String branchId) {
+        String projectId = projects.projectId(resourceId);
+        String rootName = root(resourceId);
+        String relative = relative(resourceId, rootName);
+        Path root = root(projectId, branchId, rootName);
+        Path file = resolve(root, relative);
+        if (Files.exists(file)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "resource already exists: " + relative);
+        }
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, content, StandardCharsets.UTF_8);
+        } catch (IOException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "cannot create resource: " + error.getMessage());
+        }
+        return read(resourceId(projectId, rootName, relative), branchId);
     }
 
     public ProjectResourceFile save(@NonNull String resourceId, @NonNull String content, @NonNull String branchId) {
@@ -193,6 +271,20 @@ public class ProjectResourceService {
         if (relative.equals(ECOSYSTEM_ROOT) || relative.startsWith(ECOSYSTEM_ROOT + "/")) return ECOSYSTEM_ROOT;
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                 "resourceId must point under /tests/resources/ or /ecosystems/resources/: " + resourceId);
+    }
+
+    private String folderRoot(String folderId) {
+        String relative;
+        try {
+            relative = projects.relativePath(folderId);
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, error.getMessage());
+        }
+        for (String root : List.of(DEFINITIONS_ROOT, FEATURES_ROOT, PLANS_ROOT, TEST_ROOT, ECOSYSTEM_ROOT)) {
+            if (relative.equals(root) || relative.startsWith(root + "/")) return root;
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "folderId must point under a project tree root: " + folderId);
     }
 
     private String relative(String resourceId, String rootName) {

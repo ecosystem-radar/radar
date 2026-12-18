@@ -202,13 +202,6 @@ body.is-resizing * {
   color: #ff9eac;
 }
 
-.editor-tree-menu-note {
-  padding: 6px 8px;
-  color: var(--muted-2);
-  font-family: var(--mono);
-  font-size: 8px;
-}
-
 .editor-tree-actions {
   display: grid;
   gap: 1px;

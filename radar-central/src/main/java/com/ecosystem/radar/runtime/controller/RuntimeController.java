@@ -49,5 +49,5 @@ public class RuntimeController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String id) { service.delete(id); }
+    public void delete(@NonNull @PathVariable String id) { service.delete(id); }
 }

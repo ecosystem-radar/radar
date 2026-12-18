@@ -95,7 +95,7 @@ async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
   const root = projectName.value
   try {
     if (kind === 'feature') {
-      await api(`/tests-api/api/feature/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ featureId: `/${root}/tests/features/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n` }))
+      await api(`/tests-api/api/feature/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ featureId: `/${root}/tests/features/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n\nScenario: ${name}\n` }))
       router.push({ path: '/feature-edit', query: { featureId: `/${root}/tests/features/${name}.rfl`, projectId: projectName.value, branchId: branchId.value } })
     } else if (kind === 'plan') {
       await api(`/tests-api/api/feature/plan/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ planId: `/${root}/tests/plans/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))

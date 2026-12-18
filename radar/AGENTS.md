@@ -315,7 +315,7 @@ the `json` and `xml` groups.
 ## Java conventions (mandatory)
 
 - Identifiers are strings everywhere: use `String` in models, DTOs, entities and APIs, and `VARCHAR(36)` in Postgres. `java.util.UUID` is allowed only to generate a string ID (`UUID.randomUUID().toString()`), never as a field/parameter/column type.
-- Required method parameters and required model fields use Lombok `@NonNull`; optional parameters and fields use Spring `@Nullable`. Do not write manual `if (x == null)` guards for these contract violations; annotate the parameter/field instead. Keep null checks only for optional lookups or validation of untyped nested input such as individual map/list elements; HTTP request DTOs keep Jakarta validation for 400 responses.
+- Required method parameters, including controller path, query, header and body parameters, and required model fields use Lombok `@NonNull`; optional parameters and fields use Spring `@Nullable`. Do not write manual `if (x == null)` guards for these contract violations; annotate the parameter/field instead. Keep null checks only for optional lookups or validation of untyped nested input such as individual map/list elements; HTTP request DTOs keep Jakarta validation for 400 responses.
 - Do not use Java `record` types. Use Lombok `@Data` classes instead.
 - CRUD request classes live in the slice `model` package, for example
   `CreateRequest` and `UpdateRequest`. Do not use DTOs as request bodies.

@@ -54,7 +54,7 @@ public class EcosystemController {
     private final ProjectBranchWriteService branchWriter;
 
     @GetMapping
-    public List<EcosystemSummaryDto> list(@RequestParam String branchId) {
+    public List<EcosystemSummaryDto> list(@NonNull @RequestParam String branchId) {
         return ecosystemRepository.list(branchId).stream().map(item -> {
             try {
                 JsonNode document = json.readTree(ecosystemRepository.source(item.getEcosystemId(), branchId));
@@ -70,12 +70,12 @@ public class EcosystemController {
     }
 
     @GetMapping("/source")
-    public EcosystemSourceDto source(@RequestParam String ecosystemId, @RequestParam String branchId) {
+    public EcosystemSourceDto source(@NonNull @RequestParam String ecosystemId, @NonNull @RequestParam String branchId) {
         return new EcosystemSourceDto(ecosystemId, ecosystemName(ecosystemId), ecosystemService.source(ecosystemId, branchId));
     }
 
     @PutMapping("/source")
-    public EcosystemSourceDto save(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @RequestParam String branchId) {
+    public EcosystemSourceDto save(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(), ecosystemName(request.getEcosystemId()),
                 ecosystemService.saveSource(request.getEcosystemId(), request.getContent(), branchId));
@@ -84,7 +84,7 @@ public class EcosystemController {
     }
 
     @PostMapping("/source")
-    public EcosystemSourceDto create(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @RequestParam String branchId) {
+    public EcosystemSourceDto create(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
         EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(), ecosystemName(request.getEcosystemId()),
                 ecosystemService.create(request.getEcosystemId(), request.getContent(), branchId));

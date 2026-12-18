@@ -52,7 +52,7 @@ public class ProjectIntegrationController {
     }
 
     @GetMapping("/{id}")
-    public ProjectIntegrationDto findById(@PathVariable String id) {
+    public ProjectIntegrationDto findById(@NonNull @PathVariable String id) {
         return mapper.fromModelToDto(service.findById(id));
     }
 
@@ -63,13 +63,13 @@ public class ProjectIntegrationController {
     }
 
     @PutMapping("/{id}")
-    public ProjectIntegrationDto update(@PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
+    public ProjectIntegrationDto update(@NonNull @PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String id) {
+    public void delete(@NonNull @PathVariable String id) {
         service.delete(id);
     }
 

@@ -69,7 +69,7 @@ public class ChatController {
     @PostMapping("/chat/session")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void rememberSession(
-            @RequestParam String sessionId,
+            @NonNull @RequestParam String sessionId,
             @RequestParam(required = false) @Nullable String ecosystemId,
             @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         String user = authService.optionalUserId(userId);

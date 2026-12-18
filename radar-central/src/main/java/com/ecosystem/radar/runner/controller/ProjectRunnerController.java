@@ -41,20 +41,20 @@ public class ProjectRunnerController {
     private final ProjectRunnerService service;
 
     @GetMapping("/projects/{projectId}/runners")
-    public List<ProjectRunnerDto> list(@PathVariable String projectId) {
+    public List<ProjectRunnerDto> list(@NonNull @PathVariable String projectId) {
         return service.list(projectId);
     }
 
     @PostMapping("/projects/{projectId}/runners")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectRunnerDto create(@PathVariable String projectId,
+    public ProjectRunnerDto create(@NonNull @PathVariable String projectId,
                                    @NonNull @RequestBody Map<String, String> body) {
         return service.create(projectId, body.get("name"), body.get("type"));
     }
 
     @DeleteMapping("/projects/{projectId}/runners/{runnerId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String projectId, @PathVariable String runnerId) {
+    public void delete(@NonNull @PathVariable String projectId, @NonNull @PathVariable String runnerId) {
         service.delete(projectId, runnerId);
     }
 
@@ -76,7 +76,7 @@ public class ProjectRunnerController {
 
     @PostMapping("/runners/{runnerId}/heartbeat")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void heartbeat(@PathVariable String runnerId) {
+    public void heartbeat(@NonNull @PathVariable String runnerId) {
         service.heartbeat(runnerId);
     }
 }

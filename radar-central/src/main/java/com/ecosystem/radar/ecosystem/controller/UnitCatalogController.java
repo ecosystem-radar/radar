@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.ecosystem.controller;
 
+import lombok.NonNull;
 import com.ecosystem.radar.ecosystem.dto.UnitCatalogDto;
 import com.ecosystem.radar.ecosystem.service.HubUnitService;
 import java.util.List;
@@ -39,7 +40,7 @@ public class UnitCatalogController {
     }
 
     @GetMapping("/{unit}/source")
-    public Map<String, String> source(@PathVariable String unit) {
+    public Map<String, String> source(@NonNull @PathVariable String unit) {
         int separator = unit.lastIndexOf('-');
         String type = separator < 0 ? unit : unit.substring(0, separator);
         String version = separator < 0 ? "" : unit.substring(separator + 1);
