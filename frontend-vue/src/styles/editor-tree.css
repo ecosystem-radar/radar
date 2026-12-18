@@ -345,11 +345,29 @@ body.is-resizing * {
   font-size: 7.5px;
 }
 
-.editor-project-tree .editor-tree-file.is-current {
-  color: #dceaff;
-  border-color: rgba(76, 158, 255, .2);
-  background: linear-gradient(90deg, rgba(76, 158, 255, .16), rgba(76, 158, 255, .04));
-  box-shadow: inset 2px 0 0 var(--blue);
+.editor-project-tree .editor-tree-file.is-current,
+.editor-project-tree .editor-tree-file.is-current:hover {
+  color: #fff;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.editor-project-tree .editor-tree-file.is-current::before {
+  content: "";
+  position: absolute;
+  left: calc(12px + (var(--depth, 0) * 12px));
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+}
+
+.editor-project-tree .editor-tree-file.is-current .editor-tree-file-name,
+.editor-project-tree .editor-tree-file.is-current .editor-tree-file-meta,
+.editor-project-tree .editor-tree-file.is-current .editor-tree-icon {
+  color: #fff;
 }
 
 .editor-tree-empty,

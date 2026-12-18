@@ -4,7 +4,7 @@
  */
 
 import { api, jsonRequest } from './client'
-import type { EcosystemSummary, Feature, Plan, Project, ProjectBranch, ProjectResource, ProjectResourceFile, RuntimeEntry, UserSettings, FoldingSettings } from './types'
+import type { EcosystemSummary, Feature, Plan, Project, ProjectBranch, ProjectResource, ProjectResourceFile, RuntimeEntry, UserSettings, FoldingSettings, SelectedFileSettings } from './types'
 
 export const getProjects = () => api<Project[]>('/api/projects')
 export const getBranches = (projectId: string) =>
@@ -28,8 +28,8 @@ export const getEcosystems = (branchId: string) =>
   api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId)}`)
 export const getRuntimes = () => api<RuntimeEntry[]>('/api/runtimes')
 export const getUserSettings = () => api<UserSettings>('/api/user-settings')
-export const saveUserSettings = (foldingSettings: FoldingSettings) =>
-  api<UserSettings>('/api/user-settings', jsonRequest({ foldingSettings }, 'PUT'))
+export const saveUserSettings = (settings: UserSettings) =>
+  api<UserSettings>('/api/user-settings', jsonRequest(settings, 'PUT'))
 
 export const createRuntime = (body: unknown) => api('/api/runtimes', jsonRequest(body))
 export const deleteRuntime = (id: string) => api(`/api/runtimes/${encodeURIComponent(id)}`, { method: 'DELETE' })

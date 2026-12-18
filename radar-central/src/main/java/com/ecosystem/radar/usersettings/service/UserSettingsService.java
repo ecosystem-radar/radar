@@ -10,6 +10,7 @@ import com.ecosystem.radar.usersettings.mapper.UserSettingsMapper;
 import com.ecosystem.radar.usersettings.model.FoldingProjectTreeSettings;
 import com.ecosystem.radar.usersettings.model.FoldingSettings;
 import com.ecosystem.radar.usersettings.model.SaveUserSettingsRequest;
+import com.ecosystem.radar.usersettings.model.SelectedFileSettings;
 import com.ecosystem.radar.usersettings.model.UserSettings;
 import com.ecosystem.radar.usersettings.repository.UserSettingsRepository;
 import java.time.OffsetDateTime;
@@ -34,8 +35,9 @@ import org.springframework.web.server.ResponseStatusException;
  *
  * <p>Personalization is modelled with typed Java classes and validated DTOs.
  * Each concern gets its own field on {@link UserSettings}; the current
- * {@code foldingSettings} tree is stored as JSONB because it is nested by
- * project and branch. Do not expose or store an arbitrary JSON bag.</p>
+ * {@code foldingSettings} and {@code selectedFiles} trees are stored as JSONB
+ * because they are nested by project and branch. Do not expose or store an
+ * arbitrary JSON bag.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -59,18 +61,19 @@ public class UserSettingsService {
             entity.setCreatedAt(now);
         }
         entity.setFoldingSettings(normalize(request.getFoldingSettings()));
+        entity.setSelectedFiles(normalize(request.getSelectedFiles()));
         entity.setUpdatedAt(now);
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    /** Removes every user's folding state for a deleted project. */
+    /** Removes every user's settings for a deleted project. */
     public void removeProject(@NonNull String projectId) {
         removeTreeEntries(projectId, null);
     }
 
-    /** Removes every user's folding state for a deleted branch. */
+    /** Removes every user's settings for a deleted branch. */
     public void removeBranch(@NonNull String projectId, @NonNull String branchId) {
-        removeTreeEntries(projectId, branchId.toString());
+        removeTreeEntries(projectId, branchId);
     }
 
     private UserSettingsEntity findOrCreate(@NonNull String userId) {
@@ -80,6 +83,7 @@ public class UserSettingsService {
         entity = new UserSettingsEntity();
         entity.setUser(userRepository.getReferenceById(userId));
         entity.setFoldingSettings(new FoldingSettings());
+        entity.setSelectedFiles(new SelectedFileSettings());
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
         return repository.save(entity);
@@ -123,14 +127,16 @@ public class UserSettingsService {
     private void validatePath(@NonNull String path) {
         if (path.isBlank() || path.length() > 1024 || path.startsWith("/")
                 || path.contains("\\") || path.contains("..") || path.contains("//")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid expanded folder path");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project path");
         }
     }
 
     private void removeTreeEntries(@NonNull String projectId, @Nullable String branchId) {
         List<UserSettingsEntity> changed = new ArrayList<>();
         for (UserSettingsEntity entity : repository.findAll()) {
-            if (removeTreeEntry(entity, projectId, branchId)) {
+            boolean foldingChanged = removeFoldingEntry(entity, projectId, branchId);
+            boolean selectedChanged = removeSelectedFileEntry(entity, projectId, branchId);
+            if (foldingChanged || selectedChanged) {
                 entity.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
                 changed.add(entity);
             }
@@ -138,7 +144,8 @@ public class UserSettingsService {
         if (!changed.isEmpty()) repository.saveAll(changed);
     }
 
-    private boolean removeTreeEntry(@NonNull UserSettingsEntity entity, @NonNull String projectId, @Nullable String branchId) {
+    private boolean removeFoldingEntry(@NonNull UserSettingsEntity entity, @NonNull String projectId,
+                                       @Nullable String branchId) {
         FoldingSettings settings = entity.getFoldingSettings();
         Map<String, Map<String, FoldingProjectTreeSettings>> projectTree = settings.getProjectTree();
         if (branchId == null) {
@@ -148,5 +155,39 @@ public class UserSettingsService {
         if (project == null || project.remove(branchId) == null) return false;
         if (project.isEmpty()) projectTree.remove(projectId);
         return true;
+    }
+
+    private boolean removeSelectedFileEntry(@NonNull UserSettingsEntity entity, @NonNull String projectId,
+                                            @Nullable String branchId) {
+        SelectedFileSettings settings = entity.getSelectedFiles();
+        Map<String, Map<String, String>> projectFiles = settings.getProjectFiles();
+        if (branchId == null) {
+            return projectFiles.remove(projectId) != null;
+        }
+        Map<String, String> project = projectFiles.get(projectId);
+        if (project == null || project.remove(branchId) == null) return false;
+        if (project.isEmpty()) projectFiles.remove(projectId);
+        return true;
+    }
+
+    private SelectedFileSettings normalize(@NonNull SelectedFileSettings source) {
+        SelectedFileSettings result = new SelectedFileSettings();
+        for (Map.Entry<String, Map<String, String>> projectEntry : source.getProjectFiles().entrySet()) {
+            validateKey(projectEntry.getKey(), "project id");
+            if (projectEntry.getValue() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "projectFiles branch map is required");
+            }
+            Map<String, String> branches = new LinkedHashMap<>();
+            for (Map.Entry<String, String> branchEntry : projectEntry.getValue().entrySet()) {
+                validateKey(branchEntry.getKey(), "branch id");
+                if (branchEntry.getValue() == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "selected file path is required");
+                }
+                validatePath(branchEntry.getValue());
+                branches.put(branchEntry.getKey(), branchEntry.getValue());
+            }
+            result.getProjectFiles().put(projectEntry.getKey(), branches);
+        }
+        return result;
     }
 }

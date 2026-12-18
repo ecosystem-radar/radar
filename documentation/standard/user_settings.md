@@ -9,7 +9,9 @@ Each concern gets its own field on `UserSettings`; it is not an arbitrary JSON
 document. A field may still be persisted as JSONB when its value is naturally
 nested. The current `foldingSettings` field is persisted in the
 `folding_settings` JSONB column and is described by the typed
-`FoldingSettings` and `FoldingProjectTreeSettings` classes.
+`FoldingSettings` and `FoldingProjectTreeSettings` classes. The current
+`selectedFiles` field is persisted in the `selected_files` JSONB column and is
+described by the typed `SelectedFileSettings` class.
 
 The authenticated API is:
 
@@ -30,6 +32,13 @@ The request and response body is typed:
         }
       }
     }
+  },
+  "selectedFiles": {
+    "projectFiles": {
+      "<projectId>": {
+        "<branchId>": "tests/features/example.rfl"
+      }
+    }
   }
 }
 ```
@@ -37,6 +46,10 @@ The request and response body is typed:
 `expanded` contains project-root-relative folder paths that are open in the
 project tree. Folders not listed are collapsed. The setting is scoped by both
 project id and branch id, so each branch keeps its own fold state.
+`selectedFiles` remembers the project-relative file path selected in the editor
+for each project and branch. Returning to the project opens that file in the
+editor; the explicit project-overview link shows the project tree with the
+remembered file expanded, scrolled into view and highlighted.
 
 ## Extension rules
 
@@ -47,7 +60,7 @@ project id and branch id, so each branch keeps its own fold state.
 - Use JSONB only when a typed field needs a nested structure (as with
   `foldingSettings`); simple values should be ordinary columns.
 - Treat settings as optional: a user's first read returns the default empty
-  folding settings.
+  folding and selected-file settings.
 - Do not store secrets in user settings; credentials belong in their dedicated
   secure storage.
 
@@ -61,5 +74,6 @@ for every user:
   `UserSettingsService.removeBranch(projectId, branchId)`;
 - deleting a user cascades to `user_settings` through the database foreign key.
 
-Keep these cleanup hooks in sync when new project- or branch-scoped typed fields
-are added.
+Both `foldingSettings` and `selectedFiles` entries are removed for deleted
+projects and branches. Keep these cleanup hooks in sync when new project- or
+branch-scoped typed fields are added.

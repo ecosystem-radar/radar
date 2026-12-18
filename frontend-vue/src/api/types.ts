@@ -149,6 +149,11 @@ export interface FoldingSettings {
   projectTree?: Record<string, Record<string, FoldingProjectTreeSettings>>
 }
 
+export interface SelectedFileSettings {
+  projectFiles?: Record<string, Record<string, string>>
+}
+
 export interface UserSettings {
   foldingSettings: FoldingSettings
+  selectedFiles: SelectedFileSettings
 }

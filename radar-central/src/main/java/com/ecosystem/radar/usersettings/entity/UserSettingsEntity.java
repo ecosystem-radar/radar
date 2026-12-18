@@ -6,6 +6,7 @@ package com.ecosystem.radar.usersettings.entity;
 
 import com.ecosystem.radar.user.entity.UserEntity;
 import com.ecosystem.radar.usersettings.model.FoldingSettings;
+import com.ecosystem.radar.usersettings.model.SelectedFileSettings;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,9 +25,9 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * Per-user personalization. The {@code folding_settings} JSONB column stores the
- * typed {@link FoldingSettings} tree; future personalization gets its own typed
- * field/column rather than an arbitrary JSON bag.
+ * Per-user personalization. The JSONB columns store the typed folding and selected-file
+ * settings; future personalization gets its own typed field/column rather than an
+ * arbitrary JSON bag.
  */
 @Entity
 @Table(name = "user_settings")
@@ -48,6 +49,11 @@ public class UserSettingsEntity {
     @Column(name = "folding_settings", nullable = false, columnDefinition = "jsonb")
     @NonNull
     private FoldingSettings foldingSettings;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "selected_files", nullable = false, columnDefinition = "jsonb")
+    @NonNull
+    private SelectedFileSettings selectedFiles;
 
     @Column(name = "created_at", nullable = false)
     @NonNull

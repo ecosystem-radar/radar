@@ -17,7 +17,7 @@
 <template>
   <div class="project-tree editor-project-tree editor-tree-project-node">
     <div class="editor-tree-project-row">
-      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { projectId: project, branchId: branchId } }" :title="projectDisplay"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
+      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { projectId: project, branchId: branchId, showProject: '1' } }" :title="projectDisplay"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
       <div class="editor-tree-bulk-actions">
         <button class="editor-tree-bulk" type="button" title="Collapse all" aria-label="Collapse all" @click.stop="collapseAll"><AppIcon name="chevrons-up" :size="12" /></button>
         <button class="editor-tree-bulk" type="button" title="Expand all" aria-label="Expand all" @click.stop="expandAll"><AppIcon name="chevrons-down" :size="12" /></button>
@@ -43,26 +43,29 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import TreeFolder from './TreeFolder.vue'
 import { addFile, ensureDir, makeNode, markResourceRoot, sortTree, type TreeNode } from './projectTree'
 import { api } from '../api/client'
 import { createProjectResourceFolder, deleteProjectResourceFolder, getProjectResources, getUserSettings, saveUserSettings } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
-import type { EcosystemSummary, Feature, Plan, ProjectResource, FoldingSettings } from '../api/types'
+import type { EcosystemSummary, Feature, Plan, ProjectResource, FoldingSettings, SelectedFileSettings, UserSettings } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 
 const props = defineProps<{ project: string; projectLabel?: string }>()
 const projectDisplay = computed(() => props.projectLabel || props.project)
 const { branchId } = useProjectBranch(computed(() => props.project))
 const route = useRoute()
+const router = useRouter()
 const tree = ref<TreeNode>(makeNode('', props.project))
 const loading = ref(true)
 const error = ref('')
 const expandedFolders = ref<string[]>([])
 const foldingSettings = ref<FoldingSettings>({ projectTree: {} })
+const selectedFiles = ref<SelectedFileSettings>({ projectFiles: {} })
+const settingsLoaded = ref(false)
 let settingsSaveInFlight = false
 let settingsSaveQueued = false
 const activeRoot = () => props.project
@@ -79,16 +82,7 @@ function visible(path: string) {
 const current = ref('')
 const menu = ref<{ x: number; y: number; node: TreeNode } | null>(null)
 
-function refreshCurrent() {
-  current.value = currentPath()
-  const mark = (node: TreeNode) => {
-    node.files.forEach((file) => { file.current = file.path === current.value })
-    node.dirs.forEach(mark)
-  }
-  mark(tree.value)
-}
-
-function currentPath() {
+function editorPath() {
   if (route.name === 'feature-edit') return projectRelativeId(String(route.query.featureId || ''))
   if (route.name === 'plan-edit') return projectRelativeId(String(route.query.planId || ''))
   if (route.name === 'ecosystem-edit') return projectRelativeId(String(route.query.ecosystemId || ''))
@@ -100,6 +94,80 @@ function currentPath() {
       : `tests/resources/${String(route.query.path || '')}`
   }
   return ''
+}
+
+function selectedFileFor(projectId: string, branch: string) {
+  return selectedFiles.value.projectFiles?.[projectId]?.[branch] || ''
+}
+
+function currentPath() {
+  const editor = editorPath()
+  if (editor) return editor
+  return selectedFileFor(props.project, branchId.value)
+}
+
+function treeFile(node: TreeNode, path: string): TreeNode['files'][number] | undefined {
+  const own = node.files.find((file) => file.path === path)
+  if (own) return own
+  for (const dir of node.dirs) {
+    const found = treeFile(dir, path)
+    if (found) return found
+  }
+  return undefined
+}
+
+function openRememberedFile() {
+  if (!settingsLoaded.value || route.name !== 'project' || route.query.showProject === '1') return
+  const file = treeFile(tree.value, current.value)
+  if (file) void router.replace(file.href)
+}
+
+function rememberSelectedFile(path: string) {
+  if (!settingsLoaded.value || !path || !props.project || !branchId.value) return
+  if (selectedFileFor(props.project, branchId.value) === path) return
+  const copy = JSON.parse(JSON.stringify(selectedFiles.value || {})) as SelectedFileSettings
+  const projectFiles = { ...(copy.projectFiles || {}) }
+  const project = { ...(projectFiles[props.project] || {}) }
+  project[branchId.value] = path
+  projectFiles[props.project] = project
+  copy.projectFiles = projectFiles
+  selectedFiles.value = copy
+  void persistSettings()
+}
+
+function expandParents(path: string) {
+  const parts = path.split('/').filter(Boolean)
+  const next = [...expandedFolders.value]
+  for (let i = 1; i < parts.length; i += 1) {
+    const folder = parts.slice(0, i).join('/')
+    if (!next.includes(folder)) next.push(folder)
+  }
+  if (next.length !== expandedFolders.value.length) {
+    expandedFolders.value = next
+    void persistTreeState()
+  }
+}
+
+function revealCurrentFile() {
+  void nextTick(() => {
+    window.setTimeout(() => {
+      document.querySelector('.editor-tree-file.is-current')?.scrollIntoView({ block: 'nearest' })
+    }, 0)
+  })
+}
+
+function refreshCurrent() {
+  const editor = editorPath()
+  current.value = editor || selectedFileFor(props.project, branchId.value)
+  if (editor) rememberSelectedFile(editor)
+  if (current.value) expandParents(current.value)
+  const mark = (node: TreeNode) => {
+    node.files.forEach((file) => { file.current = file.path === current.value })
+    node.dirs.forEach(mark)
+  }
+  mark(tree.value)
+  revealCurrentFile()
+  openRememberedFile()
 }
 
 function featureHref(featureId: string) { return { path: '/feature-edit', query: { featureId: featureId, projectId: props.project, branchId: branchId.value } } }
@@ -143,6 +211,11 @@ async function persistTreeState() {
   if (Object.keys(projectTree).length) copy.projectTree = projectTree
   else delete copy.projectTree
   foldingSettings.value = copy
+  await persistSettings()
+}
+
+async function persistSettings() {
+  if (!settingsLoaded.value) return
   if (settingsSaveInFlight) {
     settingsSaveQueued = true
     return
@@ -151,7 +224,10 @@ async function persistTreeState() {
   try {
     do {
       settingsSaveQueued = false
-      const snapshot = JSON.parse(JSON.stringify(foldingSettings.value)) as FoldingSettings
+      const snapshot: UserSettings = {
+        foldingSettings: JSON.parse(JSON.stringify(foldingSettings.value)) as FoldingSettings,
+        selectedFiles: JSON.parse(JSON.stringify(selectedFiles.value)) as SelectedFileSettings,
+      }
       try { await saveUserSettings(snapshot) } catch { /* keep the current local state */ }
     } while (settingsSaveQueued)
   } finally {
@@ -168,9 +244,11 @@ function toggleFolder(path: string) {
 
 async function load() {
   loading.value = true; error.value = ''
+  settingsLoaded.value = false
   current.value = currentPath()
   if (!branchId.value) {
     expandedFolders.value = []
+    selectedFiles.value = { projectFiles: {} }
     return
   }
   try {
@@ -182,6 +260,8 @@ async function load() {
       getUserSettings().catch(() => null),
     ])
     foldingSettings.value = userSettings?.foldingSettings || { projectTree: {} }
+    selectedFiles.value = userSettings?.selectedFiles || { projectFiles: {} }
+    settingsLoaded.value = Boolean(userSettings)
     expandedFolders.value = expandedFor(props.project, branchId.value)
     const root = makeNode('', activeRoot())
     ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
@@ -200,6 +280,7 @@ async function load() {
     markCurrent(root)
     sortTree(root)
     tree.value = root
+    refreshCurrent()
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { loading.value = false }
 }

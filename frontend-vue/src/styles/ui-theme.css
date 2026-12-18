@@ -253,8 +253,15 @@ html[data-ui-theme="light"] .editor-tree-folder-row:hover { background: var(--pa
 html[data-ui-theme="light"] .editor-tree-file.is-current,
 html[data-ui-theme="light"] .project-tree-item.is-current,
 html[data-ui-theme="light"] .editor-tree-folder-row.is-current {
-  background: #eff6ff;
-  border-color: #dbeafe;
+  border-color: transparent;
+  background: transparent;
+}
+
+html[data-ui-theme="light"] .editor-project-tree .editor-tree-file.is-current,
+html[data-ui-theme="light"] .editor-project-tree .editor-tree-file.is-current .editor-tree-file-name,
+html[data-ui-theme="light"] .editor-project-tree .editor-tree-file.is-current .editor-tree-file-meta,
+html[data-ui-theme="light"] .editor-project-tree .editor-tree-file.is-current .editor-tree-icon {
+  color: #fff;
 }
 
 html[data-ui-theme="light"] .editor-tree-project-node { background: var(--sidebar); }

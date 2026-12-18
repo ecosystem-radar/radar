@@ -15,4 +15,7 @@ public class SaveUserSettingsRequest {
     @NonNull
     @NotNull
     private FoldingSettings foldingSettings;
+    @NonNull
+    @NotNull
+    private SelectedFileSettings selectedFiles;
 }

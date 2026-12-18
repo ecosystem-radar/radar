@@ -11,8 +11,8 @@ import lombok.NonNull;
 
 /**
  * Per-user personalization. Each personalization concern has its own typed
- * field; the JSONB column stores {@link #foldingSettings} because folding is
- * naturally nested by project and branch.
+ * field; JSONB stores the project/branch nested folding and selected-file
+ * settings.
  */
 @Data
 @NoArgsConstructor
@@ -21,6 +21,8 @@ public class UserSettings {
     private String userId;
     @NonNull
     private FoldingSettings foldingSettings;
+    @NonNull
+    private SelectedFileSettings selectedFiles;
     @NonNull
     private OffsetDateTime updatedAt;
 }

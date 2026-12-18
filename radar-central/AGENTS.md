@@ -38,7 +38,7 @@ GET    /api/openapi-token           the user's provider URL + token (204 when un
 PUT    /api/openapi-token           save {providerType, baseUrl, model, temperature, token}
 DELETE /api/openapi-token           remove the stored credential
 GET    /api/user-settings           load the cookie user's typed settings
-PUT    /api/user-settings           replace {foldingSettings: {...}} for the cookie user
+PUT    /api/user-settings           replace {foldingSettings: {...}, selectedFiles: {...}} for the cookie user
 ```
 
 The AI console is ecosystem-only: `radar_agent_server` runs the workflow and
@@ -66,7 +66,9 @@ a typed field on the model and a typed DTO field; do not expose an arbitrary
 JSON bag. The current `foldingSettings` field is stored in the
 `folding_settings` JSONB column and is modelled by `FoldingSettings` and
 `FoldingProjectTreeSettings`; its shape is
-`projectTree.<projectId>.<branchId>.expanded`. See
+`projectTree.<projectId>.<branchId>.expanded`. The `selectedFiles` field is
+stored in `selected_files` JSONB and is modelled by `SelectedFileSettings`; its
+shape is `projectFiles.<projectId>.<branchId>`. See
 `documentation/standard/user_settings.md` for the extension and cleanup rules.
 Deleting a project or branch removes those entries for every user through
 `UserSettingsService`; do not leave orphaned entries behind.
@@ -112,7 +114,7 @@ services do not depend on DTOs.
 - IDs are Java `String` and Postgres `VARCHAR(36)`. Never use UUID-typed columns or `java.util.UUID` fields/parameters; generate a string ID with `UUID.randomUUID().toString()` when needed.
 
 - Postgres defaults: `localhost:5434/radar`, user/password `radar`.
-- Migrations: `src/main/resources/db/migration/`; current schema is V21.
+- Migrations: `src/main/resources/db/migration/`; current schema is V22.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,
