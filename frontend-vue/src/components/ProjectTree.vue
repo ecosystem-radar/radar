@@ -17,14 +17,13 @@
 <template>
   <div class="project-tree editor-project-tree editor-tree-project-node">
     <div class="editor-tree-project-row">
-      <button class="editor-tree-toggle" type="button" :aria-expanded="!actionsCollapsed" @click="actionsCollapsed = !actionsCollapsed"><svg class="editor-tree-chevron" viewBox="0 0 16 16"><path d="M3.5 5.8 8 10.3l4.5-4.5" /></svg></button>
       <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { projectId: project, branchId: branchId } }" :title="projectDisplay"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
       <div class="editor-tree-bulk-actions">
         <button class="editor-tree-bulk" type="button" title="Collapse all" aria-label="Collapse all" @click.stop="collapseAll"><AppIcon name="chevrons-up" :size="12" /></button>
         <button class="editor-tree-bulk" type="button" title="Expand all" aria-label="Expand all" @click.stop="expandAll"><AppIcon name="chevrons-down" :size="12" /></button>
       </div>
     </div>
-    <div class="editor-tree-children" :class="{ collapsed: actionsCollapsed }"><div class="editor-tree-children-inner"><div class="editor-tree-actions">
+    <div class="editor-tree-children"><div class="editor-tree-children-inner"><div class="editor-tree-actions">
       <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-settings', query: { projectId: project, branchId: branchId } }"><span class="editor-tree-action-mark">↳</span>Settings</RouterLink>
       <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-cicd', query: { projectId: project, branchId: branchId } }"><span class="editor-tree-action-mark">↳</span>CI/CD</RouterLink>
     </div></div></div>
@@ -62,7 +61,6 @@ const route = useRoute()
 const tree = ref<TreeNode>(makeNode('', props.project))
 const loading = ref(true)
 const error = ref('')
-const actionsCollapsed = ref(true)
 const allCollapsed = ref(true)
 const treeRevision = ref(0)
 const activeRoot = () => props.project
@@ -176,13 +174,11 @@ async function removeFolder(node: TreeNode) {
 
 function collapseAll() {
   allCollapsed.value = true
-  actionsCollapsed.value = true
   treeRevision.value += 1
 }
 
 function expandAll() {
   allCollapsed.value = false
-  actionsCollapsed.value = false
   treeRevision.value += 1
 }
 

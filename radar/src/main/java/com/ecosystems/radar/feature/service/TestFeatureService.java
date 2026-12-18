@@ -16,8 +16,6 @@
 
 package com.ecosystems.radar.feature.service;
 
-import com.ecosystems.radar.BuiltinProject;
-
 import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;

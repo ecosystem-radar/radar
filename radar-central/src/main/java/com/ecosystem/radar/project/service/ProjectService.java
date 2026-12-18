@@ -21,7 +21,7 @@ import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.ecosystem.radar.user.entity.UserEntity;
 import com.ecosystem.radar.user.repository.UserRepository;
-import com.ecosystems.radar.BuiltinProject;
+import com.ecosystems.radar.RadarProject;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -67,7 +67,7 @@ public class ProjectService {
     public List<Project> findAllForOrganization(UUID organizationId) {
         List<Project> projects = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
-        repository.findById(BuiltinProject.ID).map(this::withStats).ifPresent(project -> {
+        repository.findById(RadarProject.ID).map(this::withStats).ifPresent(project -> {
             projects.add(project);
             seen.add(project.getId());
         });
@@ -130,7 +130,7 @@ public class ProjectService {
             String name = imported.name();
             if ("radar-project".equals(name)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "The radar-project is built in and cannot be attached");
+                        "The radar-project is reserved and cannot be attached");
             }
             if (name.isBlank() || !NAME.matcher(name).matches()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid project name");
@@ -194,8 +194,8 @@ public class ProjectService {
 
     public void delete(String id) {
         ProjectEntity entity = findEntity(id);
-        if (BuiltinProject.ID.equals(entity.getId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is built in and cannot be deleted");
+        if (RadarProject.ID.equals(entity.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is reserved and cannot be deleted");
         }
         integrationRepository.findByProject_Id(id).ifPresent(integrationRepository::delete);
         repository.delete(entity);
@@ -204,9 +204,9 @@ public class ProjectService {
 
     private Project withStats(ProjectEntity entity) {
         Project project = mapper.fromEntityToModel(entity);
+        project.setCanDelete(!RadarProject.ID.equals(entity.getId()));
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
-            project.setBuiltIn(BuiltinProject.ID.equals(entity.getId()));
             branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(entity.getId()).ifPresent(main -> {
                 Path root = projectFiles.branchRoot(entity.getId(), main.getId().toString());
                 project.setFolderPath(root.toString());

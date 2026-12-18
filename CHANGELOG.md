@@ -34,6 +34,8 @@ All notable changes to radar are documented in this file. The format follows
 - radar-central no longer declares ground/ecosystem rendering settings or documents removed ground endpoints; ground lifecycle lives only in the runner.
 - Remaining unused ground/ecosystem configuration fields were removed from the shared properties, service defaults and Compose environment. Architecture and step-source documentation now reflects the library/central/runner split.
 - Branch selection is now passed explicitly through controllers, services and repositories. The request-thread branch context and the test-resource ThreadLocal context were removed; the feature executor uses its explicit branch and tests-directory configuration.
+- Project rows now show a pointer cursor across the full row. The Settings and CI/CD links in the project tree stay expanded when a project is opened; collapse and expand actions affect only file folders.
+- The managed `radar-project` no longer uses a public built-in flag: it is shown as a local project, uses a generic delete permission, and its description now reads “Local radar project”. The seed identity and protection remain internal.
 
 ### Fixed
 - Starting a temporary plan now removes all other temporary-plan execution histories, so the dock keeps at most one temporary plan record and stale temp-run updates cannot recreate old records.

@@ -23,7 +23,7 @@ export interface Project {
   ecosystems?: number
   plans?: number
   features?: number
-  builtIn?: boolean
+  canDelete?: boolean
 }
 
 export interface ProjectBranch {

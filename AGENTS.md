@@ -36,7 +36,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | `radar-hub/` | Unit/step extension registry, packaged jars and source API | Python 3, standard library, `radar_hub` |
 | `cli/` | Python CLI for the radar APIs | Python 3, standard library |
 | `docker/` | Compose stack, named volumes and generated grounds | Docker Compose |
-| `projects/00000000-0000-0000-0000-000000000001/` | Built-in project branch worktrees (base branch UUID folder) | Data files |
+| `projects/00000000-0000-0000-0000-000000000001/` | Managed radar-project branch worktrees (base branch UUID folder) | Data files |
 | `test/` | Test notes; no scripts currently checked in | Markdown |
 
 Root Gradle project (`settings.gradle.kts`) includes:

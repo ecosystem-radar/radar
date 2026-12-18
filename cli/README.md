@@ -99,7 +99,7 @@ radar config                       show endpoints, folders and workspace
 ```
 
 Every command is also available through `python3 cli/radar.py <group> <command>`;
-`radar --help` and `radar <group> --help` print the details. Commands default to the built-in project and its main branch; use `--project` and `--branch` to select another context. Branch arguments accept either a branch id or a human branch name.
+`radar --help` and `radar <group> --help` print the details. Commands default to the managed radar-project and its main branch; use `--project` and `--branch` to select another context. Branch arguments accept either a branch id or a human branch name.
 
 ## Create a project
 
@@ -142,7 +142,7 @@ Environment variables:
 RADAR_TESTS_URL                     default http://localhost:8092/tests-api
 RADAR_ECOSYSTEM_URL                 default http://localhost:8092/launcher-api
 RADAR_CORE_URL                      default http://localhost:8090
-RADAR_PROJECT_ID                    default built-in radar-project id
+RADAR_PROJECT_ID                    default managed radar-project id
 RADAR_WORKSPACE                     default current folder (gitlab-init)
 RADAR_USER_EMAIL                    optional account email
 ```

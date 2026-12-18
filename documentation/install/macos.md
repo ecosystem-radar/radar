@@ -55,7 +55,7 @@ starts the stack.
 
 When both components are requested, it then:
 
-- registers `local-runner` in the built-in `radar-project`;
+- registers `local-runner` in the managed `radar-project`;
 - installs a macOS LaunchAgent so the runner starts at login;
 - starts the runner through launchd;
 - waits until the runner is attached;

@@ -17,7 +17,7 @@
 <template>
   <div class="content project-page">
     <RunBar mode="plan" :project="projectName" />
-    <section class="project-heading"><div><h1>{{ projectTitle }}</h1><p>{{ project?.description || 'Project workspace' }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.builtIn ? 'built-in project' : project?.integrationType || 'project' }}</span></div></section>
+    <section class="project-heading"><div><h1>{{ projectTitle }}</h1><p>{{ project?.description || 'Project workspace' }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.integrationType || 'project' }}</span></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section" style="margin-bottom:14px">
       <div class="project-section-head"><div><div class="eyebrow">PROJECT FILES</div><h2>Open a file</h2></div><RouterLink class="btn btn-ghost" :to="{ path: '/project-settings', query: { projectId: projectName, branchId: branchId } }">Settings</RouterLink></div>

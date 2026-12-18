@@ -58,7 +58,7 @@ stack.
 
 When both components are requested, it then:
 
-- registers `local-runner` in the built-in `radar-project`;
+- registers `local-runner` in the managed `radar-project`;
 - starts the runner in the background;
 - waits until the runner is attached;
 - prints the runner id and `Installation complete`.

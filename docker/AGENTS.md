@@ -81,7 +81,7 @@ radar_dbdata      -> /var/lib/postgresql/data
 ```
 
 Docker seeds an empty named volume from the image on first mount. The projects
-volume receives the built-in `radar-project`; the extensions volume receives the
+volume receives the managed `radar-project`; the extensions volume receives the
 catalogs and jars from the hub image. Projects are then imported from Git; no
 project folder is mounted from the host.
 

@@ -79,7 +79,7 @@ RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_CORE_URL
 RADAR_PROJECT_ID, RADAR_WORKSPACE, RADAR_USER_EMAIL
 ```
 
-Feature, plan and ecosystem commands default to `RADAR_PROJECT_ID` (the built-in project) and its main branch; use `--project` and `--branch` to select another context. `radar branch` manages branches by project id or name. `radar config` prints the active values.
+Feature, plan and ecosystem commands default to `RADAR_PROJECT_ID` (the managed radar-project) and its main branch; use `--project` and `--branch` to select another context. `radar branch` manages branches by project id or name. `radar config` prints the active values.
 
 ## Run
 

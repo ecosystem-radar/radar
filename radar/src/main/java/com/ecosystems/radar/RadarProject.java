@@ -16,12 +16,12 @@
 
 package com.ecosystems.radar;
 
-/** Stable string identity of the built-in project seeded by V3__projects.sql. */
-public final class BuiltinProject {
+/** Stable string identity of the managed radar-project seeded by V3__projects.sql. */
+public final class RadarProject {
     public static final String ID = "00000000-0000-0000-0000-000000000001";
     public static final String NAME = "radar-project";
     public static final String MAIN_BRANCH_ID = "00000000-0000-0000-0000-000000000011";
 
-    private BuiltinProject() {
+    private RadarProject() {
     }
 }

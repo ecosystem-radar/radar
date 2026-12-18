@@ -75,9 +75,9 @@ public class ProjectRunnerService {
     }
 
     public ProjectRunnerDto register(String name, String type) {
-        ProjectEntity project = projects.findById(com.ecosystems.radar.BuiltinProject.ID)
+        ProjectEntity project = projects.findById(com.ecosystems.radar.RadarProject.ID)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "The built-in radar-project is not available"));
+                        "The radar-project is not available"));
         return create(project.getId(), name, type);
     }
 

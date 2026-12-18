@@ -27,10 +27,9 @@
       <div v-else-if="!projects.length" class="empty-inline">No projects yet. Add your first project.</div>
       <div v-else class="project-list">
         <article v-for="project in projects" :key="project.id" class="project-row is-openable" tabindex="0" @click="openProject(project)" @keydown.enter="openProject(project)">
-          <div class="project-main"><div class="project-icon"><AppIcon name="boxes" :size="18" /></div><div><strong><RouterLink class="project-link" :to="{ path: '/project', query: { projectId: project.id || project.name } }">{{ project.name }}</RouterLink></strong><small>{{ project.builtIn ? 'built-in' : project.integrationType || 'not configured' }}</small></div></div>
+          <div class="project-main"><div class="project-icon"><AppIcon name="boxes" :size="18" /></div><div><strong><RouterLink class="project-link" :to="{ path: '/project', query: { projectId: project.id || project.name } }">{{ project.name }}</RouterLink></strong><small>{{ project.integrationType || 'not configured' }}</small></div></div>
           <div class="project-stats"><span><b>{{ project.ecosystems ?? 0 }}</b> ecosystems</span><span><b>{{ project.plans ?? 0 }}</b> plans</span><span><b>{{ project.features ?? 0 }}</b> features</span></div>
-          <span v-if="project.builtIn" class="project-builtin">built-in</span>
-          <button v-else class="project-delete" type="button" title="Remove project" @click.stop="askRemove(project)"><AppIcon name="minus" :size="12" /></button>
+          <button v-if="project.canDelete !== false" class="project-delete" type="button" title="Remove project" @click.stop="askRemove(project)"><AppIcon name="minus" :size="12" /></button>
         </article>
       </div>
     </section>

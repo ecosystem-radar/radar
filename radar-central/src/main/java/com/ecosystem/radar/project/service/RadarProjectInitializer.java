@@ -8,7 +8,7 @@ import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
-import com.ecosystems.radar.BuiltinProject;
+import com.ecosystems.radar.RadarProject;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
@@ -18,31 +18,31 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Makes sure the built-in project folder is a real local Git checkout. */
+/** Makes sure the managed radar-project folder is a real local Git checkout. */
 @Component
 @RequiredArgsConstructor
-public class BuiltinProjectInitializer implements ApplicationRunner {
+public class RadarProjectInitializer implements ApplicationRunner {
 
-    private static final Logger log = LoggerFactory.getLogger(BuiltinProjectInitializer.class);
+    private static final Logger log = LoggerFactory.getLogger(RadarProjectInitializer.class);
     private final ProjectEntityRepository projects;
     private final GitProjectService git;
     private final ProjectBranchRepository branches;
 
     @Override
     public void run(ApplicationArguments args) {
-        projects.findById(BuiltinProject.ID).ifPresent(project -> {
+        projects.findById(RadarProject.ID).ifPresent(project -> {
             ProjectBranchEntity main = branches
                     .findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId()).orElse(null);
             if (main == null) return;
             try {
                 Path repo = git.repositoryPath(project.getId(), main.getId());
                 if (!Files.isDirectory(repo)) {
-                    log.warn("built-in project branch folder is missing: {}", repo);
+                    log.warn("radar-project branch folder is missing: {}", repo);
                     return;
                 }
                 git.initializeLocal(project.getId(), main.getId(), main.getName(), project.getName(), false);
             } catch (RuntimeException error) {
-                log.warn("cannot initialize built-in project Git repository: {}", error.getMessage());
+                log.warn("cannot initialize radar-project Git repository: {}", error.getMessage());
             }
         });
     }

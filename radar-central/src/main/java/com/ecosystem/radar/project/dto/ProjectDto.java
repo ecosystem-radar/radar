@@ -32,5 +32,5 @@ public class ProjectDto {
     private long ecosystems;
     private long plans;
     private long features;
-    private boolean builtIn;
+    private boolean canDelete;
 }
