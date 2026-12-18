@@ -16,16 +16,25 @@
 
 package com.ecosystem.radar.auth.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class AuthStatusDto {
     private boolean authenticated;
     private boolean needsRegistration;
+    @Nullable
     private String userId;
+    @Nullable
     private String userName;
+    @Nullable
     private String email;
+    @Nullable
     private String organizationId;
+    @Nullable
     private String organizationName;
+    @Nullable
     private String defaultProject;
 }

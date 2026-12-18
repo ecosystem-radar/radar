@@ -16,9 +16,10 @@
 
 package com.ecosystem.radar.user.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.user.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<UserEntity, String> {
-    java.util.Optional<UserEntity> findByEmailIgnoreCase(String email);
+    java.util.Optional<UserEntity> findByEmailIgnoreCase(@NonNull String email);
 }

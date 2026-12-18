@@ -16,21 +16,25 @@
 
 package com.ecosystems.radar.step.service;
 
+import lombok.NonNull;
 import com.ecosystems.radar.step.model.StepParameterDefinition;
+import org.springframework.lang.Nullable;
 import java.util.Collection;
+import org.springframework.lang.Nullable;
 import java.util.List;
+import org.springframework.lang.Nullable;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StepDefinitionYamlValuesService {
 
-    public String text(Map<String, Object> data, String field) {
+    public String text(@NonNull Map<String, Object> data, @NonNull String field) {
         Object value = data.get(field);
         return String.valueOf(value);
     }
 
-    public List<String> texts(Object value) {
+    public List<String> texts(@Nullable Object value) {
         if (value == null) {
             return List.of();
         }
@@ -43,7 +47,7 @@ public class StepDefinitionYamlValuesService {
         throw new IllegalStateException("expected a string or list, got " + value.getClass().getSimpleName());
     }
 
-    public List<StepParameterDefinition> parameters(Object value) {
+    public List<StepParameterDefinition> parameters(@Nullable Object value) {
         if (value == null) {
             return List.of();
         }

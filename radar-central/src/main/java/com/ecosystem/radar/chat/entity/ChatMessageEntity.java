@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.chat.entity;
 
+import lombok.NonNull;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,19 +39,24 @@ import lombok.Setter;
 public class ChatMessageEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "session_id", nullable = false)
+    @NonNull
     private ChatSessionEntity session;
 
     @Column(nullable = false, length = 64)
+    @NonNull
     private String role;
 
     @Column(nullable = false, columnDefinition = "text")
+    @NonNull
     private String text;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private OffsetDateTime createdAt;
 
     @PrePersist

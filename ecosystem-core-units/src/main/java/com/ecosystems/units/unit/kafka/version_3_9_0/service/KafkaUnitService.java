@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.kafka.version_3_9_0.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
@@ -30,13 +31,13 @@ import com.ecosystems.units.repository.EcosystemUnitDescriptionRepository;
 import org.springframework.stereotype.Service;
 
 @Service
-public class    KafkaUnitService implements EcosystemUnitService {
+public class KafkaUnitService implements EcosystemUnitService {
 
     private final EcosystemUnitDescriptionRepository descriptionsRepository;
     private final KafkaEcosystemUnitDefinition definition;
     private final String version;
 
-    public KafkaUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public KafkaUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         this.descriptionsRepository = descriptionsRepository;
         Map<String, Object> data = descriptionsRepository.load("kafka/version_3_9_0");
         this.version = String.valueOf(data.get("version"));
@@ -52,7 +53,7 @@ public class    KafkaUnitService implements EcosystemUnitService {
     public EcosystemUnitDefinition getDefinition() { return definition; }
     public String getType() { return definition.getType(); }
 
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         return new KafkaEcosystemUnit(UnitJson.text(node, "name"), UnitJson.integer(node, "port"),
                 definition, List.of(tag));
     }

@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -25,5 +26,5 @@ public interface EcosystemUnitService {
     EcosystemUnitDefinition getDefinition();
     String getType();
     String getVersion();
-    EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag);
+    EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag);
 }

@@ -16,13 +16,19 @@
 
 package com.ecosystem.radar.ecosystem.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class EcosystemSourceDto {
+    @NonNull
     private String ecosystemId;
+    @NonNull
     private String name;
+    @NonNull
     private String content;
 }

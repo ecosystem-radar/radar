@@ -16,11 +16,15 @@
 
 package com.ecosystems.radar.projectresource.model;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+@NoArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class ProjectResourceFile extends ProjectResource {
+    @Nullable
     private String content;
 }

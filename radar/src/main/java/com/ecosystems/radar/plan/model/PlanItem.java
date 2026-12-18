@@ -16,13 +16,18 @@
 
 package com.ecosystems.radar.plan.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** One feature/ecosystem pair inside a plan. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class PlanItem {
+    @NonNull
     private String featureId;
+    @NonNull
     private String ecosystemId;
 }

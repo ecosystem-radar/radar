@@ -16,12 +16,17 @@
 
 package com.ecosystem.radar.tests.plan.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class PlanSourceDto {
+    @NonNull
     private String planId;
+    @NonNull
     private String content;
 }

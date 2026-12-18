@@ -16,14 +16,19 @@
 
 package com.ecosystems.radar.feature.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** A versioned step package imported by a feature file. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class StepImport {
+    @NonNull
     private String packageName;
+    @NonNull
     private String version;
 
     public String key() {

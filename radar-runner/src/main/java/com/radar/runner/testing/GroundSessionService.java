@@ -16,6 +16,7 @@
 
 package com.radar.runner.testing;
 
+import lombok.NonNull;
 import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
 import com.radar.runner.config.LocalRunnerProperties;
 import com.radar.runner.render.GroundName;
@@ -44,7 +45,7 @@ public class GroundSessionService {
     private final Object lock = new Object();
     private volatile GroundSession active;
 
-    public GroundSession start(String branchId, String ecosystemId) {
+    public GroundSession start(@NonNull String branchId, @NonNull String ecosystemId) {
         synchronized (lock) {
             stopActive();
             testContainer.abortAll();
@@ -69,7 +70,7 @@ public class GroundSessionService {
         return file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
     }
 
-    public GroundSession require(String groundId) {
+    public GroundSession require(@NonNull String groundId) {
         GroundSession session = active;
         if (session == null || !session.id().equals(groundId)) {
             throw new IllegalStateException("ground is not active: " + groundId);
@@ -77,7 +78,7 @@ public class GroundSessionService {
         return session;
     }
 
-    public void stop(String groundId) {
+    public void stop(@NonNull String groundId) {
         synchronized (lock) {
             if (active == null || !active.id().equals(groundId)) return;
             stopActive();
@@ -96,7 +97,7 @@ public class GroundSessionService {
         }
     }
 
-    public record GroundSession(String id, String branchId, String ecosystem, String groundName,
-                                java.nio.file.Path directory, String network, Instant startedAt) {
+    public record GroundSession(@NonNull String id, @NonNull String branchId, @NonNull String ecosystem, @NonNull String groundName,
+                                @NonNull java.nio.file.Path directory, @NonNull String network, @NonNull Instant startedAt) {
     }
 }

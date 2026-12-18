@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.redis.version_7.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
 import com.ecosystems.units.repository.EcosystemUnitDescriptionRepository;
@@ -35,7 +36,7 @@ public class RedisUnitService implements EcosystemUnitService {
     private final RedisEcosystemUnitDefinition definition;
     private final String version;
 
-    public RedisUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public RedisUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         Map<String, Object> data = descriptionsRepository.load("redis/version_7");
         this.version = String.valueOf(data.get("version"));
         var service = new RedisDockerComposeGroundService();
@@ -55,7 +56,7 @@ public class RedisUnitService implements EcosystemUnitService {
     public String getType() { return definition.getType(); }
 
     @Override
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         return new RedisEcosystemUnit(
                 UnitJson.text(node, "name"),
                 UnitJson.integer(node, "port"),

@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.editortheme.entity;
 
+import lombok.NonNull;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,15 +36,19 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 public class EditorThemeEntity {
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(nullable = false)
+    @NonNull
     private String slug;
 
     @Column(nullable = false)
+    @NonNull
     private String appearance;
 
     @Column(name = "schema_version", nullable = false)
@@ -51,14 +56,17 @@ public class EditorThemeEntity {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "jsonb")
+    @NonNull
     private JsonNode definition;
 
     @Column(nullable = false)
     private boolean builtin;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
+    @NonNull
     private Instant updatedAt;
 }

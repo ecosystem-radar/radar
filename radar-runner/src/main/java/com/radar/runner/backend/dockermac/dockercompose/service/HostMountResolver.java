@@ -16,6 +16,7 @@
 
 package com.radar.runner.backend.dockermac.dockercompose.service;
 
+import lombok.NonNull;
 import com.radar.runner.config.LocalRunnerProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -55,7 +56,7 @@ public class HostMountResolver {
     private final ObjectMapper mapper;
     private volatile Path cached;
 
-    public HostMountResolver(LocalRunnerProperties properties, ObjectMapper mapper) {
+    public HostMountResolver(@NonNull LocalRunnerProperties properties, @NonNull ObjectMapper mapper) {
         this.containerGroundDirectory = properties.getGroundDirectory().toAbsolutePath().normalize();
         this.configuredHostDirectory = properties.getHostGroundDirectory() == null
                 ? null

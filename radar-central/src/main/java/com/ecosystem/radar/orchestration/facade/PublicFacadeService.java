@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.orchestration.facade;
 
+import lombok.NonNull;
 import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import com.ecosystem.radar.orchestration.model.PlanRunState;
 import com.ecosystem.radar.orchestration.service.PlanExecutionService;
@@ -28,12 +29,12 @@ public class PublicFacadeService implements PlanExecutionFacade {
     private final PlanExecutionService executions;
 
     @Override
-    public PlanExecutionHistoryDto start(String planId, String branchId) {
+    public PlanExecutionHistoryDto start(@NonNull String planId, @NonNull String branchId) {
         return start(plans.load(planId, branchId), branchId);
     }
 
     @Override
-    public PlanExecutionHistoryDto start(Plan plan, String branchId) {
+    public PlanExecutionHistoryDto start(@NonNull Plan plan, @NonNull String branchId) {
         PlanRunState state = history.create(plan, branchId);
         String id = UUID.fromString(state.getId()).toString();
         executions.submit(id, plan, branchId);
@@ -42,7 +43,7 @@ public class PublicFacadeService implements PlanExecutionFacade {
     }
 
     @Override
-    public PlanExecutionHistoryDto stop(String id) {
+    public PlanExecutionHistoryDto stop(@NonNull String id) {
         history.requestStop(id);
         executions.submitStop(id);
         return history.get(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -50,12 +51,12 @@ public class PublicFacadeService implements PlanExecutionFacade {
     }
 
     @Override
-    public List<PlanExecutionHistoryDto> history(String projectId, String branchId) {
+    public List<PlanExecutionHistoryDto> history(@NonNull String projectId, @NonNull String branchId) {
         return history.list(projectId, branchId);
     }
 
     @Override
-    public PlanExecutionHistoryDto history(String id) {
+    public PlanExecutionHistoryDto history(@NonNull String id) {
         return history.get(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "plan execution not found: " + id));
     }

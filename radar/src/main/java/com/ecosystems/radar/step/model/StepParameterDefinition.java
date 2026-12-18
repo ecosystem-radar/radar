@@ -16,14 +16,19 @@
 
 package com.ecosystems.radar.step.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** One parameter accepted by a scan step definition. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class StepParameterDefinition {
+    @NonNull
     private String name;
+    @NonNull
     private String description;
     private boolean required;
 }

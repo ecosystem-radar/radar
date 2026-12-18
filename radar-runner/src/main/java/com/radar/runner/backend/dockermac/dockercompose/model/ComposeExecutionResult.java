@@ -16,15 +16,19 @@
 
 package com.radar.runner.backend.dockermac.dockercompose.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Result of one {@code docker compose} invocation. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class ComposeExecutionResult {
     private int exitCode;
+    @NonNull
     private List<String> output;
 }

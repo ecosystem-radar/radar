@@ -16,19 +16,29 @@
 
 package com.ecosystems.radar.feature.model;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import com.ecosystems.radar.scenario.Scenario;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Parsed radar feature. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class Feature {
+    @Nullable
     private String featureId;
+    @NonNull
     private String name;
+    @NonNull
     private String description;
+    @NonNull
     private List<Scenario> scenarios;
+    @NonNull
     private List<StepImport> imports;
+    @Nullable
     private String runtime;
 }

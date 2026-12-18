@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.tests.plan.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystems.radar.plan.model.Plan;
@@ -24,7 +25,7 @@ public class FeatureTemporaryPlanService {
     private final ProjectRepository projects;
     private final PlanExecutionFacade executions;
 
-    public PlanExecutionHistoryDto start(String featureId, String ecosystemId, String branchId) {
+    public PlanExecutionHistoryDto start(@NonNull String featureId, @NonNull String ecosystemId, @NonNull String branchId) {
         String projectId = projects.projectId(featureId);
         String relativeFeature = projects.relativePath(featureId);
         String relativeEcosystem = projects.relativePath(ecosystemId);

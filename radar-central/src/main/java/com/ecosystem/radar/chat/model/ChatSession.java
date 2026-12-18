@@ -16,17 +16,28 @@
 
 package com.ecosystem.radar.chat.model;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ChatSession {
+    @NonNull
     private String userId;
+    @NonNull
     private String sessionId;
+    @NonNull
     private String name;
+    @NonNull
     private OffsetDateTime createdAt;
+    @NonNull
     private OffsetDateTime updatedAt;
+    @Nullable
     private String ecosystemId;
+    @Nullable
     private List<ChatMessage> messages;
 }

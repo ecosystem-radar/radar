@@ -16,11 +16,12 @@
 
 package com.ecosystem.radar.openapitoken.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.openapitoken.entity.OpenApiTokenEntity;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OpenApiTokenRepository extends JpaRepository<OpenApiTokenEntity, String> {
 
-    Optional<OpenApiTokenEntity> findByUser_Id(String userId);
+    Optional<OpenApiTokenEntity> findByUser_Id(@NonNull String userId);
 }

@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.redis.version_7.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
 import com.ecosystems.ground.service.UnitDockerComposeDefinitionService;
 import com.ecosystems.ground.service.UnitDockerComposeRenderService;
@@ -41,7 +42,7 @@ public class RedisDockerComposeGroundService implements UnitDockerComposeRenderS
     private static final int DEFAULT_PORT = 6379;
 
     @Override
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         RedisEcosystemUnit redis = (RedisEcosystemUnit) unit;
         String type = unit.getUnitDefinition().getType();
         String container = context.getEcosystem() + "-ground-" + redis.getName();
@@ -79,7 +80,7 @@ public class RedisDockerComposeGroundService implements UnitDockerComposeRenderS
 
     @Override
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         String type = unit.getUnitDefinition().getType();
         return new UnitDockerComposeDefinition(
                 unit.getName(),
@@ -91,7 +92,7 @@ public class RedisDockerComposeGroundService implements UnitDockerComposeRenderS
     }
 
     @Override
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         RedisEcosystemUnit redis = (RedisEcosystemUnit) unit;
         List<UnitFile> files = new ArrayList<>(templateFiles(
                 context.getUnitsDirectory().resolve(unit.getUnitDefinition().getDirectory()),

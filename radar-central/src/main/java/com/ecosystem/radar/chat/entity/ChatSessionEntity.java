@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.chat.entity;
 
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import com.ecosystem.radar.user.entity.UserEntity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
@@ -39,25 +41,32 @@ import lombok.Setter;
 public class ChatSessionEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
+    @NonNull
     private UserEntity user;
 
     @Column(name = "session_id", nullable = false, unique = true, length = 255)
+    @NonNull
     private String sessionId;
 
     @Column(nullable = false, length = 255)
+    @NonNull
     private String name;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private OffsetDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
+    @NonNull
     private OffsetDateTime updatedAt;
 
     @Column(name = "ecosystem_id", length = 255)
+    @Nullable
     private String ecosystemId;
 
     @PrePersist

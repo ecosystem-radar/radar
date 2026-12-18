@@ -16,13 +16,14 @@
 
 package com.ecosystem.radar.runner.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.runner.entity.ProjectRunnerEntity;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectRunnerRepository extends JpaRepository<ProjectRunnerEntity, String> {
-    List<ProjectRunnerEntity> findByProject_IdOrderByCreatedAtAsc(String projectId);
+    List<ProjectRunnerEntity> findByProject_IdOrderByCreatedAtAsc(@NonNull String projectId);
 
-    Optional<ProjectRunnerEntity> findByIdAndProject_Id(String id, String projectId);
+    Optional<ProjectRunnerEntity> findByIdAndProject_Id(@NonNull String id, @NonNull String projectId);
 }

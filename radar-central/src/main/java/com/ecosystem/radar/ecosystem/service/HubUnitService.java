@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.ecosystem.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.ecosystem.dto.UnitCatalogDto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -72,7 +73,7 @@ public class HubUnitService {
         }
     }
 
-    public JsonNode source(String type, String version) {
+    public JsonNode source(@NonNull String type, @NonNull String version) {
         try {
             return json.readTree(get(hubUrl + "/extensions/units/"
                     + encode(type) + "/" + encode(version) + "/source"));

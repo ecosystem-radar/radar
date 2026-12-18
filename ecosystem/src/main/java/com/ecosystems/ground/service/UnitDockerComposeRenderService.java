@@ -16,6 +16,7 @@
 
 package com.ecosystems.ground.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.unit.ground.DockerComposeYamlPart;
 import com.ecosystems.units.unit.ground.UnitRenderContext;
@@ -24,6 +25,6 @@ import java.util.List;
 
 /** Renders one unit into its compose part and files. */
 public interface UnitDockerComposeRenderService {
-    DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context);
-    List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context);
+    DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context);
+    List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context);
 }

@@ -16,13 +16,14 @@
 
 package com.ecosystem.radar.chat.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.chat.entity.ChatMessageEntity;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ChatMessageRepository extends JpaRepository<ChatMessageEntity, String> {
 
-    List<ChatMessageEntity> findBySession_IdOrderByCreatedAtAsc(String sessionId);
+    List<ChatMessageEntity> findBySession_IdOrderByCreatedAtAsc(@NonNull String sessionId);
 
-    void deleteBySession_Id(String sessionId);
+    void deleteBySession_Id(@NonNull String sessionId);
 }

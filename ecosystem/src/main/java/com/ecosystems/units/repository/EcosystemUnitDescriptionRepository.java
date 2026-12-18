@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.repository;
 
+import lombok.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
@@ -27,7 +28,7 @@ import org.yaml.snakeyaml.Yaml;
 @Repository
 public class EcosystemUnitDescriptionRepository {
 
-    public String source(String directory) {
+    public String source(@NonNull String directory) {
         var resource = new ClassPathResource("ecosystems/units/" + directory + "/description.yaml");
         try (InputStream input = resource.getInputStream()) {
             return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
@@ -37,7 +38,7 @@ public class EcosystemUnitDescriptionRepository {
     }
 
     @SuppressWarnings("unchecked")
-    public Map<String, Object> load(String directory) {
+    public Map<String, Object> load(@NonNull String directory) {
         var resource = new ClassPathResource("ecosystems/units/" + directory + "/description.yaml");
         try (InputStream input = resource.getInputStream()) {
             Map<String, Object> data = new Yaml().load(input);

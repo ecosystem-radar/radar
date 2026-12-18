@@ -4,10 +4,11 @@
  */
 package com.ecosystem.radar.usersettings.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.usersettings.entity.UserSettingsEntity;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserSettingsRepository extends JpaRepository<UserSettingsEntity, String> {
-    Optional<UserSettingsEntity> findByUser_Id(String userId);
+    Optional<UserSettingsEntity> findByUser_Id(@NonNull String userId);
 }

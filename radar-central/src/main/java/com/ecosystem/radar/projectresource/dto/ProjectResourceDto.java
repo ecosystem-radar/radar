@@ -16,15 +16,21 @@
 
 package com.ecosystem.radar.projectresource.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class ProjectResourceDto {
+    @NonNull
     private String path;
+    @NonNull
     private String resourceId;
     private long size;
+    @NonNull
     private String kind;
     private boolean editable;
 }

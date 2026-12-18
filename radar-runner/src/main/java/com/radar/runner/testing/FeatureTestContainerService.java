@@ -16,6 +16,7 @@
 
 package com.radar.runner.testing;
 
+import lombok.NonNull;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.home.RunnerHome;
@@ -57,8 +58,8 @@ public class FeatureTestContainerService {
     @org.springframework.beans.factory.annotation.Value("${ecosystem.url:http://localhost:8090}")
     private String centralUrl;
 
-    public JsonNode run(GroundSessionService.GroundSession ground, String branchId,
-                        String featureId, Path runRoot) {
+    public JsonNode run(@NonNull GroundSessionService.GroundSession ground, @NonNull String branchId,
+                        @NonNull String featureId, @NonNull Path runRoot) {
         String runId = UUID.randomUUID().toString();
         String container = "radar-feature-" + runId;
         Path work = runRoot.resolve("work");

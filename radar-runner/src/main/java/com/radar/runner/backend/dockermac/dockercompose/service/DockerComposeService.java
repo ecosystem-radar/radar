@@ -16,6 +16,7 @@
 
 package com.radar.runner.backend.dockermac.dockercompose.service;
 
+import lombok.NonNull;
 import com.radar.runner.config.LocalRunnerProperties;
 import com.radar.runner.backend.dockermac.dockercompose.model.ComposeExecutionResult;
 import java.io.IOException;
@@ -41,13 +42,13 @@ public class DockerComposeService {
     private final Path groundRoot;
     private final HostMountResolver hostMountResolver;
 
-    public DockerComposeService(LocalRunnerProperties properties,
-                                HostMountResolver hostMountResolver) {
+    public DockerComposeService(@NonNull LocalRunnerProperties properties,
+                                @NonNull HostMountResolver hostMountResolver) {
         this.groundRoot = properties.getGroundDirectory().toAbsolutePath().normalize();
         this.hostMountResolver = hostMountResolver;
     }
 
-    public ComposeExecutionResult start(String ecosystem) {
+    public ComposeExecutionResult start(@NonNull String ecosystem) {
         Path composeFile = composeFile(ecosystem);
         String projectName = projectName(ecosystem);
 
@@ -61,7 +62,7 @@ public class DockerComposeService {
                 "up", "-d", "--remove-orphans", "--wait", "--wait-timeout", "900");
     }
 
-    public ComposeExecutionResult stop(String ecosystem) {
+    public ComposeExecutionResult stop(@NonNull String ecosystem) {
         return run(composeFile(ecosystem), projectDirectory(ecosystem), projectName(ecosystem),
                 "down", "--remove-orphans");
     }

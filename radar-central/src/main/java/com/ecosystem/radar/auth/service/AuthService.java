@@ -94,7 +94,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public String organizationId(String userId) {
+    public String organizationId(@NonNull String userId) {
         String id = parse(userId);
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required");
@@ -104,7 +104,7 @@ public class AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required"));
     }
 
-    public AuthSession session(UserEntity user) {
+    public AuthSession session(@NonNull UserEntity user) {
         AuthSession session = new AuthSession();
         session.setAuthenticated(true);
         session.setNeedsRegistration(false);

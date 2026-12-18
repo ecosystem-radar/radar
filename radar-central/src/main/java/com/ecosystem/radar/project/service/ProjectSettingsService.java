@@ -55,7 +55,7 @@ public class ProjectSettingsService {
     private final ProjectBranchRepository branchRepository;
 
     @Transactional(readOnly = true)
-    public ProjectSettingsDto get(String projectId) {
+    public ProjectSettingsDto get(@NonNull String projectId) {
         ProjectEntity project = project(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         ObjectNode parameters = gitProjectService.parameters(integration);
@@ -77,7 +77,7 @@ public class ProjectSettingsService {
         return dto;
     }
 
-    public ProjectSettingsDto update(String projectId, @NonNull UpdateProjectSettingsRequest request) {
+    public ProjectSettingsDto update(@NonNull String projectId, @NonNull UpdateProjectSettingsRequest request) {
         ProjectEntity project = project(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         ObjectNode parameters = gitProjectService.parameters(integration);
@@ -112,7 +112,7 @@ public class ProjectSettingsService {
         return get(projectId);
     }
 
-    public ProjectSettingsDto checkout(String projectId) {
+    public ProjectSettingsDto checkout(@NonNull String projectId) {
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"gitlab".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Checkout is only available for Git projects");

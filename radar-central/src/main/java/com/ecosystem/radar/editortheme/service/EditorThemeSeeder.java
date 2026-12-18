@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.editortheme.service;
 
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -27,7 +28,7 @@ public class EditorThemeSeeder implements ApplicationRunner {
     private final EditorThemeService service;
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void run(@NonNull ApplicationArguments args) {
         service.ensureBuiltIns();
     }
 }

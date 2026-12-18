@@ -16,17 +16,27 @@
 
 package com.ecosystem.radar.project.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ProjectDto {
+    @NonNull
     private String id;
     @NotBlank
+    @NonNull
     private String name;
+    @Nullable
     private String description;
+    @NonNull
     private String organizationId;
+    @Nullable
     private String integrationType;
+    @Nullable
     private String folderPath;
     private long ecosystems;
     private long plans;

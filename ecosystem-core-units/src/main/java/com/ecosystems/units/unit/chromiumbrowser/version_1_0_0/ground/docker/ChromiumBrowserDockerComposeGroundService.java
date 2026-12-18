@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.chromiumbrowser.version_1_0_0.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
 import com.ecosystems.ground.service.UnitDockerComposeDefinitionService;
 import com.ecosystems.ground.service.UnitDockerComposeRenderService;
@@ -42,7 +43,7 @@ public class ChromiumBrowserDockerComposeGroundService
     private static final int CDP_PORT = 9222;
 
     @Override
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         ChromiumBrowserEcosystemUnit browser = (ChromiumBrowserEcosystemUnit) unit;
         String type = unit.getUnitDefinition().getType();
         String containerName = context.getEcosystem() + "-ground-" + browser.getName();
@@ -69,7 +70,7 @@ public class ChromiumBrowserDockerComposeGroundService
 
     @Override
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         String type = unit.getUnitDefinition().getType();
         return new UnitDockerComposeDefinition(
                 unit.getName(),
@@ -81,7 +82,7 @@ public class ChromiumBrowserDockerComposeGroundService
     }
 
     @Override
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         Path source = context.getUnitsDirectory().resolve(unit.getUnitDefinition().getDirectory());
         if (!Files.isDirectory(source)) {
             return List.of();

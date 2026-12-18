@@ -16,11 +16,12 @@
 
 package com.ecosystem.radar.chat.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.chat.entity.ChatSessionEntity;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ChatSessionRepository extends JpaRepository<ChatSessionEntity, String> {
 
-    Optional<ChatSessionEntity> findByUser_Id(String userId);
+    Optional<ChatSessionEntity> findByUser_Id(@NonNull String userId);
 }

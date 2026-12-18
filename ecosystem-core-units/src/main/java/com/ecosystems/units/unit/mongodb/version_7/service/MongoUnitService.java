@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.mongodb.version_7.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
 import com.ecosystems.units.repository.EcosystemUnitDescriptionRepository;
@@ -35,7 +36,7 @@ public class MongoUnitService implements EcosystemUnitService {
     private final MongoEcosystemUnitDefinition definition;
     private final String version;
 
-    public MongoUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public MongoUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         Map<String, Object> data = descriptionsRepository.load("mongodb/version_7");
         this.version = String.valueOf(data.get("version"));
         var service = new MongoDockerComposeGroundService();
@@ -59,7 +60,7 @@ public class MongoUnitService implements EcosystemUnitService {
     }
 
     @Override
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         return new MongoEcosystemUnit(
                 UnitJson.text(node, "name"),
                 UnitJson.integer(node, "port"),

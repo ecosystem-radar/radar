@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.dockerservice.version_1_0_0.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
@@ -38,7 +39,7 @@ public class DockerServiceUnitService implements EcosystemUnitService {
     private final DockerServiceEcosystemUnitDefinition definition;
     private final String version;
 
-    public DockerServiceUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public DockerServiceUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         this.descriptionsRepository = descriptionsRepository;
         Map<String, Object> data = descriptionsRepository.load("docker-service/version_1_0_0");
         this.version = String.valueOf(data.get("version"));
@@ -55,7 +56,7 @@ public class DockerServiceUnitService implements EcosystemUnitService {
     public EcosystemUnitDefinition getDefinition() { return definition; }
     public String getType() { return definition.getType(); }
 
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         List<DockerServiceEcosystemUnit.Mount> mounts = new ArrayList<>();
         node.path("mounts").forEach(mount -> mounts.add(new DockerServiceEcosystemUnit.Mount(
                 UnitJson.text(mount, "resource"), UnitJson.text(mount, "target"))));

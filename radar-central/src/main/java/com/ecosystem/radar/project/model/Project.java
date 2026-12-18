@@ -16,15 +16,25 @@
 
 package com.ecosystem.radar.project.model;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class Project {
+    @NonNull
     private String id;
+    @NonNull
     private String name;
+    @Nullable
     private String description;
+    @NonNull
     private String organizationId;
+    @Nullable
     private String integrationType;
+    @Nullable
     private String folderPath;
     private long ecosystems;
     private long plans;

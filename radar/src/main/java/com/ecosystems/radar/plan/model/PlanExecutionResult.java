@@ -16,16 +16,22 @@
 
 package com.ecosystems.radar.plan.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Result of executing a complete feature plan. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class PlanExecutionResult {
+    @NonNull
     private String name;
+    @NonNull
     private String status;
     private long durationMs;
+    @NonNull
     private List<PlanItemExecutionResult> features;
 }

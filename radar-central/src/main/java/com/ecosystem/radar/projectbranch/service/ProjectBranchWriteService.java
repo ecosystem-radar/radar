@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.projectbranch.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
@@ -27,7 +28,7 @@ public class ProjectBranchWriteService {
     private final ProjectIntegrationRepository integrations;
     private final GitProjectService git;
 
-    public ProjectBranchEntity currentBranch(String branchId) {
+    public ProjectBranchEntity currentBranch(@NonNull String branchId) {
         String id;
         try {
             id = UUID.fromString(branchId).toString();
@@ -38,7 +39,7 @@ public class ProjectBranchWriteService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found"));
     }
 
-    public ProjectBranchEntity requireWritable(String branchId) {
+    public ProjectBranchEntity requireWritable(@NonNull String branchId) {
         ProjectBranchEntity branch = currentBranch(branchId);
         if (branch.isMain()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -47,7 +48,7 @@ public class ProjectBranchWriteService {
         return branch;
     }
 
-    public void syncCurrent(String branchId, String message) {
+    public void syncCurrent(@NonNull String branchId, @NonNull String message) {
         ProjectBranchEntity branch = currentBranch(branchId);
         ProjectEntity project = branch.getProject();
         if (branch.isMain()) return;

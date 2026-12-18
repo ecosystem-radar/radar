@@ -16,13 +16,19 @@
 
 package com.ecosystems.radar.projectresource.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ProjectResource {
+    @NonNull
     private String path;
+    @NonNull
     private String resourceId;
     private long size;
+    @NonNull
     private String kind;
     private boolean editable;
 }

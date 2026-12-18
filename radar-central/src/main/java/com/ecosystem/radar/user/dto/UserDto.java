@@ -16,18 +16,26 @@
 
 package com.ecosystem.radar.user.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class UserDto {
+    @NonNull
     private String id;
     @NotBlank
+    @NonNull
     private String name;
     @NotBlank
     @Email
+    @NonNull
     private String email;
+    @NonNull
     private String organizationId;
+    @NonNull
     private String defaultProject;
 }

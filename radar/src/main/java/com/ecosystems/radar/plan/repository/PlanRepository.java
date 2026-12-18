@@ -4,6 +4,7 @@
  */
 package com.ecosystems.radar.plan.repository;
 
+import lombok.NonNull;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.model.PlanItem;
@@ -25,7 +26,7 @@ public class PlanRepository {
 
     private final ProjectRepository projects;
 
-    public Plan load(String planId, String branchId) {
+    public Plan load(@NonNull String planId, @NonNull String branchId) {
         Path file = requiredPlanFile(planId, branchId);
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
@@ -36,11 +37,11 @@ public class PlanRepository {
         }
     }
 
-    public String projectId(String planId) {
+    public String projectId(@NonNull String planId) {
         return projects.projectId(planId);
     }
 
-    public String source(String planId, String branchId) {
+    public String source(@NonNull String planId, @NonNull String branchId) {
         Path file = requiredPlanFile(planId, branchId);
         try {
             return Files.readString(file);
@@ -49,7 +50,7 @@ public class PlanRepository {
         }
     }
 
-    public String save(String planId, String content, String branchId) {
+    public String save(@NonNull String planId, @NonNull String content, @NonNull String branchId) {
         Path file = requiredPlanFile(planId, branchId);
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
@@ -63,7 +64,7 @@ public class PlanRepository {
         }
     }
 
-    public void delete(String planId, String branchId) {
+    public void delete(@NonNull String planId, @NonNull String branchId) {
         Path file = requiredPlanFile(planId, branchId);
         try {
             Files.delete(file);
@@ -72,7 +73,7 @@ public class PlanRepository {
         }
     }
 
-    public String create(String planId, String content, String branchId) {
+    public String create(@NonNull String planId, @NonNull String content, @NonNull String branchId) {
         Path file = planFile(planId, branchId);
         String projectId = projects.projectId(planId);
         String relative = projects.relativePath(planId);
@@ -135,7 +136,7 @@ public class PlanRepository {
         return new Plan(planId, projectId, name, displayName, description, List.copyOf(features));
     }
 
-    public boolean exists(String planId, String branchId) {
+    public boolean exists(@NonNull String planId, @NonNull String branchId) {
         try {
             requiredPlanFile(planId, branchId);
             return true;
@@ -144,7 +145,7 @@ public class PlanRepository {
         }
     }
 
-    public List<Plan> list(String branchId) {
+    public List<Plan> list(@NonNull String branchId) {
         List<Plan> plans = new ArrayList<>();
         for (String projectId : projects.projectIds(branchId)) {
             Path root = projects.projectRoot(projectId, branchId).resolve("tests/plans").normalize();

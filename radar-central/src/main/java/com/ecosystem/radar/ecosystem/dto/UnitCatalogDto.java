@@ -16,16 +16,25 @@
 
 package com.ecosystem.radar.ecosystem.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class UnitCatalogDto {
+    @NonNull
     private String name;
+    @NonNull
     private String type;
+    @NonNull
     private String version;
+    @NonNull
     private String description;
     private boolean healthchecked;
+    @Nullable
     private String example;
 }

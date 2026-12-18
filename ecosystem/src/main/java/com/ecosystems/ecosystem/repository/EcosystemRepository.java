@@ -16,6 +16,7 @@
 
 package com.ecosystems.ecosystem.repository;
 
+import lombok.NonNull;
 import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ecosystem.model.ProjectEcosystem;
 import com.ecosystems.radar.project.ProjectRepository;
@@ -43,8 +44,8 @@ public class EcosystemRepository {
     private final ProjectRepository projects;
 
     /** Builds an ecosystem from a REST source document and the registered unit services. */
-    public Ecosystem fromSource(String projectId, String name, String source,
-                                 List<EcosystemUnitService> unitServices) {
+    public Ecosystem fromSource(@NonNull String projectId, @NonNull String name, @NonNull String source,
+                                 @NonNull List<EcosystemUnitService> unitServices) {
         try {
             JsonNode document = mapper.readTree(source);
             Set<EcosystemUnit> units = new LinkedHashSet<>();
@@ -75,12 +76,12 @@ public class EcosystemRepository {
         }
     }
 
-    public String source(String ecosystemId, String branchId) {
+    public String source(@NonNull String ecosystemId, @NonNull String branchId) {
         try { return Files.readString(sourceFile(ecosystemId, branchId)); }
         catch (IOException error) { throw new RuntimeException("cannot read ecosystem " + ecosystemId + ": " + error.getMessage(), error); }
     }
 
-    public String saveSource(String ecosystemId, String content, String branchId) {
+    public String saveSource(@NonNull String ecosystemId, @NonNull String content, @NonNull String branchId) {
         Path file = sourceFile(ecosystemId, branchId);
         String next = content;
         try {
@@ -92,7 +93,7 @@ public class EcosystemRepository {
         }
     }
 
-    public String create(String ecosystemId, String content, String branchId) {
+    public String create(@NonNull String ecosystemId, @NonNull String content, @NonNull String branchId) {
         Path file = projects.file(ecosystemId, branchId);
         String projectId = projects.projectId(ecosystemId);
         String name = ecosystemName(file);
@@ -130,7 +131,7 @@ public class EcosystemRepository {
         return projects.projectRoot(projectId, branchId).resolve("ecosystems/definitions").normalize();
     }
 
-    public List<ProjectEcosystem> list(String branchId) {
+    public List<ProjectEcosystem> list(@NonNull String branchId) {
         List<ProjectEcosystem> ecosystems = new ArrayList<>();
         for (String projectId : projects.projectIds(branchId)) {
             Path root = definitionsDirectory(projectId, branchId);

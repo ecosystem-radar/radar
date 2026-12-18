@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.mysql.version_8_4.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
@@ -35,7 +36,7 @@ public class MysqlUnitService implements EcosystemUnitService {
     private final MysqlEcosystemUnitDefinition definition;
     private final String version;
 
-    public MysqlUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public MysqlUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         this.descriptionsRepository = descriptionsRepository;
         Map<String, Object> data = descriptionsRepository.load("mysql/version_8_4");
         this.version = String.valueOf(data.get("version"));
@@ -52,7 +53,7 @@ public class MysqlUnitService implements EcosystemUnitService {
     public EcosystemUnitDefinition getDefinition() { return definition; }
     public String getType() { return definition.getType(); }
 
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         return new MysqlEcosystemUnit(UnitJson.text(node, "name"), UnitJson.text(node, "database"),
                 UnitJson.text(node, "username"), UnitJson.text(node, "password"),
                 UnitJson.integer(node, "port"), definition, List.of(tag));

@@ -17,8 +17,10 @@ import lombok.NonNull;
 @Data
 @NoArgsConstructor
 public class UserSettings {
+    @NonNull
     private String userId;
     @NonNull
     private FoldingSettings foldingSettings;
+    @NonNull
     private OffsetDateTime updatedAt;
 }

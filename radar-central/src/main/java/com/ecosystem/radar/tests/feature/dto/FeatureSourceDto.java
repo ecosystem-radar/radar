@@ -16,12 +16,17 @@
 
 package com.ecosystem.radar.tests.feature.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class FeatureSourceDto {
+    @NonNull
     private String featureId;
+    @NonNull
     private String content;
 }

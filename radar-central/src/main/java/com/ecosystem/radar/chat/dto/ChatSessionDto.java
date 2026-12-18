@@ -16,15 +16,24 @@
 
 package com.ecosystem.radar.chat.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ChatSessionDto {
+    @NonNull
     private String sessionId;
+    @NonNull
     private String name;
+    @NonNull
     private OffsetDateTime updatedAt;
+    @Nullable
     private String ecosystemId;
+    @NonNull
     private List<ChatMessageDto> messages;
 }

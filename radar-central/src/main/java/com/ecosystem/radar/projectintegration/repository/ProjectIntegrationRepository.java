@@ -16,9 +16,10 @@
 
 package com.ecosystem.radar.projectintegration.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectIntegrationRepository extends JpaRepository<ProjectIntegrationEntity, String> {
-    java.util.Optional<ProjectIntegrationEntity> findByProject_Id(String projectId);
+    java.util.Optional<ProjectIntegrationEntity> findByProject_Id(@NonNull String projectId);
 }

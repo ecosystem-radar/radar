@@ -16,16 +16,22 @@
 
 package com.ecosystem.radar.ecosystem.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Compact ecosystem row with dynamic tag counts. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class EcosystemSummaryDto {
+    @NonNull
     private String ecosystemId;
+    @NonNull
     private String name;
+    @NonNull
     private Map<String, Long> tags;
 }

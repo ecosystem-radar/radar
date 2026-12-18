@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.feature.service;
 
+import lombok.NonNull;
 import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -50,15 +51,15 @@ public class TestFeatureService {
     private final ProjectRepository projects;
     private final ScanStepRegistry registry;
 
-    public TestFeatureService(FeatureParserService parser, StepExecutorService stepExecutor, ProjectRepository projects,
-                              ScanStepRegistry registry) {
+    public TestFeatureService(@NonNull FeatureParserService parser, @NonNull StepExecutorService stepExecutor, @NonNull ProjectRepository projects,
+                              @NonNull ScanStepRegistry registry) {
         this.parser = parser;
         this.stepExecutor = stepExecutor;
         this.projects = projects;
         this.registry = registry;
     }
 
-    public FeatureExecutionResult run(String featurePath, String branchId) {
+    public FeatureExecutionResult run(@NonNull String featurePath, @NonNull String branchId) {
         String projectId = projects.projectId(featurePath);
         Path file = resolveFeature(featurePath, branchId);
         if (!file.getFileName().toString().endsWith(".rfl")) {
@@ -147,7 +148,7 @@ public class TestFeatureService {
         }
     }
 
-    public List<Feature> catalog(String branchId) {
+    public List<Feature> catalog(@NonNull String branchId) {
         List<Feature> catalog = new ArrayList<>();
         for (String projectId : projects.projectIds(branchId)) {
             Path root = projects.projectRoot(projectId, branchId).resolve("tests/features").normalize();
@@ -169,7 +170,7 @@ public class TestFeatureService {
         return List.copyOf(catalog);
     }
 
-    public FeatureSource source(String featurePath, String branchId) {
+    public FeatureSource source(@NonNull String featurePath, @NonNull String branchId) {
         String projectId = projects.projectId(featurePath);
         Path file = resolveFeature(featurePath, branchId);
         try {
@@ -179,7 +180,7 @@ public class TestFeatureService {
         }
     }
 
-    public FeatureSource save(String featurePath, String content, String branchId) {
+    public FeatureSource save(@NonNull String featurePath, @NonNull String content, @NonNull String branchId) {
         String projectId = projects.projectId(featurePath);
         Path file = resolveFeature(featurePath, branchId);
         try {
@@ -190,7 +191,7 @@ public class TestFeatureService {
         }
     }
 
-    public void delete(String featurePath, String branchId) {
+    public void delete(@NonNull String featurePath, @NonNull String branchId) {
         Path file = resolveFeature(featurePath, branchId);
         try {
             Files.delete(file);
@@ -199,7 +200,7 @@ public class TestFeatureService {
         }
     }
 
-    public FeatureSource create(String featurePath, String content, String branchId) {
+    public FeatureSource create(@NonNull String featurePath, @NonNull String content, @NonNull String branchId) {
         String projectId = projects.projectId(featurePath);
         Path file = resolveFeature(featurePath, branchId, true);
         try {
@@ -229,7 +230,7 @@ public class TestFeatureService {
         return file;
     }
 
-    public List<String> listFeatures(String branchId) {
+    public List<String> listFeatures(@NonNull String branchId) {
         List<String> result = new ArrayList<>();
         for (String projectId : projects.projectIds(branchId)) {
             Path root = projects.projectRoot(projectId, branchId).resolve("tests/features").normalize();

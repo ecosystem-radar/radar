@@ -16,6 +16,7 @@
 
 package com.ecosystems.ground.service;
 
+import lombok.NonNull;
 import com.ecosystems.EcosystemProperties;
 import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ground.model.Ground;
@@ -53,7 +54,7 @@ public class GroundService {
     private final EcosystemProperties properties;
 
     /** Renders a downloaded ecosystem using the unit services currently registered. */
-    public Ground render(Ecosystem ecosystem, Path resources) {
+    public Ground render(@NonNull Ecosystem ecosystem, @NonNull Path resources) {
         String name = ecosystem.getName();
         Path groundRoot = properties.getGroundDirectory().toAbsolutePath().normalize();
         Path target = groundRoot.resolve(name);

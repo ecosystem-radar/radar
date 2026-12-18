@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.editortheme.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.editortheme.entity.EditorThemeEntity;
 import java.util.List;
 import java.util.Optional;
@@ -24,5 +25,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface EditorThemeRepository extends JpaRepository<EditorThemeEntity, String> {
     List<EditorThemeEntity> findAllByOrderByBuiltinDescNameAsc();
 
-    Optional<EditorThemeEntity> findBySlug(String slug);
+    Optional<EditorThemeEntity> findBySlug(@NonNull String slug);
 }

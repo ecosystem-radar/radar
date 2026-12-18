@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.runtime.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.runtime.entity.CustomRuntimeEntity;
 import java.util.List;
 import java.util.Optional;
@@ -24,5 +25,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface CustomRuntimeRepository extends JpaRepository<CustomRuntimeEntity, String> {
     List<CustomRuntimeEntity> findAllByOrderByCreatedAtAsc();
 
-    Optional<CustomRuntimeEntity> findByNameAndVersion(String name, String version);
+    Optional<CustomRuntimeEntity> findByNameAndVersion(@NonNull String name, @NonNull String version);
 }

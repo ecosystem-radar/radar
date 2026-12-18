@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.projectbranch.entity;
 
+import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,19 +26,23 @@ import lombok.Setter;
 public class ProjectBranchEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false)
+    @NonNull
     private ProjectEntity project;
 
     @Column(nullable = false, length = 255)
+    @NonNull
     private String name;
 
     @Column(nullable = false)
     private boolean main;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private Instant createdAt;
 
     public String getProjectId() {

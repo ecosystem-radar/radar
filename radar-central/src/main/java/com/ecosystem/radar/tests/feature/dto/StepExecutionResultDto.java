@@ -16,13 +16,20 @@
 
 package com.ecosystem.radar.tests.feature.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class StepExecutionResultDto {
+    @NonNull
     private String keyword;
+    @NonNull
     private String text;
+    @NonNull
     private String status;
     private long durationMs;
+    @NonNull
     private String error;
 }

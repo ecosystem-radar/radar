@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.grpcserver.version_1_0_0.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
 import com.ecosystems.ground.service.UnitDockerComposeDefinitionService;
 import com.ecosystems.ground.service.UnitDockerComposeRenderService;
@@ -42,7 +43,7 @@ public class GrpcServerDockerComposeGroundService
     private static final int CONTAINER_PORT = 50051;
 
     @Override
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         GrpcServerEcosystemUnit server = (GrpcServerEcosystemUnit) unit;
         String containerName = context.getEcosystem() + "-ground-" + server.getName();
         Map<String, Object> service = new LinkedHashMap<>();
@@ -69,7 +70,7 @@ public class GrpcServerDockerComposeGroundService
 
     @Override
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         return new UnitDockerComposeDefinition(
                 unit.getName(),
                 unit.getUnitDefinition().getType(),
@@ -80,7 +81,7 @@ public class GrpcServerDockerComposeGroundService
     }
 
     @Override
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         Path source = context.getUnitsDirectory().resolve(unit.getUnitDefinition().getDirectory());
         if (!Files.isDirectory(source)) {
             throw new IllegalStateException("missing gRPC server unit directory " + source);

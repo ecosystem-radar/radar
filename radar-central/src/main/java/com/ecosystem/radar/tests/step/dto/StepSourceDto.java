@@ -16,12 +16,17 @@
 
 package com.ecosystem.radar.tests.step.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class StepSourceDto {
+    @NonNull
     private String name;
+    @NonNull
     private String content;
 }

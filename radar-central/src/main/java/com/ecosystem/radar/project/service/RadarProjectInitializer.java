@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.project.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
@@ -29,7 +30,7 @@ public class RadarProjectInitializer implements ApplicationRunner {
     private final ProjectBranchRepository branches;
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void run(@NonNull ApplicationArguments args) {
         projects.findById(RadarProject.ID).ifPresent(project -> {
             ProjectBranchEntity main = branches
                     .findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId()).orElse(null);

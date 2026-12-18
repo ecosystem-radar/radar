@@ -36,10 +36,12 @@ import org.hibernate.type.SqlTypes;
 public class UserSettingsEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @NonNull
     private UserEntity user;
 
     @JdbcTypeCode(SqlTypes.JSON)
@@ -48,9 +50,11 @@ public class UserSettingsEntity {
     private FoldingSettings foldingSettings;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private OffsetDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
+    @NonNull
     private OffsetDateTime updatedAt;
 
     @PrePersist

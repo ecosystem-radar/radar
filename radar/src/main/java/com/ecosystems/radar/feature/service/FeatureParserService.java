@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.feature.service;
 
+import lombok.NonNull;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -46,7 +47,7 @@ public class FeatureParserService {
     private static final Pattern IMPORT = Pattern.compile(
             "^import\\s+([A-Za-z0-9._-]+)@([A-Za-z0-9._-]+)$");
 
-    public Feature parse(Path file) {
+    public Feature parse(@NonNull Path file) {
         List<String> rawLines;
         try {
             rawLines = Files.readAllLines(file, StandardCharsets.UTF_8);

@@ -16,13 +16,18 @@
 
 package com.ecosystems.radar.step.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class CompiledStepDefinition {
+    @NonNull
     private StepDefinition stepDefinition;
+    @NonNull
     private List<StepPattern> patterns;
 }

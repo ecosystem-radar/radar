@@ -16,14 +16,20 @@
 
 package com.ecosystems.radar.step.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class MatchedStep {
+    @NonNull
     private CompiledStepDefinition definition;
+    @NonNull
     private ScanStep step;
+    @NonNull
     private Map<String, String> parameters;
 }

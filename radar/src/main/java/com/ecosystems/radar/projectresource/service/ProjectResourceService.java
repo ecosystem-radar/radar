@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.projectresource.service;
 
+import lombok.NonNull;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.projectresource.model.ProjectResource;
 import com.ecosystems.radar.projectresource.model.ProjectResourceFile;
@@ -57,7 +58,7 @@ public class ProjectResourceService {
 
     private final ProjectRepository projects;
 
-    public List<ProjectResource> list(String resourceId, String branchId) {
+    public List<ProjectResource> list(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
@@ -85,7 +86,7 @@ public class ProjectResourceService {
         }
     }
 
-    public ProjectResourceFile read(String resourceId, String branchId) {
+    public ProjectResourceFile read(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
@@ -114,7 +115,7 @@ public class ProjectResourceService {
         return result;
     }
 
-    public void createFolder(String resourceId, String branchId) {
+    public void createFolder(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
@@ -132,7 +133,7 @@ public class ProjectResourceService {
         }
     }
 
-    public void deleteFolder(String resourceId, String branchId) {
+    public void deleteFolder(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
@@ -157,7 +158,7 @@ public class ProjectResourceService {
         }
     }
 
-    public ProjectResourceFile save(String resourceId, String content, String branchId) {
+    public ProjectResourceFile save(@NonNull String resourceId, @NonNull String content, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);

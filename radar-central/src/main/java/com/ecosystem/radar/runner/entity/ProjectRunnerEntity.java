@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.runner.entity;
 
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,27 +39,35 @@ import lombok.Setter;
 public class ProjectRunnerEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false)
+    @NonNull
     private ProjectEntity project;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(nullable = false)
+    @NonNull
     private String type;
 
     @Column(nullable = false)
+    @NonNull
     private String status;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private Instant createdAt;
 
     @Column(name = "attached_at")
+    @Nullable
     private Instant attachedAt;
 
     @Column(name = "last_seen_at")
+    @Nullable
     private Instant lastSeenAt;
 }

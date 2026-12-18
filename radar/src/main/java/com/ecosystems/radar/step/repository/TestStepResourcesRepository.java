@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.repository;
 
+import lombok.NonNull;
 import com.ecosystems.radar.RadarProperties;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -36,7 +37,7 @@ public class TestStepResourcesRepository {
     private final ObjectMapper mapper;
     private final Path defaultRoot;
 
-    public TestStepResourcesRepository(RadarProperties properties, ObjectMapper mapper) {
+    public TestStepResourcesRepository(@NonNull RadarProperties properties, @NonNull ObjectMapper mapper) {
         this.mapper = mapper;
         this.defaultRoot = properties.getTestsDirectory().resolve("resources").toAbsolutePath().normalize();
     }
@@ -45,7 +46,7 @@ public class TestStepResourcesRepository {
         return defaultRoot;
     }
 
-    public String readFile(String relative) {
+    public String readFile(@NonNull String relative) {
         Path file = resolve(relative);
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
@@ -55,7 +56,7 @@ public class TestStepResourcesRepository {
     }
 
     @SuppressWarnings("unchecked")
-    public Map<String, String> readTree(String relative) {
+    public Map<String, String> readTree(@NonNull String relative) {
         Path directory = resolveDirectory(relative);
         java.util.Map<String, String> files = new java.util.LinkedHashMap<>();
         try (java.util.stream.Stream<Path> paths = Files.walk(directory)) {
@@ -80,7 +81,7 @@ public class TestStepResourcesRepository {
         return path;
     }
 
-    public Map<String, Object> variables(String relative) {
+    public Map<String, Object> variables(@NonNull String relative) {
         String text = readFile(relative);
         if (relative.endsWith(".json")) {
             try {

@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.service;
 
+import lombok.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -37,7 +38,7 @@ public class StepSourceService {
         load();
     }
 
-    public Optional<String> source(String name) {
+    public Optional<String> source(@NonNull String name) {
         return Optional.ofNullable(sources.get(name));
     }
 

@@ -16,16 +16,25 @@
 
 package com.ecosystem.radar.openapitoken.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.time.OffsetDateTime;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class OpenApiToken {
+    @NonNull
     private String userId;
+    @NonNull
     private String token;
+    @NonNull
     private String baseUrl;
+    @NonNull
     private String providerType;
+    @NonNull
     private String model;
     private double temperature;
+    @NonNull
     private OffsetDateTime updatedAt;
 }

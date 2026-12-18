@@ -16,6 +16,7 @@
 
 package com.ecosystems.ground.service;
 
+import lombok.NonNull;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
 import com.ecosystems.units.model.EcosystemUnit;
 import java.util.Collection;
@@ -23,5 +24,5 @@ import java.util.Collection;
 /** Produces the compose-facing definition for one unit. */
 public interface UnitDockerComposeDefinitionService {
     UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units);
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units);
 }

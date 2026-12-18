@@ -16,12 +16,18 @@
 
 package com.ecosystem.radar.chat.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.time.OffsetDateTime;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ChatMessage {
+    @NonNull
     private String role;
+    @NonNull
     private String text;
+    @NonNull
     private OffsetDateTime createdAt;
 }

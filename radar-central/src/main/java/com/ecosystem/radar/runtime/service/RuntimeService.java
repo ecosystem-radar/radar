@@ -76,7 +76,7 @@ public class RuntimeService {
     }
 
     @Transactional
-    public void delete(String id) {
+    public void delete(@NonNull String id) {
         CustomRuntimeEntity entity = custom.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runtime not found"));
         custom.delete(entity);

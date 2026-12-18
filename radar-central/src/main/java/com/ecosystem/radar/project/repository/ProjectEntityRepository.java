@@ -16,11 +16,12 @@
 
 package com.ecosystem.radar.project.repository;
 
+import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProjectEntityRepository extends JpaRepository<ProjectEntity, String> {
-    java.util.List<ProjectEntity> findByOrganization_Id(String organizationId);
-    java.util.Optional<ProjectEntity> findByName(String name);
-    java.util.Optional<ProjectEntity> findByOrganization_IdAndName(String organizationId, String name);
+    java.util.List<ProjectEntity> findByOrganization_Id(@NonNull String organizationId);
+    java.util.Optional<ProjectEntity> findByName(@NonNull String name);
+    java.util.Optional<ProjectEntity> findByOrganization_IdAndName(@NonNull String organizationId, @NonNull String name);
 }

@@ -48,7 +48,7 @@ public class ProjectIntegrationService {
     }
 
     @Transactional(readOnly = true)
-    public ProjectIntegration findById(String id) {
+    public ProjectIntegration findById(@NonNull String id) {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
@@ -60,7 +60,7 @@ public class ProjectIntegrationService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public ProjectIntegration update(String id, @NonNull UpdateRequest request) {
+    public ProjectIntegration update(@NonNull String id, @NonNull UpdateRequest request) {
         validateType(request.getType());
         ProjectIntegrationEntity entity = findEntity(id);
         ProjectIntegration incoming = mapper.fromUpdateRequestToModel(request);
@@ -69,7 +69,7 @@ public class ProjectIntegrationService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(String id) {
+    public void delete(@NonNull String id) {
         repository.delete(findEntity(id));
     }
 

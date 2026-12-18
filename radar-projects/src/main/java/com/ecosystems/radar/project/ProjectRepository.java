@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.project;
 
+import lombok.NonNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,7 +29,7 @@ public class ProjectRepository {
 
     private final Path root;
 
-    public ProjectRepository(Path root) {
+    public ProjectRepository(@NonNull Path root) {
         this.root = root.toAbsolutePath().normalize();
     }
 
@@ -36,7 +37,7 @@ public class ProjectRepository {
         return root;
     }
 
-    public List<String> projectIds(String branchId) {
+    public List<String> projectIds(@NonNull String branchId) {
         if (!Files.isDirectory(root)) {
             return List.of();
         }
@@ -53,7 +54,7 @@ public class ProjectRepository {
     }
 
     /** Project directory containing all branch worktrees. */
-    public Path projectDirectory(String projectId) {
+    public Path projectDirectory(@NonNull String projectId) {
         if (!isProjectId(projectId)) {
             throw new IllegalArgumentException("invalid project id: " + projectId);
         }
@@ -64,11 +65,11 @@ public class ProjectRepository {
         return project;
     }
 
-    public Path projectRoot(String projectId, String branchId) {
+    public Path projectRoot(@NonNull String projectId, @NonNull String branchId) {
         return branchRoot(projectId, branchId);
     }
 
-    public Path branchRoot(String projectId, String branchId) {
+    public Path branchRoot(@NonNull String projectId, @NonNull String branchId) {
         String normalizedBranch = normalizedBranchId(branchId);
         Path project = projectDirectory(projectId);
         Path branch = project.resolve(normalizedBranch).normalize();
@@ -78,7 +79,7 @@ public class ProjectRepository {
         return branch;
     }
 
-    public boolean hasBranch(String projectId, String branchId) {
+    public boolean hasBranch(@NonNull String projectId, @NonNull String branchId) {
         try {
             Path branch = projectDirectory(projectId).resolve(normalizedBranchId(branchId)).normalize();
             return Files.isDirectory(branch);
@@ -87,13 +88,13 @@ public class ProjectRepository {
         }
     }
 
-    public String projectId(String entityId) {
+    public String projectId(@NonNull String entityId) {
         String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
         return normalized.substring(0, slash);
     }
 
-    public String relativePath(String entityId) {
+    public String relativePath(@NonNull String entityId) {
         String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
         String relative = normalized.substring(slash + 1);
@@ -103,7 +104,7 @@ public class ProjectRepository {
         return relative;
     }
 
-    public Path file(String entityId, String branchId) {
+    public Path file(@NonNull String entityId, @NonNull String branchId) {
         String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');
         String projectId = normalized.substring(0, slash);

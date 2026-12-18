@@ -16,13 +16,19 @@
 
 package com.ecosystem.radar.organization.dto;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class OrganizationDto {
+    @NonNull
     private String id;
     @NotBlank
+    @NonNull
     private String name;
+    @NonNull
     private String description;
 }

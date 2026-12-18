@@ -58,11 +58,11 @@ public class GitProjectService {
     private final ProjectBranchRepository branches;
     private final org.springframework.core.io.ResourceLoader resourceLoader;
 
-    public record GitLabImport(String name, String externalId, String branch, List<String> branches) {
+    public record GitLabImport(@NonNull String name, @NonNull String externalId, @NonNull String branch, @NonNull List<String> branches) {
     }
 
     /** Creates the main worktree as a normal local Git repository. */
-    public void initializeLocal(String projectId, String baseBranchId, String branchName, String projectName,
+    public void initializeLocal(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchName, @NonNull String projectName,
                                 boolean copyTemplate) {
         Path project = projectDirectory(projectId);
         Path repo = project.resolve(baseBranchId.toString());
@@ -82,7 +82,7 @@ public class GitProjectService {
     }
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
-    public GitLabImport cloneGitLab(String projectId, String baseBranchId, @Nullable String requestedBranch,
+    public GitLabImport cloneGitLab(@NonNull String projectId, @NonNull String baseBranchId, @Nullable String requestedBranch,
                                     @NonNull String url, @Nullable String token, @Nullable String email) {
         if (url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
@@ -137,7 +137,7 @@ public class GitProjectService {
         }
     }
 
-    public void createWorktree(String projectId, String baseBranchId, String branchId, String branchName,
+    public void createWorktree(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchId, @NonNull String branchName,
                                boolean fromRemote) {
         Path main = baseRepo(projectId, baseBranchId);
         Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
@@ -155,11 +155,11 @@ public class GitProjectService {
         }
     }
 
-    public Path repositoryPath(String projectId, String branchId) {
+    public Path repositoryPath(@NonNull String projectId, @NonNull String branchId) {
         return projectFiles.projectDirectory(projectId).resolve(branchId.toString());
     }
 
-    public void validateBranchName(String name) {
+    public void validateBranchName(@NonNull String name) {
         try {
             git(null, "check-ref-format", "--branch", name);
         } catch (RuntimeException error) {
@@ -168,7 +168,7 @@ public class GitProjectService {
         }
     }
 
-    public void deleteWorktree(String projectId, String baseBranchId, String branchId, String branchName,
+    public void deleteWorktree(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchId, @NonNull String branchName,
                                boolean deleteGitBranch) {
         Path main = baseRepo(projectId, baseBranchId);
         Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
@@ -191,22 +191,22 @@ public class GitProjectService {
         }
     }
 
-    public void commitBranch(String projectId, String branchId, String message) {
+    public void commitBranch(@NonNull String projectId, @NonNull String branchId, @NonNull String message) {
         Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         commitAll(worktree, message);
     }
 
-    public void deleteRemoteBranch(String projectId, String branchId, String branchName, String url, String token) {
+    public void deleteRemoteBranch(@NonNull String projectId, @NonNull String branchId, @NonNull String branchName, @NonNull String url, @NonNull String token) {
         Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         git(worktree, "push", "--quiet", authenticatedUrl(url, token), ":refs/heads/" + branchName);
     }
 
-    public void pushBranch(String projectId, String branchId, String branchName, String url, String token) {
+    public void pushBranch(@NonNull String projectId, @NonNull String branchId, @NonNull String branchName, @NonNull String url, @NonNull String token) {
         Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
         git(worktree, "push", "--quiet", authenticatedUrl(url, token), "HEAD:refs/heads/" + branchName);
     }
 
-    public void mergeIntoMain(String projectId, String baseBranchId, String branchName, String message) {
+    public void mergeIntoMain(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchName, @NonNull String message) {
         Path main = baseRepo(projectId, baseBranchId);
         try {
             git(main, "merge", "--no-ff", branchName, "-m", message);
@@ -217,13 +217,13 @@ public class GitProjectService {
         }
     }
 
-    public void fetchRemote(String projectId, String baseBranchId, String url, String token) {
+    public void fetchRemote(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String url, @NonNull String token) {
         Path main = baseRepo(projectId, baseBranchId);
         git(main, "fetch", "--quiet", "--prune", authenticatedUrl(url, token),
                 "+refs/heads/*:refs/remotes/origin/*");
     }
 
-    public List<String> remoteBranches(String projectId, String baseBranchId) {
+    public List<String> remoteBranches(@NonNull String projectId, @NonNull String baseBranchId) {
         Path main = baseRepo(projectId, baseBranchId);
         String output = git(main, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/");
         List<String> result = new ArrayList<>();
@@ -236,7 +236,7 @@ public class GitProjectService {
         return result.stream().sorted().toList();
     }
 
-    public ObjectNode parameters(ProjectIntegrationEntity integration) {
+    public ObjectNode parameters(@NonNull ProjectIntegrationEntity integration) {
         JsonNode current = integration.getIntegrationParameters();
         if (current instanceof ObjectNode object) return object;
         ObjectNode object = JsonNodeFactory.instance.objectNode();
@@ -244,7 +244,7 @@ public class GitProjectService {
         return object;
     }
 
-    public boolean webhookMatches(String projectId, String providedSecret) {
+    public boolean webhookMatches(@NonNull String projectId, @Nullable String providedSecret) {
         ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
         String expected = text(parameters(integration).get("webhookSecret"), "");
@@ -254,7 +254,7 @@ public class GitProjectService {
     }
 
     @Async
-    public void refreshAsync(String projectId) {
+    public void refreshAsync(@NonNull String projectId) {
         try {
             ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
@@ -286,7 +286,7 @@ public class GitProjectService {
         }
     }
 
-    public String currentBranch(String projectId, String branchId) {
+    public String currentBranch(@NonNull String projectId, @NonNull String branchId) {
         return currentBranch(projectFiles.projectDirectory(projectId).resolve(branchId.toString()));
     }
 

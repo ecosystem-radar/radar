@@ -41,17 +41,17 @@ public class OpenApiTokenService {
     private final OpenApiTokenMapper mapper;
 
     @Transactional(readOnly = true)
-    public OpenApiToken find(String userId) {
+    public OpenApiToken find(@NonNull String userId) {
         return repository.findByUser_Id(userId).map(mapper::fromEntityToModel).orElse(null);
     }
 
     @Transactional(readOnly = true)
-    public OpenApiToken credentialFor(String userId) {
+    public OpenApiToken credentialFor(@NonNull String userId) {
         return repository.findByUser_Id(userId).map(mapper::fromEntityToModel).orElse(null);
     }
 
     /** One credential per user: saving replaces the token and provider settings. */
-    public OpenApiToken save(String userId, @NonNull SaveOpenApiTokenRequest request) {
+    public OpenApiToken save(@NonNull String userId, @NonNull SaveOpenApiTokenRequest request) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         OpenApiToken model = mapper.fromSaveRequestToModel(request);
         model.setProviderType(normalizeType(model.getProviderType()));
@@ -70,7 +70,7 @@ public class OpenApiTokenService {
         return providerType == null || providerType.isBlank() ? "openai" : providerType.trim();
     }
 
-    public void delete(String userId) {
+    public void delete(@NonNull String userId) {
         repository.findByUser_Id(userId).ifPresent(repository::delete);
     }
 }

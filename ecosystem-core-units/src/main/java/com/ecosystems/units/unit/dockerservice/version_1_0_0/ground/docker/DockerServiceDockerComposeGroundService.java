@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.dockerservice.version_1_0_0.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.utils.UnitFile;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
@@ -37,7 +38,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class DockerServiceDockerComposeGroundService implements UnitDockerComposeRenderService, UnitDockerComposeDefinitionService {
 
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         DockerServiceEcosystemUnit serviceUnit = (DockerServiceEcosystemUnit) unit;
         String containerName = context.getEcosystem() + "-ground-" + serviceUnit.getName();
         Map<String, Object> service = new LinkedHashMap<>();
@@ -73,7 +74,7 @@ public class DockerServiceDockerComposeGroundService implements UnitDockerCompos
     }
 
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         DockerServiceEcosystemUnit serviceUnit = (DockerServiceEcosystemUnit) unit;
         return new UnitDockerComposeDefinition(
                 serviceUnit.getName(),
@@ -84,7 +85,7 @@ public class DockerServiceDockerComposeGroundService implements UnitDockerCompos
                 false);
     }
 
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         DockerServiceEcosystemUnit serviceUnit = (DockerServiceEcosystemUnit) unit;
         List<UnitFile> files = new ArrayList<>();
         for (int i = 0; i < serviceUnit.getMounts().size(); i++) {

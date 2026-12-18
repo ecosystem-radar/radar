@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.kafka.version_3_9_0.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.utils.UnitFile;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
@@ -37,7 +38,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class KafkaDockerComposeGroundService implements UnitDockerComposeRenderService, UnitDockerComposeDefinitionService {
 
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         KafkaEcosystemUnit kafka = (KafkaEcosystemUnit) unit;
         String type = unit.getUnitDefinition().getType();
         int port = kafka.getPort() == null ? 9092 : kafka.getPort();
@@ -80,7 +81,7 @@ public class KafkaDockerComposeGroundService implements UnitDockerComposeRenderS
     }
 
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         String type = unit.getUnitDefinition().getType();
         return new UnitDockerComposeDefinition(
                 unit.getName(),
@@ -91,7 +92,7 @@ public class KafkaDockerComposeGroundService implements UnitDockerComposeRenderS
                 true);
     }
 
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         KafkaEcosystemUnit kafka = (KafkaEcosystemUnit) unit;
         Path directory = context.getUnitsDirectory().resolve(unit.getUnitDefinition().getDirectory());
         return filesFromDirectory(directory, "kafka/" + kafka.getName() + "/unit");

@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.entity;
 
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,16 +38,20 @@ import lombok.Setter;
 public class ProjectEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(columnDefinition = "text")
+    @Nullable
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organization_id", nullable = false)
+    @NonNull
     private OrganizationEntity organization;
 
     public String getOrganizationId() {

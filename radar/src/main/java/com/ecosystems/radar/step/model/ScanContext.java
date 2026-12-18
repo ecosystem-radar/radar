@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.model;
 
+import org.springframework.lang.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -25,6 +26,7 @@ import java.util.Map;
  */
 public class ScanContext {
 
+    @Nullable
     private Object body;
     private final Map<String, Object> headers = new LinkedHashMap<>();
     private Map<String, String> parameters = Map.of();

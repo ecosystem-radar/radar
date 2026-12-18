@@ -16,18 +16,27 @@
 
 package com.ecosystems.radar.plan.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Parsed feature plan YAML. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class Plan {
+    @NonNull
     private String planId;
+    @NonNull
     private String projectId;
+    @NonNull
     private String name;
+    @NonNull
     private String displayName;
+    @NonNull
     private String description;
+    @NonNull
     private List<PlanItem> features;
 }

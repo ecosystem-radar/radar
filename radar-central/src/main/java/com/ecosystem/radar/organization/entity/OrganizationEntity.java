@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.organization.entity;
 
+import lombok.NonNull;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,12 +35,15 @@ import lombok.Setter;
 public class OrganizationEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(columnDefinition = "text")
+    @NonNull
     private String description;
 
     @PrePersist

@@ -48,7 +48,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public User findById(String id) {
+    public User findById(@NonNull String id) {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
@@ -59,7 +59,7 @@ public class UserService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public User update(String id, @NonNull UpdateRequest request) {
+    public User update(@NonNull String id, @NonNull UpdateRequest request) {
         UserEntity entity = findEntity(id);
         User incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
@@ -67,7 +67,7 @@ public class UserService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(String id) {
+    public void delete(@NonNull String id) {
         repository.delete(findEntity(id));
     }
 

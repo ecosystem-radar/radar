@@ -45,7 +45,7 @@ public class OrganizationService {
     }
 
     @Transactional(readOnly = true)
-    public Organization findById(String id) {
+    public Organization findById(@NonNull String id) {
         return mapper.fromEntityToModel(findEntity(id));
     }
 
@@ -55,14 +55,14 @@ public class OrganizationService {
         return mapper.fromEntityToModel(saved);
     }
 
-    public Organization update(String id, @NonNull UpdateRequest request) {
+    public Organization update(@NonNull String id, @NonNull UpdateRequest request) {
         OrganizationEntity entity = findEntity(id);
         Organization incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(String id) {
+    public void delete(@NonNull String id) {
         repository.delete(findEntity(id));
     }
 

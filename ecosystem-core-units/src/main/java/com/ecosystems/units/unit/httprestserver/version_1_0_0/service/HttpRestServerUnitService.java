@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.httprestserver.version_1_0_0.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
 import com.ecosystems.units.repository.EcosystemUnitDescriptionRepository;
@@ -38,7 +39,7 @@ public class HttpRestServerUnitService implements EcosystemUnitService {
     private final HttpRestServerEcosystemUnitDefinition definition;
     private final String version;
 
-    public HttpRestServerUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public HttpRestServerUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         this.descriptionsRepository = descriptionsRepository;
         Map<String, Object> data = descriptionsRepository.load("http-rest-server/version_1_0_0");
         this.version = String.valueOf(data.get("version"));
@@ -68,7 +69,7 @@ public class HttpRestServerUnitService implements EcosystemUnitService {
     }
 
     @Override
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         String name = UnitJson.text(node, "name");
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("http-rest-server requires a name");

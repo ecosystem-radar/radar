@@ -16,13 +16,18 @@
 
 package com.ecosystems.radar.step.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Parsed radar scenario step. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class Step {
+    @NonNull
     private String keyword;
+    @NonNull
     private String text;
 }

@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.postgresqldatabase.version_17.service;
 
+import lombok.NonNull;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
@@ -35,7 +36,7 @@ public class PostgresUnitService implements EcosystemUnitService {
     private final PostgresEcosystemUnitDefinition definition;
     private final String version;
 
-    public PostgresUnitService(EcosystemUnitDescriptionRepository descriptionsRepository) {
+    public PostgresUnitService(@NonNull EcosystemUnitDescriptionRepository descriptionsRepository) {
         this.descriptionsRepository = descriptionsRepository;
         Map<String, Object> data = descriptionsRepository.load("postgresql-database/version_17");
         this.version = String.valueOf(data.get("version"));
@@ -52,7 +53,7 @@ public class PostgresUnitService implements EcosystemUnitService {
     public EcosystemUnitDefinition getDefinition() { return definition; }
     public String getType() { return definition.getType(); }
 
-    public EcosystemUnit fromJson(EcosystemUnitDefinition definition, JsonNode node, String tag) {
+    public EcosystemUnit fromJson(@NonNull EcosystemUnitDefinition definition, @NonNull JsonNode node, @NonNull String tag) {
         return new PostgresEcosystemUnit(UnitJson.text(node, "name"), UnitJson.text(node, "database"),
                 UnitJson.text(node, "username"), UnitJson.text(node, "password"),
                 UnitJson.integer(node, "port"), definition, List.of(tag));

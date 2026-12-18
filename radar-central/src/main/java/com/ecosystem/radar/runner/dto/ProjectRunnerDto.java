@@ -16,20 +16,33 @@
 
 package com.ecosystem.radar.runner.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class ProjectRunnerDto {
+    @NonNull
     private String id;
+    @NonNull
     private String projectId;
+    @NonNull
     private String projectName;
+    @NonNull
     private String name;
+    @NonNull
     private String type;
+    @NonNull
     private String status;
+    @NonNull
     private Instant createdAt;
+    @Nullable
     private Instant attachedAt;
+    @Nullable
     private Instant lastSeenAt;
 }

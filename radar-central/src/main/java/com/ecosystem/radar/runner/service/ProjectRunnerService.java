@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.runner.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.runner.dto.ProjectRunnerDto;
@@ -28,6 +29,7 @@ import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -43,12 +45,12 @@ public class ProjectRunnerService {
     private final ProjectEntityRepository projects;
 
     @Transactional(readOnly = true)
-    public List<ProjectRunnerDto> list(String projectId) {
+    public List<ProjectRunnerDto> list(@NonNull String projectId) {
         project(projectId);
         return runners.findByProject_IdOrderByCreatedAtAsc(projectId).stream().map(this::dto).toList();
     }
 
-    public ProjectRunnerDto create(String projectId, String name, String type) {
+    public ProjectRunnerDto create(@NonNull String projectId, @NonNull String name, @NonNull String type) {
         ProjectEntity project = project(projectId);
         String cleanName = name.trim();
         String cleanType = type.trim().toLowerCase(Locale.ROOT);
@@ -68,20 +70,20 @@ public class ProjectRunnerService {
         return dto(runners.save(runner));
     }
 
-    public void delete(String projectId, String runnerId) {
+    public void delete(@NonNull String projectId, @NonNull String runnerId) {
         ProjectRunnerEntity runner = runners.findByIdAndProject_Id(runnerId, projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         runners.delete(runner);
     }
 
-    public ProjectRunnerDto register(String name, String type) {
+    public ProjectRunnerDto register(@NonNull String name, @NonNull String type) {
         ProjectEntity project = projects.findById(com.ecosystems.radar.RadarProject.ID)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "The radar-project is not available"));
         return create(project.getId(), name, type);
     }
 
-    public ProjectRunnerDto attach(String runnerId, String type) {
+    public ProjectRunnerDto attach(@NonNull String runnerId, @Nullable String type) {
         ProjectRunnerEntity runner = runners.findById(runnerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         if (type != null && !runner.getType().equalsIgnoreCase(type.trim())) {
@@ -93,7 +95,7 @@ public class ProjectRunnerService {
         return dto(runners.save(runner));
     }
 
-    public void heartbeat(String runnerId) {
+    public void heartbeat(@NonNull String runnerId) {
         ProjectRunnerEntity runner = runners.findById(runnerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found"));
         runner.setLastSeenAt(Instant.now());

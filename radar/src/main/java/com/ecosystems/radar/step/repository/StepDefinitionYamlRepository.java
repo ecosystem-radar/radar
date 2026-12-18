@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.repository;
 
+import lombok.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
@@ -28,15 +29,15 @@ import org.yaml.snakeyaml.Yaml;
 public class StepDefinitionYamlRepository {
 
 
-    public Map<String, Object> load(String step) {
+    public Map<String, Object> load(@NonNull String step) {
         return loadResourceFile("scansteps/" + step + "/definition.yaml");
     }
 
-    public Map<String, Object> loadFacility(String step) {
+    public Map<String, Object> loadFacility(@NonNull String step) {
         return loadResourceFile("scansteps/" + step + "/facility.yaml");
     }
 
-    public Map<String, Object> loadResource(String path) {
+    public Map<String, Object> loadResource(@NonNull String path) {
         return loadResourceFile(path);
     }
 

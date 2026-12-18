@@ -16,16 +16,22 @@
 
 package com.ecosystems.radar.feature.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Result of executing one scenario. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class ScenarioExecutionResult {
+    @NonNull
     private String name;
+    @NonNull
     private String status;
     private long durationMs;
+    @NonNull
     private List<StepExecutionResult> steps;
 }

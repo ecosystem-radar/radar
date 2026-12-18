@@ -16,18 +16,27 @@
 
 package com.ecosystems.radar.plan.model;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Result of one feature/ecosystem item in a plan. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class PlanItemExecutionResult {
+    @NonNull
     private String featureId;
+    @NonNull
     private String ecosystemId;
+    @NonNull
     private String status;
     private long durationMs;
+    @Nullable
     private FeatureExecutionResult featureResult;
+    @Nullable
     private String error;
 }

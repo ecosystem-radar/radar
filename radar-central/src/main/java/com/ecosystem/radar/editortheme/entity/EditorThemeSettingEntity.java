@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.editortheme.entity;
 
+import lombok.NonNull;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -31,8 +32,10 @@ import lombok.Setter;
 @NoArgsConstructor
 public class EditorThemeSettingEntity {
     @Id
+    @NonNull
     private String id;
 
     @Column(name = "active_theme_id", nullable = false)
+    @NonNull
     private String activeThemeId;
 }

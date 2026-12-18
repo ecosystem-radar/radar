@@ -16,12 +16,17 @@
 
 package com.ecosystems.radar.feature.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class FeatureSource {
+    @NonNull
     private String featureId;
+    @NonNull
     private String content;
 }

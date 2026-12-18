@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.openapitoken.entity;
 
+import lombok.NonNull;
 import com.ecosystem.radar.user.entity.UserEntity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
@@ -39,31 +40,39 @@ import lombok.Setter;
 public class OpenApiTokenEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
+    @NonNull
     private UserEntity user;
 
     @Column(nullable = false, columnDefinition = "text")
+    @NonNull
     private String token;
 
     @Column(name = "base_url", nullable = false, length = 1000)
+    @NonNull
     private String baseUrl;
 
     @Column(name = "provider_type", nullable = false, length = 64)
+    @NonNull
     private String providerType;
 
     @Column(nullable = false, length = 255)
+    @NonNull
     private String model;
 
     @Column(nullable = false)
     private double temperature;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private OffsetDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
+    @NonNull
     private OffsetDateTime updatedAt;
 
     @PrePersist

@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.orchestration.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.orchestration.model.PlanRunState;
 import com.ecosystem.radar.orchestration.runner.RunnerClient;
 import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
@@ -36,11 +37,11 @@ public class PlanExecutionService {
     private final RunnerClient runners;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    public void submit(String historyId, Plan plan, String branchId) {
+    public void submit(@NonNull String historyId, @NonNull Plan plan, @NonNull String branchId) {
         executor.submit(() -> execute(historyId, plan, branchId));
     }
 
-    public void submitStop(String historyId) {
+    public void submitStop(@NonNull String historyId) {
         executor.submit(() -> history.finishStopped(historyId));
     }
 

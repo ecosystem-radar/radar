@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.editortheme.entity;
 
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -31,15 +33,19 @@ import lombok.Setter;
 @NoArgsConstructor
 public class EditorLanguageEntity {
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(nullable = false)
+    @Nullable
     private String extensions;
 
     @Column(name = "tokenizer_key", nullable = false)
+    @NonNull
     private String tokenizerKey;
 
     @Column(nullable = false)

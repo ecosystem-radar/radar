@@ -16,14 +16,22 @@
 
 package com.ecosystem.radar.projectintegration.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ProjectIntegration {
+    @NonNull
     private String id;
+    @NonNull
     private String name;
+    @NonNull
     private String type;
+    @NonNull
     private JsonNode integrationParameters;
+    @NonNull
     private String projectId;
 }

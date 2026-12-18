@@ -16,11 +16,17 @@
 
 package com.ecosystem.radar.organization.model;
 
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class Organization {
+    @NonNull
     private String id;
+    @NonNull
     private String name;
+    @NonNull
     private String description;
 }

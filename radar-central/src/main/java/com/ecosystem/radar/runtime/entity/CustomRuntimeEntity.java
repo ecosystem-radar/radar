@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.runtime.entity;
 
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -32,28 +34,36 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CustomRuntimeEntity {
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(nullable = false)
+    @NonNull
     private String version;
 
     @Column(nullable = false)
+    @NonNull
     private String image;
 
     @Column(nullable = false)
     private int port;
 
     @Column(name = "health_path", nullable = false)
+    @NonNull
     private String healthPath;
 
     @Column(name = "execute_path", nullable = false)
+    @NonNull
     private String executePath;
 
+    @Nullable
     private String description;
 
     @Column(name = "created_at", nullable = false)
+    @NonNull
     private Instant createdAt;
 }

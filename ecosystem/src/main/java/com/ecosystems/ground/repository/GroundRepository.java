@@ -16,6 +16,7 @@
 
 package com.ecosystems.ground.repository;
 
+import lombok.NonNull;
 import com.ecosystems.EcosystemProperties;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,19 +34,19 @@ public class GroundRepository {
 
     private final EcosystemProperties properties;
 
-    public Path groundDirectory(String ecosystem) {
+    public Path groundDirectory(@NonNull String ecosystem) {
         return properties.getGroundDirectory().toAbsolutePath().normalize().resolve(ecosystem);
     }
 
-    public Path composeFile(String ecosystem) {
+    public Path composeFile(@NonNull String ecosystem) {
         return groundDirectory(ecosystem).resolve("docker-compose.yml");
     }
 
-    public boolean exists(String ecosystem) {
+    public boolean exists(@NonNull String ecosystem) {
         return Files.isRegularFile(composeFile(ecosystem));
     }
 
-    public void delete(String ecosystem) {
+    public void delete(@NonNull String ecosystem) {
         Path directory = groundDirectory(ecosystem);
         if (!Files.isDirectory(directory)) return;
         try (Stream<Path> paths = Files.walk(directory)) {

@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.postgresqldatabase.version_17.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.utils.UnitFile;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
@@ -37,7 +38,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class PostgresDockerComposeGroundService implements UnitDockerComposeRenderService, UnitDockerComposeDefinitionService {
 
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         PostgresEcosystemUnit db = (PostgresEcosystemUnit) unit;
         String type = unit.getUnitDefinition().getType();
         String containerName = context.getEcosystem() + "-ground-" + db.getName();
@@ -66,7 +67,7 @@ public class PostgresDockerComposeGroundService implements UnitDockerComposeRend
     }
 
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         String type = unit.getUnitDefinition().getType();
         return new UnitDockerComposeDefinition(
                 unit.getName(),
@@ -77,7 +78,7 @@ public class PostgresDockerComposeGroundService implements UnitDockerComposeRend
                 true);
     }
 
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         PostgresEcosystemUnit db = (PostgresEcosystemUnit) unit;
         Path directory = context.getUnitsDirectory().resolve(unit.getUnitDefinition().getDirectory());
         return filesFromDirectory(directory, "databases/" + db.getName() + "/unit");

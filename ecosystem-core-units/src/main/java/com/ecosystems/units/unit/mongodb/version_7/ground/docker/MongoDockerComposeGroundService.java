@@ -16,6 +16,7 @@
 
 package com.ecosystems.units.unit.mongodb.version_7.ground.docker;
 
+import lombok.NonNull;
 import com.ecosystems.ground.model.UnitDockerComposeDefinition;
 import com.ecosystems.ground.service.UnitDockerComposeDefinitionService;
 import com.ecosystems.ground.service.UnitDockerComposeRenderService;
@@ -41,7 +42,7 @@ public class MongoDockerComposeGroundService implements UnitDockerComposeRenderS
     private static final int DEFAULT_PORT = 27017;
 
     @Override
-    public DockerComposeYamlPart createDockerComposeYamlPart(EcosystemUnit unit, UnitRenderContext context) {
+    public DockerComposeYamlPart createDockerComposeYamlPart(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         MongoEcosystemUnit mongo = (MongoEcosystemUnit) unit;
         String container = context.getEcosystem() + "-ground-" + mongo.getName();
         int port = mongo.getPort() == null ? DEFAULT_PORT : mongo.getPort();
@@ -72,7 +73,7 @@ public class MongoDockerComposeGroundService implements UnitDockerComposeRenderS
 
     @Override
     public UnitDockerComposeDefinition getUnitDockerComposeDefinition(
-            String ecosystem, EcosystemUnit unit, Collection<EcosystemUnit> units) {
+            @NonNull String ecosystem, @NonNull EcosystemUnit unit, @NonNull Collection<EcosystemUnit> units) {
         return new UnitDockerComposeDefinition(
                 unit.getName(),
                 unit.getUnitDefinition().getType(),
@@ -83,7 +84,7 @@ public class MongoDockerComposeGroundService implements UnitDockerComposeRenderS
     }
 
     @Override
-    public List<UnitFile> files(EcosystemUnit unit, UnitRenderContext context) {
+    public List<UnitFile> files(@NonNull EcosystemUnit unit, @NonNull UnitRenderContext context) {
         return filesFromDirectory(
                 context.getUnitsDirectory().resolve(unit.getUnitDefinition().getDirectory()),
                 "databases/" + unit.getName() + "/unit");

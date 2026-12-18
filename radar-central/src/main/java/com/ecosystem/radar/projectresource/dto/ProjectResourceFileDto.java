@@ -16,16 +16,24 @@
 
 package com.ecosystem.radar.projectresource.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class ProjectResourceFileDto {
+    @NonNull
     private String path;
+    @NonNull
     private String resourceId;
     private long size;
+    @NonNull
     private String kind;
     private boolean editable;
+    @Nullable
     private String content;
 }

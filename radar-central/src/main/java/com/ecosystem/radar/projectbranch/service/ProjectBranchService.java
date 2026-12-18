@@ -4,6 +4,7 @@
  */
 package com.ecosystem.radar.projectbranch.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.orchestration.api.PlanExecutionFacade;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.ecosystem.radar.project.git.GitProjectService;
@@ -37,16 +38,16 @@ public class ProjectBranchService {
     private final UserSettingsService userSettings;
 
     @Transactional(readOnly = true)
-    public List<ProjectBranchDto> list(String projectId) {
+    public List<ProjectBranchDto> list(@NonNull String projectId) {
         requireProject(projectId);
         return branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream().map(this::toDto).toList();
     }
 
-    public ProjectBranchDto create(String projectId, String name) {
+    public ProjectBranchDto create(@NonNull String projectId, @NonNull String name) {
         return create(projectId, name, false);
     }
 
-    public ProjectBranchDto create(String projectId, String name, boolean main) {
+    public ProjectBranchDto create(@NonNull String projectId, @NonNull String name, boolean main) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType())) {
@@ -74,7 +75,7 @@ public class ProjectBranchService {
         return toDto(branch);
     }
 
-    public void delete(String projectId, String branchId) {
+    public void delete(@NonNull String projectId, @NonNull String branchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (branch.isMain()) {
@@ -92,11 +93,11 @@ public class ProjectBranchService {
         removeBranch(project, branch);
     }
 
-    public ProjectBranchDto merge(String projectId, String branchId) {
+    public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId) {
         return merge(projectId, branchId, null);
     }
 
-    public ProjectBranchDto merge(String projectId, String branchId, @Nullable String targetBranchId) {
+    public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId, @Nullable String targetBranchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType())) {
@@ -126,7 +127,7 @@ public class ProjectBranchService {
         return result;
     }
 
-    public ProjectBranchDto markMain(String projectId, String branchId) {
+    public ProjectBranchDto markMain(@NonNull String projectId, @NonNull String branchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (!branch.isMain()) {
@@ -136,7 +137,7 @@ public class ProjectBranchService {
         return toDto(branch);
     }
 
-    public ProjectBranchEntity createMainBranch(ProjectEntity project, String branchId, String name) {
+    public ProjectBranchEntity createMainBranch(@NonNull ProjectEntity project, @NonNull String branchId, @NonNull String name) {
         ProjectBranchEntity branch = new ProjectBranchEntity();
         branch.setId(branchId);
         branch.setProject(project);
@@ -146,7 +147,7 @@ public class ProjectBranchService {
         return branch;
     }
 
-    public void importRemoteBranches(ProjectEntity project, List<String> names) {
+    public void importRemoteBranches(@NonNull ProjectEntity project, @NonNull List<String> names) {
         ProjectBranchEntity base = baseBranch(project);
         for (String name : names) {
             if (name == null || name.isBlank() || branches.existsByProject_IdAndName(project.getId(), name)) continue;
@@ -161,7 +162,7 @@ public class ProjectBranchService {
         }
     }
 
-    public void syncGitLab(ProjectEntity project) {
+    public void syncGitLab(@NonNull ProjectEntity project) {
         ProjectIntegrationEntity integration = integration(project.getId());
         if (!"gitlab".equals(integration.getType())) return;
         String url = text(integration, "url");
@@ -173,30 +174,30 @@ public class ProjectBranchService {
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity requireBranch(String projectId, String branchId) {
+    public ProjectBranchEntity requireBranch(@NonNull String projectId, @NonNull String branchId) {
         ProjectEntity project = requireProject(projectId);
         return requireBranch(project, branchId);
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity requireBranch(ProjectEntity project, String branchId) {
+    public ProjectBranchEntity requireBranch(@NonNull ProjectEntity project, @NonNull String branchId) {
         return branches.findByIdAndProject_Id(branchId, project.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found"));
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity requireBranch(String branchId) {
+    public ProjectBranchEntity requireBranch(@NonNull String branchId) {
         return branches.findById(branchId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found"));
     }
 
     @Transactional(readOnly = true)
-    public ProjectBranchEntity baseBranch(ProjectEntity project) {
+    public ProjectBranchEntity baseBranch(@NonNull ProjectEntity project) {
         return branches.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Project has no main branch"));
     }
 
-    public ProjectBranchDto toDto(ProjectBranchEntity entity) {
+    public ProjectBranchDto toDto(@NonNull ProjectBranchEntity entity) {
         return new ProjectBranchDto(entity.getId(), entity.getName(), entity.isMain());
     }
 

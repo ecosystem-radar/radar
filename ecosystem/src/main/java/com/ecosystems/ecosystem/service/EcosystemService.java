@@ -16,6 +16,7 @@
 
 package com.ecosystems.ecosystem.service;
 
+import lombok.NonNull;
 import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,15 +27,15 @@ public class EcosystemService {
 
     private final EcosystemRepository repository;
 
-    public String source(String ecosystemId, String branchId) {
+    public String source(@NonNull String ecosystemId, @NonNull String branchId) {
         return repository.source(ecosystemId, branchId);
     }
 
-    public String saveSource(String ecosystemId, String content, String branchId) {
+    public String saveSource(@NonNull String ecosystemId, @NonNull String content, @NonNull String branchId) {
         return repository.saveSource(ecosystemId, content, branchId);
     }
 
-    public String create(String ecosystemId, String content, String branchId) {
+    public String create(@NonNull String ecosystemId, @NonNull String content, @NonNull String branchId) {
         return repository.create(ecosystemId, content, branchId);
     }
 

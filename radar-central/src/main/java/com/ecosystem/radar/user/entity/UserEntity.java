@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.user.entity;
 
+import lombok.NonNull;
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Column;
@@ -38,19 +39,24 @@ import lombok.Setter;
 public class UserEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(nullable = false, unique = true, length = 320)
+    @NonNull
     private String email;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organization_id", nullable = false)
+    @NonNull
     private OrganizationEntity organization;
 
     @Column(name = "default_project")
+    @NonNull
     private String defaultProject;
 
     public String getOrganizationId() {

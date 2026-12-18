@@ -68,7 +68,7 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public List<Project> findAllForOrganization(String organizationId) {
+    public List<Project> findAllForOrganization(@NonNull String organizationId) {
         List<Project> projects = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         repository.findById(RadarProject.ID).map(this::withStats).ifPresent(project -> {
@@ -83,7 +83,7 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public Project findById(String id) {
+    public Project findById(@NonNull String id) {
         return withStats(findEntity(id));
     }
 
@@ -116,7 +116,7 @@ public class ProjectService {
         }
     }
 
-    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, String organizationId, String userId) {
+    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, @NonNull String organizationId, @NonNull String userId) {
         if (request.getUrl().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
@@ -188,7 +188,7 @@ public class ProjectService {
         }
     }
 
-    public Project update(String id, @NonNull UpdateRequest request) {
+    public Project update(@NonNull String id, @NonNull UpdateRequest request) {
         ProjectEntity entity = findEntity(id);
         Project incoming = mapper.fromUpdateRequestToModel(request);
         mapper.updateEntityFromModel(incoming, entity);
@@ -196,7 +196,7 @@ public class ProjectService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    public void delete(String id) {
+    public void delete(@NonNull String id) {
         ProjectEntity entity = findEntity(id);
         if (RadarProject.ID.equals(entity.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The radar-project is reserved and cannot be deleted");

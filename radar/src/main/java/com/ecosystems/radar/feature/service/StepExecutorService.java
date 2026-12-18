@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.feature.service;
 
+import lombok.NonNull;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.MatchedStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -34,11 +35,11 @@ public class StepExecutorService {
 
     private final ScanStepRegistry registry;
 
-    public StepExecutorService(ScanStepRegistry registry) {
+    public StepExecutorService(@NonNull ScanStepRegistry registry) {
         this.registry = registry;
     }
 
-    public void execute(Step step, ScanContext context, Set<String> imports) {
+    public void execute(@NonNull Step step, @NonNull ScanContext context, @NonNull Set<String> imports) {
         MatchedStep matched = registry.match(step.getText(), imports)
                 .orElseThrow(() -> {
                     StepDefinition definition = registry.definitionFor(step.getText()).orElse(null);

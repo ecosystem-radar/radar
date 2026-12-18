@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.chat.service;
 
+import lombok.NonNull;
 import com.ecosystem.radar.chat.entity.ChatMessageEntity;
 import com.ecosystem.radar.chat.entity.ChatSessionEntity;
 import com.ecosystem.radar.chat.mapper.ChatMapper;
@@ -43,7 +44,7 @@ public class ChatSessionService {
     private final ChatCheckpointCleanup checkpoints;
 
     @Transactional(readOnly = true)
-    public ChatSession findForUser(String userId) {
+    public ChatSession findForUser(@NonNull String userId) {
         ChatSessionEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null) {
             return null;
@@ -61,14 +62,14 @@ public class ChatSessionService {
      * Keeps a single session per user: a different session id replaces the stored one
      * and drops its transcript, so the console can restore the latest conversation.
      */
-    public ChatSession remember(String userId, String sessionId) {
+    public ChatSession remember(@NonNull String userId, @NonNull String sessionId) {
         return mapper.fromEntityToModel(rememberEntity(userId, sessionId));
     }
 
     /**
      * Appends one transcript line, creating or replacing the session when needed.
      */
-    public void append(String userId, String sessionId, String role, String text) {
+    public void append(@NonNull String userId, @NonNull String sessionId, @NonNull String role, @NonNull String text) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         ChatSessionEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null || !sessionId.equals(entity.getSessionId())) {
@@ -87,7 +88,7 @@ public class ChatSessionService {
     /**
      * Remembers the ecosystem the session is working on, so follow-up turns can edit it.
      */
-    public void setEcosystemId(String userId, String sessionId, String ecosystemId) {
+    public void setEcosystemId(@NonNull String userId, @NonNull String sessionId, @NonNull String ecosystemId) {
         repository.findByUser_Id(userId)
                 .filter(entity -> sessionId.equals(entity.getSessionId()))
                 .ifPresent(entity -> {
@@ -96,7 +97,7 @@ public class ChatSessionService {
                 });
     }
 
-    public void forget(String userId) {
+    public void forget(@NonNull String userId) {
         repository.findByUser_Id(userId).ifPresent(entity -> {
             checkpoints.delete(entity.getSessionId());
             repository.delete(entity);

@@ -16,16 +16,24 @@
 
 package com.ecosystems.radar.feature.model;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /** Result of executing one step. */
+@NoArgsConstructor
 @Data
 @AllArgsConstructor
 public class StepExecutionResult {
+    @NonNull
     private String keyword;
+    @NonNull
     private String text;
+    @NonNull
     private String status;
     private long durationMs;
+    @Nullable
     private String error;
 }

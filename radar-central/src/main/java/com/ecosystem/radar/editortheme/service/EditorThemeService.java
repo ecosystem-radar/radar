@@ -59,7 +59,7 @@ public class EditorThemeService {
     }
 
     @Transactional(readOnly = true)
-    public EditorThemeDto get(String id) {
+    public EditorThemeDto get(@NonNull String id) {
         return dto(find(id));
     }
 
@@ -86,7 +86,7 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public EditorThemeDto update(String id, @NonNull SaveEditorThemeRequest request) {
+    public EditorThemeDto update(@NonNull String id, @NonNull SaveEditorThemeRequest request) {
         EditorThemeEntity entity = find(id);
         if (entity.isBuiltin()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Built-in themes cannot be edited");
@@ -104,7 +104,7 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public void delete(String id) {
+    public void delete(@NonNull String id) {
         EditorThemeEntity entity = find(id);
         if (entity.isBuiltin()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Built-in themes cannot be deleted");
@@ -121,7 +121,7 @@ public class EditorThemeService {
     }
 
     @Transactional
-    public EditorThemeDto activate(String themeId) {
+    public EditorThemeDto activate(@NonNull String themeId) {
         EditorThemeEntity theme = find(themeId);
         EditorThemeSettingEntity setting = settings.findFirstByOrderByIdAsc().orElseGet(() -> {
             EditorThemeSettingEntity created = new EditorThemeSettingEntity();

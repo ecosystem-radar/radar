@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.projectintegration.entity;
 
+import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.PrePersist;
@@ -41,20 +42,25 @@ import org.hibernate.type.SqlTypes;
 public class ProjectIntegrationEntity {
 
     @Id
+    @NonNull
     private String id;
 
     @Column(nullable = false)
+    @NonNull
     private String name;
 
     @Column(nullable = false)
+    @NonNull
     private String type;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "integration_parameters", nullable = false, columnDefinition = "jsonb")
+    @NonNull
     private JsonNode integrationParameters;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false, unique = true)
+    @NonNull
     private ProjectEntity project;
 
     public String getProjectId() {

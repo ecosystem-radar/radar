@@ -16,21 +16,36 @@
 
 package com.ecosystem.radar.project.dto;
 
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
+import lombok.NonNull;
 import lombok.Data;
 
+@NoArgsConstructor
 @Data
 public class ProjectSettingsDto {
+    @NonNull
     private String id;
+    @NonNull
     private String name;
+    @NonNull
     private String integrationType;
+    @Nullable
     private String folderPath;
+    @NonNull
     private String externalId;
+    @NonNull
     private String gitUrl;
     private boolean hasToken;
+    @NonNull
     private String branch;
+    @NonNull
     private String webhookUrl;
     private boolean hasWebhookSecret;
+    @NonNull
     private String checkoutState;
+    @NonNull
     private String checkoutError;
+    @NonNull
     private String lastCheckoutAt;
 }
