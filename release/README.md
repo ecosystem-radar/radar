@@ -51,8 +51,7 @@ The same version tag also publishes the application container images to GHCR. Se
 The workflow is `.github/workflows/release.yml`. It runs when a tag matching
 `vMAJOR.MINOR.PATCH` is pushed. The tag is the source of truth for the version.
 
-1. Update the version in `CHANGELOG.md` and commit it.
-2. Create an annotated tag:
+1. Create an annotated tag:
 
 ```bash
 git tag -a v0.0.1 -m "Radar Runner 0.0.1"
@@ -60,10 +59,10 @@ git push origin main
 git push origin v0.0.1
 ```
 
-3. Open **Actions -> Release runner** and wait for the job.
-4. The Linux installers, macOS runner archives, `docker-compose.release.yml`
+2. Open **Actions -> Release runner** and wait for the job.
+3. The Linux installers, macOS runner archives, `docker-compose.release.yml`
    and `SHA256SUMS` appear in **Releases** for that tag.
-5. Update the `RADAR_VERSION`, artifact names and release links in the
+4. Update the `RADAR_VERSION`, artifact names and release links in the
    **Install** section of `README.md`, `documentation/install/debian.md` and
    `documentation/install/macos.md` as soon as the new tag is published, then commit and
    push the documentation update. Users must see the latest installation
