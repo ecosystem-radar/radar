@@ -16,13 +16,19 @@
 
 package com.ecosystem.radar.project.model;
 
+import org.springframework.lang.Nullable;
 import lombok.Data;
 
 @Data
 public class UpdateProjectSettingsRequest {
+    @Nullable
     private String name;
+    @Nullable
     private String gitUrl;
+    @Nullable
     private String token;
+    @Nullable
     private String branch;
+    @Nullable
     private String webhookSecret;
 }

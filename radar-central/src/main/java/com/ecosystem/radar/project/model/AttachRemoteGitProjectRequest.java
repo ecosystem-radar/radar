@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.project.model;
 
+import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
@@ -27,6 +28,8 @@ public class AttachRemoteGitProjectRequest {
     @NotBlank
     @NonNull
     private String url;
+    @Nullable
     private String token;
+    @Nullable
     private String branch;
 }

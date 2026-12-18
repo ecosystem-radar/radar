@@ -28,6 +28,7 @@ import com.ecosystem.radar.user.repository.UserRepository;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -41,7 +42,7 @@ public class AuthService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public AuthSession status(String userId) {
+    public AuthSession status(@Nullable String userId) {
         AuthSession session = new AuthSession();
         session.setNeedsRegistration(userRepository.count() == 0);
         UUID id = parse(userId);
@@ -75,7 +76,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UUID userId(String cookie) {
+    public UUID userId(@Nullable String cookie) {
         UUID id = parse(cookie);
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required");
@@ -87,7 +88,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UUID optionalUserId(String cookie) {
+    public UUID optionalUserId(@Nullable String cookie) {
         UUID id = parse(cookie);
         return id != null && userRepository.existsById(id) ? id : null;
     }
@@ -116,7 +117,7 @@ public class AuthService {
         return session;
     }
 
-    private UUID parse(String value) {
+    private UUID parse(@Nullable String value) {
         if (value == null || value.isBlank()) {
             return null;
         }

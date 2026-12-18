@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.auth.controller;
 
+import org.springframework.lang.Nullable;
+
 import lombok.NonNull;
 
 import com.ecosystem.radar.auth.dto.AuthStatusDto;
@@ -47,7 +49,7 @@ public class AuthController {
     private final AuthMapper mapper;
 
     @GetMapping("/status")
-    public AuthStatusDto status(@CookieValue(value = COOKIE, required = false) String userId) {
+    public AuthStatusDto status(@CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         return mapper.fromModelToDto(service.status(userId));
     }
 

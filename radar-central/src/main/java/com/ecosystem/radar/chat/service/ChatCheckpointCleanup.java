@@ -18,6 +18,7 @@ package com.ecosystem.radar.chat.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 /**
@@ -31,7 +32,7 @@ public class ChatCheckpointCleanup {
 
     private final JdbcTemplate jdbc;
 
-    public void delete(String threadId) {
+    public void delete(@Nullable String threadId) {
         if (threadId == null || threadId.isBlank() || !tablesPresent()) {
             return;
         }

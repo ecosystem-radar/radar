@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.controller;
 
+import org.springframework.lang.Nullable;
+
 import lombok.NonNull;
 
 import com.ecosystem.radar.project.git.GitProjectService;
@@ -62,7 +64,7 @@ public class ProjectSettingsController {
     @PostMapping("/git-webhook")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void webhook(@PathVariable String projectId,
-                        @RequestHeader(value = "X-Gitlab-Token", required = false) String token) {
+                        @RequestHeader(value = "X-Gitlab-Token", required = false) @Nullable String token) {
         if (!gitProjectService.webhookMatches(projectId, token)) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.UNAUTHORIZED, "Invalid webhook token");

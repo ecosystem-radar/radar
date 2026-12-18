@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.openapitoken.model;
 
+import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
@@ -36,6 +37,7 @@ public class SaveOpenApiTokenRequest {
     private String baseUrl;
 
     @Size(max = 64)
+    @Nullable
     private String providerType;
 
     @NotBlank

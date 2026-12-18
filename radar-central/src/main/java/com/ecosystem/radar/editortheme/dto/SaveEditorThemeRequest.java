@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.editortheme.dto;
 
+import org.springframework.lang.Nullable;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,6 +30,7 @@ public class SaveEditorThemeRequest {
     @NonNull
     @NotBlank
     private String name;
+    @Nullable
     private String appearance;
     @NonNull
     @NotNull

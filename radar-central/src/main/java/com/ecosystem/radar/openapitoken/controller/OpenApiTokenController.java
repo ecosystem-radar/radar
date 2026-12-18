@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.openapitoken.controller;
 
+import org.springframework.lang.Nullable;
+
 import lombok.NonNull;
 
 import com.ecosystem.radar.auth.service.AuthService;
@@ -51,7 +53,7 @@ public class OpenApiTokenController {
 
     @GetMapping
     public ResponseEntity<OpenApiTokenDto> get(
-            @CookieValue(value = COOKIE, required = false) String userId) {
+            @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.userId(userId);
         OpenApiToken token = service.find(user);
         return token == null
@@ -62,14 +64,14 @@ public class OpenApiTokenController {
     @PutMapping
     public OpenApiTokenDto save(
             @Valid @NonNull @RequestBody SaveOpenApiTokenRequest request,
-            @CookieValue(value = COOKIE, required = false) String userId) {
+            @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.userId(userId);
         return mapper.fromModelToDto(service.save(user, request));
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@CookieValue(value = COOKIE, required = false) String userId) {
+    public void delete(@CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         service.delete(authService.userId(userId));
     }
 }

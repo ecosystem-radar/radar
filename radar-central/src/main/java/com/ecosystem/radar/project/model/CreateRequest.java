@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.project.model;
 
+import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +29,8 @@ public class CreateRequest {
     @NotBlank
     @NonNull
     private String name;
+    @Nullable
     private String description;
+    @Nullable
     private UUID organizationId;
 }

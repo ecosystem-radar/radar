@@ -4,6 +4,8 @@
  */
 package com.ecosystem.radar.projectbranch.controller;
 
+import org.springframework.lang.Nullable;
+
 import lombok.NonNull;
 
 import com.ecosystem.radar.projectbranch.dto.ProjectBranchDto;
@@ -51,7 +53,7 @@ public class ProjectBranchController {
 
     @PostMapping("/{branchId}/merge")
     public ProjectBranchDto merge(@PathVariable String projectId, @PathVariable UUID branchId,
-                                  @RequestParam(required = false) String targetBranchId) {
+                                  @RequestParam(required = false) @Nullable String targetBranchId) {
         return service.merge(projectId, branchId, targetBranchId);
     }
 

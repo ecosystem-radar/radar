@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.runtime.dto;
 
+import org.springframework.lang.Nullable;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,8 +34,12 @@ public class CreateRuntimeRequest {
     @NonNull
     @NotBlank
     private String image;
+    @Nullable
     private Integer port;
+    @Nullable
     private String healthPath;
+    @Nullable
     private String executePath;
+    @Nullable
     private String description;
 }

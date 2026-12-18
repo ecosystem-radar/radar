@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 /** Stateless client for the runner's internal ground/feature API. */
@@ -47,7 +48,7 @@ public class RunnerClient {
         }
     }
 
-    public void stopGround(String groundId) {
+    public void stopGround(@Nullable String groundId) {
         if (groundId == null || groundId.isBlank()) return;
         try {
             post("/internal/runner/grounds/stop", Map.of("groundId", groundId));

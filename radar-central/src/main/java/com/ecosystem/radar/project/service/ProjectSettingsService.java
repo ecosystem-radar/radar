@@ -37,6 +37,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -140,7 +141,7 @@ public class ProjectSettingsService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
     }
 
-    private String text(JsonNode node) {
+    private String text(@Nullable JsonNode node) {
         return node == null || !node.isTextual() ? "" : node.asText();
     }
 }

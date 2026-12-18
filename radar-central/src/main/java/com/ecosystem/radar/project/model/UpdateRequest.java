@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.model;
 
+import jakarta.validation.constraints.NotNull;
+import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +30,9 @@ public class UpdateRequest {
     @NotBlank
     @NonNull
     private String name;
+    @Nullable
     private String description;
+    @NonNull
+    @NotNull
     private UUID organizationId;
 }

@@ -4,6 +4,8 @@
  */
 package com.ecosystem.radar.usersettings.controller;
 
+import org.springframework.lang.Nullable;
+
 import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.usersettings.dto.UserSettingsDto;
 import com.ecosystem.radar.usersettings.mapper.UserSettingsMapper;
@@ -32,14 +34,14 @@ public class UserSettingsController {
     private final AuthService authService;
 
     @GetMapping
-    public UserSettingsDto get(@CookieValue(value = COOKIE, required = false) String userId) {
+    public UserSettingsDto get(@CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         return mapper.fromModelToDto(service.find(authService.userId(userId)));
     }
 
     @PutMapping
     public UserSettingsDto save(
             @NonNull @Valid @RequestBody SaveUserSettingsRequest request,
-            @CookieValue(value = COOKIE, required = false) String userId) {
+            @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.userId(userId);
         return mapper.fromModelToDto(service.save(user, request));
     }

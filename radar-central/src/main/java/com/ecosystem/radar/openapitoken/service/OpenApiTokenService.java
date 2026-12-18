@@ -28,6 +28,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,7 +67,7 @@ public class OpenApiTokenService {
         return mapper.fromEntityToModel(repository.save(entity));
     }
 
-    private String normalizeType(String providerType) {
+    private String normalizeType(@Nullable String providerType) {
         return providerType == null || providerType.isBlank() ? "openai" : providerType.trim();
     }
 

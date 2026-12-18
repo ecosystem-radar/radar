@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -95,7 +96,7 @@ public class ProjectBranchService {
         return merge(projectId, branchId, null);
     }
 
-    public ProjectBranchDto merge(String projectId, UUID branchId, String targetBranchId) {
+    public ProjectBranchDto merge(String projectId, UUID branchId, @Nullable String targetBranchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType())) {

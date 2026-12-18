@@ -25,6 +25,7 @@ import java.util.UUID;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -114,7 +115,7 @@ public class UserSettingsService {
         return result;
     }
 
-    private void validateKey(@NonNull String value, String label) {
+    private void validateKey(@NonNull String value, @NonNull String label) {
         if (value.isBlank() || value.length() > 128) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + label);
         }
@@ -127,7 +128,7 @@ public class UserSettingsService {
         }
     }
 
-    private void removeTreeEntries(String projectId, String branchId) {
+    private void removeTreeEntries(@NonNull String projectId, @Nullable String branchId) {
         List<UserSettingsEntity> changed = new ArrayList<>();
         for (UserSettingsEntity entity : repository.findAll()) {
             if (removeTreeEntry(entity, projectId, branchId)) {
@@ -138,7 +139,7 @@ public class UserSettingsService {
         if (!changed.isEmpty()) repository.saveAll(changed);
     }
 
-    private boolean removeTreeEntry(UserSettingsEntity entity, String projectId, String branchId) {
+    private boolean removeTreeEntry(@NonNull UserSettingsEntity entity, @NonNull String projectId, @Nullable String branchId) {
         FoldingSettings settings = entity.getFoldingSettings();
         Map<String, Map<String, FoldingProjectTreeSettings>> projectTree = settings.getProjectTree();
         if (branchId == null) {

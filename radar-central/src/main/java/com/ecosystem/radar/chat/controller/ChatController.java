@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.chat.controller;
 
+import org.springframework.lang.Nullable;
+
 import lombok.NonNull;
 
 import com.ecosystem.radar.auth.service.AuthService;
@@ -53,7 +55,7 @@ public class ChatController {
 
     @GetMapping("/chat/session")
     public ResponseEntity<ChatSessionDto> currentSession(
-            @CookieValue(value = COOKIE, required = false) String userId) {
+            @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.optionalUserId(userId);
         if (user == null) {
             return ResponseEntity.noContent().build();
@@ -69,8 +71,8 @@ public class ChatController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void rememberSession(
             @RequestParam String sessionId,
-            @RequestParam(required = false) String ecosystemId,
-            @CookieValue(value = COOKIE, required = false) String userId) {
+            @RequestParam(required = false) @Nullable String ecosystemId,
+            @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.optionalUserId(userId);
         if (user == null || sessionId.isBlank()) {
             return;
@@ -85,7 +87,7 @@ public class ChatController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void appendMessage(
             @Valid @NonNull @RequestBody ChatMessageRequest request,
-            @CookieValue(value = COOKIE, required = false) String userId) {
+            @CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.optionalUserId(userId);
         if (user != null) {
             chatSessions.append(user, request.getSessionId(), request.getRole(), request.getText());
@@ -94,7 +96,7 @@ public class ChatController {
 
     @DeleteMapping("/chat/session")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void forgetSession(@CookieValue(value = COOKIE, required = false) String userId) {
+    public void forgetSession(@CookieValue(value = COOKIE, required = false) @Nullable String userId) {
         UUID user = authService.optionalUserId(userId);
         if (user != null) {
             chatSessions.forget(user);

@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.user.model;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.NonNull;
 import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.Email;
@@ -33,5 +34,7 @@ public class CreateRequest {
     @Email
     @NonNull
     private String email;
+    @NonNull
+    @NotNull
     private UUID organizationId;
 }

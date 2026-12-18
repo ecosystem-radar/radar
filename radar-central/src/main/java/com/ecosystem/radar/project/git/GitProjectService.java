@@ -31,6 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -82,8 +83,8 @@ public class GitProjectService {
     }
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
-    public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, String requestedBranch, @NonNull String url,
-                                    String token, String email) {
+    public GitLabImport cloneGitLab(String projectId, UUID baseBranchId, @Nullable String requestedBranch,
+                                    @NonNull String url, @Nullable String token, @Nullable String email) {
         if (url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
@@ -400,7 +401,7 @@ public class GitProjectService {
         }
     }
 
-    private String authenticatedUrl(String url, String token) {
+    private String authenticatedUrl(@Nullable String url, @Nullable String token) {
         if (url == null || url.isBlank() || token == null || token.isBlank()) return url;
         URI uri = URI.create(url);
         String userInfo = "oauth2:" + URLEncoder.encode(token, StandardCharsets.UTF_8).replace("+", "%20");
@@ -442,11 +443,11 @@ public class GitProjectService {
         return value == null ? null : String.valueOf(value);
     }
 
-    private String text(JsonNode node, String fallback) {
+    private String text(@Nullable JsonNode node, @Nullable String fallback) {
         return node == null || !node.isTextual() ? fallback : node.asText();
     }
 
-    private String clean(String value) {
+    private String clean(@Nullable String value) {
         return value == null ? "Unknown error" : value.replaceAll("\\s+", " ").trim();
     }
 

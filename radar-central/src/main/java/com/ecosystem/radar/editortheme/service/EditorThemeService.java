@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -216,7 +217,7 @@ public class EditorThemeService {
         return slug;
     }
 
-    private String clean(String value) {
+    private String clean(@Nullable String value) {
         return value == null ? "" : value.trim();
     }
 

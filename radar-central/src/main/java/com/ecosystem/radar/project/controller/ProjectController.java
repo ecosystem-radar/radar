@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.project.controller;
 
+import org.springframework.lang.Nullable;
+
 import lombok.NonNull;
 
 import com.ecosystem.radar.auth.service.AuthService;
@@ -52,7 +54,7 @@ public class ProjectController {
     private final AuthService authService;
 
     @GetMapping
-    public List<ProjectDto> findAll(@CookieValue(value = "radar_user", required = false) String userId) {
+    public List<ProjectDto> findAll(@CookieValue(value = "radar_user", required = false) @Nullable String userId) {
         UUID organizationId = authService.organizationId(userId);
         return service.findAllForOrganization(organizationId).stream().map(mapper::fromModelToDto).toList();
     }
@@ -65,7 +67,7 @@ public class ProjectController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectDto create(@Valid @NonNull @RequestBody CreateRequest request,
-                             @CookieValue(value = "radar_user", required = false) String userId) {
+                             @CookieValue(value = "radar_user", required = false) @Nullable String userId) {
         if (request.getOrganizationId() == null) {
             request.setOrganizationId(authService.organizationId(userId));
         }
@@ -75,7 +77,7 @@ public class ProjectController {
     @PostMapping({"/attachRemoteGitProject", "/attach-remote-git"})
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectDto attachRemoteGitProject(@Valid @NonNull @RequestBody AttachRemoteGitProjectRequest request,
-                                             @CookieValue(value = "radar_user", required = false) String userId) {
+                                             @CookieValue(value = "radar_user", required = false) @Nullable String userId) {
         UUID organizationId = authService.organizationId(userId);
         UUID user = authService.userId(userId);
         return mapper.fromModelToDto(service.attachRemoteGitProject(request, organizationId, user));
