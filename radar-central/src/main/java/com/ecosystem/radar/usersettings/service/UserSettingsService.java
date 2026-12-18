@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -44,20 +46,11 @@ public class UserSettingsService {
     private final UserRepository userRepository;
     private final UserSettingsMapper mapper;
 
-    public UserSettings find(UUID userId) {
-        UserSettingsEntity entity = findOrCreate(userId);
-        if (entity.getFoldingSettings() == null) {
-            entity.setFoldingSettings(new FoldingSettings());
-            entity.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
-            repository.save(entity);
-        }
-        return mapper.fromEntityToModel(entity);
+    public UserSettings find(@NonNull UUID userId) {
+        return mapper.fromEntityToModel(findOrCreate(userId));
     }
 
-    public UserSettings save(UUID userId, SaveUserSettingsRequest request) {
-        if (request == null || request.getFoldingSettings() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "foldingSettings is required");
-        }
+    public UserSettings save(@NonNull UUID userId, @NonNull SaveUserSettingsRequest request) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         UserSettingsEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity == null) {
@@ -71,16 +64,16 @@ public class UserSettingsService {
     }
 
     /** Removes every user's folding state for a deleted project. */
-    public void removeProject(String projectId) {
+    public void removeProject(@NonNull String projectId) {
         removeTreeEntries(projectId, null);
     }
 
     /** Removes every user's folding state for a deleted branch. */
-    public void removeBranch(String projectId, UUID branchId) {
-        removeTreeEntries(projectId, branchId == null ? null : branchId.toString());
+    public void removeBranch(@NonNull String projectId, @NonNull UUID branchId) {
+        removeTreeEntries(projectId, branchId.toString());
     }
 
-    private UserSettingsEntity findOrCreate(UUID userId) {
+    private UserSettingsEntity findOrCreate(@NonNull UUID userId) {
         UserSettingsEntity entity = repository.findByUser_Id(userId).orElse(null);
         if (entity != null) return entity;
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
@@ -92,9 +85,8 @@ public class UserSettingsService {
         return repository.save(entity);
     }
 
-    private FoldingSettings normalize(FoldingSettings source) {
+    private FoldingSettings normalize(@NonNull FoldingSettings source) {
         FoldingSettings result = new FoldingSettings();
-        if (source.getProjectTree() == null) return result;
         for (Map.Entry<String, Map<String, FoldingProjectTreeSettings>> projectEntry
                 : source.getProjectTree().entrySet()) {
             validateKey(projectEntry.getKey(), "project id");
@@ -109,11 +101,9 @@ public class UserSettingsService {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "branch folding settings are required");
                 }
                 Set<String> expanded = new LinkedHashSet<>();
-                if (branchEntry.getValue().getExpanded() != null) {
-                    for (String path : branchEntry.getValue().getExpanded()) {
-                        validatePath(path);
-                        expanded.add(path);
-                    }
+                for (String path : branchEntry.getValue().getExpanded()) {
+                    validatePath(path);
+                    expanded.add(path);
                 }
                 FoldingProjectTreeSettings branch = new FoldingProjectTreeSettings();
                 branch.setExpanded(new ArrayList<>(expanded));
@@ -124,14 +114,14 @@ public class UserSettingsService {
         return result;
     }
 
-    private void validateKey(String value, String label) {
-        if (value == null || value.isBlank() || value.length() > 128) {
+    private void validateKey(@NonNull String value, String label) {
+        if (value.isBlank() || value.length() > 128) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + label);
         }
     }
 
-    private void validatePath(String path) {
-        if (path == null || path.isBlank() || path.length() > 1024 || path.startsWith("/")
+    private void validatePath(@NonNull String path) {
+        if (path.isBlank() || path.length() > 1024 || path.startsWith("/")
                 || path.contains("\\") || path.contains("..") || path.contains("//")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid expanded folder path");
         }
@@ -150,7 +140,6 @@ public class UserSettingsService {
 
     private boolean removeTreeEntry(UserSettingsEntity entity, String projectId, String branchId) {
         FoldingSettings settings = entity.getFoldingSettings();
-        if (settings == null || settings.getProjectTree() == null) return false;
         Map<String, Map<String, FoldingProjectTreeSettings>> projectTree = settings.getProjectTree();
         if (branchId == null) {
             return projectTree.remove(projectId) != null;

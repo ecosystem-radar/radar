@@ -6,8 +6,12 @@ package com.ecosystem.radar.usersettings.dto;
 
 import com.ecosystem.radar.usersettings.model.FoldingSettings;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 @Data
+@NoArgsConstructor
 public class UserSettingsDto {
+    @NonNull
     private FoldingSettings foldingSettings;
 }

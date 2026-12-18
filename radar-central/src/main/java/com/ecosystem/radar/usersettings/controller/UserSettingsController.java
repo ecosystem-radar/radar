@@ -11,6 +11,7 @@ import com.ecosystem.radar.usersettings.model.SaveUserSettingsRequest;
 import com.ecosystem.radar.usersettings.service.UserSettingsService;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +38,7 @@ public class UserSettingsController {
 
     @PutMapping
     public UserSettingsDto save(
-            @Valid @RequestBody SaveUserSettingsRequest request,
+            @NonNull @Valid @RequestBody SaveUserSettingsRequest request,
             @CookieValue(value = COOKIE, required = false) String userId) {
         UUID user = authService.userId(userId);
         return mapper.fromModelToDto(service.save(user, request));

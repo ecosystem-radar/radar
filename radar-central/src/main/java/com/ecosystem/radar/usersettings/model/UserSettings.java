@@ -7,6 +7,8 @@ package com.ecosystem.radar.usersettings.model;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 /**
  * Per-user personalization. Each personalization concern has its own typed
@@ -14,8 +16,10 @@ import lombok.Data;
  * naturally nested by project and branch.
  */
 @Data
+@NoArgsConstructor
 public class UserSettings {
     private UUID userId;
+    @NonNull
     private FoldingSettings foldingSettings;
     private OffsetDateTime updatedAt;
 }

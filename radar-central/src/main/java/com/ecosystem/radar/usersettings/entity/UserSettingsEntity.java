@@ -19,6 +19,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -45,6 +46,7 @@ public class UserSettingsEntity {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "folding_settings", nullable = false, columnDefinition = "jsonb")
+    @NonNull
     private FoldingSettings foldingSettings;
 
     @Column(name = "created_at", nullable = false)
