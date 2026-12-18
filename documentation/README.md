@@ -17,6 +17,10 @@
 - [Ground flow](images/ground-flow.png)
 - [Scenario editor](images/scenario-example.png)
 
+## Personalization
+
+- [User settings and personalization](standard/user_settings.md)
+
 ## Language and plans
 
 - [Project paths](standard/radar_paths.md)

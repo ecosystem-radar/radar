@@ -13,6 +13,7 @@ import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
+import com.ecosystem.radar.usersettings.service.UserSettingsService;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +33,7 @@ public class ProjectBranchService {
     private final ProjectIntegrationRepository integrations;
     private final GitProjectService git;
     private final PlanExecutionFacade executions;
+    private final UserSettingsService userSettings;
 
     @Transactional(readOnly = true)
     public List<ProjectBranchDto> list(String projectId) {
@@ -219,6 +221,7 @@ public class ProjectBranchService {
     private void removeBranch(ProjectEntity project, ProjectBranchEntity branch) {
         git.deleteWorktree(project.getId(), baseBranch(project).getId(), branch.getId(), branch.getName(), true);
         branches.delete(branch);
+        userSettings.removeBranch(project.getId(), branch.getId());
     }
 
     private String requireBranchName(String name) {

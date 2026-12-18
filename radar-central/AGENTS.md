@@ -23,7 +23,7 @@ Main REST API and database owner of the radar stack.
 - Spring Boot 3.5, Java 21, Spring MVC, JPA, Flyway.
 - Owns the only Flyway migration set in the repository.
 - Talks to Postgres; never talks to Docker.
-- Stores chat sessions, transcripts and the per-user LLM provider settings.
+- Stores chat sessions, transcripts, the per-user LLM provider settings and the per-user typed personalization settings.
 
 ## Endpoints
 
@@ -37,6 +37,8 @@ DELETE /api/chat/session            forget it (New chat)
 GET    /api/openapi-token           the user's provider URL + token (204 when unset)
 PUT    /api/openapi-token           save {providerType, baseUrl, model, temperature, token}
 DELETE /api/openapi-token           remove the stored credential
+GET    /api/user-settings           load the cookie user's typed settings
+PUT    /api/user-settings           replace {foldingSettings: {...}} for the cookie user
 ```
 
 The AI console is ecosystem-only: `radar_agent_server` runs the workflow and
@@ -57,6 +59,17 @@ The caller's own `openapi_tokens` row holds the provider settings
 sends to the agent server. The row is one-to-one with the user and is deleted
 with the user (`ON DELETE CASCADE`); nothing about the LLM provider is read
 from properties.
+
+`UserSettings` is the single per-user personalization object, also one-to-one
+with the user (`user_settings.user_id`, `ON DELETE CASCADE`). Each concern is
+a typed field on the model and a typed DTO field; do not expose an arbitrary
+JSON bag. The current `foldingSettings` field is stored in the
+`folding_settings` JSONB column and is modelled by `FoldingSettings` and
+`FoldingProjectTreeSettings`; its shape is
+`projectTree.<projectId>.<branchId>.expanded`. See
+`documentation/standard/user_settings.md` for the extension and cleanup rules.
+Deleting a project or branch removes those entries for every user through
+`UserSettingsService`; do not leave orphaned entries behind.
 
 CRUD slices:
 
@@ -96,11 +109,11 @@ services do not depend on DTOs.
 ## Database
 
 - Postgres defaults: `localhost:5434/radar`, user/password `radar`.
-- Migrations: `src/main/resources/db/migration/`; current schema is V17.
+- Migrations: `src/main/resources/db/migration/`; current schema is V20.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,
-  `chat_sessions`, `chat_messages` and `openapi_tokens`.
+  `chat_sessions`, `chat_messages`, `openapi_tokens` and `user_settings`.
 
 ## Config
 

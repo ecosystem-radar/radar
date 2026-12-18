@@ -1,0 +1,21 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ * Licensed under the Apache License, Version 2.0
+ */
+package com.ecosystem.radar.usersettings.model;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import lombok.Data;
+
+/**
+ * Per-user personalization. Each personalization concern has its own typed
+ * field; the JSONB column stores {@link #foldingSettings} because folding is
+ * naturally nested by project and branch.
+ */
+@Data
+public class UserSettings {
+    private UUID userId;
+    private FoldingSettings foldingSettings;
+    private OffsetDateTime updatedAt;
+}

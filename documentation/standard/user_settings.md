@@ -1,0 +1,65 @@
+# User settings and personalization
+
+`UserSettings` is the single per-user personalization object. It is stored in
+the `user_settings` table and is one-to-one with the logged-in user through
+`user_id` (`ON DELETE CASCADE`).
+
+Personalization is modelled with typed Java fields, model classes and DTOs.
+Each concern gets its own field on `UserSettings`; it is not an arbitrary JSON
+document. A field may still be persisted as JSONB when its value is naturally
+nested. The current `foldingSettings` field is persisted in the
+`folding_settings` JSONB column and is described by the typed
+`FoldingSettings` and `FoldingProjectTreeSettings` classes.
+
+The authenticated API is:
+
+```text
+GET /api/user-settings
+PUT /api/user-settings
+```
+
+The request and response body is typed:
+
+```json
+{
+  "foldingSettings": {
+    "projectTree": {
+      "<projectId>": {
+        "<branchId>": {
+          "expanded": ["ecosystems", "tests/features"]
+        }
+      }
+    }
+  }
+}
+```
+
+`expanded` contains project-root-relative folder paths that are open in the
+project tree. Folders not listed are collapsed. The setting is scoped by both
+project id and branch id, so each branch keeps its own fold state.
+
+## Extension rules
+
+- Add a new typed field and supporting model/DTO classes for each new
+  personalization concern; do not add a free-form JSON bag.
+- Expose only the fields declared in the DTO; validate keys, values and limits
+  in the service.
+- Use JSONB only when a typed field needs a nested structure (as with
+  `foldingSettings`); simple values should be ordinary columns.
+- Treat settings as optional: a user's first read returns the default empty
+  folding settings.
+- Do not store secrets in user settings; credentials belong in their dedicated
+  secure storage.
+
+## Cleanup rules
+
+Deleting data that can be referenced by personalization must remove its entries
+for every user:
+
+- `ProjectService.delete` calls `UserSettingsService.removeProject(projectId)`;
+- `ProjectBranchService.removeBranch` calls
+  `UserSettingsService.removeBranch(projectId, branchId)`;
+- deleting a user cascades to `user_settings` through the database foreign key.
+
+Keep these cleanup hooks in sync when new project- or branch-scoped typed fields
+are added.

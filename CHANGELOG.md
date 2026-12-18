@@ -36,6 +36,7 @@ All notable changes to radar are documented in this file. The format follows
 - Branch selection is now passed explicitly through controllers, services and repositories. The request-thread branch context and the test-resource ThreadLocal context were removed; the feature executor uses its explicit branch and tests-directory configuration.
 - Project rows now show a pointer cursor across the full row. The Settings and CI/CD links in the project tree stay expanded when a project is opened; collapse and expand actions affect only file folders.
 - The managed `radar-project` no longer uses a public built-in flag: it is shown as a local project, uses a generic delete permission, and its description now reads “Local radar project”. The seed identity and protection remain internal.
+- Added per-user project-tree fold state: `UserSettings` is stored one-to-one with the logged-in user, uses typed DTO/model fields with `foldingSettings` persisted as JSONB, restores expanded folders for each project and branch, and is cleaned for every user when a project or branch is deleted. The schema and extension rules are documented for future developers.
 
 ### Fixed
 - Starting a temporary plan now removes all other temporary-plan execution histories, so the dock keeps at most one temporary plan record and stale temp-run updates cannot recreate old records.

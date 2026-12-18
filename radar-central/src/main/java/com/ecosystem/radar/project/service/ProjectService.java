@@ -21,6 +21,7 @@ import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
 import com.ecosystem.radar.user.entity.UserEntity;
 import com.ecosystem.radar.user.repository.UserRepository;
+import com.ecosystem.radar.usersettings.service.UserSettingsService;
 import com.ecosystems.radar.RadarProject;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -57,6 +58,7 @@ public class ProjectService {
     private final ProjectRepository projectFiles;
     private final ProjectMapper mapper;
     private final GitProjectService gitProjectService;
+    private final UserSettingsService userSettings;
 
     @Transactional(readOnly = true)
     public List<Project> findAll() {
@@ -199,6 +201,7 @@ public class ProjectService {
         }
         integrationRepository.findByProject_Id(id).ifPresent(integrationRepository::delete);
         repository.delete(entity);
+        userSettings.removeProject(id);
         removeProjectFiles(id);
     }
 

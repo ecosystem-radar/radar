@@ -1,0 +1,21 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ * Licensed under the Apache License, Version 2.0
+ */
+package com.ecosystem.radar.usersettings.model;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Typed UI folding preferences. The project tree is keyed by project id and
+ * then by branch id; each branch stores its expanded folder paths.
+ */
+@Data
+@NoArgsConstructor
+public class FoldingSettings {
+
+    private Map<String, Map<String, FoldingProjectTreeSettings>> projectTree = new LinkedHashMap<>();
+}

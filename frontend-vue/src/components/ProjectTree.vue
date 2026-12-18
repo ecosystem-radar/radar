@@ -30,7 +30,7 @@
     <div v-if="loading" class="editor-tree-loading">Loading project files…</div>
     <div v-else-if="error" class="editor-tree-empty">{{ error }}</div>
     <div v-else class="editor-tree-children"><div class="editor-tree-children-inner">
-      <TreeFolder v-for="dir in tree.dirs" :key="dir.path" :node="dir" :depth="0" :current="current" :collapsed="allCollapsed" :revision="treeRevision" @menu="openMenu" />
+      <TreeFolder v-for="dir in tree.dirs" :key="dir.path" :node="dir" :depth="0" :current="current" :expanded-paths="expandedFolders" @menu="openMenu" @toggle="toggleFolder" />
     </div></div>
   </div>
   <Teleport to="body">
@@ -49,9 +49,9 @@ import AppIcon from './AppIcon.vue'
 import TreeFolder from './TreeFolder.vue'
 import { addFile, ensureDir, makeNode, markResourceRoot, sortTree, type TreeNode } from './projectTree'
 import { api } from '../api/client'
-import { createProjectResourceFolder, deleteProjectResourceFolder, getProjectResources } from '../api/catalog'
+import { createProjectResourceFolder, deleteProjectResourceFolder, getProjectResources, getUserSettings, saveUserSettings } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
-import type { EcosystemSummary, Feature, Plan, ProjectResource } from '../api/types'
+import type { EcosystemSummary, Feature, Plan, ProjectResource, FoldingSettings } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 
 const props = defineProps<{ project: string; projectLabel?: string }>()
@@ -61,8 +61,10 @@ const route = useRoute()
 const tree = ref<TreeNode>(makeNode('', props.project))
 const loading = ref(true)
 const error = ref('')
-const allCollapsed = ref(true)
-const treeRevision = ref(0)
+const expandedFolders = ref<string[]>([])
+const foldingSettings = ref<FoldingSettings>({ projectTree: {} })
+let settingsSaveInFlight = false
+let settingsSaveQueued = false
 const activeRoot = () => props.project
 function projectRelativeId(value: string) {
   const prefix = `/${activeRoot()}/`
@@ -111,17 +113,76 @@ function resourceHref(scope: 'test' | 'ecosystem', path: string) {
   return { path: '/resource-edit', query: { resourceId: resourceId(scope, path), branchId: branchId.value } }
 }
 
+function allFolderPaths(node: TreeNode, paths: string[] = []) {
+  node.dirs.forEach((dir) => {
+    paths.push(dir.path)
+    allFolderPaths(dir, paths)
+  })
+  return paths
+}
+
+function expandedFor(projectId: string, branch: string) {
+  const entry = foldingSettings.value.projectTree?.[projectId]?.[branch]
+  return Array.isArray(entry?.expanded) ? entry.expanded.filter((path): path is string => typeof path === 'string') : []
+}
+
+async function persistTreeState() {
+  const projectId = props.project
+  const branch = branchId.value
+  if (!projectId || !branch) return
+  const copy = JSON.parse(JSON.stringify(foldingSettings.value || {})) as FoldingSettings
+  const projectTree = { ...(copy.projectTree || {}) }
+  const project = { ...(projectTree[projectId] || {}) }
+  const branchSettings = { ...(project[branch] || {}) }
+  if (expandedFolders.value.length) branchSettings.expanded = [...expandedFolders.value]
+  else delete branchSettings.expanded
+  if (Object.keys(branchSettings).length) project[branch] = branchSettings
+  else delete project[branch]
+  if (Object.keys(project).length) projectTree[projectId] = project
+  else delete projectTree[projectId]
+  if (Object.keys(projectTree).length) copy.projectTree = projectTree
+  else delete copy.projectTree
+  foldingSettings.value = copy
+  if (settingsSaveInFlight) {
+    settingsSaveQueued = true
+    return
+  }
+  settingsSaveInFlight = true
+  try {
+    do {
+      settingsSaveQueued = false
+      const snapshot = JSON.parse(JSON.stringify(foldingSettings.value)) as FoldingSettings
+      try { await saveUserSettings(snapshot) } catch { /* keep the current local state */ }
+    } while (settingsSaveQueued)
+  } finally {
+    settingsSaveInFlight = false
+  }
+}
+
+function toggleFolder(path: string) {
+  expandedFolders.value = expandedFolders.value.includes(path)
+    ? expandedFolders.value.filter((item) => item !== path)
+    : [...expandedFolders.value, path]
+  void persistTreeState()
+}
+
 async function load() {
   loading.value = true; error.value = ''
   current.value = currentPath()
-  if (!branchId.value) return
+  if (!branchId.value) {
+    expandedFolders.value = []
+    return
+  }
   try {
-    const [features, plans, ecosystems, resources] = await Promise.all([
+    const [features, plans, ecosystems, resources, userSettings] = await Promise.all([
       api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<Plan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       getProjectResources(resourceId('test', ''), branchId.value).catch(() => []),
+      getUserSettings().catch(() => null),
     ])
+    foldingSettings.value = userSettings?.foldingSettings || { projectTree: {} }
+    expandedFolders.value = expandedFor(props.project, branchId.value)
     const root = makeNode('', activeRoot())
     ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
     const ownFeatures = features.filter((item) => visible(String(item.featureId || '')))
@@ -173,13 +234,13 @@ async function removeFolder(node: TreeNode) {
 }
 
 function collapseAll() {
-  allCollapsed.value = true
-  treeRevision.value += 1
+  expandedFolders.value = []
+  void persistTreeState()
 }
 
 function expandAll() {
-  allCollapsed.value = false
-  treeRevision.value += 1
+  expandedFolders.value = allFolderPaths(tree.value)
+  void persistTreeState()
 }
 
 function closeMenu(event: MouseEvent) { if (menu.value && !(event.target as Element)?.closest?.('.editor-tree-menu')) menu.value = null }

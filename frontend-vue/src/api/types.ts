@@ -140,3 +140,15 @@ export interface PlanExecutionHistory {
   durationMs?: number | null
   state?: PlanRunState | null
 }
+
+export interface FoldingProjectTreeSettings {
+  expanded?: string[]
+}
+
+export interface FoldingSettings {
+  projectTree?: Record<string, Record<string, FoldingProjectTreeSettings>>
+}
+
+export interface UserSettings {
+  foldingSettings: FoldingSettings
+}
