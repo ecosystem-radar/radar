@@ -48,6 +48,7 @@ All notable changes to radar are documented in this file. The format follows
 - The `execution-orchestrator` service and its separate ground control path were removed; plans now use `radar-central -> radar-runner` directly. The ground control panel and the CLI ecosystem start/status/stop commands were removed until a new orchestrator is designed.
 - Direct single-feature run state was removed; all feature execution now runs through a plan and its `PlanRunState`. The unused `FeatureRunState`, `FeatureStepState`, `FeatureRunRegistry` and their DTOs/endpoints were deleted.
 - GraphQL support was removed for now: GraphQL libraries/steps, GraphQL server and router units, central Spring GraphQL, and GraphQL project assets, plans and documentation were deleted. It will be reintroduced separately.
+- The old Control panel/ground dashboard has been removed with its dead styles, unused UI state field, runner ground-status endpoint and stale README screenshot, ahead of a clean redesign.
 
 ## [0.1.1] - 2026-12-14
 

@@ -89,7 +89,6 @@ html[data-ui-theme="light"] .panel {
   box-shadow: var(--shadow);
 }
 
-html[data-ui-theme="light"] .stat-card,
 html[data-ui-theme="light"] .settings-card,
 html[data-ui-theme="light"] .create-dialog,
 html[data-ui-theme="light"] .vue-dialog {
@@ -113,7 +112,6 @@ html[data-ui-theme="light"] .project-section-head h2,
 html[data-ui-theme="light"] .editor-head h1,
 html[data-ui-theme="light"] .resource-head h1,
 html[data-ui-theme="light"] .step-view-head h1,
-html[data-ui-theme="light"] .ground-list-head h1,
 html[data-ui-theme="light"] .create-dialog-head h2,
 html[data-ui-theme="light"] .vue-dialog-head h2,
 html[data-ui-theme="light"] .panel-head h2 {
@@ -203,16 +201,13 @@ html[data-ui-theme="light"] .settings-field input:focus {
 
 html[data-ui-theme="light"] .scan-search,
 html[data-ui-theme="light"] .filter-tabs,
-html[data-ui-theme="light"] .ground-search,
-html[data-ui-theme="light"] .ground-chip,
 html[data-ui-theme="light"] .editor-mode {
   background: var(--panel);
   border-color: var(--line);
   color: var(--muted);
 }
 
-html[data-ui-theme="light"] .scan-search input,
-html[data-ui-theme="light"] .ground-search input { color: var(--text); }
+html[data-ui-theme="light"] .scan-search input { color: var(--text); }
 html[data-ui-theme="light"] .scan-search input::placeholder { color: var(--muted-2); }
 
 html[data-ui-theme="light"] .filter-tab { color: var(--muted); }
@@ -224,31 +219,24 @@ html[data-ui-theme="light"] .editor-language-chip { background: var(--panel); bo
 html[data-ui-theme="light"] .editor-language-chip:hover { color: var(--text); border-color: #cbd5e1; }
 html[data-ui-theme="light"] .editor-language-chip.is-active { color: var(--blue); border-color: #bfdbfe; background: #eff6ff; }
 
-html[data-ui-theme="light"] .ground-table-wrap,
-html[data-ui-theme="light"] .runtime-table-wrap,
-html[data-ui-theme="light"] .component-table-wrap {
+html[data-ui-theme="light"] .runtime-table-wrap {
   background: var(--panel);
   border-color: var(--line);
 }
 
-html[data-ui-theme="light"] .ground-table th,
 html[data-ui-theme="light"] .runtime-table th,
-html[data-ui-theme="light"] .vue-table th,
-html[data-ui-theme="light"] .component-table th {
+html[data-ui-theme="light"] .vue-table th {
   color: var(--muted);
   background: var(--panel-2);
   border-color: var(--line);
 }
 
-html[data-ui-theme="light"] .ground-table td,
 html[data-ui-theme="light"] .runtime-table td,
-html[data-ui-theme="light"] .vue-table td,
-html[data-ui-theme="light"] .component-table td {
+html[data-ui-theme="light"] .vue-table td {
   color: var(--text-2);
   border-color: var(--line-soft);
 }
 
-html[data-ui-theme="light"] .ground-table tbody tr:hover,
 html[data-ui-theme="light"] .runtime-table tbody tr:hover { background: var(--panel-2); }
 
 html[data-ui-theme="light"] .project-tree-project,
@@ -296,9 +284,6 @@ html[data-ui-theme="light"] .auth-field label { color: var(--muted); }
 html[data-ui-theme="light"] .cicd-console { background: #0f172a; border-color: #1e293b; }
 html[data-ui-theme="light"] .cicd-console pre { color: #dbeafe; }
 html[data-ui-theme="light"] .cicd-console-bar { color: #94a3b8; border-color: #1e293b; }
-
-html[data-ui-theme="light"] .ground-tab { color: var(--muted); }
-html[data-ui-theme="light"] .ground-tab.active { color: var(--text); border-bottom-color: var(--blue); }
 
 html[data-ui-theme="light"] .page-footer { color: var(--muted-2); }
 
@@ -401,20 +386,13 @@ html[data-ui-theme="light"] .project-item {
   border-color: var(--line);
 }
 
-html[data-ui-theme="light"] .meta-item strong,
 html[data-ui-theme="light"] .result-title h3,
-html[data-ui-theme="light"] .ground-running-head h2,
 html[data-ui-theme="light"] .project-item strong {
   color: var(--text);
 }
 
 html[data-ui-theme="light"] .step-template code,
-html[data-ui-theme="light"] .flow-text,
-html[data-ui-theme="light"] .meta-item strong { color: var(--text-2); }
-html[data-ui-theme="light"] .component-table thead { background: var(--panel-2); }
-html[data-ui-theme="light"] .component-table tbody tr:hover { background: var(--panel-2); }
-html[data-ui-theme="light"] .progress-track { background: var(--panel-3); }
-html[data-ui-theme="light"] .ground-table tbody tr:hover { background: var(--panel-2); }
+html[data-ui-theme="light"] .flow-text { color: var(--text-2); }
 
 /* FAQ gets its own light palette instead of the fixed dark documentation palette. */
 html[data-ui-theme="light"] body[data-page="faq"] {

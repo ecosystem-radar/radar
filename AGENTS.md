@@ -105,7 +105,7 @@ the runner.
 | Docker Compose execution, container inspection/logs, test-runner network link | `radar-runner/AGENTS.md` |
 | Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
-| Ground/Test/Scan plans/Steps library/AI console, frontend routing | `frontend-vue` source |
+| Projects, units/steps libraries, plans/features, AI console, settings, frontend routing | `frontend-vue` source |
 | CLI commands, project scaffolding, `start-cli.sh` | `cli/README.md` |
 | Compose services, ports, volumes, startup order | `docker/AGENTS.md` |
 

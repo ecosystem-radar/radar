@@ -14,7 +14,6 @@
 
 ## Images
 
-- [Control room](images/control-room.png)
 - [Ground flow](images/ground-flow.png)
 - [Scenario editor](images/scenario-example.png)
 

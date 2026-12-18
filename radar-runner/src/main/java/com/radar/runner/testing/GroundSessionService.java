@@ -84,10 +84,6 @@ public class GroundSessionService {
         }
     }
 
-    public GroundSession active() {
-        return active;
-    }
-
     private void stopActive() {
         GroundSession session = active;
         active = null;

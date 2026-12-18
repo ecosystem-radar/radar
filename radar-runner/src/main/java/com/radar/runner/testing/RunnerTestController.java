@@ -22,8 +22,6 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -58,12 +56,4 @@ public class RunnerTestController {
         return tests.run(ground, body.get("branchId"), body.get("featureId"), runRoot);
     }
 
-    @GetMapping("/grounds/{id}")
-    public Map<String, Object> status(@PathVariable String id) {
-        GroundSessionService.GroundSession ground = grounds.active();
-        if (ground == null || !ground.id().equals(id)) {
-            return Map.of("status", "STOPPED");
-        }
-        return Map.of("groundId", ground.id(), "status", "UP", "ecosystem", ground.ecosystem());
-    }
 }

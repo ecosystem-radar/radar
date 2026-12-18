@@ -25,10 +25,6 @@ finally shown in the frontend. Unit tests can't see that chain, and a shared dev
 result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
 it as an isolated **ground** with its own Docker network, and verifies it with human-readable scenarios.
 
-![The radar control room](documentation/images/control-room.png)
-
-*A project in the control room: plans and features, ready to run against an isolated ground.*
-
 ## Why radar
 
 - **E2E, not unit tests.** Scenarios walk the whole flow — Kafka → service A → database → service B →

@@ -38,8 +38,6 @@ radar-central calls it directly for plan and feature execution.
 POST /internal/runner/grounds/start      {branchId, ecosystemId}
 POST /internal/runner/features/run       {groundId, branchId, featureId}
 POST /internal/runner/grounds/stop       {groundId}
-GET  /internal/runner/grounds/{id}
-GET  /internal/runner/grounds/current
 ```
 
 The branch id is mandatory. Ground names and Compose projects include it:
