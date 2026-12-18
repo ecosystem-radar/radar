@@ -35,6 +35,7 @@ export interface TreeNode {
   resourcePath?: string
   canAdd?: boolean
   canDelete?: boolean
+  required?: boolean
 }
 
 export function makeNode(path: string, name: string): TreeNode {

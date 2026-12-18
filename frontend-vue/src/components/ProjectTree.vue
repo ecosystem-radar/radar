@@ -38,7 +38,7 @@
       <div class="editor-tree-menu-head">{{ menu.node.name }}</div>
       <button v-if="menu.node.canAdd" type="button" @click="createFolder(menu.node)">Create folder</button>
       <button v-if="menu.node.canDelete" class="is-danger" type="button" @click="removeFolder(menu.node)">Delete folder</button>
-      <div v-if="!menu.node.canAdd && !menu.node.canDelete" class="editor-tree-menu-note">Protected folder</div>
+      <div v-if="menu.node.required && !menu.node.canAdd && !menu.node.canDelete" class="editor-tree-menu-note">Protected folder</div>
     </div>
   </Teleport>
 </template>
@@ -265,6 +265,7 @@ async function load() {
     expandedFolders.value = expandedFor(props.project, branchId.value)
     const root = makeNode('', activeRoot())
     ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => ensureDir(root, path))
+    ;['ecosystems', 'ecosystems/definitions', 'ecosystems/resources', 'tests', 'tests/features', 'tests/plans', 'tests/resources'].forEach((path) => { ensureDir(root, path).required = true })
     const ownFeatures = features.filter((item) => visible(String(item.featureId || '')))
     const ownPlans = plans.filter((item) => visible(String(item.planId || '')))
     const ownEcosystems = ecosystems.filter((item) => item.ecosystemId.startsWith(`/${activeRoot()}/ecosystems/definitions/`))
@@ -286,6 +287,7 @@ async function load() {
 }
 
 function openMenu(payload: { event: MouseEvent; node: TreeNode }) {
+  if (!payload.node.canAdd && !payload.node.canDelete && !payload.node.required) return
   const zoom = Number.parseFloat(getComputedStyle(document.body).zoom) || 1
   menu.value = { x: payload.event.clientX / zoom, y: payload.event.clientY / zoom, node: payload.node }
 }
