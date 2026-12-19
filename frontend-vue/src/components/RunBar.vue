@@ -37,6 +37,7 @@
       <button class="btn run-bar-run" type="button" :disabled="busy || !canRun" title="Run" aria-label="Run" @click="run">
         <AppIcon name="play" :size="14" />
       </button>
+      <span v-if="props.project" class="run-bar-separator" aria-hidden="true"></span>
       <label v-if="props.project" class="run-bar-field run-bar-branch">
         <span>Branch</span>
         <select :value="branchId" :disabled="busy || !branches.length" @change="selectBranch(($event.target as HTMLSelectElement).value)">
