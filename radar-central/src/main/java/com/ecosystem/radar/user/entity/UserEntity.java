@@ -55,10 +55,6 @@ public class UserEntity {
     @NonNull
     private OrganizationEntity organization;
 
-    @Column(name = "default_project")
-    @NonNull
-    private String defaultProject;
-
     public String getOrganizationId() {
         return organization.getId();
     }

@@ -618,8 +618,6 @@ body[data-page="features"] .rfl-meta { font-size: 8px; }
 .rfls-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 11px; }
 .rfls-search input::placeholder { color: var(--muted-2); }
 
-.auth-default { margin-right: 12px; padding: 4px 8px; border: 1px solid var(--line-soft); border-radius: 5px; color: var(--muted-2); font-family: var(--mono); font-size: 7px; letter-spacing: .05em; text-transform: uppercase; text-decoration: none; }
-.auth-default:hover { color: var(--text-2); border-color: var(--line); }
 
 .create-field select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; outline: 0; background: rgba(4,9,16,.45); color: var(--text-2); font: inherit; font-size: 11px; }
 

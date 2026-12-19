@@ -35,6 +35,4 @@ public class AuthStatusDto {
     private String organizationId;
     @Nullable
     private String organizationName;
-    @Nullable
-    private String defaultProject;
 }

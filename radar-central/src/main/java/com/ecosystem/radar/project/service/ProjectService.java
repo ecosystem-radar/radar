@@ -21,8 +21,6 @@ import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
-import com.ecosystem.radar.user.entity.UserEntity;
-import com.ecosystem.radar.user.repository.UserRepository;
 import com.ecosystem.radar.usersettings.service.UserSettingsService;
 import com.ecosystems.radar.RadarProject;
 import com.ecosystems.radar.project.ProjectRepository;
@@ -56,7 +54,6 @@ public class ProjectService {
     private final ProjectBranchRepository branchRepository;
     private final ProjectBranchService branchService;
     private final OrganizationRepository organizationRepository;
-    private final UserRepository userRepository;
     private final ProjectRepository projectFiles;
     private final ProjectMapper mapper;
     private final GitProjectService gitProjectService;
@@ -116,7 +113,7 @@ public class ProjectService {
         }
     }
 
-    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, @NonNull String organizationId, @NonNull String userId) {
+    public Project attachRemoteGitProject(@NonNull AttachRemoteGitProjectRequest request, @NonNull String organizationId) {
         if (request.getUrl().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
@@ -174,13 +171,6 @@ public class ProjectService {
                     .put("lastCheckoutAt", Instant.now().toString()));
             integration.setProject(entity);
             integrationRepository.save(integration);
-
-            UserEntity user = userRepository.findById(userId).orElseThrow(
-                    () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login required"));
-            if (user.getDefaultProject() == null || user.getDefaultProject().isBlank()) {
-                user.setDefaultProject(entity.getId());
-                userRepository.save(user);
-            }
             return withStats(entity);
         } catch (RuntimeException error) {
             removeProjectFiles(projectId);

@@ -113,7 +113,6 @@ public class AuthService {
         session.setEmail(user.getEmail());
         session.setOrganizationId(user.getOrganization().getId());
         session.setOrganizationName(user.getOrganization().getName());
-        session.setDefaultProject(user.getDefaultProject());
         return session;
     }
 

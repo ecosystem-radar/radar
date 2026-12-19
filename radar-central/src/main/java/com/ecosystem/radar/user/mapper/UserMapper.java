@@ -44,6 +44,5 @@ public interface UserMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "organization", ignore = true)
-    @Mapping(target = "defaultProject", ignore = true)
     void updateEntityFromModel(User user, @MappingTarget UserEntity entity);
 }

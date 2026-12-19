@@ -93,11 +93,9 @@ POST /api/projects/attachRemoteGitProject
 ```
 
 Auth uses an HttpOnly `radar_user` cookie (one year). Registration creates the
-first organization and owner together. The first imported non-radar project is
-stored as the user's `default_project`; filters preselect it. Projects are
-imported from Git into the `radar_projects` Docker volume and count ecosystems,
-plans and features from the working copy. `radar-project` is seeded from the
-central image and is built in.
+first organization and owner together. Projects are imported from Git into the
+`radar_projects` Docker volume and count ecosystems, plans and features from the
+working copy. `radar-project` is seeded from the central image and is built in.
 
 Each slice has model, entity, dto, mapper, repository, service and controller.
 Users belong to an organization many-to-one. Each project belongs to exactly one
@@ -114,7 +112,7 @@ services do not depend on DTOs.
 - IDs are Java `String` and Postgres `VARCHAR(36)`. Never use UUID-typed columns or `java.util.UUID` fields/parameters; generate a string ID with `UUID.randomUUID().toString()` when needed.
 
 - Postgres defaults: `localhost:5434/radar`, user/password `radar`.
-- Migrations: `src/main/resources/db/migration/`; current schema is V22.
+- Migrations: `src/main/resources/db/migration/`; current schema is V23.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,

@@ -6,7 +6,7 @@
   <div class="content settings-content">
     <div class="settings-tabs" role="tablist"><button class="settings-tab" :class="{ active: tab === 'general' }" type="button" @click="tab = 'general'">General</button><button class="settings-tab" :class="{ active: tab === 'account' }" type="button" @click="tab = 'account'">Account</button><button class="settings-tab" :class="{ active: tab === 'tokens' }" type="button" @click="tab = 'tokens'">Tokens</button><button class="settings-tab" :class="{ active: tab === 'editor' }" type="button" @click="tab = 'editor'">Editor themes</button><button class="settings-tab" :class="{ active: tab === 'appearance' }" type="button" @click="tab = 'appearance'">Appearance</button></div>
     <section v-show="tab === 'general'" class="settings-panel"><div class="eyebrow accent">GENERAL SETTINGS</div><h1>Radar workspace</h1><p class="settings-copy">Connection targets used by the control room and CLI.</p><div class="settings-grid"><div class="settings-card"><span>Core facade</span><code>http://localhost:8090</code></div><div class="settings-card"><span>Tests API</span><code>http://localhost:8092/tests-api</code></div><div class="settings-card"><span>Ecosystem API</span><code>http://localhost:8092/launcher-api</code></div><div class="settings-card wide"><span>Project storage</span><code>radar_projects Docker volume</code></div></div><p class="settings-note">Import projects from GitLab on the Projects page.</p></section>
-    <section v-show="tab === 'account'" class="settings-panel"><div class="eyebrow accent">ACCOUNT SETTINGS</div><h1>Profile</h1><p class="settings-copy">Organization and user information for the active session.</p><div class="settings-grid"><div class="settings-card"><span>User</span><strong>{{ session?.userName || '—' }}</strong></div><div class="settings-card"><span>Email</span><code>{{ session?.email || '—' }}</code></div><div class="settings-card"><span>Organization</span><strong>{{ session?.organizationName || '—' }}</strong></div><div class="settings-card"><span>Organization ID</span><code>{{ session?.organizationId || '—' }}</code></div><div class="settings-card wide"><span>Default project</span><code>{{ defaultProjectLabel }}</code></div></div><div class="settings-account-actions"><button v-if="session?.authenticated" class="btn btn-ghost" type="button" @click="logout">Log out</button></div></section>
+    <section v-show="tab === 'account'" class="settings-panel"><div class="eyebrow accent">ACCOUNT SETTINGS</div><h1>Profile</h1><p class="settings-copy">Organization and user information for the active session.</p><div class="settings-grid"><div class="settings-card"><span>User</span><strong>{{ session?.userName || '—' }}</strong></div><div class="settings-card"><span>Email</span><code>{{ session?.email || '—' }}</code></div><div class="settings-card"><span>Organization</span><strong>{{ session?.organizationName || '—' }}</strong></div><div class="settings-card"><span>Organization ID</span><code>{{ session?.organizationId || '—' }}</code></div></div><div class="settings-account-actions"><button v-if="session?.authenticated" class="btn btn-ghost" type="button" @click="logout">Log out</button></div></section>
     <section v-show="tab === 'tokens'" class="settings-panel"><div class="eyebrow accent">TOKENS</div><h1>AI provider</h1><p class="settings-copy">Your provider type, URL, model, temperature and token are used by the AI console for chat and ecosystem generation.</p><div class="auth-field"><label>Provider type</label><select v-model="tokenForm.providerType"><option value="openai">openai</option></select></div><div class="auth-field"><label>Provider URL</label><input v-model="tokenForm.baseUrl" placeholder="https://api.deepseek.com/v1"></div><div class="auth-field"><label>Model</label><input v-model="tokenForm.model" placeholder="deepseek-chat"></div><div class="auth-field"><label>Temperature</label><input v-model.number="tokenForm.temperature" type="number" min="0" max="2" step="0.1"></div><div class="auth-field"><label>OpenAPI token</label><input v-model="tokenForm.token" :type="reveal ? 'text' : 'password'" placeholder="sk-…"></div><div v-if="tokenError" class="page-error">{{ tokenError }}</div><div class="settings-account-actions"><button class="btn btn-primary" type="button" @click="saveToken">Save token</button><button class="btn btn-ghost" type="button" @click="reveal = !reveal">{{ reveal ? 'Hide' : 'Show' }}</button><button class="btn btn-ghost" type="button" @click="deleteToken">Remove</button></div></section>
     <section v-show="tab === 'appearance'" class="settings-panel">
       <div class="eyebrow accent">INTERFACE THEME</div>
@@ -24,23 +24,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, jsonRequest } from '../api/client'
 import { loadAuth, logout as signOut } from '../api/auth'
-import type { Project } from '../api/types'
 import EditorThemesPanel from '../components/EditorThemesPanel.vue'
 import { setUiTheme, uiTheme } from '../ui/theme'
-interface Session { userName?: string; email?: string; organizationName?: string; organizationId?: string; defaultProject?: string; authenticated?: boolean }
+interface Session { userName?: string; email?: string; organizationName?: string; organizationId?: string; authenticated?: boolean }
 const route = useRoute()
 const initialTab = String(route.query.tab || '')
 const tab = ref<'general' | 'account' | 'tokens' | 'editor' | 'appearance'>(initialTab === 'editor' || initialTab === 'tokens' || initialTab === 'account' || initialTab === 'appearance' ? initialTab : 'general')
 const session = ref<Session | null>(null)
-const projects = ref<Project[]>([])
-const defaultProjectLabel = computed(() => {
-  if (!session.value?.defaultProject) return 'All projects'
-  return projects.value.find((item) => item.id === session.value?.defaultProject)?.name || 'Default project'
-})
 const error = ref('')
 const tokenError = ref('')
 const reveal = ref(false)
@@ -48,7 +42,6 @@ const tokenForm = reactive({ token: '', baseUrl: '', providerType: 'openai', mod
 async function load() {
   await loadAuth()
   try { session.value = await api<Session>('/api/auth/status') } catch { session.value = null }
-  try { projects.value = await api<Project[]>('/api/projects') } catch { projects.value = [] }
   try { const token = await api<typeof tokenForm | null>('/api/openapi-token'); if (token) Object.assign(tokenForm, token) } catch { /* no token */ }
 }
 async function saveToken() { tokenError.value = ''; try { await api('/api/openapi-token', jsonRequest({ ...tokenForm }, 'PUT')) } catch (e) { tokenError.value = e instanceof Error ? e.message : String(e) } }

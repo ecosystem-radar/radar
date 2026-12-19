@@ -36,6 +36,4 @@ public class UserDto {
     private String email;
     @NonNull
     private String organizationId;
-    @NonNull
-    private String defaultProject;
 }

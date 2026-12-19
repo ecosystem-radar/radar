@@ -20,7 +20,6 @@ import { api, jsonRequest } from './client'
 export interface Session {
   authenticated: boolean
   userName?: string
-  defaultProject?: string | null
   needsRegistration?: boolean
 }
 

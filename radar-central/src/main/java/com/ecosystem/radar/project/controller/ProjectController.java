@@ -78,8 +78,7 @@ public class ProjectController {
     public ProjectDto attachRemoteGitProject(@Valid @NonNull @RequestBody AttachRemoteGitProjectRequest request,
                                              @CookieValue(value = "radar_user", required = false) @Nullable String userId) {
         String organizationId = authService.organizationId(userId);
-        String user = authService.userId(userId);
-        return mapper.fromModelToDto(service.attachRemoteGitProject(request, organizationId, user));
+        return mapper.fromModelToDto(service.attachRemoteGitProject(request, organizationId));
     }
 
     @PutMapping("/{id}")

@@ -31,6 +31,4 @@ public class User {
     private String email;
     @NonNull
     private String organizationId;
-    @NonNull
-    private String defaultProject;
 }
