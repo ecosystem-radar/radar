@@ -18,7 +18,7 @@
 
 <h1 align="center">Ecosystem Radar</h1>
 
-<p align="center"><strong>Platform to run End-to-end test flows that cross services in isolated environments.</strong></p>
+<p align="center"><strong>Platform to test End-to-end flows that cross services in isolated environments.</strong></p>
 
 Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
 finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
