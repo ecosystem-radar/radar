@@ -9,16 +9,14 @@ import type { EcosystemSummary, Feature, Plan, Project, ProjectBranch, ProjectRe
 export const getProjects = () => api<Project[]>('/api/projects')
 export const getBranches = (projectId: string) =>
   api<ProjectBranch[]>(`/api/projects/${encodeURIComponent(projectId)}/branches`)
-export const createBranch = (projectId: string, name: string, main = false) =>
-  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest({ name, main }))
+export const createBranch = (projectId: string, name: string) =>
+  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest({ name }))
 export const deleteBranch = (projectId: string, branchId: string) =>
   api(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}`, { method: 'DELETE' })
 export const mergeBranch = (projectId: string, branchId: string, targetBranchId?: string) => {
   const query = targetBranchId ? `?targetBranchId=${encodeURIComponent(targetBranchId)}` : ''
   return api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}/merge${query}`, { method: 'POST' })
 }
-export const markBranchMain = (projectId: string, branchId: string) =>
-  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}/main`, { method: 'POST' })
 
 export const getFeatures = (branchId: string) =>
   api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId)}`)

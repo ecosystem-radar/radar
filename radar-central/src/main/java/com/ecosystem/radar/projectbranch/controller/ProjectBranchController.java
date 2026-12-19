@@ -40,8 +40,7 @@ public class ProjectBranchController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectBranchDto create(@NonNull @PathVariable String projectId, @NonNull @RequestBody Map<String, Object> body) {
         String name = body.get("name") == null ? null : String.valueOf(body.get("name"));
-        boolean main = Boolean.parseBoolean(String.valueOf(body.getOrDefault("main", false)));
-        return service.create(projectId, name, main);
+        return service.create(projectId, name);
     }
 
     @DeleteMapping("/{branchId}")
@@ -56,8 +55,4 @@ public class ProjectBranchController {
         return service.merge(projectId, branchId, targetBranchId);
     }
 
-    @PostMapping("/{branchId}/main")
-    public ProjectBranchDto markMain(@NonNull @PathVariable String projectId, @NonNull @PathVariable String branchId) {
-        return service.markMain(projectId, branchId);
-    }
 }

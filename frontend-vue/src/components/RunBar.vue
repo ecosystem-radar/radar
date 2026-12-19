@@ -50,10 +50,11 @@
             <div class="branch-menu-list">
               <div v-for="branch in branches" :key="branch.id" class="branch-menu-row" :class="{ 'is-current': branch.id === branchId }">
                 <button class="branch-menu-branch" type="button" role="menuitem" @click="chooseBranch(branch)">
+                  <AppIcon v-if="branch.id === branchId" name="chevron" :size="11" class="branch-menu-arrow" />
+                  <span v-else class="branch-menu-arrow-spacer" aria-hidden="true"></span>
                   <span class="branch-menu-name">{{ branch.name }}</span>
-                  <AppIcon v-if="branch.id === branchId" name="check" :size="11" />
                 </button>
-                <button v-if="!branch.main" class="branch-menu-merge" type="button" :disabled="busy || merging" @click.stop="requestMerge(branch)">merge</button>
+                <button v-if="!branch.main" class="branch-menu-merge" type="button" :disabled="busy || merging" @click.stop="requestMerge(branch)"><AppIcon name="check" :size="10" class="branch-menu-merge-icon" /><span>merge</span></button>
                 <button v-if="!branch.main" class="branch-menu-delete" type="button" title="Delete branch" aria-label="Delete branch" :disabled="busy || merging" @click.stop="askDeleteBranch(branch)"><AppIcon name="x" :size="10" /></button>
               </div>
             </div>
@@ -75,7 +76,6 @@
     <form class="create-dialog-body" @submit.prevent="submitNewBranch">
       <div class="create-dialog-head"><div><div class="eyebrow">branch</div><h2>create new branch</h2></div><button class="icon-button" type="button" @click="newBranchDialog?.close()"><AppIcon name="x" /></button></div>
       <div class="create-field"><label>branch name</label><input v-model="newBranchName" autocomplete="off" autofocus></div>
-      <label class="branch-main-toggle"><input v-model="newBranchMain" type="checkbox"><span>main branch</span></label>
       <p class="add-local-copy">Main branches are read-only and change only by merging into them.</p>
       <div v-if="newBranchError" class="page-error">{{ newBranchError }}</div>
       <div class="create-actions"><button class="btn btn-ghost" type="button" @click="newBranchDialog?.close()">cancel</button><button class="btn btn-primary" type="submit" :disabled="newBranchBusy">{{ newBranchBusy ? 'creating…' : 'create' }}</button></div>
@@ -125,7 +125,6 @@ const merging = ref(false)
 const mergeNotice = ref('')
 const newBranchDialog = ref<HTMLDialogElement | null>(null)
 const newBranchName = ref('')
-const newBranchMain = ref(false)
 const newBranchError = ref('')
 const newBranchBusy = ref(false)
 const mergeDialog = ref<HTMLDialogElement | null>(null)
@@ -280,7 +279,6 @@ function submitMergeTarget() {
 function openNewBranch() {
   closeBranchMenu()
   newBranchName.value = ''
-  newBranchMain.value = false
   newBranchError.value = ''
   void nextTick(() => newBranchDialog.value?.showModal())
 }
@@ -294,7 +292,7 @@ async function submitNewBranch() {
   newBranchBusy.value = true
   newBranchError.value = ''
   try {
-    const created = await createBranch(props.project || '', name, newBranchMain.value)
+    const created = await createBranch(props.project || '', name)
     newBranchDialog.value?.close()
     mergeNotice.value = ''
     await reloadBranches()

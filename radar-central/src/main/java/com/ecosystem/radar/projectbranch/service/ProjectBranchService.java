@@ -44,17 +44,13 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto create(@NonNull String projectId, @NonNull String name) {
-        return create(projectId, name, false);
-    }
-
-    public ProjectBranchDto create(@NonNull String projectId, @NonNull String name, boolean main) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType()) && !"gitlab".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Unsupported project integration type");
         }
-        if ("local".equals(integration.getType()) && !main
+        if ("local".equals(integration.getType())
                 && branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream()
                 .anyMatch(branch -> !branch.isMain())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -65,7 +61,7 @@ public class ProjectBranchService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Branch already exists");
         }
         ProjectBranchEntity base = baseBranch(project);
-        ProjectBranchEntity branch = newBranch(project, branchName, main);
+        ProjectBranchEntity branch = newBranch(project, branchName, false);
         branches.saveAndFlush(branch);
         try {
             git.createWorktree(projectId, base.getId(), branch.getId(), branchName, false);
@@ -147,16 +143,6 @@ public class ProjectBranchService {
             return toDto(target);
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported project integration type");
-    }
-
-    public ProjectBranchDto markMain(@NonNull String projectId, @NonNull String branchId) {
-        ProjectEntity project = requireProject(projectId);
-        ProjectBranchEntity branch = requireBranch(project, branchId);
-        if (!branch.isMain()) {
-            branch.setMain(true);
-            branches.saveAndFlush(branch);
-        }
-        return toDto(branch);
     }
 
     public ProjectBranchEntity createMainBranch(@NonNull ProjectEntity project, @NonNull String branchId, @NonNull String name) {
