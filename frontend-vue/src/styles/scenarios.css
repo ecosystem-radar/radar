@@ -627,7 +627,7 @@ body[data-page="features"] .rfl-meta { font-size: 8px; }
 .auth-field select { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--text); outline: none; font: inherit; font-size: 10px; }
 .auth-field select:focus { border-color: rgba(95, 160, 255, .55); }
 
-.editor-save-wrap { display: inline-flex; }
+.editor-save-wrap { position: relative; display: inline-flex; }
 
 /* Blocking first-run auth gate */
 .auth-gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(3, 7, 13, .78); backdrop-filter: blur(5px); }
@@ -645,3 +645,9 @@ body[data-page="features"] .rfl-meta { font-size: 8px; }
 .auth-field input.is-invalid { border-color: rgba(255, 107, 129, .7); }
 .auth-field-error { color: #ffb0b0; font-size: 9px; line-height: 1.35; }
 .auth-submit { width: 100%; justify-content: center; margin-top: 16px; }
+
+.save-branch-hint { position: absolute; z-index: 80; top: calc(100% + 9px); right: 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(320px, calc(100vw - 32px)); padding: 8px 9px; border: 1px solid #2d4663; border-radius: 8px; background: #0f1c2c; color: var(--text-2); font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0; text-transform: none; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+.save-branch-hint::after { content: ""; position: absolute; right: 16px; top: -5px; width: 8px; height: 8px; transform: rotate(45deg); background: #0f1c2c; border-left: 1px solid #2d4663; border-top: 1px solid #2d4663; }
+.save-branch-hint-ok { flex: none; padding: 3px 6px; border: 1px solid rgba(76, 158, 255, .25); border-radius: 4px; background: rgba(76, 158, 255, .08); color: #b9d9ff; font-family: var(--mono); font-size: 8px; cursor: pointer; }
+.save-branch-hint-ok:hover { border-color: rgba(76, 158, 255, .45); background: rgba(76, 158, 255, .14); }
+.editor-save-wrap .btn[aria-disabled="true"] { opacity: .5; cursor: default; }

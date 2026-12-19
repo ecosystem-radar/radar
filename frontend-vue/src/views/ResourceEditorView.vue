@@ -18,7 +18,7 @@
   <div class="content resource-editor-page">
     <RunBar mode="plan" :project="project" />
     <section v-if="!error" class="panel resource-file-panel">
-      <div class="resource-file-toolbar"><div class="resource-file-toolbar-left"><span class="resource-file-kind">{{ kind || 'FILE' }}</span><span class="resource-file-status">{{ status }}</span></div><div class="resource-file-toolbar-right"><span class="resource-meta">{{ size }}</span><button class="btn btn-primary" type="button" :disabled="busy || !editable || isMain" @click="save"><AppIcon name="save" :size="12" /><span>Save</span></button></div></div>
+      <div class="resource-file-toolbar"><div class="resource-file-toolbar-left"><span class="resource-file-kind">{{ kind || 'FILE' }}</span><span class="resource-file-status">{{ status }}</span></div><div class="resource-file-toolbar-right"><span class="resource-meta">{{ size }}</span><span class="editor-save-wrap"><button class="btn btn-primary" :class="{ 'is-disabled': busy || !editable }" type="button" :disabled="busy || !fileEditable" :aria-disabled="busy || !editable" @click="requestSave"><AppIcon name="save" :size="12" /><span>Save</span></button><SaveBranchHint :open="showSaveHint" @close="showSaveHint = false" /></span></div></div>
       <div class="resource-file-body"><textarea v-model="content" class="resource-file-text" spellcheck="false" :disabled="!editable || isMain" :placeholder="editable ? '' : 'Preview is not available for this file.'"></textarea></div>
       <div class="resource-file-note" :class="{ 'is-warn': !editable }">{{ note }}</div>
     </section>
@@ -31,6 +31,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
+import SaveBranchHint from '../components/SaveBranchHint.vue'
 import { formatSize } from '../api/client'
 import { getProjectResource, saveProjectResource } from '../api/catalog'
 import type { ProjectResourceFile } from '../api/types'
@@ -51,9 +52,11 @@ const status = ref('loading…')
 const note = ref('Loading file…')
 const error = ref('')
 const busy = ref(false)
+const showSaveHint = ref(false)
 const kind = computed(() => file.value?.kind || '')
 const size = computed(() => formatSize(file.value?.size))
-const editable = computed(() => Boolean(file.value?.editable) && !isMain.value)
+const fileEditable = computed(() => Boolean(file.value?.editable))
+const editable = computed(() => fileEditable.value && !isMain.value)
 async function load() {
   error.value = ''
   try {
@@ -63,6 +66,10 @@ async function load() {
     status.value = file.value.editable ? 'editable' : 'read-only'
     note.value = file.value.editable ? `${file.value.kind} · ${formatSize(file.value.size)} · edit and save` : `Preview is not available for ${file.value.kind || 'this file'}.`
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
+}
+function requestSave() {
+  if (isMain.value) { showSaveHint.value = true; return }
+  if (!busy.value && editable.value) void save()
 }
 async function save() {
   busy.value = true; note.value = 'saving…'
@@ -76,4 +83,5 @@ async function save() {
 }
 onMounted(load)
 watch([resourceId, branchId], load)
+watch(isMain, (main) => { if (!main) showSaveHint.value = false })
 </script>
