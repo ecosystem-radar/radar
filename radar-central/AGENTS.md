@@ -39,6 +39,7 @@ PUT    /api/openapi-token           save {providerType, baseUrl, model, temperat
 DELETE /api/openapi-token           remove the stored credential
 GET    /api/user-settings           load the cookie user's typed settings
 PUT    /api/user-settings           replace {foldingSettings: {...}, selectedFiles: {...}} for the cookie user
+PATCH  /api/user-settings/layout    update {branchPinned, sidebarWidth, planPanelHeight, planPanelOpen} for the cookie user
 ```
 
 The AI console is ecosystem-only: `radar_agent_server` runs the workflow and
@@ -112,7 +113,7 @@ services do not depend on DTOs.
 - IDs are Java `String` and Postgres `VARCHAR(36)`. Never use UUID-typed columns or `java.util.UUID` fields/parameters; generate a string ID with `UUID.randomUUID().toString()` when needed.
 
 - Postgres defaults: `localhost:5434/radar`, user/password `radar`.
-- Migrations: `src/main/resources/db/migration/`; current schema is V23.
+- Migrations: `src/main/resources/db/migration/`; current schema is V25.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,

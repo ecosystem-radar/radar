@@ -77,7 +77,7 @@ function steps(feature: Feature) { return (feature.scenarios || []).reduce((tota
 function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
 async function load() {
   if (!branchId.value) return
-  showPlanPanel({ project: projectName.value, open: false })
+  showPlanPanel({ project: projectName.value })
   try {
     const q = `branchId=${encodeURIComponent(branchId.value)}`
     const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<Feature[]>(`/tests-api/api/feature/catalog?${q}`), api<Plan[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])

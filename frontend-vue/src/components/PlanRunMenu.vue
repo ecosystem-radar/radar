@@ -22,7 +22,7 @@
         <strong v-else-if="runningEntries.length > 1">Running plans: {{ runningEntries.length }}</strong>
       </div>
       <div class="plan-run-panel-actions">
-        <button class="icon-button plan-run-panel-toggle" type="button" :title="panelOpen ? 'Collapse' : 'Expand'" :aria-label="panelOpen ? 'Collapse plan history' : 'Expand plan history'" :aria-expanded="panelOpen" @click="panelOpen = !panelOpen"><AppIcon name="chevron" :size="12" class="plan-run-chevron" :class="{ 'is-open': panelOpen }" /></button>
+        <button class="icon-button plan-run-panel-toggle" type="button" :title="panelOpen ? 'Collapse' : 'Expand'" :aria-label="panelOpen ? 'Collapse plan history' : 'Expand plan history'" :aria-expanded="panelOpen" @click="togglePanel"><AppIcon name="chevron" :size="12" class="plan-run-chevron" :class="{ 'is-open': panelOpen }" /></button>
       </div>
     </header>
     <div v-if="panelOpen" class="plan-run-tree">
@@ -72,11 +72,13 @@ import AppIcon from './AppIcon.vue'
 import { getPlanHistories, getPlans } from '../api/catalog'
 import type { PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Plan, StepExecutionResult } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
+import { useLayoutSettings } from '../composables/useLayoutSettings'
 
 const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const projectRef = computed(() => props.project || '')
 const { branchId } = useProjectBranch(projectRef)
+const { layout, load: loadLayout, update: updateLayout } = useLayoutSettings()
 interface Entry {
   planId: string
   planName: string
@@ -88,7 +90,13 @@ const plans = ref<Plan[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
 const error = ref('')
 const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
-const panelHeight = ref(Number(localStorage.getItem('radar.vue.planPanel.height')) || 340)
+
+function togglePanel() {
+  const value = !panelOpen.value
+  panelOpen.value = value
+  void updateLayout({ planPanelOpen: value })
+}
+const panelHeight = ref(340)
 const openPlans = reactive<Record<string, boolean>>({})
 const runningEntries = computed(() => entries.value.filter((entry) => ['QUEUED', 'RUNNING', 'STOPPING'].includes(entry.history?.status || entry.state?.status || '')))
 const openFeatures = reactive<Record<string, boolean>>({})
@@ -207,21 +215,30 @@ function clampHeight(value: number) {
   return Math.max(130, Math.min(Math.max(220, window.innerHeight - 100), Math.round(value)))
 }
 
-function applyPanelHeight(value: number) {
+function setPanelHeight(value: number) {
   panelHeight.value = clampHeight(value)
-  localStorage.setItem('radar.vue.planPanel.height', String(panelHeight.value))
+}
+
+function persistPanelHeight() {
+  void updateLayout({ planPanelHeight: panelHeight.value })
+}
+
+function applyPanelHeight(value: number) {
+  setPanelHeight(value)
+  persistPanelHeight()
 }
 
 function startHeightResize(event: PointerEvent) {
   event.preventDefault()
   const startY = event.clientY
   const startHeight = panelHeight.value
-  const move = (next: PointerEvent) => applyPanelHeight(startHeight + startY - next.clientY)
+  const move = (next: PointerEvent) => setPanelHeight(startHeight + startY - next.clientY)
   const finish = () => {
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', finish)
     window.removeEventListener('pointercancel', finish)
     document.body.classList.remove('is-resizing')
+    persistPanelHeight()
   }
   document.body.classList.add('is-resizing')
   window.addEventListener('pointermove', move)
@@ -263,6 +280,6 @@ async function refresh() {
 watch(() => [props.project, branchId.value], () => { void loadPlans(); void refresh() })
 watch(() => props.context, () => { for (const key of Object.keys(openPlans)) delete openPlans[key]; if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
 watch(() => props.reveal, () => { if (props.reveal > 0) { panelOpen.value = true; if (props.focusPlan) openPlans[props.focusPlan] = true; void refresh() } }, { immediate: true })
-onMounted(() => { if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
+onMounted(async () => { await loadLayout(); setPanelHeight(layout.value.planPanelHeight); if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
 onBeforeUnmount(() => { alive = false; stop() })
 </script>

@@ -18,12 +18,26 @@
   <div class="app-shell">
     <Sidebar />
     <main class="main"><Topbar /><slot /></main>
-    <PlanRunMenu v-if="planPanel.visible" :project="planPanel.project" :only-plan="planPanel.onlyPlan" :only-plan-name="planPanel.onlyPlanName" :include-temporary="planPanel.includeTemporary" :open="planPanel.open" :reveal="planPanel.reveal" :focus-plan="planPanel.focusPlan" :context="planPanel.context" @update:open="planPanel.open = $event" />
+    <PlanRunMenu v-if="panelVisible" :project="planPanel.project" :only-plan="planPanel.onlyPlan" :only-plan-name="planPanel.onlyPlanName" :include-temporary="planPanel.includeTemporary" :open="planPanel.open" :reveal="planPanel.reveal" :focus-plan="planPanel.focusPlan" :context="planPanel.context" @update:open="planPanel.open = $event" />
   </div>
 </template>
 <script setup lang="ts">
 import Sidebar from './Sidebar.vue'
 import Topbar from './Topbar.vue'
 import PlanRunMenu from './PlanRunMenu.vue'
+import { computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { projectIdFromQuery } from '../api/display'
 import { planPanel } from '../ui/planPanel'
+import { useLayoutSettings } from '../composables/useLayoutSettings'
+
+const route = useRoute()
+const { layout, load: loadLayout } = useLayoutSettings()
+const currentProject = computed(() => route.meta.projectTree ? projectIdFromQuery(route.query) : '')
+const panelVisible = computed(() => planPanel.visible && Boolean(currentProject.value) && planPanel.project === currentProject.value)
+
+onMounted(async () => {
+  await loadLayout()
+  planPanel.open = layout.value.planPanelOpen
+})
 </script>

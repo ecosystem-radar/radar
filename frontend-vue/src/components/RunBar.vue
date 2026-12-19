@@ -67,8 +67,8 @@
           </div>
         </div>
       </div>
-      <button class="run-bar-toggle" :class="{ 'is-pinned': pinned }" type="button" :title="pinned ? 'Unpin' : 'Pin'" :aria-label="pinned ? 'Unpin dev tools' : 'Pin dev tools'" @click="pinned = !pinned"><AppIcon name="pin" :size="12" /></button>
     </div>
+    <button class="run-bar-toggle" :class="{ 'is-pinned': pinned }" type="button" :title="pinned ? 'Unpin' : 'Pin'" :aria-label="pinned ? 'Unpin dev tools' : 'Pin dev tools'" @click="togglePin"><AppIcon name="pin" :size="12" /></button>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
   </section>
 
@@ -107,6 +107,7 @@ import AppIcon from './AppIcon.vue'
 import { getEcosystems, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
 import type { EcosystemSummary, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
+import { useLayoutSettings } from '../composables/useLayoutSettings'
 import { showPlanPanel } from '../ui/planPanel'
 
 
@@ -137,12 +138,18 @@ const deleteBranchError = ref('')
 const deleteBranchBusy = ref(false)
 const projectRef = computed(() => props.project || '')
 const { branches, branchId, load: reloadBranches, select } = useProjectBranch(projectRef)
+const { layout, load: loadLayout, update: updateLayout } = useLayoutSettings()
 let stopped = false
 let runId = ''
 
 const featureName = computed(() => (props.featureId || '').split('/').pop() || 'Feature')
 const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : plan.value)))
 const currentBranch = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
+
+function togglePin() {
+  pinned.value = !pinned.value
+  void updateLayout({ branchPinned: pinned.value })
+}
 
 async function load() {
   if (!branchId.value) return
@@ -344,7 +351,7 @@ async function poll() {
   }
 }
 
-onMounted(() => { void load(); document.addEventListener('pointerdown', closeBranchMenuOutside) })
-watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; pinned.value = false; branchMenuOpen.value = false; if (branchId.value) void load() })
+onMounted(() => { void load(); void (async () => { await loadLayout(); pinned.value = layout.value.branchPinned })(); document.addEventListener('pointerdown', closeBranchMenuOutside) })
+watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; branchMenuOpen.value = false; if (branchId.value) void load() })
 onBeforeUnmount(() => { stopped = true; document.removeEventListener('pointerdown', closeBranchMenuOutside) })
 </script>

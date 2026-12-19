@@ -18,6 +18,7 @@ The authenticated API is:
 ```text
 GET /api/user-settings
 PUT /api/user-settings
+PATCH /api/user-settings/layout
 ```
 
 The request and response body is typed:
@@ -39,7 +40,11 @@ The request and response body is typed:
         "<branchId>": "tests/features/example.rfl"
       }
     }
-  }
+  },
+  "branchPinned": false,
+  "sidebarWidth": 236,
+  "planPanelHeight": 340,
+  "planPanelOpen": false
 }
 ```
 
@@ -51,6 +56,12 @@ for each project and branch. Returning to the project opens that file in the
 editor; the explicit project-overview link shows the project tree with the
 remembered file expanded, scrolled into view and highlighted.
 
+`branchPinned`, `sidebarWidth`, `planPanelHeight` and `planPanelOpen` are global
+workspace layout preferences shared by all projects. `PATCH
+/api/user-settings/layout` updates only the provided layout fields; the full
+`PUT` preserves omitted layout fields. The run-status panel restores the user's
+expanded/collapsed preference, while starting a plan opens it automatically.
+
 ## Extension rules
 
 - Add a new typed field and supporting model/DTO classes for each new
@@ -60,7 +71,7 @@ remembered file expanded, scrolled into view and highlighted.
 - Use JSONB only when a typed field needs a nested structure (as with
   `foldingSettings`); simple values should be ordinary columns.
 - Treat settings as optional: a user's first read returns the default empty
-  folding and selected-file settings.
+  folding and selected-file settings and the default layout values.
 - Do not store secrets in user settings; credentials belong in their dedicated
   secure storage.
 

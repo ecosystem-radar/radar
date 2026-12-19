@@ -32,11 +32,13 @@ import AppIcon from './AppIcon.vue'
 import ProjectTree from './ProjectTree.vue'
 import { getProjects } from '../api/catalog'
 import { projectIdFromQuery } from '../api/display'
+import { useLayoutSettings } from '../composables/useLayoutSettings'
 import type { Project } from '../api/types'
 const route = useRoute()
 const project = computed(() => projectIdFromQuery(route.query))
 const projects = ref<Project[]>([])
 const projectName = computed(() => projects.value.find((item) => item.id === project.value)?.name || project.value)
+const { layout, load: loadLayout, update: updateLayout } = useLayoutSettings()
 
 const MIN_WIDTH = 200
 const MAX_WIDTH = 460
@@ -48,7 +50,7 @@ function applyWidth(value: number) {
   const shell = getShell(); if (!shell) return
   shell.style.setProperty('--sidebar-w', `${Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, Math.round(value)))}px`)
 }
-function persistWidth() { localStorage.setItem('radar.vue.sidebar.width', String(Math.round(currentWidth()))) }
+function persistWidth() { void updateLayout({ sidebarWidth: Math.round(currentWidth()) }) }
 function resetWidth() { applyWidth(DEFAULT_WIDTH); persistWidth() }
 function startResize(event: PointerEvent) {
   event.preventDefault(); const startX = event.clientX; const startWidth = currentWidth(); const factor = scale();
@@ -61,7 +63,7 @@ function resizeKey(event: KeyboardEvent) {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
   event.preventDefault(); applyWidth(currentWidth() + (event.key === 'ArrowRight' ? 10 : -10)); persistWidth()
 }
-onMounted(async () => { const stored = Number.parseFloat(localStorage.getItem('radar.vue.sidebar.width') ?? ''); if (Number.isFinite(stored)) applyWidth(stored); try { projects.value = await getProjects() } catch { /* keep id */ } })
+onMounted(async () => { await loadLayout(); applyWidth(layout.value.sidebarWidth); try { projects.value = await getProjects() } catch { /* keep id */ } })
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
 const navigation = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },

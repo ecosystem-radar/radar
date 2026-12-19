@@ -87,7 +87,7 @@ body[data-page="faq"] .sidebar { display: flex; }
 }
 
 /* Run profile launcher */
-.run-bar { margin: 0 calc(-1 * var(--content-pad-x, 34px)) 14px; padding: 11px 13px; border-top: 1px solid var(--line); border-right: 0; border-bottom: 1px solid var(--line); border-left: 0; border-radius: 0; background: rgba(10, 22, 37, .7); }
+.run-bar { position: relative; margin: 0 calc(-1 * var(--content-pad-x, 34px)) 14px; padding: 11px 13px; border-top: 1px solid var(--line); border-right: 0; border-bottom: 1px solid var(--line); border-left: 0; border-radius: 0; background: rgba(10, 22, 37, .7); }
 .run-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
 .run-bar-title { text-transform: uppercase; }
 .run-bar-last { color: var(--muted-2); font-family: var(--mono); font-size: 8px; }
@@ -206,7 +206,7 @@ select:not([multiple]) {
 .run-bar.has-notice { z-index: 20; }
 .run-bar-head { gap: 10px; }
 .run-bar-head-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.run-bar-toggle { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; color: var(--muted); background: transparent; cursor: pointer; }
+.run-bar-toggle { position: absolute; z-index: 2; top: 9px; right: 12px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; color: var(--muted); background: transparent; cursor: pointer; }
 .run-bar-toggle .icon { width: 13px; height: 13px; }
 .run-bar-toggle:hover { color: var(--text-2); background: rgba(255, 255, 255, .05); }
 .run-bar-toggle.is-pinned { color: var(--blue); background: rgba(76, 158, 255, .12); }
@@ -224,8 +224,6 @@ body[data-page="step-view"] .run-bar.is-floating { top: 83px; }
 .content.vue-tree-page { padding-top: 0; }
 
 .run-bar-fields { margin-left: 20px; }
-
-.run-bar-fields .run-bar-toggle { margin-left: auto; align-self: end; }
 
 .content.project-page { padding-top: 0; }
 

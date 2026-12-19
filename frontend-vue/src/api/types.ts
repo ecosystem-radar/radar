@@ -156,4 +156,8 @@ export interface SelectedFileSettings {
 export interface UserSettings {
   foldingSettings: FoldingSettings
   selectedFiles: SelectedFileSettings
+  branchPinned?: boolean
+  sidebarWidth?: number
+  planPanelHeight?: number
+  planPanelOpen?: boolean
 }

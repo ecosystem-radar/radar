@@ -17,4 +17,8 @@ public class UserSettingsDto {
     private FoldingSettings foldingSettings;
     @NonNull
     private SelectedFileSettings selectedFiles;
+    private boolean branchPinned;
+    private int sidebarWidth = 236;
+    private int planPanelHeight = 340;
+    private boolean planPanelOpen;
 }

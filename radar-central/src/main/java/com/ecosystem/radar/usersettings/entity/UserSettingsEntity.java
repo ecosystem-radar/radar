@@ -55,6 +55,18 @@ public class UserSettingsEntity {
     @NonNull
     private SelectedFileSettings selectedFiles;
 
+    @Column(name = "branch_pinned", nullable = false)
+    private boolean branchPinned;
+
+    @Column(name = "sidebar_width", nullable = false)
+    private int sidebarWidth = 236;
+
+    @Column(name = "plan_panel_height", nullable = false)
+    private int planPanelHeight = 340;
+
+    @Column(name = "plan_panel_open", nullable = false)
+    private boolean planPanelOpen;
+
     @Column(name = "created_at", nullable = false)
     @NonNull
     private OffsetDateTime createdAt;

@@ -41,7 +41,7 @@ export function showPlanPanel(input: {
   planPanel.onlyPlan = input.onlyPlan || ''
   planPanel.onlyPlanName = input.onlyPlanName || ''
   planPanel.includeTemporary = Boolean(input.includeTemporary)
-  planPanel.open = Boolean(input.open)
+  if (input.open !== undefined) planPanel.open = input.open
   planPanel.focusPlan = input.focusPlan || ''
   planPanel.context += 1
   planPanel.reveal = input.unfold ? planPanel.reveal + 1 : 0

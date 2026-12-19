@@ -9,6 +9,7 @@ import com.ecosystem.radar.usersettings.entity.UserSettingsEntity;
 import com.ecosystem.radar.usersettings.mapper.UserSettingsMapper;
 import com.ecosystem.radar.usersettings.model.FoldingProjectTreeSettings;
 import com.ecosystem.radar.usersettings.model.FoldingSettings;
+import com.ecosystem.radar.usersettings.model.LayoutSettingsRequest;
 import com.ecosystem.radar.usersettings.model.SaveUserSettingsRequest;
 import com.ecosystem.radar.usersettings.model.SelectedFileSettings;
 import com.ecosystem.radar.usersettings.model.UserSettings;
@@ -36,13 +37,18 @@ import org.springframework.web.server.ResponseStatusException;
  * <p>Personalization is modelled with typed Java classes and validated DTOs.
  * Each concern gets its own field on {@link UserSettings}; the current
  * {@code foldingSettings} and {@code selectedFiles} trees are stored as JSONB
- * because they are nested by project and branch. Do not expose or store an
- * arbitrary JSON bag.</p>
+ * because they are nested by project and branch, while global layout values
+ * use ordinary columns. Do not expose or store an arbitrary JSON bag.</p>
  */
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class UserSettingsService {
+
+    private static final int MIN_SIDEBAR_WIDTH = 200;
+    private static final int MAX_SIDEBAR_WIDTH = 460;
+    private static final int MIN_PLAN_PANEL_HEIGHT = 130;
+    private static final int MAX_PLAN_PANEL_HEIGHT = 2000;
 
     private final UserSettingsRepository repository;
     private final UserRepository userRepository;
@@ -60,10 +66,25 @@ public class UserSettingsService {
             entity.setUser(userRepository.getReferenceById(userId));
             entity.setCreatedAt(now);
         }
+        if (entity.getFoldingSettings() == null) entity.setFoldingSettings(new FoldingSettings());
+        if (entity.getSelectedFiles() == null) entity.setSelectedFiles(new SelectedFileSettings());
         entity.setFoldingSettings(normalize(request.getFoldingSettings()));
         entity.setSelectedFiles(normalize(request.getSelectedFiles()));
+        applyLayout(entity, request.getBranchPinned(), request.getSidebarWidth(), request.getPlanPanelHeight(),
+                request.getPlanPanelOpen());
         entity.setUpdatedAt(now);
         return mapper.fromEntityToModel(repository.save(entity));
+    }
+
+    public UserSettings saveLayout(@NonNull String userId, @NonNull LayoutSettingsRequest request) {
+        UserSettingsEntity entity = findOrCreate(userId);
+        boolean changed = applyLayout(entity, request.getBranchPinned(), request.getSidebarWidth(),
+                request.getPlanPanelHeight(), request.getPlanPanelOpen());
+        if (changed) {
+            entity.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+            repository.save(entity);
+        }
+        return mapper.fromEntityToModel(entity);
     }
 
     /** Removes every user's settings for a deleted project. */
@@ -84,9 +105,37 @@ public class UserSettingsService {
         entity.setUser(userRepository.getReferenceById(userId));
         entity.setFoldingSettings(new FoldingSettings());
         entity.setSelectedFiles(new SelectedFileSettings());
+        entity.setBranchPinned(false);
+        entity.setSidebarWidth(236);
+        entity.setPlanPanelHeight(340);
+        entity.setPlanPanelOpen(false);
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
         return repository.save(entity);
+    }
+
+    private boolean applyLayout(@NonNull UserSettingsEntity entity, @Nullable Boolean branchPinned,
+                               @Nullable Integer sidebarWidth, @Nullable Integer planPanelHeight,
+                               @Nullable Boolean planPanelOpen) {
+        boolean changed = false;
+        if (branchPinned != null) {
+            entity.setBranchPinned(branchPinned);
+            changed = true;
+        }
+        if (sidebarWidth != null) {
+            entity.setSidebarWidth(Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, sidebarWidth)));
+            changed = true;
+        }
+        if (planPanelHeight != null) {
+            entity.setPlanPanelHeight(Math.max(MIN_PLAN_PANEL_HEIGHT,
+                    Math.min(MAX_PLAN_PANEL_HEIGHT, planPanelHeight)));
+            changed = true;
+        }
+        if (planPanelOpen != null) {
+            entity.setPlanPanelOpen(planPanelOpen);
+            changed = true;
+        }
+        return changed;
     }
 
     private FoldingSettings normalize(@NonNull FoldingSettings source) {

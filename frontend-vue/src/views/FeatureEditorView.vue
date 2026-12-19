@@ -67,7 +67,7 @@ async function save() {
 }
 function configurePlanPanel() {
   if (String(route.query.from || '') === 'plan') return
-  showPlanPanel({ project: project.value, onlyPlan: temporaryPlanPath.value, onlyPlanName: temporaryPlanName.value, includeTemporary: true, focusPlan: temporaryPlanPath.value, open: false })
+  showPlanPanel({ project: project.value, onlyPlan: temporaryPlanPath.value, onlyPlanName: temporaryPlanName.value, includeTemporary: true, focusPlan: temporaryPlanPath.value })
 }
 onMounted(() => { configurePlanPanel(); void load() })
 watch([featurePath, project, branchId], () => { configurePlanPanel(); void load() })

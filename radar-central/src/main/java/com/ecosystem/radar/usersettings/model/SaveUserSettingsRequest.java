@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.springframework.lang.Nullable;
 
 @Data
 @NoArgsConstructor
@@ -18,4 +19,12 @@ public class SaveUserSettingsRequest {
     @NonNull
     @NotNull
     private SelectedFileSettings selectedFiles;
+    @Nullable
+    private Boolean branchPinned;
+    @Nullable
+    private Integer sidebarWidth;
+    @Nullable
+    private Integer planPanelHeight;
+    @Nullable
+    private Boolean planPanelOpen;
 }

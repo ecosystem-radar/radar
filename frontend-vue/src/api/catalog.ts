@@ -28,6 +28,8 @@ export const getRuntimes = () => api<RuntimeEntry[]>('/api/runtimes')
 export const getUserSettings = () => api<UserSettings>('/api/user-settings')
 export const saveUserSettings = (settings: UserSettings) =>
   api<UserSettings>('/api/user-settings', jsonRequest(settings, 'PUT'))
+export const saveLayoutSettings = (settings: { branchPinned?: boolean; sidebarWidth?: number; planPanelHeight?: number; planPanelOpen?: boolean }) =>
+  api<UserSettings>('/api/user-settings/layout', jsonRequest(settings, 'PATCH'))
 
 export const createRuntime = (body: unknown) => api('/api/runtimes', jsonRequest(body))
 export const deleteRuntime = (id: string) => api(`/api/runtimes/${encodeURIComponent(id)}`, { method: 'DELETE' })
