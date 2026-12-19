@@ -9,16 +9,16 @@ when they are empty. Inside them, you decide how everything is organised.
 my-project/
 ├── ecosystems/                     # required — radar looks here for environments
 │   ├── definitions/                # required — any folders; *.json ecosystem files (may be empty)
-│   │   └── example.json
+│   │   └── hello-world-ecosystem.json
 │   └── resources/                  # required — shared by all ecosystems; any folders/files (may be empty)
 │       └── http/hello.json
 ├── tests/                          # required — scenarios and their data
 │   ├── features/                   # required — any folders; *.rfl files (may be empty)
-│   │   └── example/rest-api-answers-feature.rfl
+│   │   └── showcase/hello-world.rfl
 │   ├── plans/                      # required — any folders; *.yaml files (may be empty)
-│   │   └── example/example-full-cover-check.yaml
+│   │   └── showcase/simple-plan-one-feature-only.yaml
 │   └── resources/                  # required — any folders; files used by steps (may be empty)
-│       └── example/http/http-get-request-params.json
+│       └── showcase/http/hello-parameters.json
 └── README.md                       # optional
 ```
 

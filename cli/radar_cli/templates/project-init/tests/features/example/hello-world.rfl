@@ -12,9 +12,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: example-project
-displayName: Example REST project plan
-description: Starts the example REST ground and verifies the hello world endpoint.
-features:
-  - feature: /tests/features/example/rest-api-answers-feature.rfl
-    ecosystem: /ecosystems/definitions/example.json
+import radar.core.http.get@1.0.0
+import radar.core.http.status@1.0.0
+import radar.core.json.path-equals@1.0.0
+
+Feature: Hello world REST service
+  Verify that the REST server answers hello world.
+
+  Aliases:
+    rest: 'http://hello-world-rest-server'
+
+  Scenario: REST service answers hello world
+    Given Send HTTP GET request to '$rest/hello'
+        with parameters '/tests/resources/example/http/hello-parameters.json'
+    Then HTTP response status equals '200'
+    Then Response body has field 'message' equal to 'hello world'

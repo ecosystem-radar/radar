@@ -23,15 +23,16 @@
 Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
 finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
 result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
-it as an isolated **ground** inside Docker or K8s, and verifies it with human-readable scenarios (see
-[RFL](documentation/standard/radar_language.md)).
+it as an isolated **ground** (a fresh running copy of that ecosystem) inside Docker or K8s, and
+verifies it with human-readable scenarios (see [RFL](documentation/standard/radar_language.md)).
 
 ## Why radar
 
 - **E2E, not unit tests.** Scenarios walk the whole flow — Kafka → service A → database → service B →
   frontend — and assert at every hop, so a failure points at the service that broke the chain.
-- **Isolated by default.** Every test run gets its own ground with a private network and fresh
-  data. No shared dev server, no leftover state, no “works on my machine”.
+- **Isolated by default.** Every feature run — a single `.rfl` file and all its scenarios — gets its
+  own fresh ground with a private network and fresh data. No shared dev server, no leftover state,
+  no “works on my machine”.
 - **Deterministic.** Seeded data and a repeatable setup make the same run produce the same result,
   locally and in CI.
 - **CI-ready.** Easy to integrate with GitLab. During the build, run E2E tests against your project
@@ -47,13 +48,16 @@ it as an isolated **ground** inside Docker or K8s, and verifies it with human-re
 
 ## A typical flow that is hard to test
 
-![A payment flow across Kafka, a payment service, a database, the Postman REST service, Redis and a mail service](documentation/images/payment-flow-slide.png)
+![A payment flow across Kafka, a payment service, a database, a notification service, Redis and a mail service](documentation/images/payment-flow-slide.png)
 
 Radar lets you define all of these components as one **ecosystem** and write a feature that walks
 the whole flow with explicit assertions. When something breaks, the failed step points to the
 service that broke the chain.
 
 ## Install
+
+Docker is required to run the Radar platform and its UI (central). The runner is installed alongside it
+and runs tests in Docker or K8s.
 
 ### Ubuntu / Debian
 
@@ -149,7 +153,8 @@ features:
 
 Each plan entry names a feature and the ecosystem it needs. When radar runs the plan, it launches a
 fresh ground — the ecosystem inside Docker or K8s — and runs the test steps from the feature against
-it to verify the result. A new ground is created for every feature run.
+it to verify the result. A new ground is created for every feature run — one `.rfl` file and all its
+scenarios.
 
 Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):
 
@@ -172,11 +177,7 @@ trigger the same runs from CI.
 
 ## Roadmap
 
-- GitLab integration — merge requests, pipelines and test results in one flow.
-- Plain Git integration — run radar from any Git remote without GitLab.
 - Windows runner — the same runner workflow on Windows.
-- Kubernetes runner — run grounds and features inside a Kubernetes cluster.
-- AI-assisted test plans and steps — generate them from the ecosystem and its resources.
 - Code editor improvements — better navigation, completion and validation for RFL, plans and ecosystems.
 
 ## License

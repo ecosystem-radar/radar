@@ -50,11 +50,11 @@ public class GitProjectService {
     private static final String GIT_EMAIL = "rikardbergemail@gmail.com";
     private static final List<String> TEMPLATE_FILES = List.of(
             "README.md",
-            "ecosystems/definitions/example.json",
+            "ecosystems/definitions/hello-world-ecosystem.json",
             "ecosystems/resources/http/hello.json",
-            "tests/features/example/hello.rfl",
-            "tests/plans/example/example.yaml",
-            "tests/resources/example/http/hello-parameters.json");
+            "tests/features/showcase/hello-world.rfl",
+            "tests/plans/showcase/simple-plan-one-feature-only.yaml",
+            "tests/resources/showcase/http/hello-parameters.json");
 
     private final ProjectRepository projectFiles;
     private final ProjectIntegrationRepository integrationRepository;

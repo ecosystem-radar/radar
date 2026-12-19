@@ -112,14 +112,14 @@ plan
 ## 7. Complete example
 
 ```yaml
-name: example-project
-displayName: Example REST project plan
-description: Starts the example REST environment and verifies the hello world endpoint.
+name: show-case-plan
+displayName: Hello world example plan
+description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
 
 features:
-  - feature: /tests/features/example/hello.rfl
-    ecosystem: /ecosystems/definitions/example.json
+  - feature: /tests/features/showcase/hello-world.rfl
+    ecosystem: /ecosystems/definitions/hello-world-ecosystem.json
 ```
 
-A feature referenced by this plan lives at `tests/features/example/hello.rfl` and
+A feature referenced by this plan lives at `tests/features/showcase/hello-world.rfl` and
 is written in Radar Feature Language (RFL), including its step imports.

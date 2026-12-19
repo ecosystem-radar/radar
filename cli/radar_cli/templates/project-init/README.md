@@ -14,18 +14,18 @@
   limitations under the License.
 -->
 
-# Example radar project
+# Hello world radar project
 
 A minimal radar project with a REST ecosystem and a plan.
 
 ## Structure
 
 ```text
-ecosystems/definitions/example.json
+ecosystems/definitions/hello-world-ecosystem.json
 ecosystems/resources/http/hello.json
-tests/features/example/rest-api-answers-feature.rfl
-tests/plans/example/example-full-cover-check.yaml
-tests/resources/example/http/http-get-request-params.json
+tests/features/example/hello-world.rfl
+tests/plans/example/simple-plan-one-feature-only.yaml
+tests/resources/example/http/hello-parameters.json
 ```
 
 The REST server exposes:
@@ -36,12 +36,12 @@ GET /hello -> {"message":"hello world"}
 
 ## CLI
 
-Run the Python CLI from the radar repository (one command per run):
+Commit and push these files, then import the repository from the Radar Projects page.
+Run the plan from the UI or from the installed CLI:
 
 ```bash
-# commit and push, then import the repository from the Radar Projects page
-./start-cli.sh plan ls
-./start-cli.sh plan start example/example-full-cover-check.yaml
+radar plan ls
+radar plan run example/simple-plan-one-feature-only.yaml
 ```
 
 After importing, the project appears in the Radar Projects page and the

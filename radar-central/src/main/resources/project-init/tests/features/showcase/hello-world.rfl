@@ -16,14 +16,14 @@ import radar.core.http.get@1.0.0
 import radar.core.http.status@1.0.0
 import radar.core.json.path-equals@1.0.0
 
-Feature: Example REST service
-  Verify that the example REST service answers hello world.
+Feature: Hello world REST service
+  Verify that the REST server answers hello world.
 
   Aliases:
-    rest: 'http://example-rest'
+    rest: 'http://hello-world-rest-server'
 
   Scenario: REST service answers hello world
     Given Send HTTP GET request to '$rest/hello'
-        with parameters '/tests/resources/example/http/hello-parameters.json'
+        with parameters '/tests/resources/showcase/http/hello-parameters.json'
     Then HTTP response status equals '200'
     Then Response body has field 'message' equal to 'hello world'

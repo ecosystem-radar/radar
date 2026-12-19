@@ -27,6 +27,21 @@ def resolve_workspace(path):
     return (requested if requested.is_absolute() else config.WORKSPACE / requested).resolve()
 
 
+def personalize_content(content, name):
+    replacements = (
+        ("/tests/features/example/", f"/tests/features/{name}/"),
+        ("/tests/plans/example/", f"/tests/plans/{name}/"),
+        ("/tests/resources/example/", f"/tests/resources/{name}/"),
+        ("tests/features/example/", f"tests/features/{name}/"),
+        ("tests/plans/example/", f"tests/plans/{name}/"),
+        ("tests/resources/example/", f"tests/resources/{name}/"),
+        ("radar plan run example/", f"radar plan run {name}/"),
+    )
+    for old, replacement in replacements:
+        content = content.replace(old, replacement)
+    return content
+
+
 def create_project(path, name, email, branch):
     target = resolve_workspace(path)
     config_file = target / "radar-config.yaml"
@@ -48,7 +63,7 @@ def create_project(path, name, email, branch):
         shutil.copy2(config.TEMPLATES / relative, destination)
         if destination.suffix in {".md", ".json", ".rfl", ".yaml", ".yml"}:
             destination.write_text(
-                destination.read_text(encoding="utf-8").replace("example", name).replace("Example", name),
+                personalize_content(destination.read_text(encoding="utf-8"), name),
                 encoding="utf-8")
         created.append(str(destination.relative_to(target)))
 

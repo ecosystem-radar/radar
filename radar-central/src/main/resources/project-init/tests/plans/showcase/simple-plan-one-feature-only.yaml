@@ -12,18 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import radar.core.http.get@1.0.0
-import radar.core.http.status@1.0.0
-import radar.core.json.path-equals@1.0.0
-
-Feature: Example REST service
-  Verify that the example REST service answers hello world.
-
-  Aliases:
-    rest: 'http://example-rest'
-
-  Scenario: REST service answers hello world
-    Given Send HTTP GET request to '$rest/hello'
-        with parameters '/tests/resources/example/http/http-get-request-params.json'
-    Then HTTP response status equals '200'
-    Then Response body has field 'message' equal to 'hello world'
+name: show-case-plan
+displayName: Hello world example plan
+description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
+features:
+  - feature: /tests/features/showcase/hello-world.rfl
+    ecosystem: /ecosystems/definitions/hello-world-ecosystem.json

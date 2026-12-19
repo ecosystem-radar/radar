@@ -1,8 +1,8 @@
 {
-  "name": "example",
+  "name": "hello-world-ecosystem",
   "http-rest-servers": [
     {
-      "name": "example-rest",
+      "name": "hello-world-rest-server",
       "type": "http-rest-server",
       "version": "1.0.0",
       "calls": [

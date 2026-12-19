@@ -13,8 +13,8 @@
 # limitations under the License.
 
 README.md
-ecosystems/definitions/example.json
+ecosystems/definitions/hello-world-ecosystem.json
 ecosystems/resources/http/hello.json
-tests/features/example/rest-api-answers-feature.rfl
-tests/plans/example/example-full-cover-check.yaml
-tests/resources/example/http/http-get-request-params.json
+tests/features/example/hello-world.rfl
+tests/plans/example/simple-plan-one-feature-only.yaml
+tests/resources/example/http/hello-parameters.json

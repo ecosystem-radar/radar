@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: example-project
-displayName: Example REST project plan
-description: Starts the example REST ground and verifies the hello world endpoint.
+name: show-case-plan
+displayName: Hello world example plan
+description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
 features:
-  - feature: /tests/features/example/hello.rfl
-    ecosystem: /ecosystems/definitions/example.json
+  - feature: /tests/features/example/hello-world.rfl
+    ecosystem: /ecosystems/definitions/hello-world-ecosystem.json

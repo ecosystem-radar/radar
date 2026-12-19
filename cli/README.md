@@ -112,11 +112,11 @@ It asks for the project name, account email and Git branch, then creates:
 ```text
 radar-config.yaml
 ./README.md
-./ecosystems/definitions/<project>.json
+./ecosystems/definitions/hello-world-ecosystem.json
 ./ecosystems/resources/http/hello.json
-./tests/features/<project>/rest-api-answers-feature.rfl
-./tests/plans/<project>/<project>-full-cover-check.yaml
-./tests/resources/<project>/http/http-get-request-params.json
+./tests/features/<project>/hello-world.rfl
+./tests/plans/<project>/simple-plan-one-feature-only.yaml
+./tests/resources/<project>/http/hello-parameters.json
 ```
 
 Commit and push these files. Radar files live at the repository root. The Radar Git import reads the project name and branch from `radar-config.yaml`; only the repository URL and access token are entered in the UI. Pass a path to initialize another checkout:
