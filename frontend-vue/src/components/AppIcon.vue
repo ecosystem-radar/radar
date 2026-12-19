@@ -28,7 +28,9 @@ const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string 
   'folder-filled': { fill: true, paths: ['M2.5 5.5h4l1.4 1.5h5.6v7h-11z'] },
   file: { paths: ['M5 2.5h6l3 3v10H5z', 'M11 2.5v3h3'] },
   feature: { paths: ['M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z'] },
+  scroll: { paths: ['M7 4h12v15H7z', 'M7 4a2 2 0 0 0-2 2v1h2M19 19a2 2 0 0 0 2-2v-1h-2M10 9h6M10 13h6M10 17h4'] },
   plan: { paths: ['M6 3h7l4 4v14H6z', 'M13 3v4h4M9 11h6M9 15h6M9 19h4'] },
+  'file-play': { paths: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M10 11l5 3-5 3z'] },
   ecosystem: { paths: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5M12 12v9'] },
   engine: { paths: ['M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z', 'M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.8 7.8 0 0 0-2.6-1.5L14.2 2h-4l-.3 2.5A7.8 7.8 0 0 0 7.3 6L5 5.1 3 8.5l2 1.6a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.8 7.8 0 0 0 2.6 1.5l.3 2.5h4l.3-2.5a7.8 7.8 0 0 0 2.6-1.5l2.3.9 2-3.4z'] },
 }

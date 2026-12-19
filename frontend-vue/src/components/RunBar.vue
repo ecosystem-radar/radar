@@ -14,26 +14,71 @@
   limitations under the License.
 -->
 <template>
-  <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice) }">
+  <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice), 'has-menu': branchMenuOpen || planMenuOpen || ecosystemMenuOpen }">
     <div class="run-bar-fields">
       <label v-if="mode === 'feature'" class="run-bar-field run-bar-feature-field">
         <span>Feature</span>
         <div class="run-bar-readonly" :title="featureName">{{ featureName }}</div>
       </label>
-      <label v-if="mode === 'feature'" class="run-bar-field run-bar-ecosystem-field">
+      <div v-if="mode === 'feature'" class="run-bar-field run-bar-ecosystem-field">
         <span>Ecosystem</span>
-        <select v-model="ecosystem" :disabled="busy || !ecosystems.length">
-          <option v-if="!ecosystems.length" value="">Loading ecosystems…</option>
-          <option v-for="item in ecosystems" :key="item.ecosystemId" :value="item.ecosystemId">{{ item.name }}</option>
-        </select>
-      </label>
-      <label v-else class="run-bar-field run-bar-plan">
+        <div ref="ecosystemPicker" class="branch-picker">
+          <button class="branch-trigger" type="button" :disabled="busy || !ecosystems.length" :aria-expanded="ecosystemMenuOpen" aria-haspopup="menu" @click="toggleEcosystemMenu">
+            <span class="branch-name">{{ currentEcosystem?.name || 'Loading ecosystems…' }}</span>
+            <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': ecosystemMenuOpen }" />
+          </button>
+          <div v-if="ecosystemMenuOpen" class="branch-menu ecosystem-menu" role="menu">
+            <div class="branch-menu-list">
+              <button v-for="item in ecosystems" :key="item.ecosystemId" class="branch-menu-branch" :class="{ 'is-current': item.ecosystemId === ecosystem }" type="button" role="menuitem" @click="chooseEcosystem(item)">
+                <AppIcon v-if="item.ecosystemId === ecosystem" name="chevron" :size="11" class="branch-menu-arrow" />
+                <span v-else class="branch-menu-arrow-spacer" aria-hidden="true"></span>
+                <span class="branch-menu-name">{{ item.name }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-else class="run-bar-field run-bar-plan">
         <span>Plan</span>
-        <select v-model="plan" :disabled="busy || !plans.length">
-          <option v-if="!plans.length" value="">No existing plans</option>
-          <option v-for="item in plans" :key="item.planId" :value="item.planId">{{ item.displayName || item.name || item.planId }}</option>
-        </select>
-      </label>
+        <div ref="planPicker" class="plan-picker">
+          <button class="branch-trigger" type="button" :disabled="busy || (!plans.length && !features.length)" :aria-expanded="planMenuOpen" aria-haspopup="menu" @click="togglePlanMenu">
+            <span class="branch-name">{{ currentPlanLabel }}</span>
+            <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': planMenuOpen }" />
+          </button>
+          <div v-if="planMenuOpen" ref="planMenu" class="branch-menu plan-menu" role="menu">
+            <div class="plan-menu-section">plans</div>
+            <div class="branch-menu-list">
+              <div v-for="item in plans" :key="item.planId" class="branch-menu-row" :class="{ 'is-current': !temporaryTarget && item.planId === plan }">
+                <button class="branch-menu-branch" type="button" role="menuitem" :disabled="busy" @click="choosePlan(item)">
+                  <AppIcon v-if="!temporaryTarget && item.planId === plan" name="chevron" :size="11" class="branch-menu-arrow" />
+                  <span v-else class="branch-menu-arrow-spacer" aria-hidden="true"></span>
+                  <span class="branch-menu-name">{{ planOptionLabel(item) }}</span>
+                </button>
+              </div>
+              <div v-if="!plans.length" class="plan-menu-empty">No existing plans</div>
+            </div>
+            <div class="branch-menu-separator"></div>
+            <div class="plan-menu-section">features</div>
+            <div class="branch-menu-list plan-feature-list">
+              <button v-for="feature in features" :key="feature.featureId" class="branch-menu-branch plan-menu-feature" :class="{ 'is-active': activeFeature?.featureId === feature.featureId }" type="button" role="menuitem" :disabled="busy" @click="openFeatureMenu(feature, $event)">
+                <span class="branch-menu-arrow-spacer" aria-hidden="true"></span>
+                <span class="branch-menu-name">{{ featureOptionLabel(feature) }}</span>
+                <AppIcon name="chevron" :size="11" class="plan-menu-feature-arrow" />
+              </button>
+              <div v-if="!features.length" class="plan-menu-empty">No features</div>
+            </div>
+            <div v-if="activeFeature" class="plan-submenu" :style="{ top: `${featureMenuTop}px` }" role="menu">
+              <div class="plan-submenu-title">{{ featureOptionLabel(activeFeature) }}</div>
+              <div class="branch-menu-list plan-submenu-list">
+                <button v-for="item in ecosystems" :key="item.ecosystemId" class="branch-menu-branch" type="button" role="menuitem" :disabled="busy" @click="selectTemporaryTarget(activeFeature, item)">
+                  <span class="branch-menu-name">{{ item.name }}</span>
+                </button>
+                <div v-if="!ecosystems.length" class="plan-menu-empty">No ecosystems</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <button class="btn run-bar-run" type="button" :disabled="busy || !canRun" title="Run" aria-label="Run" @click="run">
         <AppIcon name="play" :size="14" />
       </button>
@@ -104,15 +149,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { getEcosystems, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
-import type { EcosystemSummary, Plan, ProjectBranch } from '../api/types'
+import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
+import type { EcosystemSummary, Feature, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
 import { showPlanPanel } from '../ui/planPanel'
 
 
 const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; featureId?: string; project?: string; initialPlan?: string }>(), {})
+const emit = defineEmits<{ 'update:ecosystem': [value: string] }>()
 const ecosystems = ref<EcosystemSummary[]>([])
+const features = ref<Feature[]>([])
 const plans = ref<Plan[]>([])
 const ecosystem = ref('')
 const plan = ref('')
@@ -122,6 +169,14 @@ const pinned = ref(false)
 const integrationType = ref('local')
 const branchMenuOpen = ref(false)
 const branchPicker = ref<HTMLElement | null>(null)
+const ecosystemMenuOpen = ref(false)
+const ecosystemPicker = ref<HTMLElement | null>(null)
+const planMenuOpen = ref(false)
+const planPicker = ref<HTMLElement | null>(null)
+const planMenu = ref<HTMLElement | null>(null)
+const activeFeature = ref<Feature | null>(null)
+const temporaryTarget = ref<{ feature: Feature; ecosystem: EcosystemSummary } | null>(null)
+const featureMenuTop = ref(0)
 const merging = ref(false)
 const mergeNotice = ref('')
 const newBranchDialog = ref<HTMLDialogElement | null>(null)
@@ -143,8 +198,11 @@ let stopped = false
 let runId = ''
 
 const featureName = computed(() => (props.featureId || '').split('/').pop() || 'Feature')
-const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : plan.value)))
+const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : (temporaryTarget.value || plan.value))))
 const currentBranch = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
+const currentEcosystem = computed(() => ecosystems.value.find((item) => item.ecosystemId === ecosystem.value) || null)
+const currentPlan = computed(() => plans.value.find((item) => item.planId === plan.value) || null)
+const currentPlanLabel = computed(() => temporaryTarget.value ? `${featureFileLabel(temporaryTarget.value.feature)} | ${temporaryTarget.value.ecosystem.name}` : (currentPlan.value ? planOptionLabel(currentPlan.value) : (plans.value.length ? 'Select plan' : (features.value.length ? 'Select plan or feature' : 'No existing plans'))))
 
 function togglePin() {
   pinned.value = !pinned.value
@@ -154,9 +212,10 @@ function togglePin() {
 async function load() {
   if (!branchId.value) return
   try {
-    const [allPlans, allEcosystems, allProjects] = await Promise.all([getPlans(branchId.value), getEcosystems(branchId.value), getProjects()])
+    const [allPlans, allEcosystems, allProjects, allFeatures] = await Promise.all([getPlans(branchId.value), getEcosystems(branchId.value), getProjects(), getFeatures(branchId.value)])
     integrationType.value = allProjects.find((item) => item.id === props.project)?.integrationType || 'local'
     plans.value = allPlans.filter((item) => item.planId)
+    features.value = allFeatures.filter((item) => item.featureId && (!props.project || item.featureId.startsWith(`/${props.project}/`)))
     ecosystems.value = allEcosystems.filter((item) => !props.project || item.ecosystemId?.startsWith(`/${props.project}/`))
     if (!ecosystems.value.length) ecosystems.value = allEcosystems
     if (props.mode === 'feature') await loadFeature()
@@ -173,10 +232,28 @@ function relativeFeature() {
 
 async function loadFeature() {
   const match = plans.value.find((item) => (item.features || []).some((feature) => feature.featureId === props.featureId))
-  ecosystem.value = match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId || ecosystems.value[0]?.ecosystemId || ''
+  setEcosystem(match?.features?.find((feature) => feature.featureId === props.featureId)?.ecosystemId || ecosystems.value[0]?.ecosystemId || '')
+}
+
+function setEcosystem(value: string) {
+  ecosystem.value = value
+  emit('update:ecosystem', value)
+}
+
+function planOptionLabel(item: Plan) {
+  return item.displayName || item.name || item.planId || ''
+}
+
+function featureOptionLabel(feature: Feature) {
+  return feature.name || feature.featureId.split('/').pop() || feature.featureId
+}
+
+function featureFileLabel(feature: Feature) {
+  return (feature.featureId.split('/').pop() || feature.featureId).replace(/\.rfl$/, '')
 }
 
 async function loadPlan() {
+  temporaryTarget.value = null
   const preferred = props.initialPlan || plans.value.find((item) => !props.project || item.planId?.startsWith(`/${props.project}/`))?.planId || plans.value[0]?.planId || ''
   plan.value = preferred
 }
@@ -187,11 +264,14 @@ async function run() {
   error.value = ''
   stopped = false
   try {
-    const started = props.mode === 'feature'
-      ? await startFeature(props.featureId || '', ecosystem.value, branchId.value)
-      : await startPlan(plan.value, branchId.value)
+    const target = temporaryTarget.value
+    const started = target
+      ? await startFeature(target.feature.featureId, target.ecosystem.ecosystemId, branchId.value)
+      : props.mode === 'feature'
+        ? await startFeature(props.featureId || '', ecosystem.value, branchId.value)
+        : await startPlan(plan.value, branchId.value)
     runId = started.id
-    showPlanPanel({ project: props.project || '', onlyPlan: started.planId, includeTemporary: props.mode === 'feature', focusPlan: started.planId, open: true, unfold: true })
+    showPlanPanel({ project: props.project || '', onlyPlan: started.planId, onlyPlanName: started.planName, includeTemporary: props.mode === 'feature' || Boolean(target), focusPlan: started.planId, open: true, unfold: true })
     await poll()
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)
@@ -206,14 +286,66 @@ function closeBranchMenu() {
 
 function toggleBranchMenu() {
   if (busy.value || merging.value || !branches.value.length) return
+  closePlanMenu()
+  ecosystemMenuOpen.value = false
   branchMenuOpen.value = !branchMenuOpen.value
 }
 
-function closeBranchMenuOutside(event: PointerEvent) {
-  if (!branchMenuOpen.value) return
-  const picker = branchPicker.value
-  if (picker && event.target instanceof Node && picker.contains(event.target)) return
+function closePlanMenu() {
+  planMenuOpen.value = false
+  activeFeature.value = null
+}
+
+function togglePlanMenu() {
+  if (busy.value || (!plans.value.length && !features.value.length)) return
   closeBranchMenu()
+  ecosystemMenuOpen.value = false
+  planMenuOpen.value = !planMenuOpen.value
+  if (!planMenuOpen.value) activeFeature.value = null
+}
+
+function choosePlan(item: Plan) {
+  if (busy.value || !item.planId) return
+  temporaryTarget.value = null
+  plan.value = item.planId
+  closePlanMenu()
+}
+
+function openFeatureMenu(feature: Feature, event: MouseEvent) {
+  if (busy.value) return
+  activeFeature.value = feature
+  const menu = planMenu.value
+  const target = event.currentTarget
+  if (menu && target instanceof HTMLElement) {
+    const zoom = Number.parseFloat(getComputedStyle(document.body).zoom) || 1
+    featureMenuTop.value = Math.max(0, (target.getBoundingClientRect().top - menu.getBoundingClientRect().top) / zoom)
+  }
+}
+
+function toggleEcosystemMenu() {
+  if (busy.value || !ecosystems.value.length) return
+  closeBranchMenu()
+  closePlanMenu()
+  ecosystemMenuOpen.value = !ecosystemMenuOpen.value
+}
+
+function chooseEcosystem(item: EcosystemSummary) {
+  setEcosystem(item.ecosystemId)
+  ecosystemMenuOpen.value = false
+}
+
+function selectTemporaryTarget(feature: Feature, item: EcosystemSummary) {
+  if (busy.value) return
+  temporaryTarget.value = { feature, ecosystem: item }
+  closePlanMenu()
+}
+
+function closeMenusOutside(event: PointerEvent) {
+  const target = event.target
+  if (!(target instanceof Node)) return
+  if (branchMenuOpen.value && !(branchPicker.value?.contains(target))) closeBranchMenu()
+  if (planMenuOpen.value && !(planPicker.value?.contains(target))) closePlanMenu()
+  if (ecosystemMenuOpen.value && !(ecosystemPicker.value?.contains(target))) ecosystemMenuOpen.value = false
 }
 
 function errorText(cause: unknown) {
@@ -351,7 +483,7 @@ async function poll() {
   }
 }
 
-onMounted(() => { void load(); void (async () => { await loadLayout(); pinned.value = layout.value.branchPinned })(); document.addEventListener('pointerdown', closeBranchMenuOutside) })
-watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; branchMenuOpen.value = false; if (branchId.value) void load() })
-onBeforeUnmount(() => { stopped = true; document.removeEventListener('pointerdown', closeBranchMenuOutside) })
+onMounted(() => { void load(); void (async () => { await loadLayout(); pinned.value = layout.value.branchPinned })(); document.addEventListener('pointerdown', closeMenusOutside) })
+watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; branchMenuOpen.value = false; ecosystemMenuOpen.value = false; closePlanMenu(); if (branchId.value) void load() })
+onBeforeUnmount(() => { stopped = true; document.removeEventListener('pointerdown', closeMenusOutside) })
 </script>

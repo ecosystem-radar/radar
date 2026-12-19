@@ -16,7 +16,7 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event" @save="save">
-    <template #runbar><RunBar mode="feature" :feature-id="featurePath" :project="project" /></template>
+    <template #runbar><RunBar mode="feature" :feature-id="featurePath" :project="project" @update:ecosystem="selectedEcosystem = $event" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
@@ -39,14 +39,19 @@ const status = ref('loading…')
 const busy = ref(false)
 const message = ref('')
 const loadError = ref('')
-const temporaryPlanPath = computed(() => {
-  const parts = featurePath.value.split('/').filter(Boolean)
-  const file = parts[parts.length - 1] || ''
-  const projectId = parts[0] || ''
-  const name = file.replace(/\.rfl$/, '').replace(/[^A-Za-z0-9._-]+/g, '-')
-  return projectId ? `/${projectId}/tests/plans/tmp/${name}-tmp-plan.yaml` : ''
+const selectedEcosystem = ref('')
+function planSlug(value: string) { return value.replace(/[^A-Za-z0-9._-]+/g, '-') }
+const featureBaseName = computed(() => planSlug((featurePath.value.split('/').pop() || '').replace(/\.rfl$/, '')))
+const ecosystemBaseName = computed(() => {
+  const file = selectedEcosystem.value.split('/').pop() || ''
+  return file ? planSlug(file.replace(/\.json$/, '')) : ''
 })
-const temporaryPlanName = computed(() => temporaryPlanPath.value.split('/').pop()?.replace(/\.yaml$/, '') || '')
+const temporaryPlanPath = computed(() => {
+  if (!project.value || !ecosystemBaseName.value) return ''
+  const featureSlug = planSlug(projectRelativePath(featurePath.value, project.value).replace(/^tests\/features\//, ''))
+  return `/${project.value}/tests/plans/tmp/${featureSlug}-${ecosystemBaseName.value}-tmp-plan.yaml`
+})
+const temporaryPlanName = computed(() => ecosystemBaseName.value ? `${featureBaseName.value} | ${ecosystemBaseName.value}` : '')
 const title = computed(() => {
   const match = content.value.match(/^\s*Feature:\s*(.+)$/m)
   return match ? match[1].trim() : (featurePath.value.split('/').pop() || 'Feature').replace(/\.rfl$/, '')
@@ -67,8 +72,10 @@ async function save() {
 }
 function configurePlanPanel() {
   if (String(route.query.from || '') === 'plan') return
+  if (!temporaryPlanPath.value) return
   showPlanPanel({ project: project.value, onlyPlan: temporaryPlanPath.value, onlyPlanName: temporaryPlanName.value, includeTemporary: true, focusPlan: temporaryPlanPath.value })
 }
-onMounted(() => { configurePlanPanel(); void load() })
-watch([featurePath, project, branchId], () => { configurePlanPanel(); void load() })
+onMounted(() => { void load() })
+watch([featurePath, project, branchId], () => { selectedEcosystem.value = ''; void load() })
+watch(selectedEcosystem, () => { if (selectedEcosystem.value) configurePlanPanel() })
 </script>
