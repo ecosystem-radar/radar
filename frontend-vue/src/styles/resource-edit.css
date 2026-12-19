@@ -27,3 +27,5 @@
 .resource-file-text:disabled { color: var(--muted); cursor: not-allowed; }
 .resource-file-note { margin: 10px 16px 14px; color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; line-height: 1.5; }
 .resource-file-note.is-warn { color: #ffb0b0; }
+
+.resource-file-preview { display: grid; place-items: center; min-height: min(62vh, 680px); padding: 20px; color: var(--muted); background: #101820; font-family: var(--mono); font-size: 10px; line-height: 1.6; text-align: center; }

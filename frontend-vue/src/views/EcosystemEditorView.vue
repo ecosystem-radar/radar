@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="JSON" hint="Ecosystem source · edit and save" footer="ecosystem source" @update:content="content = $event" @save="save">
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="JSON" footer="ecosystem source" @update:content="content = $event" @save="save">
     <template #runbar><RunBar mode="plan" :project="project" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
