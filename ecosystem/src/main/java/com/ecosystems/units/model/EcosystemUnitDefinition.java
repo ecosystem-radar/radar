@@ -27,7 +27,10 @@ public interface EcosystemUnitDefinition {
     String getDirectory();
 
     default String getImageName() {
-        return "radar_unit_" + getDirectory().replace('/', '_') + ":local";
+        // Docker repository names are lowercase; the extension version keeps its
+        // uppercase X in catalogs and imports.
+        return ("radar_unit_" + getDirectory().replace('/', '_')).toLowerCase(java.util.Locale.ROOT)
+                + ":local";
     }
     UnitDockerComposeRenderService getDockerComposeRenderService();
     UnitDockerComposeDefinitionService getUnitDockerComposeDefinitionService();

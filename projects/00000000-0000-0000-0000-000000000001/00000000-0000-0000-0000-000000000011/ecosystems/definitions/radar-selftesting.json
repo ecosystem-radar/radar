@@ -4,7 +4,7 @@
     {
       "name": "radar-database-db",
       "type": "postgresql-database",
-      "version": "17",
+      "version": "17X1.0",
       "database": "radar_database",
       "username": "radar",
       "password": "radar"
@@ -14,7 +14,7 @@
     {
       "name": "radar-http-server",
       "type": "http-rest-server",
-      "version": "1.0.0",
+      "version": "1.0.0X1.0",
       "calls": [
         "/ecosystems/resources/http/get-user.json",
         "/ecosystems/resources/http/create-user.json",

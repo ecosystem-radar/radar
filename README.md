@@ -100,7 +100,7 @@ A minimal radar project has one ecosystem, one feature and one plan.
     {
       "name": "hello-world-rest-server",
       "type": "http-rest-server",
-      "version": "1.0.0",
+      "version": "1.0.0X1.0",
       "calls": ["/ecosystems/resources/http/hello.json"]
     }
   ]
@@ -122,9 +122,9 @@ The server's behaviour is described in `ecosystems/resources/http/hello.json`:
 body:
 
 ```text
-import radar.core.http.get@1.0.0
-import radar.core.http.status@1.0.0
-import radar.core.json.path-equals@1.0.0
+import radar.core.http.get@1.0.0X1.0
+import radar.core.http.status@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
 
 Feature: Hello world REST service
   Verify that the REST server answers hello world.
@@ -144,6 +144,10 @@ The empty parameters file is `tests/resources/showcase/http/hello-parameters.jso
 RFL is defined in [radar_language.md](documentation/standard/radar_language.md). File references use
 the [project path contract](documentation/standard/radar_paths.md), and the fixed
 [project structure](documentation/standard/project_structure.md) is a published standard.
+
+Unit, library and step versions use `<product-version>X<adapter-version>`: for example
+`1.35.1X1.0` is the adapter version 1.0 for Mailpit 1.35.1. The full mapping and update
+rules are in [extension_versioning.md](documentation/standard/extension_versioning.md).
 
 ### Plan file
 

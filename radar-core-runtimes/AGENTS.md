@@ -9,7 +9,9 @@ Test runtime images used by runner features.
   README.md
 ```
 
-`description.yaml` declares `image`, `port`, `healthPath` and `executePath`.
+`description.yaml` declares `image`, `port`, `healthPath`, `executePath` and a
+version following `documentation/standard/extension_versioning.md`, for example
+`3.12.16X1.0`; the Docker image tag remains the upstream-compatible tag.
 Build every runtime image with:
 
 ```bash

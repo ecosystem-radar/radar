@@ -4,7 +4,7 @@
     {
       "name": "mongodb",
       "type": "mongodb",
-      "version": "7",
+      "version": "7X1.0",
       "database": "radar"
     }
   ]

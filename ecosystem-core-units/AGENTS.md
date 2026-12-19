@@ -18,6 +18,8 @@
 
 Versioned unit implementations and their resources. The module depends on
 `ecosystem`, which owns the unit contracts, render context and ground services.
+Unit versions follow `documentation/standard/extension_versioning.md`, for
+example `1.35.1X1.0` or `17X1.0`.
 
 ```text
 src/main/java/com/ecosystems/units/unit/<unit>/version_<x>/

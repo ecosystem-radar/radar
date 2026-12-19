@@ -126,7 +126,9 @@ next item.
 The published definitions are:
 
 - `documentation/standard/radar_language.md` — Radar Feature Language (RFL);
-- `documentation/standard/radar_plan.md` — the plan format.
+- `documentation/standard/radar_plan.md` — the plan format;
+- `documentation/standard/extension_versioning.md` — extension versioning and the
+  self-test coverage contract.
 
 ## Step architecture
 
@@ -142,11 +144,16 @@ radar-core-steps/src/scansteps/<family>/<step>/version_<x>/java/com/ecosystems/r
 A step with another version is a separate step: its own classes, resources and
 `package`/`version` in `definition.yaml`.
 
-Families are `postgresql`, `kafka`, `http`, `chromium`, `redis`, `xml`, `json` and `body`.
+Families are `postgresql`, `mysql`, `kafka`, `http`, `grpc`, `chromium`, `mongodb`, `redis`,
+`mail`, `runtime`, `xml`, `json` and `body`.
+
+Extension versions follow `documentation/standard/extension_versioning.md`: the version is
+`<product-version>X<adapter-version>`, for example `1.35.1X1.0` or `17X1.0`. The version is
+part of the package path and of step imports; the version in a feature import is mandatory.
 
 Shared step helpers that talk to infrastructure — connections, clients, resource
 readers — live under `src/libraries/<library>/version_<version>/java/com/ecosystems/radar/library/<family>/`
-(for example `radar-core-steps/src/libraries/redis/version_5_2_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`). Step packages contain only
+(for example `radar-core-steps/src/libraries/redis/version_7X1_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`). Step packages contain only
 `model`, `repository` and `service`; never put shared code inside a step.
 
 PostgreSQL steps share the `step.scanstep.postgresql` package and are split by
@@ -156,16 +163,16 @@ step into `clean`, `insert`, `read`, `findlike`, `query`, `querycount`,
 Definitions/resources are grouped by family and version:
 
 ```text
-radar-core-steps/src/scansteps/http/get/version_1_0_0/resources/definition.yaml
-radar-core-steps/src/scansteps/kafka/produce/version_1_0_0/resources/definition.yaml
-radar-core-steps/src/libraries/kafka/version_3_9_1/resources/facility.yaml
+radar-core-steps/src/scansteps/http/get/version_1_0_0X1_0/resources/definition.yaml
+radar-core-steps/src/scansteps/kafka/produce/version_3_9_0X1_0/resources/definition.yaml
+radar-core-steps/src/libraries/kafka/version_3_9_0X1_0/resources/definition.yaml
 ```
 
 Each `definition.yaml` declares its import identity:
 
 ```yaml
 package: "radar.core.http.get"
-version: "1.0.0"
+version: "1.0.0X1.0"
 ```
 
 `ScanStep` contract:
@@ -184,20 +191,21 @@ Step definitions are English-only.
 A feature imports every step it uses after the license header and before `Feature:`:
 
 ```text
-import radar.core.http.get@1.0.0
-import radar.core.http.status@1.0.0
+import radar.core.http.get@1.0.0X1.0
+import radar.core.http.status@1.0.0X1.0
 ```
 
 - The version is mandatory; the package alone is not enough.
-- Only one version of a step package may be imported per feature; a second
-  import of the same package is an error.
+- A package + version pair may be imported once per feature; a second
+  import of the same pair is an error. Different target versions of the same package
+  may coexist in one feature (for example PostgreSQL `12X1.0` and `17X1.0`).
 - Every step used by a scenario or background must be imported, otherwise the
   feature fails before running with `step not imported: ...`.
 - Old features stay valid because their imports pin the old step version.
 - A package is an opaque identifier: the runner matches the `package` and
   `version` declared in `definition.yaml`, with no hardcoded prefix. radar's
   shipped steps use `radar.core.<family>.<step>`; a project may declare and
-  import its own packages such as `example.component@1.0.0`.
+  import its own packages such as `example.component@1.0.0X1.0`.
 
 Step names are prefixed with their family: `http-get`, `json-path-equals`, `kafka-produce`,
 `sql-database-insert`, `chromium-open`, `xml-path-equals`, `body-load-from-resource`, `redis-set`.
@@ -228,7 +236,7 @@ The redis unit runs Redis 7 and can be prefilled at start from an ecosystem reso
 - `.txt` — redis-cli commands, one per line (`SET key value`).
 - `.json` — an object of key/value pairs.
 
-Connections and file reads live in `radar-core-steps/src/libraries/redis/version_5_2_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`; steps use a connection YAML
+Connections and file reads live in `radar-core-steps/src/libraries/redis/version_7X1_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`; steps use a connection YAML
 under `tests/resources`:
 
 ```yaml

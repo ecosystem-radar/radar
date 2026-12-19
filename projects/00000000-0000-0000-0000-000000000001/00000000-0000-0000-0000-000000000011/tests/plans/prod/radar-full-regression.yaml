@@ -42,3 +42,7 @@ features:
     ecosystem: /ecosystems/definitions/radar-mysql.json
   - feature: /tests/features/grpc.rfl
     ecosystem: /ecosystems/definitions/radar-grpc.json
+  - feature: /tests/features/mailpit.rfl
+    ecosystem: /ecosystems/definitions/radar-mailpit.json
+  - feature: /tests/features/docker-service.rfl
+    ecosystem: /ecosystems/definitions/radar-docker-service.json

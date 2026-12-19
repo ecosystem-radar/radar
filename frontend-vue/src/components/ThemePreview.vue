@@ -27,7 +27,7 @@ import { styleForScope, type EditorTheme } from '../editor/theme'
 const props = withDefaults(defineProps<{ theme: EditorTheme | null; language?: TokenizerKey }>(), { language: 'rfl' })
 type Sample = { label: string; code: string }
 const samples: Record<TokenizerKey, Sample> = {
-  rfl: { label: 'RFL', code: `import radar.core.http.get@1.0.0\nFeature: billing-service REST service\n  Verify that the billing-service REST service answers hello world.\n\nAliases:\n  rest: 'http://billing-service-rest'\n\nScenario: REST service answers hello world\n  Given Send HTTP GET request to '$rest/hello'\n  Then HTTP response status equals '200'\n  Then Response body has field 'message' equal to 'hello world'` },
+  rfl: { label: 'RFL', code: `import radar.core.http.get@1.0.0X1.0\nFeature: billing-service REST service\n  Verify that the billing-service REST service answers hello world.\n\nAliases:\n  rest: 'http://billing-service-rest'\n\nScenario: REST service answers hello world\n  Given Send HTTP GET request to '$rest/hello'\n  Then HTTP response status equals '200'\n  Then Response body has field 'message' equal to 'hello world'` },
   json: { label: 'JSON', code: `{\n  "name": "billing-service",\n  "port": 8000,\n  "enabled": true,\n  "tags": ["rest", "api"]\n}` },
   yaml: { label: 'YAML', code: `name: billing-service\nport: 8000\nenabled: true\nlabels:\n  team: platform\n  tier: backend` },
   python: { label: 'Python', code: `import json\n\ndef handler(request: dict) -> dict:\n    # answer the health probe\n    return {"status": "ok", "port": 8000}\n` },

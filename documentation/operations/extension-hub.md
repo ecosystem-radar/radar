@@ -5,10 +5,14 @@ catalogs under `/extensions`:
 
 ```text
 /extensions/units/catalog.json
-/extensions/units/docker/kafka-docker-v_3_9_0.jar
+/extensions/units/docker/kafka-docker-v_3_9_0X1_0.jar
 /extensions/steps/catalog.json
-/extensions/steps/kafka/kafka-produce-v_1_0_0.jar
+/extensions/steps/kafka/kafka-produce-v_3_9_0X1_0.jar
 ```
+
+Extension versions use the contract in
+[extension_versioning.md](../standard/extension_versioning.md):
+`<product-version>X<adapter-version>`, for example `3.9.0X1.0`.
 
 Rebuild the unit extensions and both catalogs with:
 
@@ -18,5 +22,7 @@ Rebuild the unit extensions and both catalogs with:
 
 radar ships with **`radar-project`, its own self-testing project**. It uses the same building blocks as
 any user project, so you can browse its ecosystems, features and plans, start a ground, run the
-scenarios and copy it as an example.
+scenarios and copy it as an example. Every unit and runtime must be covered by a self-test feature
+included in `radar-full-regression.yaml`; the mapping is maintained in
+[extension_versioning.md](../standard/extension_versioning.md).
 

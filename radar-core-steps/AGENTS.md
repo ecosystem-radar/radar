@@ -36,3 +36,9 @@ Step jars contain only step classes and resources. Libraries are compiled
 first, then each step is compiled against the libraries listed in its
 `definition.yaml`. The runner loads each step jar with its libraries in an
 isolated classloader.
+
+Extension versions follow `documentation/standard/extension_versioning.md`:
+`<product-version>X<adapter-version>` (for example `3.9.0X1.0`). Version
+directories replace dots with underscores and keep `X`, for example
+`version_3_9_0X1_0`; the version in `definition.yaml` is the version a feature
+imports.

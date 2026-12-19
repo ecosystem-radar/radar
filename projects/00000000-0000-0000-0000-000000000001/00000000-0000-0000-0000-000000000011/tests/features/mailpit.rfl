@@ -1,0 +1,32 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import radar.core.mail.body-contains@1.35.1X1.0
+import radar.core.mail.clear@1.35.1X1.0
+import radar.core.mail.count-equals@1.35.1X1.0
+import radar.core.mail.wait-for-email@1.35.1X1.0
+import radar.core.runtime.python@3.12.16X1.0
+runtime: python-executor@3.12.16X1.0
+
+Feature: Radar Mailpit self-testing
+  Verify the Mailpit unit captures an SMTP message sent inside the ground.
+
+  Scenario: Capture one payment email
+    Given Clear mailbox using '/tests/resources/radar/mailpit/mailpit.yaml'
+    When Run Python script 'main.py' from '/tests/resources/radar/mailpit/scripts'
+    Then Wait for email to 'customer@example.test' with subject 'Payment received'
+        using '/tests/resources/radar/mailpit/mailpit.yaml'
+    Then Email body contains 'Your payment was received.'
+    Then Mailbox contains '1' email to 'customer@example.test'
+        using '/tests/resources/radar/mailpit/mailpit.yaml'

@@ -58,33 +58,60 @@ projects/00000000-0000-0000-0000-000000000001/
 ## Ecosystem JSON
 
 An ecosystem is a dynamic JSON document. Array section names become unit tags.
-Every unit needs a `type` and a mandatory `version`; supported types include:
+Every unit needs a `type` and a mandatory `version`; supported units and their
+current versions:
 
 ```text
-docker-service        1.0.0
-postgresql-database   17
-kafka                 3.9.0
-redis                 7
-router                1.30.1
-http-rest-server      1.0.0
-chromium-browser      1.0.0
+chromium-browser      1.0.0X1.0
+docker-service        1.0.0X1.0
+grpc-server           1.0.0X1.0
+http-rest-server      1.0.0X1.0
+kafka                 3.9.0X1.0
+mailpit               1.35.1X1.0
+mongodb               7X1.0
+mysql-database        8.4X1.0
+postgresql-database   17X1.0
+redis                 7X1.0
 ```
 
-`radar-database` contains only the database; `radar-http` contains only the mock HTTP server.
-`radar-chromium` contains a raw-HTML HTTP page server and a headless Chromium
-browser unit for browser-rendering checks.
-`radar-redis` contains two prefilled redis units (one from `.txt`, one from
-`.json`) and is the self-testing ground for the redis steps.
-`radar-selftesting` is the combined all-in-one ground.
-```
+Versions use the `<product-version>X<adapter-version>` contract in
+`documentation/standard/extension_versioning.md`.
+
+Each product has its own self-test ecosystem and feature, and every feature is
+included in `radar-full-regression.yaml`:
+
+| Product | Ecosystem | Feature |
+| --- | --- | --- |
+| chromium-browser | `radar-chromium` | `chromium.rfl` |
+| docker-service | `radar-docker-service` | `docker-service.rfl` |
+| grpc-server | `radar-grpc` | `grpc.rfl` |
+| http-rest-server | `radar-http` | `http.rfl` |
+| kafka | `radar-kafka` | `kafka.rfl` |
+| mailpit | `radar-mailpit` | `mailpit.rfl` |
+| mongodb | `radar-mongodb` | `mongodb.rfl` |
+| mysql-database | `radar-mysql` | `mysql.rfl` |
+| postgresql-database | `radar-database` | `database.rfl` |
+| redis | `radar-redis` | `redis.rfl` |
+| python-executor runtime | `radar-database` | `runtime-python.rfl` |
+
+`radar-database` contains only PostgreSQL; `radar-http` contains only the fixture HTTP server;
+`radar-chromium` contains an HTTP page server and a headless Chromium browser unit.
+`radar-redis` contains two prefilled Redis units (one from `.txt`, one from `.json`).
+`radar-mailpit` contains the Mailpit SMTP/API unit; its feature sends a message through the
+Python runtime and checks it through the Mailpit API.
+`radar-docker-service` starts the Mailpit image through the generic `docker-service` unit and
+checks the API over the ground network.
+`radar-selftesting` is the combined all-in-one ground and does not replace per-product coverage.
+``
 
 ## Feature tests
 
 - English only (Radar Feature Language (RFL)); keep physical step lines ≤120 characters and split long
   steps across deeper-indented continuation lines.
 - Every step used must be imported after the license header, before `Feature:`, with a
-  mandatory version (for example `import radar.core.http.get@1.0.0`); only one
-  version of a step package may be imported per feature.
+  mandatory version (for example `import radar.core.http.get@1.0.0X1.0`). A
+  package + version pair may be imported once per feature; different target versions
+  may coexist, as PostgreSQL `12X1.0` and `17X1.0` do in `database-mixed.rfl`.
 - Add an `Aliases:` block after the `Feature:` description for repeated long
   resource paths and use `$alias` in steps; aliases are expanded before parsing.
 - Features under `tests/features/**`.

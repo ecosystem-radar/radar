@@ -161,9 +161,12 @@ GET  /api/scansteps/steps
 ```
 
 Feature-specific ecosystems are `radar-database`, `radar-http`, `radar-kafka`,
-`radar-redis`, `radar-mongodb` and `radar-chromium`; `radar-selftesting` remains as a combined
-all-in-one ground.
-The plan uses the dedicated ecosystems so each feature starts the minimum stack.
+`radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
+`radar-mailpit` and `radar-docker-service`; `radar-selftesting` remains as a combined
+all-in-one ground. The plan uses the dedicated ecosystems so each feature starts the
+minimum stack. Every product unit and runtime must have a self-test feature, and every
+self-test feature must be listed in `radar-full-regression.yaml`; see
+`documentation/standard/extension_versioning.md`.
 
 ### Chat / indexing
 
@@ -256,12 +259,21 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Units are versioned: each version has its own classes under
   `unit/<unit>/version_<x>/` and its own resources under
   `units/<type>/version_<x>/`; `version` is mandatory in ecosystem JSON.
+- Extension versions use `<product-version>X<adapter-version>`, for example
+  `1.35.1X1.0` or `17X1.0`. X is uppercase and accepted by the import grammar; it is
+  an exact-match identifier, not a SemVer range. Drivers and client versions stay in
+  library `dependencies`. The full contract and current mapping are in
+  `documentation/standard/extension_versioning.md`.
 - Steps are versioned the same way (`scansteps/<family>/<step>/version_<x>/`);
-  each feature imports every step package + version it uses, and one step
-  package can only be imported at one version per feature.
+  each feature imports every step package + version it uses. A package + version pair
+  may be imported once per feature; different target versions can coexist in one
+  feature, as PostgreSQL `12X1.0` and `17X1.0` do in `database-mixed.rfl`.
 - Step packages are free-form identifiers resolved from `definition.yaml`; radar's
   shipped steps use `radar.core.<family>.<step>`, custom packages (e.g.
-  `example.component`) are allowed.
+  `example.component@1.0.0X1.0`) are allowed.
+- Every product listed in the units and runtimes catalogs has a dedicated self-test
+  ecosystem and feature in `projects/00000000-0000-0000-0000-000000000001/`; every
+  self-test feature is included in `radar-full-regression.yaml`.
 
 ## Current state
 
@@ -272,7 +284,8 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   stores the user's provider URL + OpenAPI token. The top-right profile name
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
-  `radar-redis`, `radar-mongodb`, plus the combined `radar-selftesting`.
+  `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
+  `radar-mailpit`, `radar-docker-service`, plus the combined `radar-selftesting`.
 - Self-testing features live directly under `projects/00000000-0000-0000-0000-000000000001/tests/features/*.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml`;

@@ -1,0 +1,5 @@
+name: "postgresql"
+version: "17X1.0"
+description: "PostgreSQL 17 driver and connection helpers."
+dependencies:
+  - "org.postgresql:postgresql:42.7.7"

@@ -4,7 +4,7 @@
     {
       "name": "radar-mysql-db",
       "type": "mysql-database",
-      "version": "8.4",
+      "version": "8.4X1.0",
       "database": "radar_mysql",
       "username": "radar",
       "password": "radar"

@@ -4,7 +4,7 @@
     {
       "name": "radar-page-server",
       "type": "http-rest-server",
-      "version": "1.0.0",
+      "version": "1.0.0X1.0",
       "calls": [
         "/ecosystems/resources/http/page.json"
       ]
@@ -14,7 +14,7 @@
     {
       "name": "browser",
       "type": "chromium-browser",
-      "version": "1.0.0",
+      "version": "1.0.0X1.0",
       "port": 9222
     }
   ]

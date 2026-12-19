@@ -117,26 +117,30 @@ import <package>@<version>
 Example (using radar's shipped step library):
 
 ```text
-import radar.core.http.get@1.0.0
-import radar.core.http.request-header@1.0.0
-import radar.core.http.status@1.0.0
-import radar.core.json.path-equals@1.0.0
+import radar.core.http.get@1.0.0X1.0
+import radar.core.http.request-header@1.0.0X1.0
+import radar.core.http.status@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
 ```
 
 Rules:
 
 - **One import per line.** The keyword is `import`.
 - **The version is mandatory.** `import example.component` is invalid.
-- Package and version characters are `A-Z a-z 0-9 . _ -`.
-- A package may be imported **only once per feature file**, even with the same
-  version. A second import of the same package is an error.
+- Package and version characters are `A-Z a-z 0-9 . _ -`. Radar's published
+  extensions use `<product-version>X<adapter-version>`; see
+  [extension_versioning.md](extension_versioning.md).
+- A package + version pair may be imported **once per feature file**. A second
+  import of the same pair is an error. Different target versions of the same package
+  may coexist in one feature, for example PostgreSQL `12X1.0` and `17X1.0`.
 - The package is an opaque identifier. The runner resolves the exact
   `package` + `version` declared in a step definition; it does **not** require a
   particular prefix or derive anything from the package text.
 - Every import must resolve to a registered step definition. An unknown import fails
   the feature before it runs.
-- The same step package may be imported with different versions in **different**
-  feature files. It may not be imported at two versions in the same file.
+- The same step package may be imported with different versions in different
+  files or in one file when the scenario explicitly targets multiple product
+  versions.
 
 ### Package names
 
@@ -147,11 +151,11 @@ library, whose own package names are documented with that library.
 A project may define any package, for example:
 
 ```text
-import example.component@1.0.0
+import example.component@1.0.0X1.0
 ```
 
 as long as a step definition declares `package: "example.component"` and
-`version: "1.0.0"`.
+`version: "1.0.0X1.0"`.
 
 ## 6. Feature declaration and description
 
@@ -260,7 +264,7 @@ type: "http"
 group: "http"
 description: "Send an HTTP GET request."
 package: "radar.core.http.get"
-version: "1.0.0"
+version: "1.0.0X1.0"
 stepDefinition:
   - "Send HTTP GET request to '{url}' with parameters '{parameters}'"
 parameters:
@@ -302,12 +306,12 @@ parameters:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import radar.core.http.delete@1.0.0
-import radar.core.http.get@1.0.0
-import radar.core.http.request-header@1.0.0
-import radar.core.http.response-header@1.0.0
-import radar.core.http.status@1.0.0
-import radar.core.json.path-equals@1.0.0
+import radar.core.http.delete@1.0.0X1.0
+import radar.core.http.get@1.0.0X1.0
+import radar.core.http.request-header@1.0.0X1.0
+import radar.core.http.response-header@1.0.0X1.0
+import radar.core.http.status@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
 
 Feature: HTTP REST server
   Verify HTTP methods against the self-testing REST server.

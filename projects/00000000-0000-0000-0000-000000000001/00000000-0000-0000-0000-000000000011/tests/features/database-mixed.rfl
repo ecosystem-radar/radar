@@ -12,10 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import radar.core.postgresql.clean@12
-import radar.core.postgresql.insert@12
-import radar.core.postgresql.read@12
-import radar.core.postgresql.read@17
+import radar.core.postgresql.clean@12X1.0
+import radar.core.postgresql.insert@12X1.0
+import radar.core.postgresql.read@12X1.0
+import radar.core.postgresql.read@17X1.0
 
 Feature: Radar PostgreSQL mixed driver read
   Read the same row through PostgreSQL 12 and PostgreSQL 17 libraries.

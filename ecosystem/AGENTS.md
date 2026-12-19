@@ -50,9 +50,12 @@ docker-service
 postgresql-database
 redis
 kafka
-router
+mongodb
+mysql-database
+grpc-server
 http-rest-server
 chromium-browser
+mailpit
 ```
 
 Every unit is versioned. A unit is identified by `type` + `version`, and each
@@ -79,19 +82,23 @@ The `description.yaml` declares the `version` and its versioned `directory`:
 
 ```yaml
 type: kafka
-version: "3.9.0"
-directory: kafka/version_3_9_0
+version: "3.9.0X1.0"
+directory: kafka/version_3_9_0X1_0
 ```
 
-Available versions:
+Available versions (see `documentation/standard/extension_versioning.md`):
 
 ```text
-kafka                 3.9.0
-postgresql-database   17
-redis                 7
-http-rest-server      1.0.0
-chromium-browser      1.0.0
-docker-service        1.0.0
+kafka                 3.9.0X1.0
+postgresql-database   17X1.0
+redis                 7X1.0
+mongodb               7X1.0
+mysql-database        8.4X1.0
+http-rest-server      1.0.0X1.0
+chromium-browser      1.0.0X1.0
+docker-service        1.0.0X1.0
+grpc-server           1.0.0X1.0
+mailpit               1.35.1X1.0
 ```
 
 Ecosystem JSON must declare `version` for every unit; a missing or unknown

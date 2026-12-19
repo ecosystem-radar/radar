@@ -1,12 +1,12 @@
-import radar.core.mongodb.insert@1.0.0
-import radar.core.mongodb.count@1.0.0
-import radar.core.mongodb.exists@1.0.0
-import radar.core.mongodb.not-exists@1.0.0
-import radar.core.mongodb.field-equals@1.0.0
-import radar.core.mongodb.update@1.0.0
-import radar.core.mongodb.delete@1.0.0
-import radar.core.mongodb.clear@1.0.0
-import radar.core.mongodb.wait-for-document@1.0.0
+import radar.core.mongodb.insert@7X1.0
+import radar.core.mongodb.count@7X1.0
+import radar.core.mongodb.exists@7X1.0
+import radar.core.mongodb.not-exists@7X1.0
+import radar.core.mongodb.field-equals@7X1.0
+import radar.core.mongodb.update@7X1.0
+import radar.core.mongodb.delete@7X1.0
+import radar.core.mongodb.clear@7X1.0
+import radar.core.mongodb.wait-for-document@7X1.0
 
 Feature: Radar self-testing mongodb
   Verify the MongoDB unit and the MongoDB steps against the self-testing ground.

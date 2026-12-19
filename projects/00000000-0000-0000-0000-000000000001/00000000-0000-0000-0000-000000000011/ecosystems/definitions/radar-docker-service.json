@@ -1,0 +1,12 @@
+{
+  "name": "radar-docker-service",
+  "docker-services": [
+    {
+      "name": "docker-service",
+      "type": "docker-service",
+      "version": "1.0.0X1.0",
+      "image": "axllent/mailpit:v1.35.1",
+      "port": 8025
+    }
+  ]
+}
