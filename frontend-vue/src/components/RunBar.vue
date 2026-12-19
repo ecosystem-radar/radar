@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 <template>
-  <section class="run-bar" :class="{ 'is-floating': !pinned }">
+  <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice) }">
     <div class="run-bar-fields">
       <label v-if="mode === 'feature'" class="run-bar-field run-bar-feature-field">
         <span>Feature</span>
@@ -38,26 +38,74 @@
         <AppIcon name="play" :size="14" />
       </button>
       <span v-if="props.project" class="run-bar-separator" aria-hidden="true"></span>
-      <label v-if="props.project" class="run-bar-field run-bar-branch">
+      <div v-if="props.project" class="run-bar-field run-bar-branch">
         <span>Branch</span>
-        <select :value="branchId" :disabled="busy || !branches.length" @change="selectBranch(($event.target as HTMLSelectElement).value)">
-          <option v-if="!branches.length" value="">Loading branches…</option>
-          <option v-for="item in branches" :key="item.id" :value="item.id">{{ item.name }}</option>
-        </select>
-      </label>
-      <button v-if="props.project && integrationType === 'local'" class="btn run-bar-branch-action" type="button" title="New branch" aria-label="New branch" :disabled="busy" @click="newBranch"><AppIcon name="plus" :size="12" /></button>
-      <button v-if="branchId && !isMain && integrationType === 'local'" class="btn run-bar-branch-action" type="button" title="Merge into main" :disabled="busy" @click="mergeCurrent">Merge</button>
-      <button v-if="branchId && !isMain" class="btn run-bar-branch-action" type="button" title="Delete branch" :disabled="busy" @click="removeBranch"><AppIcon name="x" :size="12" /></button>
+        <div ref="branchPicker" class="branch-picker">
+          <button class="branch-trigger" type="button" :disabled="busy || merging || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
+            <span class="branch-name">{{ currentBranch?.name || 'Loading branches…' }}</span>
+            <span v-if="merging" class="branch-spinner" aria-hidden="true"></span>
+            <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': branchMenuOpen }" />
+          </button>
+          <div v-if="branchMenuOpen" class="branch-menu" role="menu">
+            <div class="branch-menu-list">
+              <div v-for="branch in branches" :key="branch.id" class="branch-menu-row" :class="{ 'is-current': branch.id === branchId }">
+                <button class="branch-menu-branch" type="button" role="menuitem" @click="chooseBranch(branch)">
+                  <span class="branch-menu-name">{{ branch.name }}</span>
+                  <AppIcon v-if="branch.id === branchId" name="check" :size="11" />
+                </button>
+                <button v-if="!branch.main" class="branch-menu-merge" type="button" :disabled="busy || merging" @click.stop="requestMerge(branch)">merge</button>
+                <button v-if="!branch.main" class="branch-menu-delete" type="button" title="Delete branch" aria-label="Delete branch" :disabled="busy || merging" @click.stop="askDeleteBranch(branch)"><AppIcon name="x" :size="10" /></button>
+              </div>
+            </div>
+            <div class="branch-menu-separator"></div>
+            <button class="branch-menu-create" type="button" :disabled="busy || merging" @click="openNewBranch"><AppIcon name="plus" :size="11" /><span>create new branch</span></button>
+          </div>
+          <div v-if="mergeNotice" class="branch-notice" role="status">
+            <span>{{ mergeNotice }}</span>
+            <button class="branch-notice-ok" type="button" @click="mergeNotice = ''">ok</button>
+          </div>
+        </div>
+      </div>
       <button class="run-bar-toggle" :class="{ 'is-pinned': pinned }" type="button" :title="pinned ? 'Unpin' : 'Pin'" :aria-label="pinned ? 'Unpin dev tools' : 'Pin dev tools'" @click="pinned = !pinned"><AppIcon name="pin" :size="12" /></button>
     </div>
     <div v-if="error" class="run-bar-error">{{ error }}</div>
   </section>
+
+  <dialog ref="newBranchDialog" class="create-dialog add-project-dialog">
+    <form class="create-dialog-body" @submit.prevent="submitNewBranch">
+      <div class="create-dialog-head"><div><div class="eyebrow">branch</div><h2>create new branch</h2></div><button class="icon-button" type="button" @click="newBranchDialog?.close()"><AppIcon name="x" /></button></div>
+      <div class="create-field"><label>branch name</label><input v-model="newBranchName" autocomplete="off" autofocus></div>
+      <label class="branch-main-toggle"><input v-model="newBranchMain" type="checkbox"><span>main branch</span></label>
+      <p class="add-local-copy">Main branches are read-only and change only by merging into them.</p>
+      <div v-if="newBranchError" class="page-error">{{ newBranchError }}</div>
+      <div class="create-actions"><button class="btn btn-ghost" type="button" @click="newBranchDialog?.close()">cancel</button><button class="btn btn-primary" type="submit" :disabled="newBranchBusy">{{ newBranchBusy ? 'creating…' : 'create' }}</button></div>
+    </form>
+  </dialog>
+
+  <dialog ref="mergeDialog" class="create-dialog add-project-dialog">
+    <form class="create-dialog-body" @submit.prevent="submitMergeTarget">
+      <div class="create-dialog-head"><div><div class="eyebrow">branch</div><h2>merge branch</h2></div><button class="icon-button" type="button" @click="mergeDialog?.close()"><AppIcon name="x" /></button></div>
+      <p class="add-local-copy">Merge <code>{{ pendingMergeSource?.name }}</code> into a main branch.</p>
+      <div class="create-field"><label>target main branch</label><select v-model="mergeTargetId"><option v-for="item in mergeTargets" :key="item.id" :value="item.id">{{ item.name }}</option></select></div>
+      <p class="add-local-copy">{{ integrationType === 'gitlab' ? 'A merge request will be created in GitLab.' : 'The branch will be merged and removed.' }}</p>
+      <div class="create-actions"><button class="btn btn-ghost" type="button" @click="mergeDialog?.close()">cancel</button><button class="btn btn-primary" type="submit" :disabled="!mergeTargetId">merge</button></div>
+    </form>
+  </dialog>
+
+  <dialog ref="deleteBranchDialog" class="create-dialog confirm-dialog">
+    <div class="create-dialog-body">
+      <div class="create-dialog-head"><div><div class="eyebrow">branch</div><h2>delete branch?</h2></div><button class="icon-button" type="button" @click="deleteBranchDialog?.close()"><AppIcon name="x" /></button></div>
+      <p class="confirm-copy">Delete <code>{{ pendingDeleteBranch?.name }}</code> and its plan run history? For GitLab projects the remote branch is deleted too.</p>
+      <div v-if="deleteBranchError" class="page-error">{{ deleteBranchError }}</div>
+      <div class="create-actions"><button class="btn btn-ghost" type="button" @click="deleteBranchDialog?.close()">cancel</button><button class="btn btn-danger" type="button" :disabled="deleteBranchBusy" @click="submitDeleteBranch">{{ deleteBranchBusy ? 'deleting…' : 'delete' }}</button></div>
+    </div>
+  </dialog>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { getEcosystems, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
-import type { EcosystemSummary, Plan } from '../api/types'
+import type { EcosystemSummary, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { showPlanPanel } from '../ui/planPanel'
 
@@ -71,13 +119,31 @@ const busy = ref(false)
 const error = ref('')
 const pinned = ref(false)
 const integrationType = ref('local')
+const branchMenuOpen = ref(false)
+const branchPicker = ref<HTMLElement | null>(null)
+const merging = ref(false)
+const mergeNotice = ref('')
+const newBranchDialog = ref<HTMLDialogElement | null>(null)
+const newBranchName = ref('')
+const newBranchMain = ref(false)
+const newBranchError = ref('')
+const newBranchBusy = ref(false)
+const mergeDialog = ref<HTMLDialogElement | null>(null)
+const mergeTargets = ref<ProjectBranch[]>([])
+const mergeTargetId = ref('')
+const pendingMergeSource = ref<ProjectBranch | null>(null)
+const deleteBranchDialog = ref<HTMLDialogElement | null>(null)
+const pendingDeleteBranch = ref<ProjectBranch | null>(null)
+const deleteBranchError = ref('')
+const deleteBranchBusy = ref(false)
 const projectRef = computed(() => props.project || '')
-const { branches, branchId, isMain, load: reloadBranches, select } = useProjectBranch(projectRef)
+const { branches, branchId, load: reloadBranches, select } = useProjectBranch(projectRef)
 let stopped = false
 let runId = ''
 
 const featureName = computed(() => (props.featureId || '').split('/').pop() || 'Feature')
 const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : plan.value)))
+const currentBranch = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
 
 async function load() {
   if (!branchId.value) return
@@ -128,59 +194,147 @@ async function run() {
   }
 }
 
+function closeBranchMenu() {
+  branchMenuOpen.value = false
+}
+
+function toggleBranchMenu() {
+  if (busy.value || merging.value || !branches.value.length) return
+  branchMenuOpen.value = !branchMenuOpen.value
+}
+
+function closeBranchMenuOutside(event: PointerEvent) {
+  if (!branchMenuOpen.value) return
+  const picker = branchPicker.value
+  if (picker && event.target instanceof Node && picker.contains(event.target)) return
+  closeBranchMenu()
+}
+
+function errorText(cause: unknown) {
+  return cause instanceof Error ? cause.message : String(cause)
+}
+
 async function selectBranch(id: string) {
   await select(id)
   await load()
 }
 
-async function newBranch() {
-  const name = window.prompt('New branch name', '')
-  if (!name || !name.trim()) return
-  const main = window.confirm('Create this branch as a main branch? Main branches are read-only and change only by merging into them.')
+async function chooseBranch(branch: ProjectBranch) {
+  closeBranchMenu()
+  if (branch.id === branchId.value) return
+  await selectBranch(branch.id)
+}
+
+async function performMerge(source: ProjectBranch, target: ProjectBranch) {
+  if (merging.value) return
+  error.value = ''
+  mergeNotice.value = ''
   try {
-    const created = await createBranch(props.project || '', name.trim(), main)
+    if (branchId.value !== source.id) await selectBranch(source.id)
+    merging.value = true
+    try {
+      await mergeBranch(props.project || '', source.id, target.id)
+    } finally {
+      merging.value = false
+    }
+    const message = integrationType.value === 'gitlab'
+      ? `merge request created: ${source.name} → ${target.name}`
+      : `merged: ${source.name} → ${target.name}`
+    await reloadBranches()
+    if (integrationType.value === 'local') {
+      await select(target.id)
+      await load()
+    }
+    mergeNotice.value = message
+  } catch (cause) {
+    error.value = errorText(cause)
+  }
+}
+
+function requestMerge(branch: ProjectBranch) {
+  if (busy.value || merging.value || branch.main) return
+  closeBranchMenu()
+  const mains = branches.value.filter((item) => item.main)
+  if (!mains.length) {
+    error.value = 'Project has no main branch'
+    return
+  }
+  if (mains.length === 1) {
+    void performMerge(branch, mains[0])
+    return
+  }
+  pendingMergeSource.value = branch
+  mergeTargets.value = mains
+  mergeTargetId.value = mains[0].id
+  void nextTick(() => mergeDialog.value?.showModal())
+}
+
+function submitMergeTarget() {
+  const target = mergeTargets.value.find((item) => item.id === mergeTargetId.value)
+  const source = pendingMergeSource.value
+  if (!source || !target) return
+  mergeDialog.value?.close()
+  void performMerge(source, target)
+}
+
+function openNewBranch() {
+  closeBranchMenu()
+  newBranchName.value = ''
+  newBranchMain.value = false
+  newBranchError.value = ''
+  void nextTick(() => newBranchDialog.value?.showModal())
+}
+
+async function submitNewBranch() {
+  const name = newBranchName.value.trim()
+  if (!name) {
+    newBranchError.value = 'Branch name is required'
+    return
+  }
+  newBranchBusy.value = true
+  newBranchError.value = ''
+  try {
+    const created = await createBranch(props.project || '', name, newBranchMain.value)
+    newBranchDialog.value?.close()
+    mergeNotice.value = ''
     await reloadBranches()
     await select(created.id)
     await load()
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
+    newBranchError.value = errorText(cause)
+  } finally {
+    newBranchBusy.value = false
   }
 }
 
-async function mergeCurrent() {
-  if (!branchId.value || isMain.value) return
-  const mains = branches.value.filter((item) => item.main)
-  if (!mains.length) return
-  let target = mains[0]
-  if (mains.length > 1) {
-    const answer = window.prompt(`Merge into which main branch? ${mains.map((item) => item.name).join(', ')}`, target.name)
-    if (!answer) return
-    const selected = mains.find((item) => item.name === answer.trim())
-    if (!selected) { error.value = 'Main branch not found'; return }
-    target = selected
-  }
-  if (!window.confirm(`Merge this branch into ${target.name} and delete the branch?`)) return
-  try {
-    await mergeBranch(props.project || '', branchId.value, target.id)
-    await reloadBranches()
-    await select(target.id)
-    await load()
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
-  }
+function askDeleteBranch(branch: ProjectBranch) {
+  if (branch.main) return
+  closeBranchMenu()
+  pendingDeleteBranch.value = branch
+  deleteBranchError.value = ''
+  void nextTick(() => deleteBranchDialog.value?.showModal())
 }
 
-async function removeBranch() {
-  if (!branchId.value || isMain.value) return
-  if (!window.confirm('Delete this branch and its plan run history? For GitLab projects the remote branch is deleted too.')) return
+async function submitDeleteBranch() {
+  const branch = pendingDeleteBranch.value
+  if (!branch) return
+  const wasCurrent = branch.id === branchId.value
+  deleteBranchBusy.value = true
+  deleteBranchError.value = ''
   try {
-    await deleteBranch(props.project || '', branchId.value)
+    await deleteBranch(props.project || '', branch.id)
+    deleteBranchDialog.value?.close()
+    pendingDeleteBranch.value = null
     await reloadBranches()
-    const main = branches.value.find((item) => item.main)
-    if (main) await select(main.id)
+    if (wasCurrent) {
+      const main = branches.value.find((item) => item.main)
+      if (main) await select(main.id)
+    }
     await load()
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
+    deleteBranchError.value = errorText(cause)
+  } finally {
+    deleteBranchBusy.value = false
   }
 }
 
@@ -192,7 +346,7 @@ async function poll() {
   }
 }
 
-onMounted(load)
-watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; pinned.value = false; if (branchId.value) void load() })
-onBeforeUnmount(() => { stopped = true })
+onMounted(() => { void load(); document.addEventListener('pointerdown', closeBranchMenuOutside) })
+watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; pinned.value = false; branchMenuOpen.value = false; if (branchId.value) void load() })
+onBeforeUnmount(() => { stopped = true; document.removeEventListener('pointerdown', closeBranchMenuOutside) })
 </script>

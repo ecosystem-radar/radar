@@ -15,6 +15,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -215,6 +218,65 @@ public class GitProjectService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Could not merge " + branchName + " into main: " + error.getMessage(), error);
         }
+    }
+
+    public void createMergeRequest(@NonNull String projectId, @NonNull String sourceBranch,
+                                   @NonNull String targetBranch) {
+        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
+        if (!"gitlab".equals(integration.getType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Merge requests require a GitLab project");
+        }
+        ObjectNode parameters = parameters(integration);
+        String url = text(parameters.get("url"), "");
+        String token = text(parameters.get("token"), "");
+        if (url.isBlank() || token.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "GitLab repository URL and access token are required for merge requests");
+        }
+        URI repository;
+        try {
+            repository = URI.create(containerUrl(url));
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid GitLab repository URL", error);
+        }
+        String path = repository.getPath() == null ? "" : repository.getPath().replaceAll("^/+", "").replaceAll("/+$", "");
+        if (path.endsWith(".git")) path = path.substring(0, path.length() - 4);
+        if (path.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GitLab repository URL has no project path");
+        }
+        String base = repository.getScheme() + "://" + repository.getHost()
+                + (repository.getPort() == -1 ? "" : ":" + repository.getPort());
+        String project = URLEncoder.encode(path, StandardCharsets.UTF_8).replace("+", "%20");
+        String title = "Merge branch '" + sourceBranch + "' into '" + targetBranch + "'";
+        String body = "source_branch=" + encodeForm(sourceBranch)
+                + "&target_branch=" + encodeForm(targetBranch)
+                + "&title=" + encodeForm(title);
+        HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/api/v4/projects/" + project + "/merge_requests"))
+                .timeout(Duration.ofSeconds(30))
+                .header("PRIVATE-TOKEN", token)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        try {
+            HttpResponse<String> response = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10)).build()
+                    .send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "GitLab merge request failed (" + response.statusCode() + "): " + response.body());
+            }
+        } catch (java.io.IOException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "Could not reach GitLab: " + error.getMessage(), error);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "GitLab request interrupted", error);
+        }
+    }
+
+    private static String encodeForm(@NonNull String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     public void fetchRemote(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String url, @NonNull String token) {

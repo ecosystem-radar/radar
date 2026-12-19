@@ -50,11 +50,12 @@ public class ProjectBranchService {
     public ProjectBranchDto create(@NonNull String projectId, @NonNull String name, boolean main) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
-        if (!"local".equals(integration.getType())) {
+        if (!"local".equals(integration.getType()) && !"gitlab".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Branches of GitLab projects are managed in GitLab");
+                    "Unsupported project integration type");
         }
-        if (!main && branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream()
+        if ("local".equals(integration.getType()) && !main
+                && branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream()
                 .anyMatch(branch -> !branch.isMain())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A local project can have only one working branch in addition to its main branches");
@@ -68,7 +69,17 @@ public class ProjectBranchService {
         branches.saveAndFlush(branch);
         try {
             git.createWorktree(projectId, base.getId(), branch.getId(), branchName, false);
+            if ("gitlab".equals(integration.getType())) {
+                String url = text(integration, "url");
+                String token = text(integration, "token");
+                if (url.isBlank()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "GitLab repository URL is required to create a branch");
+                }
+                git.pushBranch(projectId, branch.getId(), branchName, url, token);
+            }
         } catch (RuntimeException error) {
+            try { git.deleteWorktree(projectId, base.getId(), branch.getId(), branchName, true); } catch (RuntimeException ignored) { }
             branches.delete(branch);
             throw error;
         }
@@ -99,11 +110,6 @@ public class ProjectBranchService {
 
     public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId, @Nullable String targetBranchId) {
         ProjectEntity project = requireProject(projectId);
-        ProjectIntegrationEntity integration = integration(projectId);
-        if (!"local".equals(integration.getType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "GitLab branches are merged in GitLab");
-        }
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (branch.isMain()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A main branch cannot be merged");
@@ -119,12 +125,28 @@ public class ProjectBranchService {
             }
         }
         requireNoRunningPlan(projectId, branchId);
-        git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
-        git.mergeIntoMain(projectId, target.getId(), branch.getName(),
-                "Merge branch '" + branch.getName() + "'");
-        ProjectBranchDto result = toDto(target);
-        removeBranch(project, branch);
-        return result;
+        ProjectIntegrationEntity integration = integration(projectId);
+        if ("local".equals(integration.getType())) {
+            git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
+            git.mergeIntoMain(projectId, target.getId(), branch.getName(),
+                    "Merge branch '" + branch.getName() + "'");
+            ProjectBranchDto result = toDto(target);
+            removeBranch(project, branch);
+            return result;
+        }
+        if ("gitlab".equals(integration.getType())) {
+            String url = text(integration, "url");
+            String token = text(integration, "token");
+            if (url.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "GitLab repository URL is required to create a merge request");
+            }
+            git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
+            git.pushBranch(projectId, branch.getId(), branch.getName(), url, token);
+            git.createMergeRequest(projectId, branch.getName(), target.getName());
+            return toDto(target);
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported project integration type");
     }
 
     public ProjectBranchDto markMain(@NonNull String projectId, @NonNull String branchId) {

@@ -94,7 +94,36 @@ body[data-page="faq"] .sidebar { display: flex; }
 .run-bar-fields { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
 .run-bar-field { display: grid; gap: 4px; flex: 1 1 170px; min-width: 150px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
 .run-bar-plan { flex: 0 1 140px; }
-.run-bar-branch { flex: 0 1 140px; min-width: 120px; margin-left: 20px; }
+.run-bar-branch { position: relative; flex: 0 1 140px; min-width: 120px; margin-left: 20px; }
+.branch-picker { position: relative; }
+.branch-trigger { display: flex; align-items: center; gap: 6px; width: 100%; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); color: var(--text-2); font-family: var(--mono); font-size: 10px; letter-spacing: 0; text-transform: none; text-align: left; cursor: pointer; }
+.branch-trigger:disabled { cursor: default; color: var(--muted); }
+.branch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.branch-chevron { flex: none; color: var(--muted-2); transition: transform .16s ease; transform: rotate(90deg); }
+.branch-chevron.is-open { transform: rotate(-90deg); }
+.branch-spinner { flex: none; width: 10px; height: 10px; border: 1.5px solid rgba(76, 158, 255, .25); border-top-color: #7fb8ff; border-radius: 50%; animation: branch-spin .8s linear infinite; }
+@keyframes branch-spin { to { transform: rotate(360deg); } }
+.branch-menu { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; width: 252px; max-width: min(280px, calc(100vw - 32px)); padding: 6px; border: 1px solid #29405c; border-radius: 8px; background: #101b2b; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+.branch-menu-list { display: grid; gap: 2px; max-height: 240px; overflow: auto; scrollbar-width: thin; }
+.branch-menu-row { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.branch-menu-branch { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 6px 7px; border: 0; border-radius: 5px; background: transparent; color: var(--text-2); font-family: var(--mono); font-size: 9.5px; text-align: left; cursor: pointer; }
+.branch-menu-branch:hover { color: var(--text); background: rgba(76, 158, 255, .08); }
+.branch-menu-row.is-current .branch-menu-branch { color: #fff; }
+.branch-menu-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.branch-menu-merge { flex: none; padding: 4px 6px; border: 1px solid rgba(118, 227, 174, .2); border-radius: 4px; background: rgba(118, 227, 174, .06); color: #8fe5bd; font-family: var(--mono); font-size: 8px; line-height: 1; cursor: pointer; }
+.branch-menu-merge:hover { border-color: rgba(118, 227, 174, .4); background: rgba(118, 227, 174, .11); }
+.branch-menu-delete { display: grid; flex: none; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5f6f84; cursor: pointer; }
+.branch-menu-delete:hover { color: #9aabc0; background: rgba(255, 255, 255, .04); }
+.branch-menu-merge:disabled, .branch-menu-delete:disabled, .branch-menu-create:disabled { opacity: .45; cursor: default; }
+.branch-menu-separator { height: 1px; margin: 5px 2px; background: linear-gradient(90deg, transparent, rgba(125, 145, 175, .38), transparent); }
+.branch-menu-create { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 7px; border: 0; border-radius: 5px; background: transparent; color: var(--text-2); font-family: var(--mono); font-size: 9px; text-align: left; cursor: pointer; }
+.branch-menu-create:hover { color: #fff; background: rgba(76, 158, 255, .08); }
+.branch-notice { position: absolute; z-index: 70; bottom: calc(100% + 9px); left: 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(380px, calc(100vw - 32px)); padding: 8px 9px; border: 1px solid #2d4663; border-radius: 8px; background: #0f1c2c; color: var(--text-2); font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0; text-transform: none; box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
+.branch-notice::after { content: ""; position: absolute; left: 16px; bottom: -5px; width: 8px; height: 8px; transform: rotate(45deg); background: #0f1c2c; border-right: 1px solid #2d4663; border-bottom: 1px solid #2d4663; }
+.branch-notice-ok { flex: none; padding: 3px 6px; border: 1px solid rgba(76, 158, 255, .25); border-radius: 4px; background: rgba(76, 158, 255, .08); color: #b9d9ff; font-family: var(--mono); font-size: 8px; cursor: pointer; }
+.branch-notice-ok:hover { border-color: rgba(76, 158, 255, .45); background: rgba(76, 158, 255, .14); }
+.branch-main-toggle { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-family: var(--mono); font-size: 9px; cursor: pointer; }
+.branch-main-toggle input { width: 14px; height: 14px; margin: 0; accent-color: var(--blue); }
 .run-bar-feature-field, .run-bar-ecosystem-field { flex: 0 1 140px; }
 .run-bar-field input, .run-bar-field select { width: 100%; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: var(--panel-2); font-family: var(--mono); font-size: 10px; }
 .run-bar-readonly { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 9px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; color: var(--text-2); background: rgba(4, 9, 16, .45); font-family: var(--mono); font-size: 10px; letter-spacing: 0; text-transform: none; text-overflow: ellipsis; white-space: nowrap; cursor: default; user-select: none; }
@@ -173,6 +202,7 @@ select:not([multiple]) {
 .plan-run-resizer:hover::after, .plan-run-resizer:focus-visible::after, body.is-resizing .plan-run-resizer::after { background: rgba(76, 158, 255, .7); }
 
 .run-bar.is-floating { position: sticky; top: 64px; z-index: 12; padding-bottom: 16px; background: rgba(10, 22, 37, .94); backdrop-filter: blur(12px); box-shadow: 0 12px 30px -24px rgba(0, 0, 0, .95); }
+.run-bar.has-notice { z-index: 20; }
 .run-bar-head { gap: 10px; }
 .run-bar-head-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .run-bar-toggle { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; color: var(--muted); background: transparent; cursor: pointer; }
