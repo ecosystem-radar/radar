@@ -45,10 +45,13 @@ it as an isolated **ground** inside Docker or K8s, and verifies it with human-re
   standard library? You can create your own in the platform with AI on the fly. Extensions live in
   Radar Hub, an extendable repository of ecosystem units and test steps.
 
-![A ground: services in their own isolated network, with a scenario asserting every hop](documentation/images/ground-flow.png)
+## A typical flow that is hard to test
 
-*A ground follows the real flow — message in, enriched answer out — and the scenario checks each step,
-not just the final response.*
+![A payment flow across Kafka, a payment service, a database, the Postman REST service, Redis and a mail service](documentation/images/payment-flow-slide.png)
+
+Radar lets you define all of these components as one **ecosystem** and write a feature that walks
+the whole flow with explicit assertions. When something breaks, the failed step points to the
+service that broke the chain.
 
 ## Install
 
