@@ -51,8 +51,15 @@ verifies it with human-readable scenarios (see [RFL](documentation/standard/rada
 ![A payment flow across Kafka, a payment service, a database, a notification service, Redis and a mail service](documentation/images/payment-flow-slide.png)
 
 Radar lets you define all of these components as one **ecosystem** and write a feature that walks
-the whole flow with explicit assertions. When something breaks, the failed step points to the
-service that broke the chain.
+the whole flow with explicit assertions. For example, it can verify that:
+
+- the payment event was published to Kafka;
+- the payment record appeared in the database;
+- the email template was cached in Redis;
+- the email mock server received the message and emulated sending the email.
+
+All of this runs inside a fresh **ground** — an isolated environment in Docker or K8s. When
+something breaks, the failed step points to the service that broke the chain.
 
 ## Install
 
