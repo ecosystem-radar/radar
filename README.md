@@ -184,7 +184,11 @@ trigger the same runs from CI.
 
 ## Roadmap
 
-- Windows runner — the same runner workflow on Windows.
+- Async runner — finer-grained control over step execution.
+- AI assistant improvements — deeper UI integration and automatic creation of steps, ecosystem units and projects.
+- System stabilisation and self-testing.
+- Expanded ecosystem units library.
+- Expanded test steps library.
 - Code editor improvements — better navigation, completion and validation for RFL, plans and ecosystems.
 
 ## License
