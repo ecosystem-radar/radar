@@ -47,7 +47,7 @@ jobs:
             context: .
             file: radar-central/Dockerfile
           - image: radar-hub
-            context: radar-hub
+            context: .
             file: radar-hub/Dockerfile
           - image: radar-frontend-vue
             context: frontend-vue

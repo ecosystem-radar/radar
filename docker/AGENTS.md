@@ -27,7 +27,8 @@ Compose project: `radar`; default network: `radar_default`.
 | `radar_db` | postgres:17 | 5434 |
 | `radar_agent_server` | `../ai` | internal 8096 |
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
-| `radar_central` | `../radar-central` | 8090 |
+| `radar_central` | `..` (`radar-central/Dockerfile`) | 8090 |
+| `radar_hub` | `..` (`radar-hub/Dockerfile`) | 8098 |
 | `radar_frontend_vue` | `../frontend-vue` | 8092 |
 
 `radar_frontend_vue` depends on `radar_central`, which depends on `radar_db`.
@@ -38,12 +39,12 @@ Starting the frontend therefore starts those dependencies.
 ```text
 radar_dbdata             -> Postgres data (named volume)
 radar_projects           -> project working copies (named volume)
-radar_extensions         -> packaged extension catalogs and jars (named volume)
 ```
 
 The local runner runs on the host and uses the host Docker socket; generated grounds
-live under the repository's `docker/ground/` directory. Unit changes are published
-through the hub image and the extension volume.
+live under the repository's `docker/ground/` directory. Unit, step and library changes
+are published by rebuilding the radar-hub image, which generates the extension jars
+and catalogs from source; there is no extension volume.
 
 ## Commands
 
@@ -70,22 +71,19 @@ to guarantee container recreation. `--pull` updates base images.
 -
 - Do not commit generated ground or data directories.
 
-## Project, extension and database volumes
+## Project and database volumes
 
-All runtime data is stored in named Docker volumes:
+All persistent runtime data is stored in named Docker volumes:
 
 ```text
 radar_projects    -> /projects
-radar_extensions  -> /extensions
 radar_dbdata      -> /var/lib/postgresql/data
 ```
 
 Docker seeds an empty named volume from the image on first mount. The projects
-volume receives the managed `radar-project`; the extensions volume receives the
-catalogs and jars from the hub image. Projects are then imported from Git; no
-project folder is mounted from the host.
+volume receives the managed `radar-project`. Projects are then imported from Git;
+no project folder is mounted from the host.
 
-Do not mount generated files from the repository into these paths. Existing
-volumes are preserved across upgrades, including future user-uploaded
-extensions. Built-in extension updates require an explicit migration or a fresh
-volume.
+Built-in extension catalogs and jars are generated during the `radar-hub` image
+build and live inside that image. Do not mount generated files from the repository
+into these paths.

@@ -15,8 +15,8 @@ them with:
 starts the source runner. `release` stops the local stack and starts the
 installed release from `~/radar/central`.
 
-**By default the switch deletes the Docker volumes** `radar_dbdata`,
-`radar_projects` and `radar_extensions`. Use `--keep-data` to preserve them.
+**By default the switch deletes the Docker volumes** `radar_dbdata` and
+`radar_projects`. Use `--keep-data` to preserve them.
 Runtime logs are written to `.run/`.
 
 ### Full clean

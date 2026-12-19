@@ -20,4 +20,6 @@ Build every runtime image with:
 
 The runtime contract is `GET /health` and `POST /execute` with a zip body.
 Features reference a runtime as `runtime: <name>@<version>`; custom runtimes can
-be added from the control room **Runtimes** tab.
+be added from the control room **Runtimes** tab. The generated runtime catalog
+under `radar-hub/extensions/runtimes` is not committed; the `radar-hub` image
+builds it from the runtime descriptions.

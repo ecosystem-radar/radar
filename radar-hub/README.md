@@ -15,8 +15,8 @@ http://localhost:8098/extensions/steps/catalog.json
 Each scan step is packaged as a jar under `extensions/steps/<group>/`:
 
 ```text
-extensions/steps/kafka/kafka-produce-v_1_0_0.jar
-extensions/steps/redis/redis-set-v_1_0_0.jar
+extensions/steps/kafka/kafka-produce-v_3_9_0X1_0.jar
+extensions/steps/redis/redis-set-v_7X1_0.jar
 ```
 
 The jar contains the step classes, its `definition.yaml`, README and any other
@@ -43,8 +43,8 @@ Facility libraries are versioned and published separately:
 
 ```text
 extensions/libraries/catalog.json
-extensions/libraries/kafka/kafka-v_3_9_1.jar
-extensions/libraries/redis/redis-v_5_2_0.jar
+extensions/libraries/kafka/kafka-v_3_9_0X1_0.jar
+extensions/libraries/redis/redis-v_7X1_0.jar
 ```
 
 Each jar contains the library classes and its declared Maven dependencies,
@@ -78,20 +78,22 @@ directly from the same process.
 Each ecosystem unit is packaged as a self-contained jar:
 
 ```text
-extensions/units/docker/kafka-docker-v_3_9_0.jar
+extensions/units/docker/kafka-docker-v_3_9_0X1_0.jar
 ```
 
 The jar contains the unit renderer classes, `description.yaml`, Dockerfile and
 all required resources. `extensions/units/catalog.json` indexes them by ground,
 unit name and version.
 
-Build the unit jars and catalogs from the repository root:
+The jars and catalogs are **generated**, not committed. The radar-hub Docker image
+builds them from source in a Gradle builder stage and copies them into `/extensions`;
+there is no extension volume.
+
+To regenerate them locally for inspection (the generated directory is git-ignored):
 
 ```bash
-./gradlew :ecosystem-core-units:packageUnitExtensions :radar-core-steps:buildStepCatalog :radar-core-steps:packageStepExtensions :radar-core-steps:packageLibraries :radar-core-steps:buildLibraryCatalog
+./radar-hub/scripts/build.sh
 ```
-
-The generated jars are baked into the hub image and served from the `radar_extensions` volume.
 
 The jars contain the unit implementation, `description.yaml`, Dockerfile and
 resources. Shared radar unit APIs and the Spring/Jackson runtime are provided by

@@ -18,13 +18,13 @@ volumes:
 
 ```text
 radar_projects    -> /projects
-radar_extensions  -> /extensions
 radar_dbdata      -> /var/lib/postgresql/data
 ```
 
 The projects volume is seeded with `radar-project` on first start and is then
-used for Git-imported projects. Do not remove `radar_projects` or `radar_dbdata`
-unless you intend to delete the working data.
+used for Git-imported projects. Built-in extensions are packaged inside the
+`radar-hub` image, not stored in a volume. Do not remove `radar_projects` or
+`radar_dbdata` unless you intend to delete the working data.
 
 ## Local build
 

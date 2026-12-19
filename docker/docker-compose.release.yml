@@ -111,8 +111,6 @@ services:
           - radar-hub
     ports:
       - "8098:80"
-    volumes:
-      - radar_extensions:/extensions:ro
 
   radar_frontend_vue:
     image: ghcr.io/ecosystem-radar/radar/radar-frontend-vue:__RADAR_VERSION__
@@ -129,5 +127,3 @@ volumes:
     name: radar_dbdata
   radar_projects:
     name: radar_projects
-  radar_extensions:
-    name: radar_extensions

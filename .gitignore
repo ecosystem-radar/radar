@@ -58,3 +58,21 @@ cli/*.egg-info/
 
 # Local mode-switch logs and pid files
 .run/
+
+# Extension jars and catalogs are generated while building the radar-hub image.
+radar-hub/extensions/
+
+# Generated JARs and archives are not source; the Gradle wrapper is the only exception.
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+*.class
+*.war
+*.ear
+*.zip
+*.tar
+*.tgz
+*.tar.gz
+*.deb
+*.rpm
+*.dmg

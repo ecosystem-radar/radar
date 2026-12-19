@@ -220,14 +220,46 @@ all-in-one ground and does not replace the per-product ecosystems.
 `assertions.rfl`. It runs 15 features and starts the minimum ground for each
 entry.
 
-## 7. New extension checklist
+## 7. Repository asset policy
+
+Only source code, text configuration, tests, documentation and deliberately
+approved image assets belong in Git.
+
+Never commit:
+
+- generated extension artifacts: `radar-hub/extensions/**` (jars and catalogs);
+- generated jars, class files, build directories, archives or dependency bundles;
+- binaries, database dumps, local caches, virtual environments or `node_modules`;
+- files produced by a local build that happen to be small.
+
+The only tracked JARs are the Gradle wrapper JARs, which are required to run the
+build. The `radar-hub` image generates extension jars and catalogs in its Gradle
+builder stage; they are not committed. The local
+`./radar-hub/scripts/build.sh` and Gradle packaging tasks are only for local
+inspection and are git-ignored.
+
+Images and other binary assets:
+
+- an image (screenshot, icon, diagram, etc.) is allowed only after an explicit
+  question to the user and an affirmative answer in the conversation;
+- any other binary or file larger than 1 MiB also requires explicit confirmation
+  before `git add`;
+- "explicit confirmation" means the user approved that exact file being added to
+  Git. Do not add it merely because it appeared in the working tree;
+- existing tracked images and fonts are already approved historical assets; do
+  not remove them unless the user asks.
+
+When in doubt, leave the file untracked and ask first.
+
+## 8. New extension checklist
 
 1. Pick the target product and its version; choose `1.0.0` for Radar-owned
    components.
 2. Create the version directory and definition with
    `<product-version>X1.0`.
 3. Update library step coordinates and Java package versions to the same target.
-4. Rebuild the hub artifacts and catalogs.
-5. Add the self-test ecosystem and feature; add the feature to
+4. Add the self-test ecosystem and feature; add the feature to
    `radar-full-regression.yaml`.
+5. Build the `radar-hub` image (it generates jars and catalogs from source); do
+   not commit extension artifacts.
 6. Run the full regression plan before treating the change as complete.

@@ -1,0 +1,30 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Build context for radar images: only the Gradle modules, the self-test seed
+# project and the hub/server sources are needed.
+
+.git
+.github
+.gradle
+.idea
+.run
+.DS_Store
+.env
+*.log
+**/build/
+**/.gradle/
+**/node_modules/
+**/__pycache__/
+**/*.pyc
+ai/
+brand/
+cli/
+docker/
+documentation/
+frontend-vue/
+release/
+scripts/
+test/
+radar-hub/extensions/
+projects/*
+!projects/00000000-0000-0000-0000-000000000001/

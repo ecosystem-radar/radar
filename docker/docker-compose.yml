@@ -122,8 +122,10 @@ services:
         condition: service_healthy
 
   radar_hub:
-    # Static extension registry: catalogs and packaged unit jars.
-    build: ../radar-hub
+    # Static extension registry: catalogs and packaged jars are built into the image.
+    build:
+      context: ..
+      dockerfile: radar-hub/Dockerfile
     image: radar_hub:local
     container_name: radar_hub
     restart: unless-stopped
@@ -133,8 +135,6 @@ services:
           - radar-hub
     ports:
       - "8098:80"
-    volumes:
-      - radar_extensions:/extensions:ro
 
   radar_frontend_vue:
     # Vue/Vite SPA. /api and service APIs are proxied so the browser stays same-origin.
@@ -153,5 +153,3 @@ volumes:
     name: radar_dbdata
   radar_projects:
     name: radar_projects
-  radar_extensions:
-    name: radar_extensions

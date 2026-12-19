@@ -14,7 +14,9 @@ Extension versions use the contract in
 [extension_versioning.md](../standard/extension_versioning.md):
 `<product-version>X<adapter-version>`, for example `3.9.0X1.0`.
 
-Rebuild the unit extensions and both catalogs with:
+Extension jars and catalogs are build outputs and are not committed. The `radar_hub`
+Docker image builds them from source during its Gradle builder stage. To regenerate
+them locally for inspection:
 
 ```bash
 ./radar-hub/scripts/build.sh

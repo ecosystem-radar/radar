@@ -110,12 +110,11 @@ until `GROUND_DIRECTORY=/var/lib/radar-runner/ground` is set in
 `/etc/radar-runner/radar-runner.env`; otherwise the runner uses its application
 default.
 
-Projects, extensions and the database are stored in Docker named volumes, not
-in these directories:
+Projects and the database are stored in Docker named volumes, not in these
+directories:
 
 ```text
 radar_projects
-radar_extensions
 radar_dbdata
 ```
 
@@ -144,16 +143,16 @@ docker compose -f docker-compose.yml up -d
 
 Open **http://localhost:8092**.
 
-Projects, extensions and the database are stored in named Docker volumes:
+Projects and the database are stored in named Docker volumes:
 
 ```text
 radar_projects
-radar_extensions
 radar_dbdata
 ```
 
-Do not use `docker compose down -v` unless you intend to remove all projects,
-extensions and database data. Back up the volumes before upgrading.
+Do not use `docker compose down -v` unless you intend to remove all projects and
+database data. Back up the volumes before upgrading. Built-in extensions come
+from the `radar-hub` image and are not stored in a volume.
 
 ## 7. Start the runner
 

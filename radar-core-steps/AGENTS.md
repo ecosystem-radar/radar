@@ -37,6 +37,9 @@ first, then each step is compiled against the libraries listed in its
 `definition.yaml`. The runner loads each step jar with its libraries in an
 isolated classloader.
 
+Step jars and catalogs under `radar-hub/extensions` are generated build outputs
+and must not be committed; the `radar-hub` image builds them from this source.
+
 Extension versions follow `documentation/standard/extension_versioning.md`:
 `<product-version>X<adapter-version>` (for example `3.9.0X1.0`). Version
 directories replace dots with underscores and keep `X`, for example

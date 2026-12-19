@@ -47,7 +47,7 @@ Usage: scripts/radar-mode.sh <dev|release|status|clean> [--clean|--keep-data] [-
   status       show which stack and runner are currently active
   clean        remove Radar stacks, images, volumes, ~/radar, ~/.radar and the launch agent
 
-  --clean      delete radar_dbdata, radar_projects and radar_extensions (default)
+  --clean      delete radar_dbdata and radar_projects (default)
   --keep-data  preserve the existing Docker volumes and runner id
   --with-cli   also uninstall radar-cli with pipx (clean only)
 
@@ -125,7 +125,7 @@ stop_dev_stack() {
 remove_volumes() {
   if [ "$CLEAN" -eq 1 ]; then
     echo "Removing radar volumes..."
-    docker volume rm -f radar_dbdata radar_projects radar_extensions >/dev/null 2>&1 || true
+    docker volume rm -f radar_dbdata radar_projects >/dev/null 2>&1 || true
   fi
 }
 

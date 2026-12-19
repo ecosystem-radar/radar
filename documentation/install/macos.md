@@ -131,12 +131,11 @@ The runner keeps its own runtime home separately from the installed archive:
 The archive is self-contained, so `jre/` and `radar-runner.jar` stay in the
 installation directory; no system Java or Gradle is used.
 
-Projects, extensions and the database are stored in Docker named volumes, not
-in these directories:
+Projects and the database are stored in Docker named volumes, not in these
+directories:
 
 ```text
 radar_projects
-radar_extensions
 radar_dbdata
 ```
 
@@ -172,16 +171,16 @@ docker compose -f docker-compose.yml up -d
 
 Open **http://localhost:8092**.
 
-Projects, extensions and the database are stored in named Docker volumes:
+Projects and the database are stored in named Docker volumes:
 
 ```text
 radar_projects
-radar_extensions
 radar_dbdata
 ```
 
-Do not use `docker compose down -v` unless you intend to remove all projects,
-extensions and database data. Back up the volumes before upgrading.
+Do not use `docker compose down -v` unless you intend to remove all projects and
+database data. Back up the volumes before upgrading. Built-in extensions come
+from the `radar-hub` image and are not stored in a volume.
 
 ## 6. Install the runner manually
 

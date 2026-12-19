@@ -36,5 +36,6 @@ Package all units as radar-hub extension jars:
 ```
 
 Each jar contains the unit classes, `description.yaml`, Dockerfile, resources
-and `META-INF/unit.json`. The catalog is written to
-`radar-hub/extensions/units/catalog.json`.
+and `META-INF/unit.json`. The catalog and jars are generated under
+`radar-hub/extensions/units` and must not be committed; the `radar-hub` image
+builds them from this source.
