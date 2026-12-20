@@ -1,0 +1,37 @@
+# The image is compiled with deliberately dev-suffixed defaults so a missing
+# Radar configuration mount is immediately visible: redis.dev and mailpit.dev.
+#
+# The Radar ground mounts the real configuration from
+# radar/ecosystems/resources/config/notifications-service/application.yaml at
+# /app/config/application.yaml. That file overrides these defaults with the
+# actual unit names from the payment-flow ecosystem.
+#
+# The users map is the application's own user settings: userId -> name + email.
+# A template is generated from the two files in email-templates/ the first time
+# it is needed, then stored in Redis under notification.template-key.
+spring:
+  application:
+    name: notifications-service
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:redis.dev}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  mail:
+    host: ${SPRING_MAIL_HOST:mailpit.dev}
+    port: ${SPRING_MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          # Mailpit intentionally accepts unauthenticated local SMTP.
+          auth: false
+
+notification:
+  from: ${NOTIFICATION_FROM:billing@example.test}
+  template-key: ${EMAIL_TEMPLATE_KEY:email-template:purchase}
+  users:
+    user-1:
+      name: Alice
+      email: customer@example.test
+
+server:
+  port: ${SERVER_PORT:8080}

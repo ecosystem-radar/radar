@@ -1,0 +1,61 @@
+{
+  "name": "payment-flow",
+  "databases": [
+    {
+      "name": "billing-db",
+      "type": "postgresql-database",
+      "version": "17X1.0",
+      "database": "billing",
+      "username": "billing",
+      "password": "billing"
+    }
+  ],
+  "kafka": [
+    {
+      "name": "kafka",
+      "type": "kafka",
+      "version": "3.9.0X1.0",
+      "port": 9092
+    }
+  ],
+  "redis": [
+    {
+      "name": "redis",
+      "type": "redis",
+      "version": "7X1.0"
+    }
+  ],
+  "mail-servers": [
+    {
+      "name": "mailpit",
+      "type": "mailpit",
+      "version": "1.35.1X1.0"
+    }
+  ],
+  "docker-services": [
+    {
+      "name": "billing-service",
+      "type": "docker-service",
+      "version": "1.0.0X1.0",
+      "image": "billing-service:radar-latest",
+      "mounts": [
+        {
+          "resource": "/ecosystems/resources/config/billing-service/application.yaml",
+          "target": "/app/config/application.yaml"
+        }
+      ]
+    },
+    {
+      "name": "notifications-service",
+      "type": "docker-service",
+      "version": "1.0.0X1.0",
+      "image": "notifications-service:radar-latest",
+      "mounts": [
+        {
+          "resource": "/ecosystems/resources/config/notifications-service/application.yaml",
+          "target": "/app/config/application.yaml"
+        }
+      ]
+    }
+  ]
+}

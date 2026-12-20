@@ -1,0 +1,42 @@
+# The pipeline has two visible steps:
+#   1. build both Java images with the tags used by the Radar ecosystem;
+#   2. start the Radar plan and wait for the end-to-end checks.
+#
+# The runner is expected to be a shell runner on the same Docker host as Radar.
+# It therefore sees images built in stage 1 without a registry. Install the
+# Radar CLI on the runner host (`pipx install radar-cli`) and import this
+# project into Radar once before the first pipeline.
+stages:
+  - build
+  - radar-e2e
+
+variables:
+  # The ecosystem definition points at these exact radar-latest tags.
+  RADAR_IMAGE_TAG: radar-latest
+  # A second tag for local development; it points at the same image layers.
+  DEV_IMAGE_TAG: dev
+
+build-images:
+  stage: build
+  script:
+    - docker build --tag "billing-service:${RADAR_IMAGE_TAG}" --tag "billing-service:${DEV_IMAGE_TAG}" billing-service
+    - docker build --tag "notifications-service:${RADAR_IMAGE_TAG}" --tag "notifications-service:${DEV_IMAGE_TAG}" notification-service
+  # Radar's main branch is the branch it tests. Run the full pipeline for the
+  # default branch so the code under test matches the Radar checkout.
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+radar-e2e:
+  stage: radar-e2e
+  needs:
+    - build-images
+  script:
+    - bash scripts/radar-test.sh
+  artifacts:
+    when: always
+    paths:
+      - radar-plan.log
+    expire_in: 1 week
+  timeout: 30 minutes
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

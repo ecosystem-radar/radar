@@ -1,0 +1,8 @@
+# Radar reads this file when the GitLab repository is imported.
+# The same project name and account email are used by the CI test script.
+project:
+  name: reference-project
+  id: b4009443-a117-4a7e-bed3-571bc6ee3f98
+  integration: git
+  email: user@gmail.com
+  branch: main

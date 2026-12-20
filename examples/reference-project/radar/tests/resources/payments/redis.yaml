@@ -1,0 +1,4 @@
+# The Redis unit from the ecosystem is named redis. The notification service
+# stores the generated email template under email-template:purchase.
+host: redis
+port: 6379

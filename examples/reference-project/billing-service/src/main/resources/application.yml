@@ -1,0 +1,43 @@
+# The image is compiled with deliberately dev-suffixed defaults so a missing
+# Radar configuration mount is immediately visible:
+#   billing-db.dev:5432, login/password billing-dev
+#   kafka.dev, notifications-service.dev
+#
+# The Radar ground mounts the real configuration from
+# radar/ecosystems/resources/config/billing-service/application.yaml at
+# /app/config/application.yaml. That file overrides these defaults with the
+# actual unit names from the payment-flow ecosystem.
+#
+# Every value can also be overridden with an environment variable when the image
+# is run outside Radar.
+spring:
+  application:
+    name: billing-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://billing-db.dev:5432/billing}
+    username: ${SPRING_DATASOURCE_USERNAME:billing-dev}
+    password: ${SPRING_DATASOURCE_PASSWORD:billing-dev}
+  sql:
+    init:
+      # Run schema.sql on every start. CREATE TABLE IF NOT EXISTS keeps it idempotent.
+      mode: always
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka.dev:9092}
+    consumer:
+      group-id: ${KAFKA_GROUP_ID:billing-service}
+      # A new ground starts with an empty Kafka, so read the first event as well.
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      # The feature creates the topic before publishing. Do not fail startup
+      # while the topic is still absent.
+      missing-topics-fatal: false
+
+app:
+  kafka:
+    payment-topic: ${PAYMENT_TOPIC:payment-events}
+  notification-service-url: ${NOTIFICATION_SERVICE_URL:http://notifications-service.dev:8080}
+
+server:
+  port: ${SERVER_PORT:8080}

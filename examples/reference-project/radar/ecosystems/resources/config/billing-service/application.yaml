@@ -1,0 +1,33 @@
+# Radar mounts this file into billing-service at /app/config/application.yaml.
+#
+# The image was built with deliberately dev-suffixed defaults (billing-db.dev,
+# billing-dev, kafka.dev, notifications-service.dev). This file supplies the real
+# names of the units in the payment-flow ecosystem, so the test also proves that
+# the mounted configuration reaches the compiled service image.
+spring:
+  application:
+    name: billing-service
+  datasource:
+    url: jdbc:postgresql://billing-db:5432/billing
+    username: billing
+    password: billing
+  sql:
+    init:
+      mode: always
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: billing-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      missing-topics-fatal: false
+
+app:
+  kafka:
+    payment-topic: payment-events
+  notification-service-url: http://notifications-service:8080
+
+server:
+  port: 8080

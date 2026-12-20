@@ -1,0 +1,67 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# This feature walks the whole payment flow in one isolated Radar ground:
+#
+#   Kafka -> billing-service -> PostgreSQL
+#                              \
+#                               -> REST -> notifications-service -> Redis
+#                                             \
+#                                              -> SMTP -> Mailpit
+#
+# Each successful step is an explicit check. The email subjects and bodies are
+# rendered by notifications-service, so the last assertions prove that the
+# REST call, Redis template and SMTP delivery all worked together.
+
+import radar.core.kafka.create-topic@3.9.0X1.0
+import radar.core.kafka.produce-with-key@3.9.0X1.0
+import radar.core.mail.body-contains@1.35.1X1.0
+import radar.core.mail.clear@1.35.1X1.0
+import radar.core.mail.count-equals@1.35.1X1.0
+import radar.core.mail.wait-for-email@1.35.1X1.0
+import radar.core.postgresql.read@17X1.0
+import radar.core.redis.exists@7X1.0
+import radar.core.redis.missing@7X1.0
+
+Feature: Payment purchase sends an email
+  A payment event enters through Kafka and finishes as an email in Mailpit.
+
+  Aliases:
+    mail: '/tests/resources/payments/mailpit.yaml'
+    db: '/tests/resources/payments/billing-db.yaml'
+    redis: '/tests/resources/payments/redis.yaml'
+    event: '/tests/resources/payments/payment-event.json'
+
+  Scenario: Payment is stored and the buyer receives an email
+    # Start with an empty mailbox and no cached template, so the assertions below
+    # prove that this scenario created both the template and the message.
+    Given Clear mailbox using '$mail'
+    Given Redis key 'email-template:purchase' is missing in '$redis'
+    And Create Kafka topic 'payment-events' with '1' partitions
+
+    When Publish message to Kafka topic 'payment-events' with key 'user-1' from resource '$event'
+
+    # Waiting for the email proves that the whole chain completed:
+    # billing consumed the event, saved the payment and called notification.
+    Then Wait for email to 'customer@example.test' with subject 'Payment received'
+        using '$mail'
+    Then Email body contains 'Hi Alice,'
+    Then Email body contains 'Your payment of $20 was successful.'
+    Then Mailbox contains '1' email to 'customer@example.test' using '$mail'
+
+    # The payment must be in billing's database before the REST call was made.
+    Then Find any sql row in database '$db' table 'payments' with field 'user_id' equals 'user-1' using PostgreSQL 17
+
+    # The notification service generated the template and cached it in Redis.
+    Then Redis key 'email-template:purchase' exists in '$redis'

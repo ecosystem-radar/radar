@@ -1,0 +1,5 @@
+# The PostgreSQL unit from the ecosystem is named billing-db. It stores the
+# payment record that billing-service writes before calling notifications-service.
+url: jdbc:postgresql://billing-db:5432/billing
+username: billing
+password: billing

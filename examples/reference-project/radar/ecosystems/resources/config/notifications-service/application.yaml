@@ -1,0 +1,30 @@
+# Radar mounts this file into notifications-service at /app/config/application.yaml.
+#
+# The image was built with deliberately dev-suffixed defaults (redis.dev and
+# mailpit.dev). This file supplies the real names of the units in the payment-flow
+# ecosystem, so the test also proves that the mount reaches the compiled image.
+spring:
+  application:
+    name: notifications-service
+  data:
+    redis:
+      host: redis
+      port: 6379
+  mail:
+    host: mailpit
+    port: 1025
+    properties:
+      mail:
+        smtp:
+          auth: false
+
+notification:
+  from: billing@example.test
+  template-key: email-template:purchase
+  users:
+    user-1:
+      name: Alice
+      email: customer@example.test
+
+server:
+  port: 8080
