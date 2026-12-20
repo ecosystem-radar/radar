@@ -18,7 +18,6 @@
   <div class="content vue-tree-page">
     <slot name="runbar" />
     <section class="panel editor-panel">
-      <div class="editor-toolbar"><div class="editor-toolbar-left"><span class="editor-mode">{{ mode }}</span><span class="editor-hint">{{ fileName }}</span></div><div class="editor-toolbar-right"><span class="editor-status">{{ status }}</span></div></div>
       <div class="vue-source-body"><CodeEditor v-model="model" :path="path" :readonly="readonly" /></div>
       <div v-if="error" class="editor-error">{{ error }}</div>
     </section>

@@ -19,7 +19,9 @@
       <div v-if="fileName" class="run-bar-field run-bar-file-field">
         <span>File</span>
         <div class="run-bar-file-row">
-          <div class="run-bar-readonly run-bar-file-name" :title="fileName">{{ fileName }}</div>
+          <span class="run-bar-file-name" :title="fileName">
+            <span class="run-bar-file-text">{{ fileName }}</span>
+          </span>
           <span class="run-bar-save-wrap">
             <button class="btn btn-ghost run-bar-save" type="button" :disabled="saving || saveDisabled" :aria-disabled="saving || saveDisabled || saveReadonly" :title="saveTitle" aria-label="Save" @click="requestSave">
               <AppIcon name="save" :size="13" />
