@@ -31,6 +31,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.Nullable;
@@ -46,8 +47,6 @@ public class GitProjectService {
 
     private static final Logger log = LoggerFactory.getLogger(GitProjectService.class);
     private static final Duration GIT_TIMEOUT = Duration.ofMinutes(3);
-    private static final String GIT_NAME = "radar";
-    private static final String GIT_EMAIL = "rikardbergemail@gmail.com";
     private static final List<String> TEMPLATE_FILES = List.of(
             "README.md",
             "radar/ecosystems/definitions/hello-world-ecosystem.json",
@@ -60,6 +59,12 @@ public class GitProjectService {
     private final ProjectIntegrationRepository integrationRepository;
     private final ProjectBranchRepository branches;
     private final org.springframework.core.io.ResourceLoader resourceLoader;
+
+    @Value("${radar.git-author-name:radar}")
+    private String gitAuthorName;
+
+    @Value("${radar.git-author-email:radar@localhost}")
+    private String gitAuthorEmail;
 
     public record GitLabImport(@NonNull String name, @NonNull String externalId, @NonNull String branch, @NonNull List<String> branches) {
     }
@@ -74,8 +79,8 @@ public class GitProjectService {
             if (copyTemplate) copyTemplate(repo);
             if (!Files.isDirectory(repo.resolve(".git"))) {
                 git(repo, "init", "-b", branchName);
-                git(repo, "config", "user.name", GIT_NAME);
-                git(repo, "config", "user.email", GIT_EMAIL);
+                git(repo, "config", "user.name", gitAuthorName);
+                git(repo, "config", "user.email", gitAuthorEmail);
             }
             commitAll(repo, "Initialize " + projectName);
         } catch (IOException error) {
@@ -212,7 +217,8 @@ public class GitProjectService {
     public void mergeIntoMain(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchName, @NonNull String message) {
         Path main = baseRepo(projectId, baseBranchId);
         try {
-            git(main, "merge", "--no-ff", branchName, "-m", message);
+            git(main, "-c", "user.name=" + gitAuthorName, "-c", "user.email=" + gitAuthorEmail,
+                    "merge", "--no-ff", branchName, "-m", message);
         } catch (RuntimeException error) {
             try { git(main, "merge", "--abort"); } catch (RuntimeException ignored) { }
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -357,7 +363,7 @@ public class GitProjectService {
             if (!Files.exists(repo.resolve(".git"))) return;
             git(repo, "add", "-A");
             if (hasStagedChanges(repo)) {
-                git(repo, "-c", "user.name=" + GIT_NAME, "-c", "user.email=" + GIT_EMAIL,
+                git(repo, "-c", "user.name=" + gitAuthorName, "-c", "user.email=" + gitAuthorEmail,
                         "commit", "--quiet", "-m", message);
             }
         } catch (RuntimeException error) {

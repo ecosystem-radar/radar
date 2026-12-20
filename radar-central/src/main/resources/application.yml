@@ -47,3 +47,5 @@ radar:
   runner-url: ${RADAR_RUNNER_URL:http://host.docker.internal:8091}
   tests-directory: ${RADAR_TESTS_DIRECTORY:/projects/00000000-0000-0000-0000-000000000001/radar/tests}
   projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}
+  git-author-name: ${RADAR_GIT_AUTHOR_NAME:radar}
+  git-author-email: ${RADAR_GIT_AUTHOR_EMAIL:radar@localhost}
