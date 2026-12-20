@@ -25,6 +25,7 @@ The language covers:
 - background steps;
 - scenarios;
 - steps and step continuations;
+- `On fail:` diagnostics;
 - step matching and parameters.
 
 Plans are a separate YAML format, defined in [radar_plan.md](radar_plan.md).
@@ -80,6 +81,8 @@ Feature: <feature name>
 
   Scenario: <scenario name>
     <steps>
+    On fail:
+      <Verify steps>
 ```
 
 The order is significant:
@@ -90,7 +93,7 @@ The order is significant:
 4. optional description;
 5. optional `Aliases:` block;
 6. optional background;
-7. one or more scenarios.
+7. one or more scenarios, each with an optional `On fail:` block.
 
 Imports must appear before `Feature:`. A file with an import after `Feature:` is
 invalid.
@@ -218,6 +221,8 @@ Scenario: <name>
 - A feature contains one or more scenarios.
 - A scenario name is the text after the colon, trimmed; duplicate names are allowed.
 - Scenario steps run in written order.
+- A scenario may end with one optional `On fail:` block; see "On fail diagnostics"
+  below. It is not part of the normal step sequence.
 - Each scenario gets a fresh step context (request body, response body, headers,
   captured parameters); state does not leak between scenarios.
 - `Scenario Outline`, `Examples`, `Rule`, data tables and doc strings are not part of
@@ -237,7 +242,8 @@ But   ...
 
 Keywords are `Given`, `When`, `Then`, `And`, `But`; matching of the keyword is
 case-insensitive. Use `Given` for setup, `When` for actions, `Then` for assertions,
-`And`/`But` to continue the previous meaning.
+`And`/`But` to continue the previous meaning. `Verify` is an additional keyword
+allowed only inside an `On fail:` block.
 
 Rules:
 
@@ -245,14 +251,45 @@ Rules:
 - The step text is everything after the keyword, trimmed.
 - A step may continue on following lines. A following line that is indented
   **deeper** than the step's own line and is not a `Feature:`, `Scenario:`,
-  `Before every feature:` or `Background:` declaration is appended to the previous
-  step's text, joined with one space.
+  `Before every feature:`, `Background:` or `On fail:` declaration is appended to
+  the previous step's text, joined with one space.
   - A continuation may itself start with `Given`/`When`/...; because continuation is
     checked before step parsing, it is still a continuation.
   - Blank lines are ignored; continuation is determined by indentation.
 - Steps are matched against imported step definitions (see §11).
 - A step that matches no imported definition stops the run **before** execution: the
   feature fails and no step is executed.
+
+### On fail diagnostics
+
+A scenario may end with one optional `On fail:` block. It contains diagnostic checks
+that run only when a normal scenario step has failed:
+
+```text
+Scenario: Payment is stored and the buyer receives an email
+  Then Wait for email ...
+  Then Email body contains ...
+  Then Find any sql row in database ...
+  Then Redis key 'email-template:purchase' exists ...
+
+  On fail:
+    Verify Find any sql row in database ...
+    Verify Redis key 'email-template:purchase' exists ...
+```
+
+Rules:
+
+- Only `Verify` steps are allowed inside `On fail:`.
+- If the scenario fails, all Verify steps run after the normal step sequence in the
+  same ground and step context. A failed Verify does not stop the following Verify
+  steps.
+- The scenario outcome does not change: it remains FAILED because of its original
+  failure. The original failed step and its error remain the primary result; Verify
+  results are reported separately as diagnostics.
+- The block does not run when the scenario passes. Keep success-path assertions in
+  the normal steps and use On fail for additional failure diagnostics.
+- On fail steps must be imported like any other step, and may continue on
+  deeper-indented lines using the same rules as normal steps.
 
 ## 11. Step definitions and matching
 

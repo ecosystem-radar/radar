@@ -105,11 +105,31 @@ public class TestFeatureService {
                         elapsedMillis(stepStart), error));
             }
 
+            List<StepExecutionResult> onFailResults = new ArrayList<>();
+            if (failed) {
+                for (Step verify : scenario.getOnFailSteps()) {
+                    long verifyStart = System.nanoTime();
+                    String verifyStatus;
+                    String verifyError = null;
+                    try {
+                        stepExecutor.execute(verify, context, imported);
+                        verifyStatus = TestStatus.PASSED;
+                    } catch (RuntimeException e) {
+                        verifyStatus = TestStatus.FAILED;
+                        verifyError = e.getMessage();
+                    }
+                    onFailResults.add(new StepExecutionResult(
+                            verify.getKeyword(), verify.getText(), verifyStatus,
+                            elapsedMillis(verifyStart), verifyError));
+                }
+            }
+
             scenarioResults.add(new ScenarioExecutionResult(
                     scenario.getName(),
                     failed ? TestStatus.FAILED : TestStatus.PASSED,
                     elapsedMillis(scenarioStart),
-                    List.copyOf(stepResults)));
+                    List.copyOf(stepResults),
+                    List.copyOf(onFailResults)));
         }
 
         String status = anyFailed ? TestStatus.FAILED
@@ -134,7 +154,9 @@ public class TestFeatureService {
 
     private void validateSteps(Feature feature, Set<String> imported) {
         for (Scenario scenario : feature.getScenarios()) {
-            for (Step step : scenario.getSteps()) {
+            List<Step> allSteps = new ArrayList<>(scenario.getSteps());
+            allSteps.addAll(scenario.getOnFailSteps());
+            for (Step step : allSteps) {
                 if (registry.match(step.getText(), imported).isPresent()) {
                     continue;
                 }

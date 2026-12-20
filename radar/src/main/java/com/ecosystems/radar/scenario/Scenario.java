@@ -20,6 +20,7 @@ import com.ecosystems.radar.step.model.Step;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NonNull;
 
 /** Parsed radar scenario. */
 @Data
@@ -27,4 +28,11 @@ import lombok.Data;
 public class Scenario {
     private String name;
     private List<Step> steps;
+
+    /**
+     * Optional diagnostic block. It is empty unless the scenario has an
+     * {@code On fail:} section, and it only runs after the scenario failed.
+     */
+    @NonNull
+    private List<Step> onFailSteps;
 }

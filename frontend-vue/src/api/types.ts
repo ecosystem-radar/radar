@@ -36,7 +36,7 @@ export interface Feature {
   featureId: string
   name?: string
   description?: string
-  scenarios?: Array<{ name?: string; steps?: Array<{ keyword?: string; text?: string }> }>
+  scenarios?: Array<{ name?: string; steps?: Array<{ keyword?: string; text?: string }>; onFailSteps?: Array<{ keyword?: string; text?: string }> }>
   imports?: Array<{ packageName?: string; version?: string }>
   runtime?: string
 }
@@ -92,6 +92,7 @@ export interface ScenarioExecutionResult {
   status: string
   durationMs?: number
   steps: StepExecutionResult[]
+  onFailSteps?: StepExecutionResult[]
 }
 
 export interface FeatureExecutionResult {

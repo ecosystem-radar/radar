@@ -21,6 +21,7 @@ import lombok.NonNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.lang.Nullable;
 
 /** Result of executing one scenario. */
 @NoArgsConstructor
@@ -34,4 +35,11 @@ public class ScenarioExecutionResult {
     private long durationMs;
     @NonNull
     private List<StepExecutionResult> steps;
+
+    /**
+     * Diagnostic Verify results from the optional On fail block, or null for
+     * results stored by radar versions that predate the block.
+     */
+    @Nullable
+    private List<StepExecutionResult> onFailSteps;
 }

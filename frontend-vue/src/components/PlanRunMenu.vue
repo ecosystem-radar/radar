@@ -58,6 +58,15 @@
                   <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
                   <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
                 </RouterLink>
+                <template v-if="onFailStepsFor(item).length">
+                  <div class="plan-run-note" title="Diagnostics that ran after the scenario failed">On fail diagnostics</div>
+                  <RouterLink v-for="(step, stepIndex) in onFailStepsFor(item)" :key="`${entry.planId}-${index}-on-fail-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
+                    <span class="plan-run-step-space"></span>
+                    <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
+                    <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
+                    <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
+                  </RouterLink>
+                </template>
               </div>
             </div>
           </template>
@@ -179,6 +188,10 @@ function featureLink(entry: Entry, item: PlanFeatureExecutionResult) {
 
 function stepsFor(item: PlanFeatureExecutionResult): StepExecutionResult[] {
   return (item.featureResult?.scenarios || []).flatMap((scenario) => scenario.steps || [])
+}
+
+function onFailStepsFor(item: PlanFeatureExecutionResult): StepExecutionResult[] {
+  return (item.featureResult?.scenarios || []).flatMap((scenario) => scenario.onFailSteps || [])
 }
 
 function featureStatus(item: PlanFeatureExecutionResult) {

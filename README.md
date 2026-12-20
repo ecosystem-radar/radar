@@ -23,43 +23,41 @@
 Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
 finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
 result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
-it as an isolated **ground** (a fresh running copy of that ecosystem) inside Docker or K8s, and
+it as an isolated **ground** (a fresh running copy of that **ecosystem**) inside Docker or K8s, and
 verifies it with human-readable scenarios (see [RFL](documentation/standard/radar_language.md)).
 
 ## Why radar
 
 - **E2E, not unit tests.** Scenarios walk the whole flow — Kafka → service A → database → service B →
   frontend — and assert at every hop, so a failure points at the service that broke the chain.
-- **Isolated by default.** Every feature run — a single `.rfl` file and all its scenarios — gets its
-  own fresh ground with a private network and fresh data. No shared dev server, no leftover state,
+- **Isolated by default.** Every **feature** run — a single `.rfl` file and all its scenarios — gets its
+  own fresh **ground** with a private network and fresh data. No shared dev server, no leftover state,
   no “works on my machine”.
 - **Deterministic.** Seeded data and a repeatable setup make the same run produce the same result,
   locally and in CI.
 - **CI-ready.** Easy to integrate with GitLab. During the build, run E2E tests against your project
   image and verify it works as intended alongside other microservices.
-- **Simple to define.** One JSON ecosystem plus resource files. The UI offers autocompletion, and the
-  built-in AI assistant can draft ecosystems and scenarios with you.
+- **Simple to define.** One JSON **ecosystem** plus resource files. The UI offers autocompletion, and the
+  built-in AI assistant can draft **ecosystems** and scenarios with you.
 - **Readable checks.** Radar Feature Language (RFL) is close to human language, lives in `.rfl`
-  files, and comes with a reusable step library and assertions for HTTP, SQL, Kafka, JSON, XML and
-  many others. Unlike AI that runs smoke tests on its own, explicit RFL steps and assertions make
+  files, and comes with a reusable **step** library and assertions for HTTP, SQL, Kafka, JSON, XML and
+  many others. Unlike AI that runs smoke tests on its own, explicit RFL **steps** and assertions make
   tests deterministic. Need an assertion for a database engine or protocol that is not in the
   standard library? You can create your own in the platform with AI on the fly. Extensions live in
-  Radar Hub, an extendable repository of ecosystem units and test steps.
+  Radar Hub, an extendable repository of **ecosystem** units and test **steps**.
 
 ## A typical flow that is hard to test
 
 ![A payment flow across Kafka, a payment service, a database, a notification service, Redis and a mail service](documentation/images/payment-flow-slide.png)
 
-Radar lets you define all of these components as one **ecosystem** and write a feature that walks
-the whole flow with explicit assertions. For example, it can verify that:
+Radar describes these components as one **ecosystem** and verifies the flow with a single **feature**.
+Here is how a **feature** looks:
 
-- the payment event was published to Kafka;
-- the payment record appeared in the database;
-- the email template was cached in Redis;
-- the email mock server received the message and emulated sending the email.
+![Radar feature verifying the payment flow](documentation/images/payment-feature.webp)
 
-All of this runs inside a fresh **ground** — an isolated environment in Docker or K8s. When
-something breaks, the failed step points to the service that broke the chain.
+For each run Radar starts all of these components in a fresh **ground** — an isolated environment in
+Docker or K8s — and tears it down afterwards. The services, **ecosystem**, resources and this **feature** are
+in [examples/reference-project](examples/reference-project/README.md).
 
 ## Install
 
@@ -86,7 +84,7 @@ radar install runner central
 
 ## Hello world project
 
-A minimal radar project has one ecosystem, one feature and one plan. In the repository, Radar files
+A minimal radar project has one **ecosystem**, one **feature** and one plan. In the repository, Radar files
 live under `radar/`; Radar addresses them without that prefix (`/ecosystems/...`, `/tests/...`).
 
 ### Ecosystem
@@ -146,13 +144,13 @@ RFL is defined in [radar_language.md](documentation/standard/radar_language.md).
 the [project path contract](documentation/standard/radar_paths.md), and the fixed
 [project structure](documentation/standard/project_structure.md) is a published standard.
 
-Unit, library and step versions use `<product-version>X<adapter-version>`: for example
+Unit, library and **step** versions use `<product-version>X<adapter-version>`: for example
 `1.35.1X1.0` is the adapter version 1.0 for Mailpit 1.35.1. The full mapping and update
 rules are in [extension_versioning.md](documentation/standard/extension_versioning.md).
 
 ### Plan file
 
-`tests/plans/showcase/simple-plan-one-feature-only.yaml` links the feature to the ecosystem:
+`tests/plans/showcase/simple-plan-one-feature-only.yaml` links the **feature** to the **ecosystem**:
 
 ```yaml
 name: show-case-plan
@@ -163,9 +161,9 @@ features:
     ecosystem: /ecosystems/definitions/hello-world-ecosystem.json
 ```
 
-Each plan entry names a feature and the ecosystem it needs. When radar runs the plan, it launches a
-fresh ground — the ecosystem inside Docker or K8s — and runs the test steps from the feature against
-it to verify the result. A new ground is created for every feature run — one `.rfl` file and all its
+Each plan entry names a **feature** and the **ecosystem** it needs. When radar runs the plan, it launches a
+fresh **ground** — the **ecosystem** inside Docker or K8s — and runs the test **steps** from the **feature** against
+it to verify the result. A new **ground** is created for every **feature** run — one `.rfl` file and all its
 scenarios.
 
 Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):
@@ -189,12 +187,13 @@ trigger the same runs from CI.
 
 ## Roadmap
 
-- Async runner — finer-grained control over step execution.
-- AI assistant improvements — deeper UI integration and automatic creation of steps, ecosystem units and projects.
+- Async runner — finer-grained control over **step** execution.
+- AI assistant improvements — deeper UI integration and automatic creation of **steps**,
+  **ecosystem** units and projects.
 - System stabilisation and self-testing.
-- Expanded ecosystem units library.
-- Expanded test steps library.
-- Code editor improvements — better navigation, completion and validation for RFL, plans and ecosystems.
+- Expanded **ecosystem** units library.
+- Expanded test **steps** library.
+- Code editor improvements — better navigation, completion and validation for RFL, plans and **ecosystems**.
 
 ## License
 

@@ -36,12 +36,19 @@ import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.step.model.Step;
 import org.springframework.stereotype.Component;
 
-/** Minimal parser for radar scenario files: Feature/Scenario/Given/When/Then/And/But. */
+/**
+ * Minimal parser for radar scenario files: Feature/Scenario/Given/When/Then/And/But,
+ * with optional {@code On fail:} diagnostic blocks using {@code Verify} steps.
+ */
 @Component
 public class FeatureParserService {
 
     private static final Pattern STEP = Pattern.compile(
             "^(Given|When|Then|And|But)\\s+(.+)$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Pattern VERIFY = Pattern.compile(
+            "^Verify\\s+(.+)$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern IMPORT = Pattern.compile(
@@ -109,9 +116,11 @@ public class FeatureParserService {
                 }
                 boolean section = line.equalsIgnoreCase("Before every feature:")
                         || line.equalsIgnoreCase("Background:")
+                        || line.equalsIgnoreCase("On fail:")
                         || line.startsWith("Scenario:")
                         || line.startsWith("Feature:")
-                        || STEP.matcher(line).matches();
+                        || STEP.matcher(line).matches()
+                        || VERIFY.matcher(line).matches();
                 if (section) {
                     aliasIndent = -1;
                 } else {
@@ -150,8 +159,11 @@ public class FeatureParserService {
         String currentScenario = null;
         List<Step> backgroundSteps = new ArrayList<>();
         List<Step> currentSteps = new ArrayList<>();
+        List<Step> currentOnFailSteps = new ArrayList<>();
         int currentStepIndent = -1;
+        int currentOnFailStepIndent = -1;
         boolean inBackground = false;
+        boolean inOnFail = false;
 
         for (String raw : lines) {
             int indent = raw.length() - raw.stripLeading().length();
@@ -188,18 +200,52 @@ public class FeatureParserService {
             }
             if (line.startsWith("Scenario:")) {
                 if (currentScenario != null) {
-                    scenarios.add(new Scenario(currentScenario, List.copyOf(currentSteps)));
+                    scenarios.add(new Scenario(currentScenario, List.copyOf(currentSteps),
+                            List.copyOf(currentOnFailSteps)));
                 }
                 currentScenario = line.substring(line.indexOf(':') + 1).trim();
                 currentSteps = new ArrayList<>(backgroundSteps);
+                currentOnFailSteps = new ArrayList<>();
                 currentStepIndent = -1;
+                currentOnFailStepIndent = -1;
                 inBackground = false;
+                inOnFail = false;
                 continue;
+            }
+            if (line.equalsIgnoreCase("On fail:")) {
+                if (currentScenario == null) {
+                    throw new TestFailureException("On fail must be inside a scenario in " + file + ": " + line);
+                }
+                if (inOnFail) {
+                    throw new TestFailureException("duplicate On fail block in " + file + ": " + line);
+                }
+                inOnFail = true;
+                currentOnFailStepIndent = -1;
+                continue;
+            }
+            if (inOnFail) {
+                if (!currentOnFailSteps.isEmpty()
+                        && currentOnFailStepIndent >= 0
+                        && indent > currentOnFailStepIndent) {
+                    Step previous = currentOnFailSteps.get(currentOnFailSteps.size() - 1);
+                    previous.setText(previous.getText() + " " + line);
+                    continue;
+                }
+                Matcher verify = VERIFY.matcher(line);
+                if (verify.matches()) {
+                    currentOnFailSteps.add(new Step("Verify", verify.group(1).trim()));
+                    currentOnFailStepIndent = indent;
+                    continue;
+                }
+                throw new TestFailureException("On fail accepts Verify steps only in " + file + ": " + line);
             }
             if (!currentSteps.isEmpty() && currentStepIndent >= 0 && indent > currentStepIndent) {
                 Step previous = currentSteps.get(currentSteps.size() - 1);
                 previous.setText(previous.getText() + " " + line);
                 continue;
+            }
+            if (VERIFY.matcher(line).matches()) {
+                throw new TestFailureException("Verify is only allowed inside On fail in " + file + ": " + line);
             }
             Matcher matcher = STEP.matcher(line);
             if (matcher.matches()) {
@@ -211,7 +257,8 @@ public class FeatureParserService {
             }
         }
         if (currentScenario != null) {
-            scenarios.add(new Scenario(currentScenario, List.copyOf(currentSteps)));
+            scenarios.add(new Scenario(currentScenario, List.copyOf(currentSteps),
+                    List.copyOf(currentOnFailSteps)));
         }
         if (scenarios.isEmpty()) {
             throw new TestFailureException("feature has no scenarios: " + file);

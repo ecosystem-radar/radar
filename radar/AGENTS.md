@@ -53,7 +53,15 @@ English keywords only — Radar Feature Language (RFL), close to human language:
 
 ```text
 Feature / Scenario / Given / When / Then / And / But
+On fail: / Verify (failure diagnostics)
 ```
+
+An optional `On fail:` block at the end of a scenario runs its `Verify` steps only
+after a normal step fails. All Verify steps run in the same ground and step
+context, even when one Verify fails. The original failure stays primary, the
+scenario remains FAILED, and diagnostic results are returned separately as
+`onFailSteps`. Keep success-path assertions in the normal scenario; On fail adds
+failure diagnostics and does not run when the scenario passes.
 
 Long steps can be continued on deeper-indented lines; continuation lines are
 joined to the previous step with a space. This is used for long resource paths.

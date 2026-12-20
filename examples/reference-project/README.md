@@ -107,15 +107,19 @@ unchanged (`billing-db`, `billing`, `kafka`, `notifications-service`, `redis`,
 feature fails, so the test verifies that configuration reaches the image without
 a rebuild.
 
-The feature uses only Radar's built-in steps from the Hub. The main checks are
-in [`radar/tests/features/payments/payment-email.rfl`](radar/tests/features/payments/payment-email.rfl):
+The feature uses only Radar's built-in steps from the Hub. The main flow is in
+[`radar/tests/features/payments/payment-email.rfl`](radar/tests/features/payments/payment-email.rfl):
 
 ```text
+Create Kafka topic 'payment-events' with '1' partitions
 Publish message to Kafka topic 'payment-events' with key 'user-1' from resource '$event'
 Wait for email to 'customer@example.test' with subject 'Payment received'
-Find any sql row in database '$db' table 'payments' with field 'user_id' equals 'user-1'
-Redis key 'email-template:purchase' exists in '$redis'
 ```
+
+It checks the email recipient, subject, body and mailbox count. If the main flow fails, the
+feature's `On fail:` block runs `Verify` checks against the same database and Redis in the same
+ground. These diagnostics show which side of the broken link was reached and do not change the
+failed scenario result.
 
 ## Prerequisites
 

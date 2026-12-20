@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import java.util.List;
 import lombok.Data;
+import org.springframework.lang.Nullable;
 
 @NoArgsConstructor
 @Data
@@ -31,4 +32,6 @@ public class ScenarioExecutionResultDto {
     private long durationMs;
     @NonNull
     private List<StepExecutionResultDto> steps;
+    @Nullable
+    private List<StepExecutionResultDto> onFailSteps;
 }
