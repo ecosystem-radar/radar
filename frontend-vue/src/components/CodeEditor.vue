@@ -21,6 +21,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { basicSetup } from 'codemirror'
 import { Compartment, EditorState } from '@codemirror/state'
+import { foldService } from '@codemirror/language'
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { languageForPath, tokenize } from '../editor/tokenize'
 import { scopeClass, type SyntaxToken } from '../editor/scopes'
@@ -36,12 +37,29 @@ function readonlyExtensions(readonly: boolean) {
   return [EditorState.readOnly.of(readonly), EditorView.editable.of(!readonly)]
 }
 
+function commentBlockFolding() {
+  return foldService.of((state, lineStart) => {
+    if (!/\.rfl$/i.test(props.path)) return null
+    const first = state.doc.lineAt(lineStart)
+    if (!first.text.trim().startsWith('#')) return null
+    if (first.number > 1 && state.doc.line(first.number - 1).text.trim().startsWith('#')) return null
+    let last = first
+    for (let number = first.number + 1; number <= state.doc.lines; number++) {
+      const line = state.doc.line(number)
+      if (!line.text.trim().startsWith('#')) break
+      last = line
+    }
+    return last.number > first.number ? { from: first.to, to: last.to } : null
+  })
+}
+
 function editorExtensions() {
   return [
     basicSetup,
     highlighter(),
     editorTheme,
     EditorView.lineWrapping,
+    ...(/\.rfl$/i.test(props.path) ? [commentBlockFolding()] : []),
     readonlyCompartment.of(readonlyExtensions(props.readonly)),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
@@ -70,6 +88,22 @@ const editorTheme = EditorView.theme({
   '.cm-gutters': { backgroundColor: 'var(--editor-gutter-background)', color: 'var(--editor-gutter-foreground)', border: '0', fontFamily: 'var(--mono)', fontSize: '9px' },
   '.cm-activeLine': { backgroundColor: 'var(--editor-line-highlight)' },
   '.cm-activeLineGutter': { backgroundColor: 'var(--editor-line-highlight)', color: 'var(--editor-foreground)' },
+  '.cm-foldGutter .cm-gutterElement': { padding: '0 2px' },
+  '.cm-foldGutter .cm-gutterElement span': {
+    color: 'var(--editor-foreground)',
+    fontSize: '18px',
+    fontWeight: '800',
+    lineHeight: '1'
+  },
+  '.cm-foldPlaceholder': {
+    backgroundColor: 'rgba(255, 255, 255, .06)',
+    border: '1px solid rgba(255, 255, 255, .12)',
+    borderRadius: '3px',
+    color: 'var(--editor-gutter-foreground)',
+    fontSize: '11px',
+    margin: '0 2px',
+    padding: '0 3px'
+  },
   '.cm-selectionBackground, ::selection': { backgroundColor: 'var(--editor-selection) !important' },
   '.cm-cursor': { borderLeftColor: 'var(--editor-caret)' },
   '&.cm-focused': { outline: 'none' },
