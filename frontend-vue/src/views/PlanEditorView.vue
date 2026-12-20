@@ -15,8 +15,8 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="!writable" mode="YAML" footer="plan source" @update:content="content = $event" @save="save">
-    <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" /></template>
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :readonly="!writable" mode="YAML" footer="plan source" @update:content="content = $event">
+    <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" :file-name="fileName" :saving="busy" :save-readonly="!writable" @save="save" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
@@ -45,6 +45,7 @@ const title = computed(() => {
   return display || name || planPath.value.split('/').pop() || 'Plan'
 })
 const displayPath = computed(() => projectRelativePath(planPath.value, project.value))
+const fileName = computed(() => planPath.value.split('/').filter(Boolean).pop() || '')
 async function load() {
   loadError.value = ''
   if (!branchId.value) return

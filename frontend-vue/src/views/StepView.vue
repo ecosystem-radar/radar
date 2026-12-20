@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-<template><SourceEditor :title="step" :path="path" :content="content" mode="STEP" footer="scan step" readonly status="read-only" @update:content="content = $event" @save="() => {}"><div v-if="error" class="page-error">{{ error }}</div></SourceEditor></template>
+<template><SourceEditor :title="step" :path="path" :content="content" mode="STEP" footer="scan step" readonly status="read-only" @update:content="content = $event"><div v-if="error" class="page-error">{{ error }}</div></SourceEditor></template>
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'

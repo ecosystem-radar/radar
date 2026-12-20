@@ -15,8 +15,8 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="!writable" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event" @save="save">
-    <template #runbar><RunBar mode="feature" :feature-id="featurePath" :project="project" @update:ecosystem="selectedEcosystem = $event" /></template>
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :readonly="!writable" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event">
+    <template #runbar><RunBar mode="feature" :feature-id="featurePath" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable" @save="save" @update:ecosystem="selectedEcosystem = $event" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>
@@ -57,6 +57,7 @@ const title = computed(() => {
   return match ? match[1].trim() : (featurePath.value.split('/').pop() || 'Feature').replace(/\.rfl$/, '')
 })
 const displayPath = computed(() => projectRelativePath(featurePath.value, project.value))
+const fileName = computed(() => featurePath.value.split('/').filter(Boolean).pop() || '')
 async function load() {
   loadError.value = ''
   if (!branchId.value) return

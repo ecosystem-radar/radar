@@ -16,6 +16,19 @@
 <template>
   <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice), 'has-menu': branchMenuOpen || planMenuOpen || ecosystemMenuOpen }">
     <div class="run-bar-fields">
+      <div v-if="fileName" class="run-bar-field run-bar-file-field">
+        <span>File</span>
+        <div class="run-bar-file-row">
+          <div class="run-bar-readonly run-bar-file-name" :title="fileName">{{ fileName }}</div>
+          <span class="run-bar-save-wrap">
+            <button class="btn btn-ghost run-bar-save" type="button" :disabled="saving || saveDisabled" :aria-disabled="saving || saveDisabled || saveReadonly" :title="saveTitle" aria-label="Save" @click="requestSave">
+              <AppIcon name="save" :size="13" />
+            </button>
+            <SaveBranchHint :open="showSaveHint" @close="showSaveHint = false" />
+          </span>
+        </div>
+      </div>
+      <span v-if="fileName" class="run-bar-separator run-bar-file-separator" aria-hidden="true"></span>
       <label v-if="mode === 'feature'" class="run-bar-field run-bar-feature-field">
         <span>Feature</span>
         <div class="run-bar-readonly" :title="featureName">{{ featureName }}</div>
@@ -149,6 +162,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
+import SaveBranchHint from './SaveBranchHint.vue'
 import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch } from '../api/catalog'
 import type { EcosystemSummary, Feature, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
@@ -156,8 +170,17 @@ import { useLayoutSettings } from '../composables/useLayoutSettings'
 import { showPlanPanel } from '../ui/planPanel'
 
 
-const props = withDefaults(defineProps<{ mode: 'feature' | 'plan'; featureId?: string; project?: string; initialPlan?: string }>(), {})
-const emit = defineEmits<{ 'update:ecosystem': [value: string] }>()
+const props = withDefaults(defineProps<{
+  mode: 'feature' | 'plan'
+  featureId?: string
+  project?: string
+  initialPlan?: string
+  fileName?: string
+  saving?: boolean
+  saveReadonly?: boolean
+  saveDisabled?: boolean
+}>(), {})
+const emit = defineEmits<{ 'update:ecosystem': [value: string]; save: [] }>()
 const ecosystems = ref<EcosystemSummary[]>([])
 const features = ref<Feature[]>([])
 const plans = ref<Plan[]>([])
@@ -165,6 +188,7 @@ const ecosystem = ref('')
 const plan = ref('')
 const busy = ref(false)
 const error = ref('')
+const showSaveHint = ref(false)
 const pinned = ref(false)
 const integrationType = ref('local')
 const showBranchControl = computed(() => integrationType.value !== 'local')
@@ -204,6 +228,14 @@ const currentBranch = computed(() => branches.value.find((item) => item.id === b
 const currentEcosystem = computed(() => ecosystems.value.find((item) => item.ecosystemId === ecosystem.value) || null)
 const currentPlan = computed(() => plans.value.find((item) => item.planId === plan.value) || null)
 const currentPlanLabel = computed(() => temporaryTarget.value ? `${featureFileLabel(temporaryTarget.value.feature)} | ${temporaryTarget.value.ecosystem.name}` : (currentPlan.value ? planOptionLabel(currentPlan.value) : (plans.value.length ? 'Select plan' : (features.value.length ? 'Select plan or feature' : 'No existing plans'))))
+
+const saveTitle = computed(() => props.saveDisabled ? 'Preview only' : props.saving ? 'Saving…' : props.saveReadonly ? 'Read-only' : 'Save')
+
+function requestSave() {
+  if (props.saving || props.saveDisabled) return
+  if (props.saveReadonly) { showSaveHint.value = true; return }
+  emit('save')
+}
 
 function togglePin() {
   pinned.value = !pinned.value
@@ -486,5 +518,6 @@ async function poll() {
 
 onMounted(() => { void load(); void (async () => { await loadLayout(); pinned.value = layout.value.branchPinned })(); document.addEventListener('pointerdown', closeMenusOutside) })
 watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; branchMenuOpen.value = false; ecosystemMenuOpen.value = false; closePlanMenu(); if (branchId.value) void load() })
+watch(() => [props.saveReadonly, props.fileName], () => { showSaveHint.value = false })
 onBeforeUnmount(() => { stopped = true; document.removeEventListener('pointerdown', closeMenusOutside) })
 </script>

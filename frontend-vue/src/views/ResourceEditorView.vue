@@ -16,9 +16,9 @@
 
 <template>
   <div class="content resource-editor-page">
-    <RunBar mode="plan" :project="project" />
+    <RunBar mode="plan" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable && fileEditable" :save-disabled="!fileEditable" @save="save" />
     <section v-if="!error" class="panel editor-panel resource-file-panel">
-      <div class="editor-toolbar"><div class="editor-toolbar-left"><span class="editor-mode">{{ modeLabel }}</span><span class="editor-hint">{{ fileName }}</span></div><div class="editor-toolbar-right"><span class="editor-status">{{ status }}</span><span class="editor-save-wrap"><button class="btn btn-ghost editor-save" :class="{ 'is-disabled': busy || !fileEditable }" type="button" :disabled="busy || !fileEditable" :aria-disabled="busy || !editable" @click="requestSave"><AppIcon name="save" :size="12" /><span>{{ busy ? 'Saving…' : 'Save' }}</span></button><SaveBranchHint :open="showSaveHint" @close="showSaveHint = false" /></span></div></div>
+      <div class="editor-toolbar"><div class="editor-toolbar-left"><span class="editor-mode">{{ modeLabel }}</span><span class="editor-hint">{{ fileName }}</span></div><div class="editor-toolbar-right"><span class="editor-status">{{ status }}</span></div></div>
       <div v-if="fileEditable" class="vue-source-body"><CodeEditor v-model="content" :path="displayPath" :readonly="!writable" /></div>
       <div v-else class="resource-file-body"><div class="resource-file-preview">{{ note }}</div></div>
       <div v-if="fileEditable" class="resource-file-note" :class="{ 'is-warn': !editable }">{{ note }}</div>
@@ -30,10 +30,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import AppIcon from '../components/AppIcon.vue'
 import RunBar from '../components/RunBar.vue'
 import CodeEditor from '../components/CodeEditor.vue'
-import SaveBranchHint from '../components/SaveBranchHint.vue'
 import { formatSize } from '../api/client'
 import { projectRelativePath } from '../api/display'
 import { getProjectResource, saveProjectResource } from '../api/catalog'
@@ -55,7 +53,6 @@ const status = ref('loading…')
 const note = ref('Loading file…')
 const error = ref('')
 const busy = ref(false)
-const showSaveHint = ref(false)
 const fileName = computed(() => resourceId.value.split('/').pop() || '')
 const displayPath = computed(() => projectRelativePath(resourceId.value, project.value))
 const modeLabel = computed(() => {
@@ -77,11 +74,8 @@ async function load() {
       : `Preview is not available for ${modeLabel.value.toLowerCase()} files.`
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }
-function requestSave() {
-  if (!writable.value && fileEditable.value) { showSaveHint.value = true; return }
-  if (!busy.value && editable.value) void save()
-}
 async function save() {
+  if (!editable.value) return
   busy.value = true; note.value = 'saving…'
   try {
     if (!branchId.value) return
@@ -93,5 +87,4 @@ async function save() {
 }
 onMounted(load)
 watch([resourceId, branchId], load)
-watch(writable, (value) => { if (value) showSaveHint.value = false })
 </script>
