@@ -70,7 +70,7 @@ const baseColors = [
   { key: 'background', label: 'Background', fallback: '#101820' },
   { key: 'foreground', label: 'Foreground', fallback: '#dbe7f7' },
   { key: 'caret', label: 'Caret', fallback: '#7dc8ff' },
-  { key: 'selection', label: 'Selection', fallback: '#1f3a5c' },
+  { key: 'selection', label: 'Selection', fallback: '#2f6398' },
   { key: 'lineHighlight', label: 'Line highlight', fallback: '#132334' },
   { key: 'gutterBackground', label: 'Gutter background', fallback: '#0c141e' },
   { key: 'gutterForeground', label: 'Gutter foreground', fallback: '#4b6079' },
@@ -99,7 +99,7 @@ function openCreate() {
   form.name = ''
   form.appearance = 'dark'
   form.definition = { schemaVersion: 1, base: {}, rules: [] }
-  form.base = { background: '#101820', foreground: '#dbe7f7', caret: '#7dc8ff', selection: '#1f3a5c', lineHighlight: '#132334', gutterBackground: '#0c141e', gutterForeground: '#4b6079', border: '#1d2c40' }
+  form.base = { background: '#101820', foreground: '#dbe7f7', caret: '#7dc8ff', selection: '#2f6398', lineHighlight: '#132334', gutterBackground: '#0c141e', gutterForeground: '#4b6079', border: '#1d2c40' }
   definitionText.value = JSON.stringify(form.definition.rules, null, 2)
   formError.value = ''
   nextTick(() => dialog.value?.showModal())

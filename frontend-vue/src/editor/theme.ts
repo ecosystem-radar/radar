@@ -68,7 +68,7 @@ const DEFAULTS: Required<EditorThemeBase> = {
   background: '#101820',
   foreground: '#dbe7f7',
   caret: '#7dc8ff',
-  selection: '#1f3a5c',
+  selection: '#2f6398',
   lineHighlight: '#132334',
   gutterBackground: '#0c141e',
   gutterForeground: '#4b6079',

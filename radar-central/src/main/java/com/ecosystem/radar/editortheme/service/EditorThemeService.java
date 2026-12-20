@@ -232,11 +232,11 @@ public class EditorThemeService {
     }
 
     private JsonNode darkTheme() {
-        return theme("dark", "#0d1521", "#d8e2f0", "#7dc8ff", "#1d3a5a", "#111f30", "#0a111b", "#4b6079", "#1d2c40");
+        return theme("dark", "#0d1521", "#d8e2f0", "#7dc8ff", "#2f6398", "#111f30", "#0a111b", "#4b6079", "#1d2c40");
     }
 
     private JsonNode lightTheme() {
-        return theme("light", "#f7f9fc", "#1c2b3a", "#1769aa", "#cfe3ff", "#edf3fa", "#eef3f8", "#6b7d91", "#c8d5e3");
+        return theme("light", "#f7f9fc", "#1c2b3a", "#1769aa", "#7fb0e0", "#edf3fa", "#eef3f8", "#6b7d91", "#c8d5e3");
     }
 
     private JsonNode theme(String appearance, String background, String foreground, String caret,

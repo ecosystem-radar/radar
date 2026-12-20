@@ -120,7 +120,8 @@ const editorTheme = EditorView.theme({
   '.cm-content': { fontFamily: 'var(--mono)', caretColor: 'var(--editor-caret)', padding: '16px 18px' },
   '.cm-line': { padding: '0' },
   '.cm-gutters': { backgroundColor: 'var(--editor-gutter-background)', color: 'var(--editor-gutter-foreground)', border: '0', fontFamily: 'var(--mono)', fontSize: '9px' },
-  '.cm-activeLine': { backgroundColor: 'var(--editor-line-highlight)' },
+  // The selection layer sits behind line backgrounds; keep the active line translucent so selection remains visible.
+  '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--editor-line-highlight) 55%, transparent)' },
   '.cm-activeLineGutter': { backgroundColor: 'var(--editor-line-highlight)', color: 'var(--editor-foreground)' },
   '.cm-foldGutter .cm-gutterElement': { padding: '0 2px' },
   '.cm-foldGutter .cm-gutterElement span': {
@@ -139,6 +140,8 @@ const editorTheme = EditorView.theme({
     padding: '0 3px'
   },
   '.cm-selectionBackground, ::selection': { backgroundColor: 'var(--editor-selection) !important' },
+  // basicSetup highlights other occurrences of a selection; those squares can look like a second selection.
+  '.cm-selectionMatch, .cm-selectionMatch-main': { backgroundColor: 'transparent' },
   '.cm-cursor': { borderLeftColor: 'var(--editor-caret)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.75' }
