@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { basicSetup } from 'codemirror'
-import { EditorState } from '@codemirror/state'
+import { Compartment, EditorState } from '@codemirror/state'
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { languageForPath, tokenize } from '../editor/tokenize'
 import { scopeClass, type SyntaxToken } from '../editor/scopes'
@@ -30,6 +30,24 @@ const props = withDefaults(defineProps<{ modelValue: string; path?: string; read
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
+const readonlyCompartment = new Compartment()
+
+function readonlyExtensions(readonly: boolean) {
+  return [EditorState.readOnly.of(readonly), EditorView.editable.of(!readonly)]
+}
+
+function editorExtensions() {
+  return [
+    basicSetup,
+    highlighter(),
+    editorTheme,
+    EditorView.lineWrapping,
+    readonlyCompartment.of(readonlyExtensions(props.readonly)),
+    EditorView.updateListener.of((update) => {
+      if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
+    })
+  ]
+}
 
 function decorations(tokens: SyntaxToken[]): DecorationSet {
   return Decoration.set(tokens.map((token) => Decoration.mark({ class: scopeClass(token.scope) }).range(token.from, token.to)), true)
@@ -63,17 +81,7 @@ function create() {
   view = new EditorView({
     state: EditorState.create({
       doc: props.modelValue,
-      extensions: [
-        basicSetup,
-        highlighter(),
-        editorTheme,
-        EditorView.lineWrapping,
-        EditorState.readOnly.of(props.readonly),
-        EditorView.editable.of(!props.readonly),
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
-        })
-      ]
+      extensions: editorExtensions()
     }),
     parent: host.value
   })
@@ -94,19 +102,13 @@ watch(() => props.path, () => {
   if (view) {
     view.setState(EditorState.create({
       doc: view.state.doc.toString(),
-      extensions: [
-        basicSetup,
-        highlighter(),
-        editorTheme,
-        EditorView.lineWrapping,
-        EditorState.readOnly.of(props.readonly),
-        EditorView.editable.of(!props.readonly),
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
-        })
-      ]
+      extensions: editorExtensions()
     }))
   }
+})
+
+watch(() => props.readonly, (readonly) => {
+  if (view) view.dispatch({ effects: readonlyCompartment.reconfigure(readonlyExtensions(readonly)) })
 })
 
 onBeforeUnmount(() => { view?.destroy(); view = null })
