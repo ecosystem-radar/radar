@@ -23,8 +23,12 @@
 Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
 finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
 result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
-it as an isolated **ground** (a fresh running copy of that **ecosystem**) inside Docker or K8s, and
+it as an isolated **ground** (a fresh running copy of that **ecosystem**) inside Docker, and
 verifies it with human-readable scenarios (see [RFL](documentation/standard/radar_language.md)).
+
+**Available now:** Docker **grounds**, RFL **features**, plans, GitLab CI, runner.
+
+**In progress:** Kubernetes execution engine, AI assistant, MCP API.
 
 ## Why radar
 
@@ -37,14 +41,13 @@ verifies it with human-readable scenarios (see [RFL](documentation/standard/rada
   locally and in CI.
 - **CI-ready.** Easy to integrate with GitLab. During the build, run E2E tests against your project
   image and verify it works as intended alongside other microservices.
-- **Simple to define.** One JSON **ecosystem** plus resource files. The UI offers autocompletion, and the
-  built-in AI assistant can draft **ecosystems** and scenarios with you.
+- **Simple to define.** One JSON **ecosystem** plus resource files. The UI offers autocompletion.
 - **Readable checks.** Radar Feature Language (RFL) is close to human language, lives in `.rfl`
   files, and comes with a reusable **step** library and assertions for HTTP, SQL, Kafka, JSON, XML and
   many others. Unlike AI that runs smoke tests on its own, explicit RFL **steps** and assertions make
   tests deterministic. Need an assertion for a database engine or protocol that is not in the
-  standard library? You can create your own in the platform with AI on the fly. Extensions live in
-  Radar Hub, an extendable repository of **ecosystem** units and test **steps**.
+  standard library? Extensions live in Radar Hub, an extendable repository of **ecosystem** units
+  and test **steps**.
 
 ## A typical flow that is hard to test
 
@@ -56,13 +59,13 @@ Here is how a **feature** looks:
 ![Radar feature verifying the payment flow](documentation/images/payment-feature.webp)
 
 For each run Radar starts all of these components in a fresh **ground** — an isolated environment in
-Docker or K8s — and tears it down afterwards. Complete example with GitLab CI:
+Docker — and tears it down afterwards. Complete example with GitLab CI:
 [examples/reference-project](examples/reference-project/README.md).
 
 ## Install
 
 Docker is required to run the Radar platform and its UI (central). The runner is installed alongside it
-and runs tests in Docker or K8s.
+and runs tests in Docker.
 
 ### Ubuntu / Debian
 
@@ -162,7 +165,7 @@ features:
 ```
 
 Each plan entry names a **feature** and the **ecosystem** it needs. When radar runs the plan, it launches a
-fresh **ground** — the **ecosystem** inside Docker or K8s — and runs the test **steps** from the **feature** against
+fresh **ground** — the **ecosystem** inside Docker — and runs the test **steps** from the **feature** against
 it to verify the result. A new **ground** is created for every **feature** run — one `.rfl` file and all its
 scenarios.
 
@@ -187,9 +190,12 @@ trigger the same runs from CI.
 
 ## Roadmap
 
-- Async runner — finer-grained control over **step** execution.
-- AI assistant improvements — deeper UI integration and automatic creation of **steps**,
+- Kubernetes execution engine — core runtime for running **grounds** on Kubernetes in addition to Docker.
+- AI assistant — core authoring layer, with deeper UI integration and automatic creation of **steps**,
   **ecosystem** units and projects.
+- MCP API — core integration surface for external agents, with deeper coverage of **ecosystems**,
+  **features**, **steps**, plans and runs.
+- Async runner — finer-grained control over **step** execution.
 - System stabilisation and self-testing.
 - Expanded **ecosystem** units library.
 - Expanded test **steps** library.
