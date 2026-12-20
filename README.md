@@ -56,8 +56,8 @@ Here is how a **feature** looks:
 ![Radar feature verifying the payment flow](documentation/images/payment-feature.webp)
 
 For each run Radar starts all of these components in a fresh **ground** — an isolated environment in
-Docker or K8s — and tears it down afterwards. The services, **ecosystem**, resources and this **feature** are
-in [examples/reference-project](examples/reference-project/README.md).
+Docker or K8s — and tears it down afterwards. Complete example with GitLab CI:
+[examples/reference-project](examples/reference-project/README.md).
 
 ## Install
 
