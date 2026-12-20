@@ -21,7 +21,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { basicSetup } from 'codemirror'
 import { Compartment, EditorState } from '@codemirror/state'
-import { foldService } from '@codemirror/language'
+import { foldEffect, foldService } from '@codemirror/language'
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { languageForPath, tokenize } from '../editor/tokenize'
 import { scopeClass, type SyntaxToken } from '../editor/scopes'
@@ -32,25 +32,59 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
 const readonlyCompartment = new Compartment()
+const AUTO_FOLD_MIN_LINES = 5
+const HASH_COMMENT_LANGUAGES = new Set([
+  'rfl', 'yaml', 'python', 'shell', 'toml', 'dockerfile', 'properties', 'ini', 'ruby', 'php', 'plain'
+])
 
 function readonlyExtensions(readonly: boolean) {
   return [EditorState.readOnly.of(readonly), EditorView.editable.of(!readonly)]
 }
 
+function supportsHashComments() {
+  return HASH_COMMENT_LANGUAGES.has(languageForPath(props.path))
+}
+
+function isHashComment(text: string) {
+  const trimmed = text.trim()
+  return trimmed.startsWith('#') && !trimmed.startsWith('#!')
+}
+
+function commentBlockAt(state: EditorState, lineStart: number) {
+  if (!supportsHashComments()) return null
+  const first = state.doc.lineAt(lineStart)
+  if (!isHashComment(first.text)) return null
+  if (first.number > 1 && isHashComment(state.doc.line(first.number - 1).text)) return null
+  let last = first
+  for (let number = first.number + 1; number <= state.doc.lines; number++) {
+    const line = state.doc.line(number)
+    if (!isHashComment(line.text)) break
+    last = line
+  }
+  return last.number > first.number
+    ? { from: first.to, to: last.to, lines: last.number - first.number + 1 }
+    : null
+}
+
 function commentBlockFolding() {
   return foldService.of((state, lineStart) => {
-    if (!/\.rfl$/i.test(props.path)) return null
-    const first = state.doc.lineAt(lineStart)
-    if (!first.text.trim().startsWith('#')) return null
-    if (first.number > 1 && state.doc.line(first.number - 1).text.trim().startsWith('#')) return null
-    let last = first
-    for (let number = first.number + 1; number <= state.doc.lines; number++) {
-      const line = state.doc.line(number)
-      if (!line.text.trim().startsWith('#')) break
-      last = line
-    }
-    return last.number > first.number ? { from: first.to, to: last.to } : null
+    const block = commentBlockAt(state, lineStart)
+    return block ? { from: block.from, to: block.to } : null
   })
+}
+
+function autoFoldCommentBlocks() {
+  if (!view) return
+  const effects = []
+  for (let number = 1; number <= view.state.doc.lines; number++) {
+    const line = view.state.doc.line(number)
+    if (!isHashComment(line.text)) continue
+    const block = commentBlockAt(view.state, line.from)
+    if (!block) continue
+    if (block.lines >= AUTO_FOLD_MIN_LINES) effects.push(foldEffect.of({ from: block.from, to: block.to }))
+    number += block.lines - 1
+  }
+  if (effects.length) view.dispatch({ effects })
 }
 
 function editorExtensions() {
@@ -59,7 +93,7 @@ function editorExtensions() {
     highlighter(),
     editorTheme,
     EditorView.lineWrapping,
-    ...(/\.rfl$/i.test(props.path) ? [commentBlockFolding()] : []),
+    commentBlockFolding(),
     readonlyCompartment.of(readonlyExtensions(props.readonly)),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
@@ -119,6 +153,7 @@ function create() {
     }),
     parent: host.value
   })
+  autoFoldCommentBlocks()
 }
 
 onMounted(async () => {
@@ -129,6 +164,7 @@ onMounted(async () => {
 watch(() => props.modelValue, (value) => {
   if (view && view.state.doc.toString() !== value) {
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
+    autoFoldCommentBlocks()
   }
 })
 
@@ -138,6 +174,7 @@ watch(() => props.path, () => {
       doc: view.state.doc.toString(),
       extensions: editorExtensions()
     }))
+    autoFoldCommentBlocks()
   }
 })
 
