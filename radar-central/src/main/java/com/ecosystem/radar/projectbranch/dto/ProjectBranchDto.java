@@ -5,5 +5,5 @@
 package com.ecosystem.radar.projectbranch.dto;
 
 
-public record ProjectBranchDto(String id, String name, boolean main) {
+public record ProjectBranchDto(String id, String name, boolean main, boolean writable) {
 }

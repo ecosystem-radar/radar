@@ -68,14 +68,14 @@ The `radar/` folder is the fixed content root for Radar files and is hidden from
 the UI, IDs and document references. The rest of the branch is free for normal
 application source code.
 
-Each branch has a `main` boolean. There may be several main branches in one
-project; every one is immutable and changes only by merging a non-main branch into
-it. The oldest main branch is the normal Git checkout (the repository base); other
-branches, including additional main branches, are worktrees at
-`<projectId>/<branchId>`. Human branch names are labels only. Local projects may
-have several main branches and one optional working branch, merged and then removed;
-GitLab branches are managed in GitLab and changed only by commit/push of non-main
-branches. Plan execution history is keyed by `(planId, branchId)`.
+Each branch has a `main` boolean. Local projects have a single writable main branch,
+edited directly and without branch UI. GitLab projects may have several main
+branches; every GitLab main branch is immutable and changes only by merging a
+non-main branch, and GitLab branches are managed in GitLab and changed only by
+commit/push of non-main branches. The oldest main branch is the normal Git checkout
+(the repository base); other branches are worktrees at `<projectId>/<branchId>`.
+Human branch names are labels only. Plan execution history is keyed by
+`(planId, branchId)`.
 
 ## Dependency direction
 

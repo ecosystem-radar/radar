@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event" @save="save">
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="!writable" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event" @save="save">
     <template #runbar><RunBar mode="feature" :feature-id="featurePath" :project="project" @update:ecosystem="selectedEcosystem = $event" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
@@ -33,7 +33,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const featurePath = computed(() => String(route.query.featureId || ''))
 const project = computed(() => String(route.query.projectId || featurePath.value.split('/').filter(Boolean)[0] || ''))
-const { branchId, isMain } = useProjectBranch(computed(() => project.value || route.query.projectId as string || ''))
+const { branchId, writable } = useProjectBranch(computed(() => project.value || route.query.projectId as string || ''))
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
@@ -60,11 +60,11 @@ const displayPath = computed(() => projectRelativePath(featurePath.value, projec
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getFeatureSource(featurePath.value, branchId.value); content.value = data.content || ''; status.value = isMain.value ? 'read-only (main)' : 'saved' }
+  try { const data = await getFeatureSource(featurePath.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : 'read-only (main)' }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (isMain.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
+  if (!writable.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
   busy.value = true; message.value = ''
   try { await saveFeatureSource(featurePath.value, content.value, branchId.value); status.value = 'saved' }
   catch (e) { message.value = `Could not save feature: ${e instanceof Error ? e.message : e}` }

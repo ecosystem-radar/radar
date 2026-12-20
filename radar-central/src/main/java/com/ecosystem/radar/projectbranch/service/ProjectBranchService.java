@@ -50,11 +50,9 @@ public class ProjectBranchService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Unsupported project integration type");
         }
-        if ("local".equals(integration.getType())
-                && branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream()
-                .anyMatch(branch -> !branch.isMain())) {
+        if ("local".equals(integration.getType())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A local project can have only one working branch in addition to its main branches");
+                    "Local projects use a single main branch and do not create branches");
         }
         String branchName = requireBranchName(name);
         if (branches.existsByProject_IdAndName(projectId, branchName)) {
@@ -206,7 +204,12 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto toDto(@NonNull ProjectBranchEntity entity) {
-        return new ProjectBranchDto(entity.getId(), entity.getName(), entity.isMain());
+        return new ProjectBranchDto(entity.getId(), entity.getName(), entity.isMain(), writable(entity));
+    }
+
+    private boolean writable(ProjectBranchEntity branch) {
+        if (!branch.isMain()) return true;
+        return "local".equals(integration(branch.getProject().getId()).getType());
     }
 
     private ProjectBranchEntity newBranch(ProjectEntity project, String name, boolean main) {

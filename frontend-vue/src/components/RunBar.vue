@@ -82,8 +82,8 @@
       <button class="btn run-bar-run" type="button" :disabled="busy || !canRun" title="Run" aria-label="Run" @click="run">
         <AppIcon name="play" :size="14" />
       </button>
-      <span v-if="props.project" class="run-bar-separator" aria-hidden="true"></span>
-      <div v-if="props.project" class="run-bar-field run-bar-branch">
+      <span v-if="props.project && showBranchControl" class="run-bar-separator" aria-hidden="true"></span>
+      <div v-if="props.project && showBranchControl" class="run-bar-field run-bar-branch">
         <span>Branch</span>
         <div ref="branchPicker" class="branch-picker">
           <button class="branch-trigger" type="button" :disabled="busy || merging || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
@@ -167,6 +167,7 @@ const busy = ref(false)
 const error = ref('')
 const pinned = ref(false)
 const integrationType = ref('local')
+const showBranchControl = computed(() => integrationType.value !== 'local')
 const branchMenuOpen = ref(false)
 const branchPicker = ref<HTMLElement | null>(null)
 const ecosystemMenuOpen = ref(false)

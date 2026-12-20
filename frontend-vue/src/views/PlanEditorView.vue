@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="YAML" footer="plan source" @update:content="content = $event" @save="save">
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="!writable" mode="YAML" footer="plan source" @update:content="content = $event" @save="save">
     <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
@@ -33,7 +33,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const planPath = computed(() => String(route.query.planId || ''))
 const project = computed(() => String(route.query.projectId || planPath.value.split('/').filter(Boolean)[0] || ''))
-const { branchId, isMain } = useProjectBranch(project)
+const { branchId, writable } = useProjectBranch(project)
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
@@ -48,11 +48,11 @@ const displayPath = computed(() => projectRelativePath(planPath.value, project.v
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getPlanSource(planPath.value, branchId.value); content.value = data.content || ''; status.value = isMain.value ? 'read-only (main)' : 'saved' }
+  try { const data = await getPlanSource(planPath.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : 'read-only (main)' }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (isMain.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
+  if (!writable.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
   busy.value = true; message.value = ''
   try { await savePlanSource(planPath.value, content.value, branchId.value); status.value = 'saved' }
   catch (e) { message.value = `Could not save plan: ${e instanceof Error ? e.message : e}` }

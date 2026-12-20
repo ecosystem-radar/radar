@@ -14,7 +14,7 @@ export function useProjectBranch(project: Ref<string>) {
   const branchId = ref('')
   const loading = ref(false)
   const error = ref('')
-  const isMain = computed(() => branches.value.find((item) => item.id === branchId.value)?.main ?? false)
+  const writable = computed(() => branches.value.find((item) => item.id === branchId.value)?.writable ?? false)
   const current = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
 
   async function load() {
@@ -52,5 +52,5 @@ export function useProjectBranch(project: Ref<string>) {
     else await load()
   })
 
-  return { branches, branchId, loading, error, isMain, current, load, select }
+  return { branches, branchId, loading, error, writable, current, load, select }
 }

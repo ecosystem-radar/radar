@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="isMain" mode="JSON" footer="ecosystem source" @update:content="content = $event" @save="save">
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :busy="busy" :readonly="!writable" mode="JSON" footer="ecosystem source" @update:content="content = $event" @save="save">
     <template #runbar><RunBar mode="plan" :project="project" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
@@ -32,7 +32,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
 const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
-const { branchId, isMain } = useProjectBranch(computed(() => project.value || workspace.value))
+const { branchId, writable } = useProjectBranch(computed(() => project.value || workspace.value))
 const ecosystemId = computed(() => {
   const explicit = String(route.query.ecosystemId || '')
   if (explicit) return explicit
@@ -50,11 +50,11 @@ const displayPath = computed(() => projectRelativePath(ecosystemId.value, projec
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); content.value = data.content || ''; status.value = isMain.value ? 'read-only (main)' : 'saved' }
+  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : 'read-only (main)' }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (isMain.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
+  if (!writable.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
   busy.value = true; message.value = ''
   try { await saveEcosystemSource(ecosystemId.value, content.value, branchId.value); status.value = 'saved' }
   catch (e) { message.value = `Could not save ecosystem: ${e instanceof Error ? e.message : e}` }

@@ -41,9 +41,9 @@ public class ProjectBranchWriteService {
 
     public ProjectBranchEntity requireWritable(@NonNull String branchId) {
         ProjectBranchEntity branch = currentBranch(branchId);
-        if (branch.isMain()) {
+        if (branch.isMain() && !"local".equals(integration(branch).getType())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A main branch is read-only; create a branch and merge it into main");
+                    "A GitLab main branch is read-only; create a branch and merge it into main");
         }
         return branch;
     }
@@ -51,11 +51,10 @@ public class ProjectBranchWriteService {
     public void syncCurrent(@NonNull String branchId, @NonNull String message) {
         ProjectBranchEntity branch = currentBranch(branchId);
         ProjectEntity project = branch.getProject();
-        if (branch.isMain()) return;
+        ProjectIntegrationEntity integration = integration(branch);
+        if (branch.isMain() && !"local".equals(integration.getType())) return;
         git.commitBranch(project.getId(), branch.getId(), message);
-        ProjectIntegrationEntity integration = integrations.findByProject_Id(project.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
-        if ("gitlab".equals(integration.getType())) {
+        if (!branch.isMain() && "gitlab".equals(integration.getType())) {
             JsonNode parameters = integration.getIntegrationParameters();
             String url = text(parameters, "url");
             String token = text(parameters, "token");
@@ -63,6 +62,11 @@ public class ProjectBranchWriteService {
                 git.pushBranch(project.getId(), branch.getId(), branch.getName(), url, token);
             }
         }
+    }
+
+    private ProjectIntegrationEntity integration(ProjectBranchEntity branch) {
+        return integrations.findByProject_Id(branch.getProject().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
     }
 
     private static String text(JsonNode node, String key) {

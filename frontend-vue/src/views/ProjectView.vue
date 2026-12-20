@@ -24,7 +24,7 @@
       <div class="vue-empty">Use the project tree on the left to open features, plans, ecosystems and resources.</div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
-      <div class="project-section-head"><div><div class="eyebrow">PLANS</div><h2>Plans</h2></div><div class="vue-actions"><span class="soft-pill">{{ plans.length }}</span><button class="btn btn-ghost" type="button" :disabled="isMain" :title="isMain ? 'Main is read-only; create a branch' : 'New plan'" @click="createItem('plan')">New plan</button></div></div>
+      <div class="project-section-head"><div><div class="eyebrow">PLANS</div><h2>Plans</h2></div><div class="vue-actions"><span class="soft-pill">{{ plans.length }}</span><button class="btn btn-ghost" type="button" :disabled="!writable" :title="writable ? 'New plan' : 'Main is read-only; create a branch'" @click="createItem('plan')">New plan</button></div></div>
       <div v-if="!plans.length" class="vue-empty">No plans in this project yet.</div>
       <div v-for="plan in plans" :key="plan.planId" class="project-item">
         <code class="project-plan-name">{{ plan.displayName || plan.name || plan.planId }}</code><span class="project-badge">features: {{ plan.features?.length || 0 }}</span>
@@ -32,12 +32,12 @@
       </div>
     </section>
     <section class="panel project-section" style="margin-bottom:14px">
-      <div class="project-section-head"><div><div class="eyebrow">FEATURES</div><h2>Features</h2></div><div class="vue-actions"><span class="soft-pill">{{ features.length }}</span><button class="btn btn-ghost" type="button" :disabled="isMain" :title="isMain ? 'Main is read-only; create a branch' : 'New feature'" @click="createItem('feature')">New feature</button></div></div>
+      <div class="project-section-head"><div><div class="eyebrow">FEATURES</div><h2>Features</h2></div><div class="vue-actions"><span class="soft-pill">{{ features.length }}</span><button class="btn btn-ghost" type="button" :disabled="!writable" :title="writable ? 'New feature' : 'Main is read-only; create a branch'" @click="createItem('feature')">New feature</button></div></div>
       <div v-if="!features.length" class="vue-empty">No features in this project yet.</div>
       <RouterLink v-for="feature in features" :key="feature.featureId" class="project-item" :to="{ path: '/feature-edit', query: { featureId: feature.featureId, projectId: projectName, branchId: branchId } }"><code class="project-feature-name">{{ feature.name || feature.featureId }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.featureId, projectName) }}</span></RouterLink>
     </section>
     <section class="panel project-section">
-      <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button class="btn btn-ghost" type="button" :disabled="isMain" :title="isMain ? 'Main is read-only; create a branch' : 'New ecosystem'" @click="createItem('ecosystem')">New ecosystem</button></div></div>
+      <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button class="btn btn-ghost" type="button" :disabled="!writable" :title="writable ? 'New ecosystem' : 'Main is read-only; create a branch'" @click="createItem('ecosystem')">New ecosystem</button></div></div>
       <div v-if="!ecosystems.length" class="vue-empty">No ecosystems in this project yet.</div>
       <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.ecosystemId" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystemId: ecosystem.ecosystemId, workspace: projectName, projectId: projectName, branchId: branchId } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(ecosystem.ecosystemId, projectName) }}</span></RouterLink>
     </section>
@@ -59,7 +59,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const router = useRouter()
 const projectName = computed(() => String(route.query.projectId || ''))
-const { branchId, isMain } = useProjectBranch(projectName)
+const { branchId, writable } = useProjectBranch(projectName)
 const projectTitle = computed(() => project.value?.name || projectName.value)
 function visiblePath(path: string) {
   const prefix = `/${projectName.value}/`

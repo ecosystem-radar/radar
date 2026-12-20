@@ -56,10 +56,11 @@ no configurable project folder. The branch folder is the branch ID string, never
 the human branch name. Human names (`main`, `feature/login`) are labels stored in
 `project_branches.name` and shown only in the UI.
 
-A branch has a `main` boolean. A project may have several main branches, and
-each main branch is immutable: its files cannot be changed directly. Local main
-branches are updated only by merging a working branch into the chosen main; GitLab
-projects are merged in GitLab. The oldest main branch is the repository base.
+A branch has a `main` boolean. Local projects have a single writable main branch:
+local edits go directly to it and local projects do not create branches. GitLab
+projects may have several main branches, and each GitLab main branch is immutable:
+its files cannot be changed directly; changes reach it through a non-main branch
+and a GitLab merge request. The oldest main branch is the repository base.
 Files inside any branch always reference files in that same branch through
 project-relative document references.
 
@@ -103,12 +104,10 @@ Each project is a Git repository:
 <projectsRoot>/<projectId>/<branchId>/.../.git   # worktree
 ```
 
-The oldest main branch is the normal checkout. Every additional branch, including
-other main branches, is a Git worktree in its own branch-ID-named directory. Local
-projects may have several main branches and at most one working branch; the
-working branch is removed automatically after it is merged into a chosen main,
-together with its worktree and plan execution history. Branch names cannot be
-renamed.
+The oldest main branch is the normal checkout. Local projects use only this main
+checkout and do not create additional branches. For GitLab projects, every additional
+branch, including other main branches, is a Git worktree in its own branch-ID-named
+directory; merging creates a GitLab merge request. Branch names cannot be renamed.
 
 ## Hierarchy
 

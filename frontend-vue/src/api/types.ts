@@ -30,6 +30,7 @@ export interface ProjectBranch {
   id: string
   name: string
   main: boolean
+  writable: boolean
 }
 
 export interface Feature {
