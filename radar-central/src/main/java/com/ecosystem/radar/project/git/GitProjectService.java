@@ -50,11 +50,11 @@ public class GitProjectService {
     private static final String GIT_EMAIL = "rikardbergemail@gmail.com";
     private static final List<String> TEMPLATE_FILES = List.of(
             "README.md",
-            "ecosystems/definitions/hello-world-ecosystem.json",
-            "ecosystems/resources/http/hello.json",
-            "tests/features/showcase/hello-world.rfl",
-            "tests/plans/showcase/simple-plan-one-feature-only.yaml",
-            "tests/resources/showcase/http/hello-parameters.json");
+            "radar/ecosystems/definitions/hello-world-ecosystem.json",
+            "radar/ecosystems/resources/http/hello.json",
+            "radar/tests/features/showcase/hello-world.rfl",
+            "radar/tests/plans/showcase/simple-plan-one-feature-only.yaml",
+            "radar/tests/resources/showcase/http/hello-parameters.json");
 
     private final ProjectRepository projectFiles;
     private final ProjectIntegrationRepository integrationRepository;
@@ -112,9 +112,9 @@ public class GitProjectService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "project.name is missing in radar-config.yaml");
             }
-            if (!Files.isDirectory(repo.resolve("tests/features"))) {
+            if (!Files.isDirectory(repo.resolve("radar/tests/features"))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "radar project structure not found in the repository root. "
+                        "radar project structure not found under radar/tests/features. "
                                 + "Run `radar gitlab-init` in the project, commit it and try again.");
             }
             String externalId = first(string(config, "id"), projectId);

@@ -24,8 +24,17 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-/** Maps project ids and project-scoped entity ids to files under the configured projects root. */
+/**
+ * Maps project ids and project-scoped entity ids to files under the configured projects root.
+ *
+ * <p>Radar-owned files (ecosystems, tests and their resources) always live in a
+ * fixed {@code radar/} folder inside a branch worktree. Public entity ids and
+ * UI paths never contain that folder; only this repository's path resolution
+ * sees it. The rest of the branch is free for application source code.</p>
+ */
 public class ProjectRepository {
+
+    private static final String RADAR_DIRECTORY = "radar";
 
     private final Path root;
 
@@ -65,8 +74,18 @@ public class ProjectRepository {
         return project;
     }
 
+    /**
+     * Radar-owned content root inside a branch. Public paths such as
+     * {@code /tests/features/...} are resolved below this folder, while the
+     * branch root outside it stays available for normal application source.
+     */
     public Path projectRoot(@NonNull String projectId, @NonNull String branchId) {
-        return branchRoot(projectId, branchId);
+        return radarRoot(branchRoot(projectId, branchId));
+    }
+
+    /** Returns the hidden {@code radar/} folder for an already resolved branch root. */
+    public static Path radarRoot(@NonNull Path branchRoot) {
+        return branchRoot.resolve(RADAR_DIRECTORY).normalize();
     }
 
     public Path branchRoot(@NonNull String projectId, @NonNull String branchId) {
@@ -109,10 +128,10 @@ public class ProjectRepository {
         int slash = normalized.indexOf('/');
         String projectId = normalized.substring(0, slash);
         String relative = normalized.substring(slash + 1);
-        Path branch = branchRoot(projectId, branchId);
-        Path file = branch.resolve(relative).normalize();
-        if (!file.startsWith(branch)) {
-            throw new IllegalArgumentException("entity path escapes branch folder: " + entityId);
+        Path root = projectRoot(projectId, branchId);
+        Path file = root.resolve(relative).normalize();
+        if (!file.startsWith(root)) {
+            throw new IllegalArgumentException("entity path escapes radar folder: " + entityId);
         }
         return file;
     }

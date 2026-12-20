@@ -22,7 +22,7 @@ and radar-runner; it does **not** start or stop Docker and exposes no HTTP API.
 ## Role
 
 - Plain Java library; no HTTP service and no Spring Boot application class.
-- Reads ecosystem JSON from `projects/<project>/<branch>/ecosystems/definitions` recursively and returns `projectId`.
+- Reads ecosystem JSON from `projects/<project>/<branch>/radar/ecosystems/definitions` recursively and returns `projectId`.
 - Copies unit templates from `ecosystem-core-units/src/main/resources/ecosystems/units`.
 - Writes generated files to `docker/ground/<ecosystem>`.
 - No Docker socket, database or Redis.
@@ -128,7 +128,7 @@ See `radar/AGENTS.md` for the Chromium steps.
 ### Ecosystem resource files
 
 `POST /api/project-resources` writes a shared resource under
-`projects/<project>/<branch>/ecosystems/resources`. Body:
+`projects/<project>/<branch>/radar/ecosystems/resources`. Body:
 
 ```json
 {"resourceId": "/<projectId>/ecosystems/resources/http/greeting.json", "content": "{...}"}
@@ -174,7 +174,7 @@ Generated ground is disposable output; never edit it as source.
 
 ## Test ecosystem
 
-`projects/00000000-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000011/ecosystems/definitions/radar-selftesting.json` defines a PostgreSQL unit. Its
+`projects/00000000-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000011/radar/ecosystems/definitions/radar-selftesting.json` defines a PostgreSQL unit. Its
 facility Dockerfile initializes the `self_testing` table.
 
 ## Build
@@ -190,7 +190,7 @@ Root project dependency: radar-runner depends on this project.
 
 - Unit files are mounted at `/units`; changing them does not require an image
   rebuild for the running service.
-- Ecosystem definitions and shared resources live under `projects/<project>/<branch>/ecosystems`; changing them does not
+- Ecosystem definitions and shared resources live under `projects/<project>/<branch>/radar/ecosystems`; changing them does not
   require an ecosystem rebuild.
 - Start/stop/logs are handled by radar-runner for plan execution; there is no separate ground control service.
 - No test suite.

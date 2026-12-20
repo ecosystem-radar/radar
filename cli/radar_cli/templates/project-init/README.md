@@ -21,12 +21,15 @@ A minimal radar project with a REST ecosystem and a plan.
 ## Structure
 
 ```text
-ecosystems/definitions/hello-world-ecosystem.json
-ecosystems/resources/http/hello.json
-tests/features/example/hello-world.rfl
-tests/plans/example/simple-plan-one-feature-only.yaml
-tests/resources/example/http/hello-parameters.json
+radar/ecosystems/definitions/hello-world-ecosystem.json
+radar/ecosystems/resources/http/hello.json
+radar/tests/features/example/hello-world.rfl
+radar/tests/plans/example/simple-plan-one-feature-only.yaml
+radar/tests/resources/example/http/hello-parameters.json
 ```
+
+The `radar/` folder is the fixed content root for Radar files inside the
+repository. Radar IDs and UI paths omit it, for example `/tests/features/example/hello-world.rfl`.
 
 The REST server exposes:
 

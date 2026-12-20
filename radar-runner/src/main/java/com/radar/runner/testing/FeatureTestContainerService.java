@@ -17,6 +17,7 @@
 package com.radar.runner.testing;
 
 import lombok.NonNull;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.home.RunnerHome;
@@ -73,7 +74,8 @@ public class FeatureTestContainerService {
             }
             String featureProjectId = normalizedFeatureId.substring(0, slash);
             String relativeFeature = normalizedFeatureId.substring(slash + 1);
-            Path projectRoot = work.resolve("projects").resolve(featureProjectId).resolve(branchId);
+            Path projectRoot = ProjectRepository.radarRoot(
+                    work.resolve("projects").resolve(featureProjectId).resolve(branchId));
             Path featureFile = projectRoot.resolve(relativeFeature).normalize();
             Path resourceDir = projectRoot.resolve("tests/resources").normalize();
             if (!featureFile.startsWith(projectRoot)) throw new IOException("invalid feature path: " + featureId);

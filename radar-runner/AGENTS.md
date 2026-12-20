@@ -30,6 +30,10 @@ radar-central calls it directly for plan and feature execution.
   under `cache/steps/scansteps`.
 - Uses the mounted Docker socket to inspect containers and run Compose.
 - Attaches feature test containers to the branch-scoped ground network.
+- Mirrors the Radar project path layout in the ephemeral feature-test workspace:
+  files are written under `projects/<projectId>/<branchId>/radar/...` so the
+  feature executor's shared `ProjectRepository` resolves public IDs the same way
+  as radar-central.
 - Owns no database and no durable ground history.
 
 ## Internal API

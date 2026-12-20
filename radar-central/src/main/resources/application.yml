@@ -45,5 +45,5 @@ projects:
 radar:
   hub-url: ${RADAR_HUB_URL:http://localhost:8098}
   runner-url: ${RADAR_RUNNER_URL:http://host.docker.internal:8091}
-  tests-directory: ${RADAR_TESTS_DIRECTORY:/projects/00000000-0000-0000-0000-000000000001/tests}
+  tests-directory: ${RADAR_TESTS_DIRECTORY:/projects/00000000-0000-0000-0000-000000000001/radar/tests}
   projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}

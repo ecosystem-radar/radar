@@ -86,7 +86,8 @@ radar install runner central
 
 ## Hello world project
 
-A minimal radar project has one ecosystem, one feature and one plan.
+A minimal radar project has one ecosystem, one feature and one plan. In the repository, Radar files
+live under `radar/`; Radar addresses them without that prefix (`/ecosystems/...`, `/tests/...`).
 
 ### Ecosystem
 

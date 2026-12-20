@@ -21,39 +21,44 @@ Source data for ecosystems and radar feature tests.
 ## Layout
 
 ```text
-projects/00000000-0000-0000-0000-000000000001/
-├── ecosystems/
-│   ├── definitions/
-│   │   ├── radar-database.json
-│   │   ├── radar-http.json
-│   │   └── radar-selftesting.json  # combined ground
-│   └── resources/                 # shared by all definitions
-│       ├── http/
-│       └── redis/
-└── tests/
-    ├── features/
-    │   ├── database.rfl
-    │   └── http.rfl
-    ├── plans/
-    │   ├── prod/
-    │   │   ├── radar-minmal-regression.yaml
-    │   │   └── radar-full-regression.yaml
-    │   └── dev/
-    └── resources/
-        └── radar/
-            ├── db/
-            │   ├── radar-db-connection.yaml
-            │   ├── insert_and_read/
-            │   ├── find_like/
-            │   ├── query_count/
-            │   ├── query_any_order/
-            │   └── query_ordered/
-            └── http/
-                ├── get-user/parameters.json
-                ├── create-user/body.json
-                ├── update-user/body.json
-                └── delete-user/parameters.json
+projects/00000000-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000011/
+├── AGENTS.md
+└── radar/
+    ├── ecosystems/
+    │   ├── definitions/
+    │   │   ├── radar-database.json
+    │   │   ├── radar-http.json
+    │   │   └── radar-selftesting.json  # combined ground
+    │   └── resources/                 # shared by all definitions
+    │       ├── http/
+    │       └── redis/
+    └── tests/
+        ├── features/
+        │   ├── database.rfl
+        │   └── http.rfl
+        ├── plans/
+        │   ├── prod/
+        │   │   ├── radar-minmal-regression.yaml
+        │   │   └── radar-full-regression.yaml
+        │   └── dev/
+        └── resources/
+            └── radar/
+                ├── db/
+                │   ├── radar-db-connection.yaml
+                │   ├── insert_and_read/
+                │   ├── find_like/
+                │   ├── query_count/
+                │   ├── query_any_order/
+                │   └── query_ordered/
+                └── http/
+                    ├── get-user/parameters.json
+                    ├── create-user/body.json
+                    ├── update-user/body.json
+                    └── delete-user/parameters.json
 ```
+
+The `radar/` folder is the fixed hidden content root. Feature and resource references
+inside plans/features remain project-relative (`/tests/...`, `/ecosystems/...`).
 
 ## Ecosystem JSON
 

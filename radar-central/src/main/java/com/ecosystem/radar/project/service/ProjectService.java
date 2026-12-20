@@ -203,8 +203,9 @@ public class ProjectService {
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
             branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(entity.getId()).ifPresent(main -> {
-                Path root = projectFiles.branchRoot(entity.getId(), main.getId().toString());
-                project.setFolderPath(root.toString());
+                Path branch = projectFiles.branchRoot(entity.getId(), main.getId().toString());
+                project.setFolderPath(branch.toString());
+                Path root = ProjectRepository.radarRoot(branch);
                 project.setEcosystems(countFiles(root.resolve("ecosystems/definitions"), ".json"));
                 project.setPlans(countFiles(root.resolve("tests/plans"), ".yaml", ".yml"));
                 project.setFeatures(countFiles(root.resolve("tests/features"), ".rfl"));

@@ -49,7 +49,8 @@ public class FeatureExecutorApplication {
         String projectId = normalizedFeature.contains("/") ? normalizedFeature.substring(0, normalizedFeature.indexOf('/')) : "";
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
-                work.resolve("projects").resolve(projectId).resolve(branchId).resolve("tests").toString());
+                ProjectRepository.radarRoot(work.resolve("projects").resolve(projectId).resolve(branchId))
+                        .resolve("tests").toString());
         int exit = 0;
         try (ConfigurableApplicationContext context = new SpringApplicationBuilder(FeatureExecutorApplication.class)
                 .web(WebApplicationType.NONE).run(args)) {

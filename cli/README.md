@@ -112,14 +112,19 @@ It asks for the project name, account email and Git branch, then creates:
 ```text
 radar-config.yaml
 ./README.md
-./ecosystems/definitions/hello-world-ecosystem.json
-./ecosystems/resources/http/hello.json
-./tests/features/<project>/hello-world.rfl
-./tests/plans/<project>/simple-plan-one-feature-only.yaml
-./tests/resources/<project>/http/hello-parameters.json
+./radar/ecosystems/definitions/hello-world-ecosystem.json
+./radar/ecosystems/resources/http/hello.json
+./radar/tests/features/<project>/hello-world.rfl
+./radar/tests/plans/<project>/simple-plan-one-feature-only.yaml
+./radar/tests/resources/<project>/http/hello-parameters.json
 ```
 
-Commit and push these files. Radar files live at the repository root. The Radar Git import reads the project name and branch from `radar-config.yaml`; only the repository URL and access token are entered in the UI. Pass a path to initialize another checkout:
+Commit and push these files. Radar files live under the fixed `radar/` folder in
+the repository; application source can live next to it at the repository root.
+Radar IDs and UI paths omit that folder (`/tests/...`, `/ecosystems/...`). The Radar
+Git import reads the project name and branch from `radar-config.yaml`; only the
+repository URL and access token are entered in the UI. Pass a path to initialize
+another checkout:
 `radar gitlab-init ~/code/billing-service`.
 
 ## Examples

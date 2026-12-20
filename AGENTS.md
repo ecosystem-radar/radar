@@ -61,8 +61,12 @@ controllers, services and repositories; there is no request-thread or other ambi
 The physical file is resolved through the shared `ProjectRepository`:
 
 ```text
-<projectsRoot>/<projectId>/<branchId>/<project-relative path>
+<projectsRoot>/<projectId>/<branchId>/radar/<project-relative path>
 ```
+
+The `radar/` folder is the fixed content root for Radar files and is hidden from
+the UI, IDs and document references. The rest of the branch is free for normal
+application source code.
 
 Each branch has a `main` boolean. There may be several main branches in one
 project; every one is immutable and changes only by merging a non-main branch into
@@ -79,7 +83,7 @@ branches. Plan execution history is keyed by `(planId, branchId)`.
 radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
-ecosystem ──> projects/<project>/<branch>/ecosystems/definitions + ecosystems/resources + unit resources
+ecosystem ──> projects/<project>/<branch>/radar/ecosystems/definitions + radar/ecosystems/resources + unit resources
              renders docker/ground/<ground>
 
 radar-runner ──> :ecosystem (unit rendering)
@@ -250,7 +254,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Java projects: no Mono/Flux/WebFlux; direct mapper calls in controllers; no `toDto` wrappers.
 - Do not add defensive null/blank checks for values that the type, API contract or database schema already guarantees; validate only where absence is real domain state. Required parameters fail with a runtime exception, never silent fallback/defaults.
 - Identifiers are strings everywhere. Java models, DTOs, entities and API parameters use `String`; Postgres ID columns use `VARCHAR(36)`. Never declare `java.util.UUID` as a field, parameter, response type or database column. When a new ID is needed, generate it with `UUID.randomUUID().toString()`.
-- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/dev/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id, branchId)`; never add scopes or alias IDs. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Project resources are served by the unified `/api/project-resources` controller for both `/tests/resources` and `/ecosystems/resources`; files use full `resourceId` plus `branchId`, while lists use the folder resourceId.
+- File-backed entity IDs are exact project-relative paths with a leading slash: `/<projectId>/<relative path>`, for example `/00000000-0000-0000-0000-000000000001/tests/features/mysql.rfl`, `/00000000-0000-0000-0000-000000000001/tests/plans/dev/radar-mysql-testing.yaml` and `/00000000-0000-0000-0000-000000000001/ecosystems/definitions/radar-mysql.json`. Resolve them with `ProjectRepository.file(id, branchId)`; never add scopes or alias IDs. The repository resolves these public paths below the fixed hidden `radar/` folder of the branch. Inside project documents (`.rfl`, plan `.yaml`, ecosystem JSON, resources) file references are project-relative with a leading slash and no project id, for example `/tests/resources/radar/db/radar-db-connection.yaml`, `/tests/features/mysql.rfl` and `/ecosystems/resources/http/get-user.json`; the document loader prepends the project id. Project resources are served by the unified `/api/project-resources` controller for both `/tests/resources` and `/ecosystems/resources`; files use full `resourceId` plus `branchId`, while lists use the folder resourceId.
 - Java projects: no records (`@Data` models); persistence annotations live on `*Entity`; MapStruct named mapper methods; request→model→entity for creates, request→model→loaded entity for updates; controllers map models to DTOs, services never depend on DTOs.
 - Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.
@@ -262,7 +266,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   parser joins them with one space.
 - Write step instructions as short, human-readable clauses with quoted
   resources, connection paths and values. Avoid long single-line paths.
-- Database step connections are explicit YAML paths under `projects/00000000-0000-0000-0000-000000000001/tests/resources`.
+- Database step connections are explicit YAML paths under `projects/00000000-0000-0000-0000-000000000001/radar/tests/resources`.
 - Nginx resolves backend service names dynamically through Docker DNS. If proxy
   routes still look stale after unusual container changes, recreate
   `radar_frontend_vue`.
@@ -301,9 +305,9 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
   `radar-mailpit`, `radar-docker-service`, plus the combined `radar-selftesting`.
-- Self-testing features live directly under `projects/00000000-0000-0000-0000-000000000001/tests/features/*.rfl`.
+- Self-testing features live directly under `projects/00000000-0000-0000-0000-000000000001/radar/tests/features/*.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
-- Full plan: `projects/00000000-0000-0000-0000-000000000001/tests/plans/prod/radar-full-regression.yaml`;
+- Full plan: `projects/00000000-0000-0000-0000-000000000001/radar/tests/plans/prod/radar-full-regression.yaml`;
   it runs every self-testing feature. `prod/radar-minmal-regression.yaml` is the Kafka, MySQL
   and Chromium subset; the remaining focused plans live under `tests/plans/dev/`.
 - CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq#cli`).

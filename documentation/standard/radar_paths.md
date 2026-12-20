@@ -46,14 +46,17 @@ Every file operation also receives a `branchId` (the string ID from
 `project_branches`). The physical file is:
 
 ```text
-<projectsRoot>/<projectId>/<branchId>/<project-relative file path>
+<projectsRoot>/<projectId>/<branchId>/radar/<project-relative file path>
 ```
 
-The branch folder is the branch ID string, never the human branch name. Human names
-(`main`, `feature/login`) are labels stored in `project_branches.name` and shown
-only in the UI.
+The fixed `radar/` folder inside the branch is the content root for Radar-owned
+files. It never appears in entity IDs, UI paths, document references or branch
+context; application source code can live outside it at the branch root. There is
+no configurable project folder. The branch folder is the branch ID string, never
+the human branch name. Human names (`main`, `feature/login`) are labels stored in
+`project_branches.name` and shown only in the UI.
 
-Radar files always live at the Git repository root; there is no project subfolder setting. A branch has a `main` boolean. A project may have several main branches, and
+A branch has a `main` boolean. A project may have several main branches, and
 each main branch is immutable: its files cannot be changed directly. Local main
 branches are updated only by merging a working branch into the chosen main; GitLab
 projects are merged in GitLab. The oldest main branch is the repository base.
@@ -112,17 +115,18 @@ renamed.
 ```text
 project root:        /<projectId> (contains branch worktrees)
 branch root:         /<projectId>/<branchId>
-feature:             /<projectId>/tests/features/<path>.rfl
-plan:                /<projectId>/tests/plans/<path>.yaml
-ecosystem:           /<projectId>/ecosystems/definitions/<name>.json
-test resource:       /<projectId>/tests/resources/<path>
+radar content root:  /<projectId>/<branchId>/radar
+public feature id:   /<projectId>/tests/features/<path>.rfl
+public plan id:      /<projectId>/tests/plans/<path>.yaml
+public ecosystem id: /<projectId>/ecosystems/definitions/<name>.json
+test resource id:    /<projectId>/tests/resources/<path>
 ecosystem resource:  /<projectId>/ecosystems/resources/<path>
 ```
 
 The runner mirrors this as:
 
 ```text
-work/projects/<projectId>/<branchId>/<project-relative path>
+work/projects/<projectId>/<branchId>/radar/<project-relative path>
 ```
 
 Grounds and their Docker components include the branch id in their names so
