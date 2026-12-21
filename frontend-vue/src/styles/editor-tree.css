@@ -147,7 +147,6 @@ body.is-resizing * {
 .editor-tree-folder-name {
   flex: 1;
   min-width: 0;
-  margin-bottom: 3px;
   overflow: hidden;
   line-height: 1;
   text-overflow: ellipsis;
@@ -332,6 +331,8 @@ body.is-resizing * {
   padding-left: calc(28px + (var(--depth, 0) * 12px)) !important;
   position: relative;
 }
+.editor-project-tree .project-tree-root-file { padding-left: 4px !important; margin-left: 23px; gap: 0; }
+.editor-project-tree .project-tree-root-file .editor-tree-icon { margin-right: 5px; }
 
 .editor-tree-file-name {
   flex: 1;

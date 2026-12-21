@@ -111,6 +111,13 @@ export function renderMarkdown(source: string): string {
       out.push(`<li>${inlineMarkdown(escapeHtml(ordered[1]))}</li>`)
       continue
     }
+    if (list && /^\s{2,}\S/.test(raw)) {
+      const last = out.length - 1
+      if (last >= 0 && out[last].startsWith('<li>')) {
+        out[last] = out[last].replace(/<\/li>$/, ` ${inlineMarkdown(escapeHtml(raw.trim()))}</li>`)
+        continue
+      }
+    }
     closeList()
     paragraph.push(escapeHtml(raw.trim()))
   }

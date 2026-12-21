@@ -25,6 +25,8 @@ const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string 
   save: { paths: ['M5 4h11l3 3v13H5z', 'M8 4v6h8V4M8 20v-6h8v6'] },
   pin: { paths: ['M9 3h6l-1 5 3 3v2h-5v7l-1 1-1-1v-7H5v-2l3-3z'] },
   folder: { paths: ['M2.5 5.5h4l1.4 1.5h5.6v7h-11z'] },
+  'folder-tree': { paths: ['M3 6h5l2 2h11v10H3z'] },
+  'folder-tree-filled': { fill: true, paths: ['M3 6h5l2 2h11v10H3z'] },
   'hard-drive': { paths: ['M4 5.5h16v13H4z', 'M4 14h16', 'M7.5 16.5h1', 'M10.5 16.5h1'] },
   'folder-filled': { fill: true, paths: ['M2.5 5.5h4l1.4 1.5h5.6v7h-11z'] },
   file: { paths: ['M5 2.5h6l3 3v10H5z', 'M11 2.5v3h3'] },

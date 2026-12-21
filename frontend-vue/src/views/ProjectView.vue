@@ -38,8 +38,8 @@
         </section>
         <section class="panel project-description-panel">
           <div class="project-description-head">
-            <span class="project-description-file"><AppIcon name="article" :size="13" /><span>Project description</span></span>
-            <span class="soft-pill">overview</span>
+            <span class="project-description-file"><AppIcon name="article" :size="13" /><span>README.md</span></span>
+            <span class="project-description-edit" :class="{ 'is-disabled': descriptionActionDisabled }" role="link" tabindex="0" :aria-disabled="descriptionActionDisabled" :title="descriptionActionTitle" @click="editDescription" @keydown.enter.prevent="editDescription">edit file</span>
           </div>
           <div class="project-description-body">
             <div v-if="hasReadme" class="project-description-readme" v-html="projectDescriptionHtml"></div>

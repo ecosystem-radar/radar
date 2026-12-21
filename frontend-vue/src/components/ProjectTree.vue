@@ -31,6 +31,11 @@
     <div v-else-if="error" class="editor-tree-empty">{{ error }}</div>
     <div v-else class="editor-tree-children"><div class="editor-tree-children-inner">
       <TreeFolder v-for="dir in tree.dirs" :key="dir.path" :node="dir" :depth="0" :current="current" :expanded-paths="expandedFolders" @menu="openMenu" @toggle="toggleFolder" />
+      <RouterLink v-for="file in tree.files" :key="file.path" class="project-tree-item editor-tree-file project-tree-root-file" :class="{ 'is-current': file.current }" :data-icon="file.icon" :to="file.href" :title="file.title">
+        <AppIcon :name="file.icon" :size="13" tree />
+        <span class="editor-tree-file-name">{{ file.name }}</span>
+        <span v-if="file.size != null" class="editor-tree-file-meta">{{ formatSize(file.size) }}</span>
+      </RouterLink>
     </div></div>
   </div>
   <Teleport to="body">
@@ -85,8 +90,8 @@ import { useRoute, useRouter } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import TreeFolder from './TreeFolder.vue'
 import { addFile, ensureDir, makeNode, markContentRoot, sortTree, type TreeNode } from './projectTree'
-import { api } from '../api/client'
-import { createEcosystemSource, createFeatureSource, createPlanSource, createProjectResourceFile, createProjectResourceFolder, deleteProjectResourceFolder, getProjectFolders, getProjectResources, getUserSettings, renameProjectResourceFolder, saveUserSettings } from '../api/catalog'
+import { api, formatSize } from '../api/client'
+import { createEcosystemSource, createFeatureSource, createPlanSource, createProjectResourceFile, createProjectResourceFolder, deleteProjectResourceFolder, getProjectFolders, getProjectResource, getProjectResources, getUserSettings, renameProjectResourceFolder, saveUserSettings } from '../api/catalog'
 import { projectRelativePath } from '../api/display'
 import type { EcosystemSummary, Feature, Plan, ProjectResource, FoldingSettings, SelectedFileSettings, UserSettings } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
@@ -312,11 +317,12 @@ async function load() {
     return
   }
   try {
-    const [features, plans, ecosystems, resources, userSettings, definitionFolders, featureFolders, planFolders, testResourceFolders, ecosystemResourceFolders] = await Promise.all([
+    const [features, plans, ecosystems, resources, readme, userSettings, definitionFolders, featureFolders, planFolders, testResourceFolders, ecosystemResourceFolders] = await Promise.all([
       api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<Plan[]>(`/tests-api/api/feature/plan/plans?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?branchId=${encodeURIComponent(branchId.value)}`).catch(() => []),
       getProjectResources(resourceId('test', ''), branchId.value).catch(() => []),
+      getProjectResource(`/${props.project}/README.md`, branchId.value).catch(() => null),
       getUserSettings().catch(() => null),
       getProjectFolders(projectFolderId('ecosystems/definitions'), branchId.value).catch(() => []),
       getProjectFolders(projectFolderId('tests/features'), branchId.value).catch(() => []),
@@ -346,6 +352,7 @@ async function load() {
     resources.filter((item) => !item.path.split('/').some((part) => part.startsWith('.'))).forEach((item) => addFile(root, { path: `tests/resources/${item.path}`, name: item.path.split('/').pop() || '', href: resourceHref('test', item.path), icon: 'file', title: `tests/resources/${item.path}`, size: item.size, current: false }))
     const ecosystemResources = await getProjectResources(resourceId('ecosystem', ''), branchId.value).catch(() => [])
     ecosystemResources.filter((entry) => !entry.path.split('/').some((part) => part.startsWith('.'))).forEach((entry) => addFile(root, { path: `ecosystems/resources/${entry.path}`, name: entry.path.split('/').pop() || '', href: resourceHref('ecosystem', entry.path), icon: 'file', title: `ecosystems/resources/${entry.path}`, size: entry.size, current: false }))
+    if (readme) addFile(root, { path: 'README.md', name: 'README.md', href: { path: '/resource-edit', query: { resourceId: `/${props.project}/README.md`, projectId: props.project, branchId: branchId.value } }, icon: 'article', title: 'README.md', size: readme.size, current: false })
     markContentRoot(root, 'ecosystems/definitions', 'ecosystem')
     markContentRoot(root, 'tests/features', 'feature')
     markContentRoot(root, 'tests/plans', 'plan')
