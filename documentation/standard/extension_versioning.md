@@ -132,6 +132,7 @@ composite version.
 | --- | --- | --- |
 | chromium-browser | chromium-browser | 1.0.0X1.0 |
 | docker-service | docker-service | 1.0.0X1.0 |
+| ftp-server | ftp-server | 1.0.54X1.0 |
 | grpc-server | grpc-server | 1.0.0X1.0 |
 | http-rest-server | http-rest-server | 1.0.0X1.0 |
 | kafka | kafka | 3.9.0X1.0 |
@@ -146,6 +147,7 @@ composite version.
 | Library | Version |
 | --- | --- |
 | chromium | 1.0.0X1.0 |
+| ftp | 1.0.54X1.0 |
 | grpc | 1.0.0X1.0 |
 | http | 1.0.0X1.0 |
 | json | 1.0.0X1.0 |
@@ -162,6 +164,7 @@ composite version.
 | Family | Versions |
 | --- | --- |
 | body, chromium, grpc, http, json, xml | 1.0.0X1.0 |
+| ftp | 1.0.54X1.0 |
 | kafka | 3.9.0X1.0 |
 | mail | 1.35.1X1.0 |
 | mongodb | 7X1.0 |
@@ -201,6 +204,7 @@ Current coverage:
 | --- | --- | --- |
 | chromium-browser | `tests/features/chromium.rfl` | `radar-chromium.json` |
 | docker-service | `tests/features/docker-service.rfl` | `radar-docker-service.json` |
+| ftp-server | `tests/features/ftp.rfl` | `radar-ftp.json` |
 | grpc-server | `tests/features/grpc.rfl` | `radar-grpc.json` |
 | http-rest-server | `tests/features/http.rfl` | `radar-http.json` |
 | kafka | `tests/features/kafka.rfl` | `radar-kafka.json` |
@@ -217,7 +221,7 @@ provided by `assertions.rfl`. `radar-selftesting.json` is the combined
 all-in-one ground and does not replace the per-product ecosystems.
 
 `radar-full-regression.yaml` must contain every feature in the list above plus
-`assertions.rfl`. It runs 15 features and starts the minimum ground for each
+`assertions.rfl`. It runs 16 features and starts the minimum ground for each
 entry.
 
 ## 7. Repository asset policy

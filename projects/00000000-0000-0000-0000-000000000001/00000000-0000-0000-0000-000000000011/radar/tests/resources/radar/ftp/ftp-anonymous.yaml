@@ -1,0 +1,4 @@
+host: radar-ftp
+port: 2100
+anonymous: true
+passive: true

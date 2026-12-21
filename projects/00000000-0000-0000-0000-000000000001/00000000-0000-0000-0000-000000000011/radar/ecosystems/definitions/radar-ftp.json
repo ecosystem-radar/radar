@@ -1,0 +1,17 @@
+{
+  "name": "radar-ftp",
+  "ftp-servers": [
+    {
+      "name": "radar-ftp",
+      "type": "ftp-server",
+      "version": "1.0.54X1.0",
+      "username": "radar",
+      "password": "radar",
+      "anonymous": true,
+      "files": [
+        {"resource": "/ecosystems/resources/ftp/seed.json", "path": "/public/seed.json"},
+        {"resource": "/ecosystems/resources/ftp/welcome.txt", "path": "/welcome.txt"}
+      ]
+    }
+  ]
+}

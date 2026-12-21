@@ -46,3 +46,5 @@ features:
     ecosystem: /ecosystems/definitions/radar-mailpit.json
   - feature: /tests/features/docker-service.rfl
     ecosystem: /ecosystems/definitions/radar-docker-service.json
+  - feature: /tests/features/ftp.rfl
+    ecosystem: /ecosystems/definitions/radar-ftp.json

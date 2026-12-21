@@ -1,0 +1,61 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import radar.core.ftp.list-files@1.0.54X1.0
+import radar.core.ftp.put-file@1.0.54X1.0
+import radar.core.ftp.read-file@1.0.54X1.0
+import radar.core.ftp.update-file@1.0.54X1.0
+import radar.core.json.equals-resource@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
+
+Feature: Radar FTP self-testing
+  Verify seeded files, upload, listing, update, read and anonymous access on the FTP unit.
+
+  Aliases:
+    ftp: '/tests/resources/radar/ftp/ftp-auth.yaml'
+    ftp-anon: '/tests/resources/radar/ftp/ftp-anonymous.yaml'
+    upload: '/tests/resources/radar/ftp/upload.json'
+    updated: '/tests/resources/radar/ftp/updated.json'
+    public-list: '/tests/resources/radar/ftp/public-list.json'
+    lab-list: '/tests/resources/radar/ftp/lab-list.json'
+    root-list: '/tests/resources/radar/ftp/root-list.json'
+
+  Scenario: Seeded files are listed and read
+    Given Get FTP file list from root using '$ftp'
+    Then Response body equals resource '$root-list'
+    Given Get FTP file list from '/public' using '$ftp'
+    Then Response body equals resource '$public-list'
+    Given Read FTP file '/public/seed.json' using '$ftp'
+    Then Response body has field 'owner' equal to 'public'
+    And Response body has field 'value' equal to 'seed'
+
+  Scenario: Upload, list, read and update a file
+    Given Put FTP file '$upload' at '/lab/hello.json' using '$ftp'
+    And Get FTP file list from '/lab' using '$ftp'
+    Then Response body equals resource '$lab-list'
+    Given Read FTP file '/lab/hello.json' using '$ftp'
+    Then Response body has field 'status' equal to 'created'
+    Given Update FTP file '/lab/hello.json' from '$updated' using '$ftp'
+    And Read FTP file '/lab/hello.json' using '$ftp'
+    Then Response body has field 'status' equal to 'updated'
+    And Response body has field 'value' equal to 'updated'
+
+  Scenario: Anonymous access can list, read and upload
+    Given Get FTP file list from '/public' using '$ftp-anon'
+    Then Response body equals resource '$public-list'
+    Given Read FTP file '/public/seed.json' using '$ftp-anon'
+    Then Response body has field 'owner' equal to 'public'
+    Given Put FTP file '$upload' at '/anonymous/hello.json' using '$ftp-anon'
+    And Read FTP file '/anonymous/hello.json' using '$ftp-anon'
+    Then Response body has field 'status' equal to 'created'

@@ -1,0 +1,49 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+type: ftp-server
+version: "1.0.54X1.0"
+description: Pure-FTPd 1.0.54 FTP server with seeded files, credentials and optional anonymous access.
+healthchecked: true
+directory: ftp-server/version_1_0_54X1_0
+parameters:
+  - name: name
+    values: string
+    description: Unit name and hostname inside the ground. FTP listens on port 2100.
+  - name: type
+    values: ftp-server
+    description: Unit type discriminator.
+  - name: username
+    values: string
+    description: Optional FTP login. Requires password.
+  - name: password
+    values: string
+    description: Password for username. Required when username is set.
+  - name: anonymous
+    values: boolean
+    description: Enable anonymous FTP access. Defaults to true when username is omitted, otherwise false.
+  - name: files
+    values: array<object>
+    description: Files copied to the shared FTP root. Each item has resource and path.
+example: |
+  {
+    "name": "{name}",
+    "type": "ftp-server",
+    "version": "1.0.54X1.0",
+    "username": "radar",
+    "password": "radar",
+    "anonymous": true,
+    "files": [
+      {"resource": "/ecosystems/resources/ftp/welcome.txt", "path": "/public/welcome.txt"}
+    ]
+  }

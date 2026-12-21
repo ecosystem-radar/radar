@@ -1,0 +1,5 @@
+host: radar-ftp
+port: 2100
+username: radar
+password: radar
+passive: true

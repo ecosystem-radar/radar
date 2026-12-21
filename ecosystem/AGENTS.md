@@ -47,6 +47,7 @@ Current unit types:
 
 ```text
 docker-service
+ftp-server
 postgresql-database
 redis
 kafka
@@ -97,6 +98,7 @@ mysql-database        8.4X1.0
 http-rest-server      1.0.0X1.0
 chromium-browser      1.0.0X1.0
 docker-service        1.0.0X1.0
+ftp-server            1.0.54X1.0
 grpc-server           1.0.0X1.0
 mailpit               1.35.1X1.0
 ```
@@ -159,6 +161,34 @@ or other non-JSON pages. JSON fields:
   into the image.
 - The server listens on container port `80`; no port is needed in its URL.
 - The server exposes any method matching a fixture, plus `GET /health`.
+
+### FTP server unit
+
+`type: ftp-server` runs Pure-FTPd 1.0.54 from the MIT-licensed
+`crazymax/pure-ftpd:1.0.54` image. The server uses Pure-FTPd's ISC license.
+The image is extended in the unit Dockerfile to support optional anonymous
+access (enabled with `anonymous: true`) and one optional PureDB account via
+`username` and `password`. All accounts share the FTP root.
+
+Seed files are configured as `files` entries with a resource under
+`/ecosystems/resources/` and a path below the shared FTP root:
+
+```json
+{
+  "name": "radar-ftp",
+  "type": "ftp-server",
+  "version": "1.0.54X1.0",
+  "username": "radar",
+  "password": "radar",
+  "anonymous": true,
+  "files": [
+    {"resource": "/ecosystems/resources/ftp/seed.json", "path": "/public/seed.json"}
+  ]
+}
+```
+
+The server listens internally on port 2100. File operations are covered by the
+`ftp-put-file`, `ftp-list-files`, `ftp-update-file` and `ftp-read-file` steps.
 
 ## Ground rendering
 
