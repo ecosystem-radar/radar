@@ -17,7 +17,7 @@
 <template>
   <div class="project-tree editor-project-tree editor-tree-project-node">
     <div class="editor-tree-project-row">
-      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { projectId: project, branchId: branchId, showProject: '1' } }" :title="projectDisplay"><AppIcon name="folder" :size="17" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
+      <RouterLink class="project-tree-item project-tree-project is-current" :to="{ path: '/project', query: { projectId: project, branchId: branchId, showProject: '1' } }" :title="projectDisplay"><AppIcon name="boxes" :size="16" tree /><span class="editor-tree-project-name">{{ projectDisplay }}</span></RouterLink>
       <div class="editor-tree-bulk-actions">
         <button class="editor-tree-bulk" type="button" title="Collapse all" aria-label="Collapse all" @click.stop="collapseAll"><AppIcon name="chevrons-up" :size="12" /></button>
         <button class="editor-tree-bulk" type="button" title="Expand all" aria-label="Expand all" @click.stop="expandAll"><AppIcon name="chevrons-down" :size="12" /></button>

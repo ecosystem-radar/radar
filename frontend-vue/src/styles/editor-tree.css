@@ -95,12 +95,14 @@ body.is-resizing * {
 
 .editor-project-tree .project-tree-project {
   flex: 1;
+  align-items: center;
   margin: 0;
   color: var(--text);
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -.02em;
+  line-height: 1;
 }
 
 .editor-project-tree .project-tree-project:hover {
@@ -113,8 +115,11 @@ body.is-resizing * {
 }
 
 .editor-tree-project-name {
+  display: flex;
+  align-items: center;
   min-width: 0;
   overflow: hidden;
+  line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
