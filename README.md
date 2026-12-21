@@ -68,10 +68,30 @@ Docker — and tears it down afterwards. Full example with GitLab CI:
 Docker is required to run the Radar platform and its UI (central). The runner is installed alongside it
 and runs tests in Docker.
 
+### Prerequisites
+
+- **Docker** with Compose v2 — [installation guide](https://docs.docker.com/get-docker/)
+- **pipx** — [installation guide](https://pipx.pypa.io/stable/how-to/install-pipx.html)
+
+Make sure Docker is running. If you have just installed pipx, add its bin directory to `PATH` and open a
+new terminal before continuing:
+
+```bash
+pipx ensurepath
+```
+
+Verify that both tools are available:
+
+```bash
+docker compose version
+pipx --version
+```
+
 ### Ubuntu / Debian
 
 ```bash
 pipx install radar-cli
+radar --version
 radar install runner central
 ```
 
@@ -81,6 +101,7 @@ radar install runner central
 
 ```bash
 pipx install radar-cli
+radar --version
 radar install runner central
 ```
 
