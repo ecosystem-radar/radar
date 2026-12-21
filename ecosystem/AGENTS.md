@@ -48,6 +48,7 @@ Current unit types:
 ```text
 docker-service
 ftp-server
+s3-server
 postgresql-database
 redis
 kafka
@@ -99,6 +100,7 @@ http-rest-server      1.0.0X1.0
 chromium-browser      1.0.0X1.0
 docker-service        1.0.0X1.0
 ftp-server            1.0.54X1.0
+s3-server             4.59X1.0
 grpc-server           1.0.0X1.0
 mailpit               1.35.1X1.0
 ```
@@ -190,6 +192,35 @@ Seed files are configured as `files` entries with a resource under
 
 The server listens internally on port 2100. File operations are covered by the
 `ftp-put-file`, `ftp-list-files`, `ftp-update-file` and `ftp-read-file` steps.
+
+### S3 server unit
+
+`type: s3-server` runs SeaweedFS 4.59 from the official
+`chrislusf/seaweedfs:4.59` image (Apache-2.0). The unit config takes
+`accessKey`, `secretKey`, optional `buckets` and optional `files`, where each
+file maps a resource to a bucket and object key:
+
+```json
+{
+  "name": "radar-s3",
+  "type": "s3-server",
+  "version": "4.59X1.0",
+  "accessKey": "radar",
+  "secretKey": "radar",
+  "buckets": ["radar"],
+  "files": [
+    {
+      "resource": "/ecosystems/resources/s3/seed.json",
+      "bucket": "radar",
+      "key": "/public/seed.json"
+    }
+  ]
+}
+```
+
+The server listens internally on port 8333. The self-test feature uses AWS SDK
+for Java v2 through the `s3` library and covers put, list, update, read and
+waiting for an object.
 
 ## Ground rendering
 

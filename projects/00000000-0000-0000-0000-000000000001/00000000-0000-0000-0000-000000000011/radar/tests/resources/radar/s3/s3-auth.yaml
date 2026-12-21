@@ -1,0 +1,5 @@
+endpoint: http://radar-s3:8333
+region: us-east-1
+accessKey: radar
+secretKey: radar
+timeoutSeconds: 15

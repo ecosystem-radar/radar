@@ -167,7 +167,7 @@ GET  /api/scansteps/steps
 
 Feature-specific ecosystems are `radar-database`, `radar-http`, `radar-kafka`,
 `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
-`radar-mailpit`, `radar-docker-service` and `radar-ftp`; `radar-selftesting` remains as a combined
+`radar-mailpit`, `radar-docker-service`, `radar-ftp` and `radar-s3`; `radar-selftesting` remains as a combined
 all-in-one ground. The plan uses the dedicated ecosystems so each feature starts the
 minimum stack. Every product unit and runtime must have a self-test feature, and every
 self-test feature must be listed in `radar-full-regression.yaml`; see
@@ -304,7 +304,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   opens Account settings.
 - Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
-  `radar-mailpit`, `radar-docker-service`, `radar-ftp`, plus the combined `radar-selftesting`.
+  `radar-mailpit`, `radar-docker-service`, `radar-ftp`, `radar-s3`, plus the combined `radar-selftesting`.
 - Self-testing features live directly under `projects/00000000-0000-0000-0000-000000000001/radar/tests/features/*.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/00000000-0000-0000-0000-000000000001/radar/tests/plans/prod/radar-full-regression.yaml`;

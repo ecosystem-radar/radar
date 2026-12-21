@@ -30,7 +30,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
@@ -44,6 +48,9 @@ import org.springframework.stereotype.Service;
 public class FtpClientService {
 
     private static final String DEFAULT_ANONYMOUS_PASSWORD = "radar@example.test";
+    private static final Duration DEFAULT_WAIT = Duration.ofMinutes(3);
+    private static final Duration POLL_INTERVAL = Duration.ofMillis(250);
+    private static final Pattern DURATION = Pattern.compile("^(\\d+)\\s*(ms|s|m|h)?$", Pattern.CASE_INSENSITIVE);
 
     private final TestStepResourcesRepository resources;
     private final ObjectMapper mapper;
@@ -90,6 +97,32 @@ public class FtpClientService {
             context.setBody(output.toString(StandardCharsets.UTF_8));
         } catch (IOException error) {
             throw failure("cannot read FTP file " + target, error);
+        } finally {
+            close(client);
+        }
+    }
+
+    public void waitForFile(ScanContext context, String remote, String connection, String seconds) {
+        FtpConnection config = connection(connection);
+        String target = remoteFile(remote);
+        Duration timeout = seconds == null || seconds.isBlank() ? DEFAULT_WAIT : duration(seconds);
+        long deadline = System.nanoTime() + timeout.toNanos();
+        FTPClient client = connect(config);
+        try {
+            while (true) {
+                if (client.getSize(target) != null) {
+                    return;
+                }
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) {
+                    throw new TestFailureException("timed out after " + timeoutText(timeout)
+                            + " waiting for FTP file " + target);
+                }
+                sleep(Math.min(POLL_INTERVAL.toMillis(),
+                        Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining))));
+            }
+        } catch (IOException error) {
+            throw failure("cannot check FTP file " + target, error);
         } finally {
             close(client);
         }
@@ -293,6 +326,47 @@ public class FtpClientService {
             return false;
         }
         return fallback;
+    }
+
+    private static Duration duration(String raw) {
+        Matcher matcher = DURATION.matcher(raw.trim());
+        if (!matcher.matches()) {
+            throw new TestFailureException("invalid FTP wait duration: " + raw);
+        }
+        long value;
+        try {
+            value = Long.parseLong(matcher.group(1));
+        } catch (NumberFormatException error) {
+            throw new TestFailureException("invalid FTP wait duration: " + raw);
+        }
+        String unit = matcher.group(2);
+        if (unit == null) {
+            return Duration.ofSeconds(value);
+        }
+        return switch (unit.toLowerCase(Locale.ROOT)) {
+            case "ms" -> Duration.ofMillis(value);
+            case "s" -> Duration.ofSeconds(value);
+            case "m" -> Duration.ofMinutes(value);
+            case "h" -> Duration.ofHours(value);
+            default -> throw new TestFailureException("invalid FTP wait duration: " + raw);
+        };
+    }
+
+    private static String timeoutText(Duration timeout) {
+        long seconds = Math.max(0, timeout.toSeconds());
+        if (seconds >= 60 && seconds % 60 == 0) {
+            return (seconds / 60) + "m";
+        }
+        return seconds + "s";
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new TestFailureException("interrupted while waiting for FTP file");
+        }
     }
 
     private static TestFailureException failure(String message, IOException error) {

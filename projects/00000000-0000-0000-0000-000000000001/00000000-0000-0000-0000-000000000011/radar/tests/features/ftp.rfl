@@ -16,6 +16,7 @@ import radar.core.ftp.list-files@1.0.54X1.0
 import radar.core.ftp.put-file@1.0.54X1.0
 import radar.core.ftp.read-file@1.0.54X1.0
 import radar.core.ftp.update-file@1.0.54X1.0
+import radar.core.ftp.wait-for-file@1.0.54X1.0
 import radar.core.json.equals-resource@1.0.0X1.0
 import radar.core.json.path-equals@1.0.0X1.0
 
@@ -58,4 +59,11 @@ Feature: Radar FTP self-testing
     Then Response body has field 'owner' equal to 'public'
     Given Put FTP file '$upload' at '/anonymous/hello.json' using '$ftp-anon'
     And Read FTP file '/anonymous/hello.json' using '$ftp-anon'
+    Then Response body has field 'status' equal to 'created'
+
+  Scenario: Wait for an uploaded file and read its content
+    Given Put FTP file '$upload' at '/wait/hello.json' using '$ftp'
+    Then Wait up to 5 seconds for FTP file '/wait/hello.json' using '$ftp'
+    And Wait for FTP file '/wait/hello.json' using '$ftp'
+    And Read FTP file '/wait/hello.json' using '$ftp'
     Then Response body has field 'status' equal to 'created'

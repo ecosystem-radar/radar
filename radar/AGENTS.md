@@ -153,7 +153,7 @@ A step with another version is a separate step: its own classes, resources and
 `package`/`version` in `definition.yaml`.
 
 Families are `postgresql`, `mysql`, `kafka`, `http`, `grpc`, `chromium`, `mongodb`, `redis`,
-`mail`, `ftp`, `runtime`, `xml`, `json` and `body`.
+`mail`, `ftp`, `s3`, `runtime`, `xml`, `json` and `body`.
 
 Extension versions follow `documentation/standard/extension_versioning.md`: the version is
 `<product-version>X<adapter-version>`, for example `1.35.1X1.0` or `17X1.0`. The version is
@@ -235,7 +235,8 @@ chromium.open, chromium.containstext, chromium.title,
 redis.set, redis.setfromfile, redis.getequals, redis.getequalsfromfile,
 redis.delete, redis.exists, redis.missing, redis.waitforvalue,
 redis.waitforkey, redis.increment,
-ftp.list-files, ftp.put-file, ftp.update-file, ftp.read-file
+ftp.list-files, ftp.put-file, ftp.update-file, ftp.read-file, ftp.wait-for-file,
+s3.list-objects, s3.put-object, s3.update-object, s3.read-object, s3.wait-for-object
 ```
 
 ## Redis steps

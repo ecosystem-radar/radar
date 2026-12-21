@@ -48,3 +48,5 @@ features:
     ecosystem: /ecosystems/definitions/radar-docker-service.json
   - feature: /tests/features/ftp.rfl
     ecosystem: /ecosystems/definitions/radar-ftp.json
+  - feature: /tests/features/s3.rfl
+    ecosystem: /ecosystems/definitions/radar-s3.json

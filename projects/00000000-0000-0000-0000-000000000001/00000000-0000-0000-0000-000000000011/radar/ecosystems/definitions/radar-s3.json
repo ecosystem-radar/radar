@@ -1,0 +1,17 @@
+{
+  "name": "radar-s3",
+  "s3-servers": [
+    {
+      "name": "radar-s3",
+      "type": "s3-server",
+      "version": "4.59X1.0",
+      "accessKey": "radar",
+      "secretKey": "radar",
+      "buckets": ["radar"],
+      "files": [
+        {"resource": "/ecosystems/resources/s3/seed.json", "bucket": "radar", "key": "/public/seed.json"},
+        {"resource": "/ecosystems/resources/s3/welcome.txt", "bucket": "radar", "key": "/welcome.txt"}
+      ]
+    }
+  ]
+}

@@ -137,6 +137,7 @@ composite version.
 | http-rest-server | http-rest-server | 1.0.0X1.0 |
 | kafka | kafka | 3.9.0X1.0 |
 | mailpit | mailpit | 1.35.1X1.0 |
+| s3-server | s3-server | 4.59X1.0 |
 | mongodb | mongodb | 7X1.0 |
 | mysql | mysql-database | 8.4X1.0 |
 | postgresql-database | postgresql-database | 17X1.0 |
@@ -157,6 +158,7 @@ composite version.
 | mysql | 8.4X1.0 |
 | postgresql | 12X1.0, 17X1.0 |
 | redis | 7X1.0 |
+| s3 | 4.59X1.0 |
 | xml | 1.0.0X1.0 |
 
 ### Step families
@@ -172,6 +174,7 @@ composite version.
 | postgresql | 12X1.0, 17X1.0 |
 | redis | 7X1.0 |
 | runtime | 3.12.16X1.0 |
+| s3 | 4.59X1.0 |
 
 ### Runtimes
 
@@ -213,6 +216,7 @@ Current coverage:
 | mysql-database | `tests/features/mysql.rfl` | `radar-mysql.json` |
 | postgresql-database | `tests/features/database.rfl` | `radar-database.json` |
 | redis | `tests/features/redis.rfl` | `radar-redis.json` |
+| s3-server | `tests/features/s3.rfl` | `radar-s3.json` |
 | python-executor runtime | `tests/features/runtime-python.rfl` | `radar-database.json` |
 
 Additional PostgreSQL coverage is provided by `database-12.rfl`,
@@ -221,7 +225,7 @@ provided by `assertions.rfl`. `radar-selftesting.json` is the combined
 all-in-one ground and does not replace the per-product ecosystems.
 
 `radar-full-regression.yaml` must contain every feature in the list above plus
-`assertions.rfl`. It runs 16 features and starts the minimum ground for each
+`assertions.rfl`. It runs 17 features and starts the minimum ground for each
 entry.
 
 ## 7. Repository asset policy

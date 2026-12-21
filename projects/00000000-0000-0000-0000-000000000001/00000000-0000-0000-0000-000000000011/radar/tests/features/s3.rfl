@@ -1,0 +1,59 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import radar.core.json.equals-resource@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
+import radar.core.s3.list-objects@4.59X1.0
+import radar.core.s3.put-object@4.59X1.0
+import radar.core.s3.read-object@4.59X1.0
+import radar.core.s3.update-object@4.59X1.0
+import radar.core.s3.wait-for-object@4.59X1.0
+
+Feature: Radar S3 self-testing
+  Verify seeded objects, upload, listing, update, read and waiting on the SeaweedFS unit.
+
+  Aliases:
+    s3: '/tests/resources/radar/s3/s3-auth.yaml'
+    upload: '/tests/resources/radar/s3/upload.json'
+    updated: '/tests/resources/radar/s3/updated.json'
+    root-list: '/tests/resources/radar/s3/root-list.json'
+    public-list: '/tests/resources/radar/s3/public-list.json'
+    lab-list: '/tests/resources/radar/s3/lab-list.json'
+
+  Scenario: Seeded objects are listed and read
+    Given Get S3 object list from bucket 'radar' using '$s3'
+    Then Response body equals resource '$root-list'
+    Given Get S3 object list from bucket 'radar' with prefix 'public' using '$s3'
+    Then Response body equals resource '$public-list'
+    Given Read S3 object 'public/seed.json' in bucket 'radar' using '$s3'
+    Then Response body has field 'owner' equal to 'public'
+    And Response body has field 'value' equal to 'seed'
+
+  Scenario: Upload, list, read and update an object
+    Given Put S3 object 'lab/hello.json' in bucket 'radar' from '$upload' using '$s3'
+    And Get S3 object list from bucket 'radar' with prefix 'lab' using '$s3'
+    Then Response body equals resource '$lab-list'
+    Given Read S3 object 'lab/hello.json' in bucket 'radar' using '$s3'
+    Then Response body has field 'status' equal to 'created'
+    Given Update S3 object 'lab/hello.json' in bucket 'radar' from '$updated' using '$s3'
+    And Read S3 object 'lab/hello.json' in bucket 'radar' using '$s3'
+    Then Response body has field 'status' equal to 'updated'
+    And Response body has field 'value' equal to 'updated'
+
+  Scenario: Wait for an object and then read its content
+    Given Put S3 object 'wait/hello.json' in bucket 'radar' from '$upload' using '$s3'
+    Then Wait up to 5 seconds for S3 object 'wait/hello.json' in bucket 'radar' using '$s3'
+    And Wait for S3 object 'wait/hello.json' in bucket 'radar' using '$s3'
+    And Read S3 object 'wait/hello.json' in bucket 'radar' using '$s3'
+    Then Response body has field 'status' equal to 'created'

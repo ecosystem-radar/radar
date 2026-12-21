@@ -1,0 +1,35 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: "s3-list-objects"
+type: "s3"
+group: "s3"
+description: "List object keys in an S3 bucket and store them in the step body."
+package: "radar.core.s3.list-objects"
+version: "4.59X1.0"
+stepDefinition:
+  - "Get S3 object list from bucket '{bucket}' using '{connection}'"
+  - "Get S3 object list from bucket '{bucket}' with prefix '{prefix}' using '{connection}'"
+parameters:
+  - name: "bucket"
+    description: "S3 bucket name"
+    required: true
+  - name: "prefix"
+    description: "Optional object key prefix"
+    required: false
+  - name: "connection"
+    description: "S3 connection YAML under tests/resources"
+    required: true
+libraries:
+  - "s3:4.59X1.0"
