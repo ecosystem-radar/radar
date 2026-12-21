@@ -31,9 +31,9 @@ used for Git-imported projects. Built-in extensions are packaged inside the
 From the repository root:
 
 ```bash
-RADAR_VERSION=0.1.2 ./release/debian_12_amd64/build.sh
-RADAR_VERSION=0.1.2 ./release/rocky_9_amd64/build.sh
-RADAR_VERSION=0.1.2 ./release/macos/build.sh
+RADAR_VERSION=0.2.0 ./release/debian_12_amd64/build.sh
+RADAR_VERSION=0.2.0 ./release/rocky_9_amd64/build.sh
+RADAR_VERSION=0.2.0 ./release/macos/build.sh
 ```
 
 `RADAR_VERSION` defaults to `0.0.1` if omitted. The Linux scripts build the

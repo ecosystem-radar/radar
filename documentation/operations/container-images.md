@@ -21,8 +21,8 @@ job itself still uses the standard free `ubuntu-latest` runner.
 Each release tag creates matching image tags:
 
 ```text
-v0.1.2  -> ghcr.io/.../radar-central:v0.1.2
-v0.1.2  -> ghcr.io/.../radar-central:latest
+v0.2.0  -> ghcr.io/.../radar-central:v0.2.0
+v0.2.0  -> ghcr.io/.../radar-central:latest
 ```
 
 Only the exact release tag and `latest` are published.
@@ -34,7 +34,7 @@ Pin an exact version in deployments. `latest` is for local experiments.
 For public repositories, public GHCR packages need no authentication:
 
 ```bash
-docker pull ghcr.io/ecosystem-radar/radar/radar-central:0.1.2
+docker pull ghcr.io/ecosystem-radar/radar/radar-central:0.2.0
 ```
 
 If a package is private, authenticate first:

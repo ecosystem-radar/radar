@@ -36,10 +36,10 @@ dependencies.
 Every GitHub Release also contains the exact `.whl` and `.tar.gz` files:
 
 ```bash
-pipx install https://github.com/ecosystem-radar/radar/releases/download/v0.1.2/radar_cli-0.1.2-py3-none-any.whl
+pipx install https://github.com/ecosystem-radar/radar/releases/download/v0.2.0/radar_cli-0.2.0-py3-none-any.whl
 ```
 
-Replace `0.1.2` with the version you want.
+Replace `0.2.0` with the version you want.
 
 ## Release notes
 
