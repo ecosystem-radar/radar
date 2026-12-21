@@ -61,8 +61,6 @@ public class FtpServerDockerComposeGroundService implements UnitDockerComposeRen
             environment.put("RADAR_FTP_USERNAME", ftp.getUsername());
             environment.put("RADAR_FTP_PASSWORD", ftp.getPassword());
         }
-        // The image otherwise makes an external lookup for its public address.
-        environment.put("PASSIVE_IP", ftp.getName());
         service.put("environment", environment);
 
         Map<String, Object> healthcheck = new LinkedHashMap<>();

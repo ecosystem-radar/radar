@@ -164,11 +164,12 @@ or other non-JSON pages. JSON fields:
 
 ### FTP server unit
 
-`type: ftp-server` runs Pure-FTPd 1.0.54 from the MIT-licensed
-`crazymax/pure-ftpd:1.0.54` image. The server uses Pure-FTPd's ISC license.
-The image is extended in the unit Dockerfile to support optional anonymous
-access (enabled with `anonymous: true`) and one optional PureDB account via
-`username` and `password`. All accounts share the FTP root.
+`type: ftp-server` runs Pure-FTPd 1.0.54 from the official Alpine 3.25 base with
+the pinned `pure-ftpd=1.0.54-r0` package. Pure-FTPd uses its ISC license and the
+unit builds its own image without a third-party FTP wrapper. The entrypoint
+supports optional anonymous access (enabled with `anonymous: true`) and one
+optional PureDB account via `username` and `password`. All accounts share the
+FTP root.
 
 Seed files are configured as `files` entries with a resource under
 `/ecosystems/resources/` and a path below the shared FTP root:

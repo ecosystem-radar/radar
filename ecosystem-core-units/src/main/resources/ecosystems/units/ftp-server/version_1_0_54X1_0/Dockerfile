@@ -11,23 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-FROM crazymax/pure-ftpd:1.0.54@sha256:ef9ddf0bf4fe86f04e27d768ec3bfb06c8efacf935d3cb69fb6e35ca13c83975
+# Official Alpine base with the pinned Pure-FTPd package and no third-party wrapper.
 
-USER root
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
-RUN sed -i \
-    -e 's|^FLAGS="$FLAGS --noanonymous"$|if [ "${RADAR_FTP_ANONYMOUS:-false}" != "true" ]; then FLAGS="$FLAGS --noanonymous"; fi|' \
-    -e 's|^  FLAGS="$FLAGS --forcepassiveip $PASSIVE_IP"$|  :|' \
-    -e 's|^  SECURE_FLAGS="$SECURE_FLAGS --antiwarez"$|  :|' \
-    /etc/cont-init.d/01-config.sh \
-    && sed -i 's|^ftp:x:21:21::/var/lib/ftp:/sbin/nologin$|ftp:x:21:21::/home/ftp:/sbin/nologin|' /etc/passwd \
+RUN apk add --no-cache pure-ftpd=1.0.54-r0 \
     && mkdir -p /home/ftp \
-    && printf '%s\n' '--anonymouscancreatedirs' > /data/pureftpd.flags \
+    && sed -i 's|^ftp:x:21:21::/var/lib/ftp:/sbin/nologin$|ftp:x:21:21::/home/ftp:/sbin/nologin|' /etc/passwd \
     && chown 21:21 /home/ftp
 
-COPY 02-users.sh /etc/cont-init.d/02-users.sh
-RUN chmod +x /etc/cont-init.d/02-users.sh
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 COPY seed/ /home/ftp/
 RUN chown -R 21:21 /home/ftp && rm -f /home/ftp/.keep
 
 EXPOSE 2100 30000-30009
+ENTRYPOINT ["/entrypoint.sh"]
