@@ -26,9 +26,11 @@ result flaky. radar defines an **ecosystem** — the services and infrastructure
 it as an isolated **ground** (a fresh running copy of that **ecosystem**) inside Docker, and
 verifies it with human-readable scenarios (see [RFL](documentation/standard/radar_language.md)).
 
-**Available now:** Docker **grounds**, RFL **features**, plans, GitLab CI, runner.
+**Available now:** Docker **grounds**, RFL **features**, plans, GitLab CI, runner, web UI, CLI.
 
-**In progress:** Kubernetes execution engine, AI assistant, MCP API.
+**Beta:** AI console, MCP API.
+
+**In progress:** Kubernetes execution engine.
 
 ## Why radar
 
@@ -44,12 +46,11 @@ verifies it with human-readable scenarios (see [RFL](documentation/standard/rada
 - **Simple to define.** One JSON **ecosystem** plus resource files. The UI offers autocompletion.
 - **Readable checks.** Radar Feature Language (RFL) is close to human language, lives in `.rfl`
   files, and comes with a reusable **step** library and assertions for HTTP, SQL, Kafka, JSON, XML and
-  many others. Unlike AI that runs smoke tests on its own, explicit RFL **steps** and assertions make
-  tests deterministic. Need an assertion for a database engine or protocol that is not in the
-  standard library? Extensions live in Radar Hub, an extendable repository of **ecosystem** units
-  and test **steps**.
+  many others. Explicit RFL **steps** and assertions make tests deterministic. Need an assertion for a
+  database engine or protocol that is not in the standard library? Extensions live in Radar Hub, an
+  extendable repository of **ecosystem** units and test **steps**.
 
-## A typical flow that is hard to test
+## A real cross-service flow
 
 ![A payment flow across Kafka, a payment service, a database, a notification service, Redis and a mail service](documentation/images/payment-flow-slide.png)
 
@@ -59,7 +60,7 @@ Here is how a **feature** looks:
 ![Radar feature verifying the payment flow](documentation/images/payment-feature.webp)
 
 For each run Radar starts all of these components in a fresh **ground** — an isolated environment in
-Docker — and tears it down afterwards. Complete example with GitLab CI:
+Docker — and tears it down afterwards. Full example with GitLab CI:
 [examples/reference-project](examples/reference-project/README.md).
 
 ## Install
@@ -186,32 +187,43 @@ fresh **ground** — the **ecosystem** inside Docker — and runs the test **ste
 it to verify the result. A new **ground** is created for every **feature** run — one `.rfl` file and all its
 scenarios.
 
-Run it from **Scan plans** in the UI, or from the CLI (plan paths are prefixed with the project name):
+Run it from the **Plan** selector in the UI, or from the CLI:
 
 ```bash
-radar plan run my-project/showcase/simple-plan-one-feature-only.yaml
+radar plan run showcase/simple-plan-one-feature-only.yaml
+```
+
+Use `--project` when running a plan from a project other than the current default:
+
+```bash
+radar plan run showcase/simple-plan-one-feature-only.yaml --project my-project
 ```
 
 ## UI
 
-Radar is a platform with a UI that you can download and install. Connect it to a GitLab project or
-any Git repository, write and edit tests in the editor, and launch them from the interface — or
-trigger the same runs from CI.
+Radar ships with a web UI for exploring projects, features, plans and ecosystems. Connect it to a
+GitLab project or any Git repository, write and edit tests in the editor, and launch them from the
+interface — or trigger the same runs from CI.
 
 ![The Radar UI feature editor with syntax highlighting for scenarios and steps](documentation/images/scenario-example.png)
 
 ## Documentation
 
+- [Radar Feature Language](documentation/standard/radar_language.md)
+- [Project structure](documentation/standard/project_structure.md)
+- [Project paths](documentation/standard/radar_paths.md)
+- [Extension versioning](documentation/standard/extension_versioning.md)
+- [CLI reference](cli/README.md)
 - [Release and development switching (macOS)](documentation/operations/release-and-development.md)
 - [Extension hub](documentation/operations/extension-hub.md)
 
 ## Roadmap
 
 - Kubernetes execution engine — core runtime for running **grounds** on Kubernetes in addition to Docker.
-- AI assistant — core authoring layer, with deeper UI integration and automatic creation of **steps**,
-  **ecosystem** units and projects.
-- MCP API — core integration surface for external agents, with deeper coverage of **ecosystems**,
-  **features**, **steps**, plans and runs.
+- AI assistant — deeper UI integration and automatic creation of **steps**, **ecosystem** units and
+  projects.
+- MCP API — deeper coverage of **ecosystems**, **features**, **steps**, plans and runs for external
+  agents.
 - Async runner — finer-grained control over **step** execution.
 - System stabilisation and self-testing.
 - Expanded **ecosystem** units library.
