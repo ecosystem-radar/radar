@@ -141,16 +141,16 @@ body[data-page="faq"] .sidebar { display: flex; }
 .branch-notice::after { content: ""; position: absolute; left: 16px; bottom: -5px; width: 8px; height: 8px; transform: rotate(45deg); background: #0f1c2c; border-right: 1px solid #2d4663; border-bottom: 1px solid #2d4663; }
 .branch-notice-ok { flex: none; padding: 3px 6px; border: 1px solid rgba(76, 158, 255, .25); border-radius: 4px; background: rgba(76, 158, 255, .08); color: #b9d9ff; font-family: var(--mono); font-size: 8px; cursor: pointer; }
 .branch-notice-ok:hover { border-color: rgba(76, 158, 255, .45); background: rgba(76, 158, 255, .14); }
-.run-bar-file-field { flex: 0 1 200px; min-width: 150px; }
+.run-bar-file-field { flex: 0 1 auto; min-width: 0; max-width: 200px; }
 .run-bar-feature-field, .run-bar-ecosystem-field { flex: 0 1 140px; }
 .run-bar-file-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.run-bar-file-name { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 32px; overflow: hidden; color: var(--text-2); font-family: var(--mono); font-size: 10px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-.run-bar-file-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-bar-file-name { display: flex; align-items: center; gap: 6px; flex: 0 0 100px; width: 100px; min-width: 0; max-width: 100px; height: 32px; overflow: hidden; color: var(--text-2); font-family: var(--mono); font-size: 10px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.run-bar-file-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .run-bar-save-wrap { position: relative; display: inline-flex; flex: none; }
-.run-bar-save { width: 32px; height: 32px; padding: 0; flex: none; justify-content: center; border-color: transparent; border-radius: 9px; color: var(--blue); background: transparent; }
+.run-bar-save { width: 32px; height: 32px; padding: 0; flex: none; justify-content: center; border-color: transparent; border-radius: 9px; color: var(--blue); background: transparent; cursor: pointer; }
 .run-bar-save:hover:not(:disabled) { color: var(--blue); border-color: transparent; background: rgba(76, 158, 255, .12); }
 .run-bar-save:active:not(:disabled) { background: rgba(76, 158, 255, .2); }
-.run-bar-save[aria-disabled="true"] { opacity: .5; cursor: default; }
+.run-bar-save[aria-disabled="true"] { opacity: .5; cursor: pointer; }
 .run-bar-file-separator { margin-left: 0; margin-right: 0; }
 .run-bar-field input, .run-bar-field select { width: 100%; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: var(--panel-2); font-family: var(--mono); font-size: 10px; }
 .run-bar-readonly { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 9px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; color: var(--text-2); background: rgba(4, 9, 16, .45); font-family: var(--mono); font-size: 10px; letter-spacing: 0; text-transform: none; text-overflow: ellipsis; white-space: nowrap; cursor: default; user-select: none; }
@@ -248,11 +248,16 @@ body[data-page="step-view"] .run-bar.is-floating { top: 83px; }
 @media (max-width: 1180px) { .content { --content-pad-x: 24px; } }
 @media (max-width: 760px) { .content { --content-pad-x: 14px; } }
 
-.content.vue-tree-page { padding: 0; --content-pad-x: 0; }
-.content.vue-tree-page > .run-bar { margin-bottom: 0; }
-.content.vue-tree-page .cm-content { padding-top: 0; padding-bottom: 0; }
-.content.vue-tree-page .editor-panel { border: 0; border-radius: 0; }
-.content.vue-tree-page .cm-scroller { border: 0; border-radius: 0; }
+.content.vue-tree-page,
+.content.resource-editor-page { padding: 0; --content-pad-x: 0; }
+.content.vue-tree-page > .run-bar,
+.content.resource-editor-page > .run-bar { margin-bottom: 0; }
+.content.vue-tree-page .cm-content,
+.content.resource-editor-page .cm-content { padding-top: 0; padding-bottom: 0; }
+.content.vue-tree-page .editor-panel,
+.content.resource-editor-page .editor-panel { border: 0; border-radius: 0; }
+.content.vue-tree-page .cm-scroller,
+.content.resource-editor-page .cm-scroller { border: 0; border-radius: 0; }
 
 .run-bar-fields { margin-left: 20px; }
 

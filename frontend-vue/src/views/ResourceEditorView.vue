@@ -18,7 +18,6 @@
   <div class="content resource-editor-page">
     <RunBar mode="plan" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable && fileEditable" :save-disabled="!fileEditable" @save="save" />
     <section v-if="!error" class="panel editor-panel resource-file-panel">
-      <div class="editor-toolbar"><div class="editor-toolbar-left"><span class="editor-mode">{{ modeLabel }}</span><span class="editor-hint">{{ fileName }}</span></div><div class="editor-toolbar-right"><span class="editor-status">{{ status }}</span></div></div>
       <div v-if="fileEditable" class="vue-source-body"><CodeEditor v-model="content" :path="displayPath" :readonly="!writable" /></div>
       <div v-else class="resource-file-body"><div class="resource-file-preview">{{ note }}</div></div>
       <div v-if="fileEditable" class="resource-file-note" :class="{ 'is-warn': !editable }">{{ note }}</div>
@@ -49,7 +48,6 @@ const project = computed(() => resourceId.value.split('/').filter(Boolean)[0] ||
 const { branchId, writable } = useProjectBranch(project)
 const content = ref('')
 const file = ref<ProjectResourceFile | null>(null)
-const status = ref('loading…')
 const note = ref('Loading file…')
 const error = ref('')
 const busy = ref(false)
@@ -68,7 +66,6 @@ async function load() {
     if (!branchId.value) return
     file.value = await getProjectResource(resourceId.value, branchId.value)
     content.value = file.value.content || ''
-    status.value = file.value.editable ? (writable.value ? 'saved' : 'read-only (main)') : 'read-only'
     note.value = file.value.editable
       ? `${modeLabel.value.toLowerCase()} · ${formatSize(file.value.size)} · ${writable.value ? 'edit and save' : 'read-only (main)'}`
       : `Preview is not available for ${modeLabel.value.toLowerCase()} files.`
