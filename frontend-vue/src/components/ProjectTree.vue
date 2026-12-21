@@ -32,6 +32,7 @@
     <div v-else class="editor-tree-children"><div class="editor-tree-children-inner">
       <TreeFolder v-for="dir in tree.dirs" :key="dir.path" :node="dir" :depth="0" :current="current" :expanded-paths="expandedFolders" @menu="openMenu" @toggle="toggleFolder" />
       <RouterLink v-for="file in tree.files" :key="file.path" class="project-tree-item editor-tree-file project-tree-root-file" :class="{ 'is-current': file.current }" :data-icon="file.icon" :to="file.href" :title="file.title">
+        <AppIcon v-if="file.current" name="chevron" :size="11" class="editor-tree-file-arrow" />
         <AppIcon :name="file.icon" :size="13" tree />
         <span class="editor-tree-file-name">{{ file.name }}</span>
         <span v-if="file.size != null" class="editor-tree-file-meta">{{ formatSize(file.size) }}</span>
@@ -111,6 +112,7 @@ const settingsLoaded = ref(false)
 let settingsSaveInFlight = false
 let settingsSaveQueued = false
 const activeRoot = () => props.project
+const PROJECT_PAGE = '__project_page__'
 function projectRelativeId(value: string) {
   const prefix = `/${activeRoot()}/`
   return value.startsWith(prefix) ? value.slice(prefix.length) : value.replace(/^\/+/, '')
@@ -166,9 +168,7 @@ function selectedFileFor(projectId: string, branch: string) {
 }
 
 function currentPath() {
-  const editor = editorPath()
-  if (editor) return editor
-  return selectedFileFor(props.project, branchId.value)
+  return editorPath()
 }
 
 function treeFile(node: TreeNode, path: string): TreeNode['files'][number] | undefined {
@@ -182,12 +182,24 @@ function treeFile(node: TreeNode, path: string): TreeNode['files'][number] | und
 }
 
 function openRememberedFile() {
-  if (!settingsLoaded.value || route.name !== 'project' || route.query.showProject === '1') return
-  const file = treeFile(tree.value, current.value)
-  if (file) void router.replace(file.href)
+  if (!settingsLoaded.value || route.name !== 'project') return
+  if (route.query.showProject !== '1') {
+    const remembered = selectedFileFor(props.project, branchId.value)
+    if (remembered && remembered !== PROJECT_PAGE) {
+      const file = treeFile(tree.value, remembered)
+      if (file) {
+        void router.replace(file.href)
+        return
+      }
+    }
+    // Mark the history entry as the project overview so browser Back returns here.
+    void router.replace({ path: route.path, query: { ...route.query, showProject: '1' } })
+  }
+  // The project overview is now the remembered location for this branch.
+  rememberLocation(PROJECT_PAGE)
 }
 
-function rememberSelectedFile(path: string) {
+function rememberLocation(path: string) {
   if (!settingsLoaded.value || !path || !props.project || !branchId.value) return
   if (selectedFileFor(props.project, branchId.value) === path) return
   const copy = JSON.parse(JSON.stringify(selectedFiles.value || {})) as SelectedFileSettings
@@ -223,8 +235,8 @@ function revealCurrentFile() {
 
 function refreshCurrent() {
   const editor = editorPath()
-  current.value = editor || selectedFileFor(props.project, branchId.value)
-  if (editor) rememberSelectedFile(editor)
+  current.value = editor
+  if (editor) rememberLocation(editor)
   if (current.value) expandParents(current.value)
   const mark = (node: TreeNode) => {
     node.files.forEach((file) => { file.current = file.path === current.value })

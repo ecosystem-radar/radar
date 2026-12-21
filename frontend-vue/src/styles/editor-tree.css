@@ -333,6 +333,7 @@ body.is-resizing * {
 }
 .editor-project-tree .project-tree-root-file { padding-left: 4px !important; margin-left: 23px; gap: 0; }
 .editor-project-tree .project-tree-root-file .editor-tree-icon { margin-right: 5px; }
+.editor-project-tree .project-tree-root-file .editor-tree-file-arrow { left: -15px; }
 
 .editor-tree-file-name {
   flex: 1;
