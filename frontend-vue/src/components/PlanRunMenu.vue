@@ -14,9 +14,9 @@
   limitations under the License.
 -->
 <template>
-  <aside v-if="entries.length" class="plan-run-panel" :class="{ 'is-collapsed': !panelOpen }" :style="{ '--plan-run-height': `${panelHeight}px` }">
-    <div v-if="panelOpen" class="plan-run-resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize plan history" @pointerdown="startHeightResize" @keydown="resizeHeightKey"></div>
-    <header class="plan-run-panel-head">
+  <aside v-if="embedded || entries.length" class="plan-run-panel" :class="{ 'is-collapsed': !embedded && !panelOpen, 'is-embedded': embedded }" :style="embedded ? undefined : { '--plan-run-height': `${panelHeight}px` }">
+    <div v-if="!embedded && panelOpen" class="plan-run-resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize plan history" @pointerdown="startHeightResize" @keydown="resizeHeightKey"></div>
+    <header v-if="!embedded" class="plan-run-panel-head">
       <div class="plan-run-panel-title">
         <template v-if="runningEntries.length === 1"><span class="plan-run-spinner"></span><strong>{{ runningEntries[0].planName }}</strong></template>
         <strong v-else-if="runningEntries.length > 1">Running plans: {{ runningEntries.length }}</strong>
@@ -25,9 +25,20 @@
         <button class="icon-button plan-run-panel-toggle" type="button" :title="panelOpen ? 'Collapse' : 'Expand'" :aria-label="panelOpen ? 'Collapse plan history' : 'Expand plan history'" :aria-expanded="panelOpen" @click="togglePanel"><AppIcon name="chevron" :size="12" class="plan-run-chevron" :class="{ 'is-open': panelOpen }" /></button>
       </div>
     </header>
-    <div v-if="panelOpen" class="plan-run-tree">
-      <div v-for="entry in entries" :key="entry.planId" class="plan-run-node">
-        <button class="plan-run-row plan-run-plan-row" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
+    <header v-else class="plan-run-panel-head plan-run-embedded-head">
+      <div class="plan-run-panel-title">
+        <AppIcon name="play" :size="12" />
+        <strong>Runs</strong>
+      </div>
+      <span v-if="runningEntries.length" class="plan-run-embedded-status">
+        <span class="plan-run-spinner"></span>{{ runningEntries.length }} running
+      </span>
+      <span v-else class="plan-run-embedded-status is-idle">No running plans</span>
+    </header>
+    <div v-if="embedded || panelOpen" class="plan-run-tree">
+      <div v-if="embedded && !visibleEntries.length" class="plan-run-note">No plan runs yet.</div>
+      <div v-for="entry in visibleEntries" :key="entry.planId" class="plan-run-node">
+        <button class="plan-run-row plan-run-plan-row" :class="{ 'is-running-plan': isRunningEntry(entry) }" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
           <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isOpen(entry.planId) }" />
           <span class="plan-run-status" :class="statusClass(planStatus(entry))"><AppIcon v-if="planStatus(entry) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="planStatus(entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
           <AppIcon name="plan" :size="14" />
@@ -83,7 +94,7 @@ import type { PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Pl
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
 
-const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number }>(), { includeTemporary: false, reveal: 0, open: false })
+const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number; embedded?: boolean }>(), { includeTemporary: false, reveal: 0, open: false, embedded: false })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const projectRef = computed(() => props.project || '')
 const { branchId } = useProjectBranch(projectRef)
@@ -107,7 +118,22 @@ function togglePanel() {
 }
 const panelHeight = ref(340)
 const openPlans = reactive<Record<string, boolean>>({})
-const runningEntries = computed(() => entries.value.filter((entry) => ['QUEUED', 'RUNNING', 'STOPPING'].includes(entry.history?.status || entry.state?.status || '')))
+const runningEntries = computed(() => entries.value.filter((entry) => isRunningEntry(entry)))
+
+function isRunningEntry(entry: Entry) {
+  return ['QUEUED', 'RUNNING', 'STOPPING'].includes(entry.history?.status || entry.state?.status || '')
+}
+
+const visibleEntries = computed<Entry[]>(() => {
+  if (!props.embedded) return entries.value
+  return entries.value
+    .filter((entry) => Boolean(entry.history))
+    .sort((a, b) => {
+      const runningDifference = Number(isRunningEntry(b)) - Number(isRunningEntry(a))
+      if (runningDifference !== 0) return runningDifference
+      return (Date.parse(b.history?.startedAt || '') || 0) - (Date.parse(a.history?.startedAt || '') || 0)
+    })
+})
 const openFeatures = reactive<Record<string, boolean>>({})
 let timer: ReturnType<typeof setTimeout> | null = null
 let alive = true

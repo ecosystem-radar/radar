@@ -218,6 +218,16 @@ select:not([multiple]) {
 .plan-run-when { margin-left: auto; overflow: hidden; color: var(--muted-2); font-family: var(--mono); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .plan-run-plan-row .plan-run-count { margin-left: 10px; }
 
+.plan-run-panel.is-embedded { position: static; right: auto; bottom: auto; left: auto; z-index: auto; height: auto; max-height: none; min-height: 0; border-top: 0; background: transparent; box-shadow: none; }
+.plan-run-panel.is-embedded .plan-run-panel-head { height: auto; min-height: 48px; padding: 13px 16px; }
+.plan-run-panel.is-embedded .plan-run-panel-title { align-items: center; gap: 7px; }
+.plan-run-panel.is-embedded .plan-run-panel-title > .icon { color: var(--green); }
+.plan-run-panel.is-embedded .plan-run-tree { max-height: 560px; padding: 8px 10px 12px; }
+.plan-run-embedded-status { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--amber); font-family: var(--mono); font-size: 8.5px; white-space: nowrap; }
+.plan-run-embedded-status.is-idle { color: var(--muted-2); }
+.plan-run-panel.is-embedded .plan-run-plan-row.is-running-plan { background: rgba(255, 198, 109, .045); box-shadow: inset 2px 0 0 rgba(255, 198, 109, .65); }
+@media (max-width: 760px) { .plan-run-panel.is-embedded .plan-run-tree { max-height: 420px; } }
+
 .plan-run-panel { height: var(--plan-run-height, 340px); max-height: calc(100vh - 100px); min-height: 43px; }
 .plan-run-panel.is-collapsed { height: auto; max-height: none; }
 .plan-run-panel.is-collapsed .plan-run-panel-head { border-bottom: 0; }

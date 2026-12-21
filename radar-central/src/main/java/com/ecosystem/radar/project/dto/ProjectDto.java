@@ -41,5 +41,6 @@ public class ProjectDto {
     private long ecosystems;
     private long plans;
     private long features;
+    private long sizeBytes;
     private boolean canDelete;
 }

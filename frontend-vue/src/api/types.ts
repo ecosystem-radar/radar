@@ -23,6 +23,7 @@ export interface Project {
   ecosystems?: number
   plans?: number
   features?: number
+  sizeBytes?: number
   canDelete?: boolean
 }
 

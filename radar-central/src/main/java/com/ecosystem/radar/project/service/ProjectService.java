@@ -200,6 +200,7 @@ public class ProjectService {
     private Project withStats(ProjectEntity entity) {
         Project project = mapper.fromEntityToModel(entity);
         project.setCanDelete(!RadarProject.ID.equals(entity.getId()));
+        project.setSizeBytes(folderSize(projectFiles.root().resolve(entity.getId())));
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
             branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(entity.getId()).ifPresent(main -> {
@@ -241,6 +242,19 @@ public class ProjectService {
                     })
                     .count();
         } catch (IOException e) {
+            return 0;
+        }
+    }
+
+    private long folderSize(Path directory) {
+        if (directory == null || !Files.isDirectory(directory)) return 0;
+        try (var stream = Files.walk(directory)) {
+            return stream.filter(Files::isRegularFile)
+                    .mapToLong(path -> {
+                        try { return Files.size(path); } catch (IOException ignored) { return 0L; }
+                    })
+                    .sum();
+        } catch (IOException | RuntimeException ignored) {
             return 0;
         }
     }

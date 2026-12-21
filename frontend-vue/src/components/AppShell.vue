@@ -34,7 +34,7 @@ import { useLayoutSettings } from '../composables/useLayoutSettings'
 const route = useRoute()
 const { layout, load: loadLayout } = useLayoutSettings()
 const currentProject = computed(() => route.meta.projectTree ? projectIdFromQuery(route.query) : '')
-const panelVisible = computed(() => planPanel.visible && Boolean(currentProject.value) && planPanel.project === currentProject.value)
+const panelVisible = computed(() => planPanel.visible && route.name !== 'project' && Boolean(currentProject.value) && planPanel.project === currentProject.value)
 
 onMounted(async () => {
   await loadLayout()

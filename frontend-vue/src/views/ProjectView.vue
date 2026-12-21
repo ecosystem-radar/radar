@@ -17,67 +17,91 @@
 <template>
   <div class="content project-page">
     <RunBar mode="plan" :project="projectName" />
-    <section class="project-heading"><div><h1>{{ projectTitle }}</h1><p>{{ project?.description || 'Project workspace' }}</p></div><div class="project-heading-meta"><span class="soft-pill">{{ project?.integrationType || 'project' }}</span></div></section>
-    <div v-if="error" class="page-error">{{ error }}</div>
-    <section class="panel project-section" style="margin-bottom:14px">
-      <div class="project-section-head"><div><div class="eyebrow">PROJECT FILES</div><h2>Open a file</h2></div><RouterLink class="btn btn-ghost" :to="{ path: '/project-settings', query: { projectId: projectName, branchId: branchId } }">Settings</RouterLink></div>
-      <div class="vue-empty">Use the project tree on the left to open features, plans, ecosystems and resources.</div>
-    </section>
-    <section class="panel project-section" style="margin-bottom:14px">
-      <div class="project-section-head"><div><div class="eyebrow">PLANS</div><h2>Plans</h2></div><div class="vue-actions"><span class="soft-pill">{{ plans.length }}</span><button class="btn btn-ghost" type="button" :disabled="!writable" :title="writable ? 'New plan' : 'Main is read-only; create a branch'" @click="createItem('plan')">New plan</button></div></div>
-      <div v-if="!plans.length" class="vue-empty">No plans in this project yet.</div>
-      <div v-for="plan in plans" :key="plan.planId" class="project-item">
-        <code class="project-plan-name">{{ plan.displayName || plan.name || plan.planId }}</code><span class="project-badge">features: {{ plan.features?.length || 0 }}</span>
-        <span class="project-item-end"><RouterLink class="vue-meta" :to="{ path: '/plan-edit', query: { planId: plan.planId, projectId: projectName, branchId: branchId } }">{{ projectRelativePath(String(plan.planId || ''), projectName) }}</RouterLink><button class="project-run-play" type="button" title="Run plan" @click="runPlan(plan.planId || '')"><AppIcon name="play" :size="11" /></button></span>
+    <section class="project-heading">
+      <div class="project-heading-main">
+        <span class="project-heading-icon"><AppIcon name="boxes" :size="22" /></span>
+        <div>
+          <h1>{{ projectTitle }}</h1>
+          <p>{{ projectSubtitle }}</p>
+        </div>
+      </div>
+      <div class="project-heading-actions">
+        <RouterLink class="btn btn-ghost project-heading-button" :to="{ path: '/project-settings', query: { projectId: projectName, branchId: branchId } }"><AppIcon name="settings" :size="13" /><span>Settings</span></RouterLink>
+        <RouterLink class="btn btn-ghost project-heading-button" :to="{ path: '/project-cicd', query: { projectId: projectName, branchId: branchId } }"><AppIcon name="engine" :size="13" /><span>CI/CD</span></RouterLink>
       </div>
     </section>
-    <section class="panel project-section" style="margin-bottom:14px">
-      <div class="project-section-head"><div><div class="eyebrow">FEATURES</div><h2>Features</h2></div><div class="vue-actions"><span class="soft-pill">{{ features.length }}</span><button class="btn btn-ghost" type="button" :disabled="!writable" :title="writable ? 'New feature' : 'Main is read-only; create a branch'" @click="createItem('feature')">New feature</button></div></div>
-      <div v-if="!features.length" class="vue-empty">No features in this project yet.</div>
-      <RouterLink v-for="feature in features" :key="feature.featureId" class="project-item" :to="{ path: '/feature-edit', query: { featureId: feature.featureId, projectId: projectName, branchId: branchId } }"><code class="project-feature-name">{{ feature.name || feature.featureId }}</code><span class="project-badge">steps: {{ steps(feature) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(feature.featureId, projectName) }}</span></RouterLink>
-    </section>
-    <section class="panel project-section">
-      <div class="project-section-head"><div><div class="eyebrow">ECOSYSTEMS</div><h2>Ecosystems</h2></div><div class="vue-actions"><span class="soft-pill">{{ ecosystems.length }}</span><button class="btn btn-ghost" type="button" :disabled="!writable" :title="writable ? 'New ecosystem' : 'Main is read-only; create a branch'" @click="createItem('ecosystem')">New ecosystem</button></div></div>
-      <div v-if="!ecosystems.length" class="vue-empty">No ecosystems in this project yet.</div>
-      <RouterLink v-for="ecosystem in ecosystems" :key="ecosystem.ecosystemId" class="project-item" :to="{ path: '/ecosystem-edit', query: { ecosystemId: ecosystem.ecosystemId, workspace: projectName, projectId: projectName, branchId: branchId } }"><code class="project-feature-name">{{ ecosystem.name }}</code><span class="project-badge">units: {{ units(ecosystem) }}</span><span class="project-item-end vue-meta">{{ projectRelativePath(ecosystem.ecosystemId, projectName) }}</span></RouterLink>
-    </section>
-    <div v-if="runMessage" class="project-plan-run" style="margin:12px 0 0">{{ runMessage }}</div>
-    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project files</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
+    <div v-if="error" class="page-error">{{ error }}</div>
+    <div class="project-overview">
+      <div class="project-overview-main">
+        <section class="panel project-runs-panel">
+          <PlanRunMenu :project="projectName" :include-temporary="true" embedded />
+        </section>
+        <section class="panel project-description-panel">
+          <div class="project-description-head">
+            <span class="project-description-file"><AppIcon name="article" :size="13" /><span>Project description</span></span>
+            <span class="soft-pill">overview</span>
+          </div>
+          <div class="project-description-body">
+            <h2>{{ projectTitle }}</h2>
+            <p>{{ project?.description || 'No project description yet.' }}</p>
+          </div>
+        </section>
+      </div>
+      <aside class="panel project-stats-panel" aria-label="Project information">
+        <div class="project-stats-head">Project information</div>
+        <div class="project-stats-divider" aria-hidden="true"></div>
+        <div class="project-stat-row is-ecosystems">
+          <span class="project-stat-label"><AppIcon name="ecosystem" :size="13" class="project-stat-icon" /><span>Ecosystems</span></span>
+          <strong class="project-stat-value">{{ ecosystems.length }}</strong>
+        </div>
+        <div class="project-stat-row is-plans">
+          <span class="project-stat-label"><AppIcon name="file-play" :size="13" class="project-stat-icon" /><span>Plans</span></span>
+          <strong class="project-stat-value">{{ plans.length }}</strong>
+        </div>
+        <div class="project-stat-row is-features">
+          <span class="project-stat-label"><AppIcon name="scroll" :size="13" class="project-stat-icon" /><span>Features</span></span>
+          <strong class="project-stat-value">{{ features.length }}</strong>
+        </div>
+        <div class="project-stat-row is-storage">
+          <span class="project-stat-label"><AppIcon name="hard-drive" :size="13" class="project-stat-icon" /><span>Project storage</span></span>
+          <strong class="project-stat-value">{{ formatSize(project?.sizeBytes) || '—' }}</strong>
+        </div>
+      </aside>
+    </div>
+    <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project overview</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
   </div>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
+import PlanRunMenu from '../components/PlanRunMenu.vue'
 import RunBar from '../components/RunBar.vue'
-import { api, jsonRequest } from '../api/client'
-import { startPlan } from '../api/catalog'
-import { showPlanPanel } from '../ui/planPanel'
-import { projectRelativePath } from '../api/display'
+import { api, formatSize } from '../api/client'
 import type { EcosystemSummary, Feature, Plan, Project } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
-const router = useRouter()
 const projectName = computed(() => String(route.query.projectId || ''))
-const { branchId, writable } = useProjectBranch(projectName)
-const projectTitle = computed(() => project.value?.name || projectName.value)
-function visiblePath(path: string) {
-  const prefix = `/${projectName.value}/`
-  if (!path.startsWith(prefix)) return false
-  return !path.slice(prefix.length).split('/').some((part) => part.startsWith('.'))
-}
+const { branchId } = useProjectBranch(projectName)
 const projects = ref<Project[]>([])
 const features = ref<Feature[]>([])
 const plans = ref<Plan[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
-const runMessage = ref('')
 const project = computed(() => projects.value.find((item) => item.id === projectName.value) || null)
-function steps(feature: Feature) { return (feature.scenarios || []).reduce((total, scenario) => total + (scenario.steps?.length || 0), 0) }
-function units(ecosystem: EcosystemSummary) { return Object.values(ecosystem.tags || {}).reduce((total, value) => total + Number(value || 0), 0) }
+const projectTitle = computed(() => project.value?.name || projectName.value)
+const projectSubtitle = computed(() => {
+  if (!project.value) return 'Project workspace'
+  return project.value.integrationType === 'gitlab' ? 'GitLab repository' : 'Local repository'
+})
+function visiblePath(path: string) {
+  const prefix = `/${projectName.value}/`
+  if (!path.startsWith(prefix)) return false
+  return !path.slice(prefix.length).split('/').some((part) => part.startsWith('.'))
+}
 async function load() {
   if (!branchId.value) return
-  showPlanPanel({ project: projectName.value })
+  error.value = ''
   try {
     const q = `branchId=${encodeURIComponent(branchId.value)}`
     const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<Feature[]>(`/tests-api/api/feature/catalog?${q}`), api<Plan[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])
@@ -86,35 +110,6 @@ async function load() {
     plans.value = pl.filter((item) => visiblePath(String(item.planId || '')))
     ecosystems.value = e.filter((item) => item.ecosystemId.startsWith(`/${projectName.value}/ecosystems/definitions/`))
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
-}
-function openPlanPanel(path: string) { showPlanPanel({ project: projectName.value, onlyPlan: path, focusPlan: path, open: true, unfold: true }) }
-async function createItem(kind: 'feature' | 'plan' | 'ecosystem') {
-  const raw = window.prompt(`New ${kind} name`, '')
-  const name = (raw || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-  if (!name) return
-  const root = projectName.value
-  try {
-    if (kind === 'feature') {
-      await api(`/tests-api/api/feature/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ featureId: `/${root}/tests/features/${name}.rfl`, content: `Feature: ${name}\n\n  ${name} feature.\n\nScenario: ${name}\n` }))
-      router.push({ path: '/feature-edit', query: { featureId: `/${root}/tests/features/${name}.rfl`, projectId: projectName.value, branchId: branchId.value } })
-    } else if (kind === 'plan') {
-      await api(`/tests-api/api/feature/plan/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ planId: `/${root}/tests/plans/${name}.yaml`, content: `name: ${name}\ndisplayName: ${name}\nfeatures: []\n` }))
-      router.push({ path: '/plan-edit', query: { planId: `/${root}/tests/plans/${name}.yaml`, projectId: projectName.value, branchId: branchId.value } })
-    } else {
-      const ecosystemId = `/${root}/ecosystems/definitions/${name}.json`
-      await api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId.value)}`, jsonRequest({ ecosystemId, content: JSON.stringify({ name, version: '1.0.0' }, null, 2) + '\n' }))
-      router.push({ path: '/ecosystem-edit', query: { ecosystemId, workspace: root, projectId: projectName.value, branchId: branchId.value } })
-    }
-  } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
-}
-async function runPlan(path: string) {
-  if (!path) return
-  runMessage.value = 'Starting plan…'
-  try {
-    await startPlan(path, branchId.value)
-    openPlanPanel(path)
-    runMessage.value = ''
-  } catch (e) { runMessage.value = `Could not start plan: ${e instanceof Error ? e.message : e}` }
 }
 onMounted(load)
 watch(() => [projectName.value, branchId.value], load)
