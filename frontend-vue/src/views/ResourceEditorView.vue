@@ -16,7 +16,7 @@
 
 <template>
   <div class="content resource-editor-page">
-    <RunBar mode="plan" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable && fileEditable" :save-disabled="!fileEditable" @save="save" />
+    <RunBar mode="plan" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable && fileEditable" :save-disabled="!fileEditable" :saved-token="savedToken" @save="save" />
     <section v-if="!error" class="panel editor-panel resource-file-panel">
       <div v-if="fileEditable" class="vue-source-body"><CodeEditor v-model="content" :path="displayPath" :readonly="!writable" /></div>
       <div v-else class="resource-file-body"><div class="resource-file-preview">{{ note }}</div></div>
@@ -51,6 +51,7 @@ const file = ref<ProjectResourceFile | null>(null)
 const note = ref('Loading file…')
 const error = ref('')
 const busy = ref(false)
+const savedToken = ref(0)
 const fileName = computed(() => resourceId.value.split('/').pop() || '')
 const displayPath = computed(() => projectRelativePath(resourceId.value, project.value))
 const modeLabel = computed(() => {
@@ -78,7 +79,7 @@ async function save() {
     if (!branchId.value) return
     file.value = await getProjectResource(resourceId.value, branchId.value)
     await saveProjectResource(resourceId.value, content.value, branchId.value)
-    await load(); note.value = 'Saved.'
+    await load(); note.value = 'Saved.'; savedToken.value += 1
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
   finally { busy.value = false }
 }

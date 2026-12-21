@@ -27,6 +27,7 @@
               <AppIcon name="save" :size="13" />
             </button>
             <SaveBranchHint :open="showSaveHint" @close="showSaveHint = false" />
+            <span v-if="savedNotice" class="run-bar-saved-hint" role="status">Saved</span>
           </span>
         </div>
       </div>
@@ -181,6 +182,7 @@ const props = withDefaults(defineProps<{
   saving?: boolean
   saveReadonly?: boolean
   saveDisabled?: boolean
+  savedToken?: number
 }>(), {})
 const emit = defineEmits<{ 'update:ecosystem': [value: string]; save: [] }>()
 const ecosystems = ref<EcosystemSummary[]>([])
@@ -191,6 +193,8 @@ const plan = ref('')
 const busy = ref(false)
 const error = ref('')
 const showSaveHint = ref(false)
+const savedNotice = ref(false)
+let savedNoticeTimer: number | undefined
 const pinned = ref(false)
 const integrationType = ref('local')
 const showBranchControl = computed(() => integrationType.value !== 'local')
@@ -237,6 +241,14 @@ function requestSave() {
   if (props.saving || props.saveDisabled) return
   if (props.saveReadonly) { showSaveHint.value = true; return }
   emit('save')
+}
+
+function clearSavedNotice() {
+  savedNotice.value = false
+  if (savedNoticeTimer) {
+    window.clearTimeout(savedNoticeTimer)
+    savedNoticeTimer = undefined
+  }
 }
 
 function togglePin() {
@@ -520,6 +532,16 @@ async function poll() {
 
 onMounted(() => { void load(); void (async () => { await loadLayout(); pinned.value = layout.value.branchPinned })(); document.addEventListener('pointerdown', closeMenusOutside) })
 watch(() => [props.mode, props.featureId, props.project, props.initialPlan, branchId.value], () => { error.value = ''; branchMenuOpen.value = false; ecosystemMenuOpen.value = false; closePlanMenu(); if (branchId.value) void load() })
-watch(() => [props.saveReadonly, props.fileName], () => { showSaveHint.value = false })
-onBeforeUnmount(() => { stopped = true; document.removeEventListener('pointerdown', closeMenusOutside) })
+watch(() => [props.saveReadonly, props.fileName], () => { showSaveHint.value = false; clearSavedNotice() })
+watch(() => props.saving, (saving) => { if (saving) clearSavedNotice() })
+watch(() => props.savedToken, (token) => {
+  if (!token) return
+  clearSavedNotice()
+  savedNotice.value = true
+  savedNoticeTimer = window.setTimeout(() => {
+    savedNotice.value = false
+    savedNoticeTimer = undefined
+  }, 3000)
+})
+onBeforeUnmount(() => { stopped = true; if (savedNoticeTimer) window.clearTimeout(savedNoticeTimer); document.removeEventListener('pointerdown', closeMenusOutside) })
 </script>
