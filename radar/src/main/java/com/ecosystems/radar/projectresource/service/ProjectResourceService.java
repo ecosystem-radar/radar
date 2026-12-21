@@ -53,6 +53,7 @@ public class ProjectResourceService {
             "so", "dylib", "woff", "woff2", "ttf", "otf", "eot", "doc", "docx", "xls", "xlsx",
             "ppt", "pptx", "mp4", "mov", "avi", "webm");
 
+    private static final String README = "README.md";
     private static final String TEST_ROOT = "tests/resources";
     private static final String ECOSYSTEM_ROOT = "ecosystems/resources";
     private static final String DEFINITIONS_ROOT = "ecosystems/definitions";
@@ -146,6 +147,31 @@ public class ProjectResourceService {
 
     public ProjectResourceFile read(@NonNull String resourceId, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
+        if (isReadme(resourceId)) {
+            Path root = projects.projectRoot(projectId, branchId);
+            Path file = root.resolve(README).normalize();
+            if (!Files.isRegularFile(file)) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "resource not found: " + resourceId);
+            }
+            ProjectResource entry = entry(root, file);
+            String content = null;
+            if (entry.isEditable()) {
+                try {
+                    content = Files.readString(file, StandardCharsets.UTF_8);
+                } catch (IOException error) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                            "cannot read resource: " + error.getMessage());
+                }
+            }
+            ProjectResourceFile result = new ProjectResourceFile();
+            result.setPath(entry.getPath());
+            result.setResourceId(resourceId);
+            result.setSize(entry.getSize());
+            result.setKind(entry.getKind());
+            result.setEditable(entry.isEditable());
+            result.setContent(content);
+            return result;
+        }
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
         Path root = root(projectId, branchId, rootName);
@@ -218,6 +244,21 @@ public class ProjectResourceService {
 
     public ProjectResourceFile createFile(@NonNull String resourceId, @NonNull String content, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
+        if (isReadme(resourceId)) {
+            Path root = projects.projectRoot(projectId, branchId);
+            Path file = root.resolve(README).normalize();
+            if (Files.exists(file)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "resource already exists: " + README);
+            }
+            try {
+                Files.createDirectories(root);
+                Files.writeString(file, content, StandardCharsets.UTF_8);
+            } catch (IOException error) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "cannot create resource: " + error.getMessage());
+            }
+            return read(resourceId, branchId);
+        }
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
         Path root = root(projectId, branchId, rootName);
@@ -238,6 +279,25 @@ public class ProjectResourceService {
 
     public ProjectResourceFile save(@NonNull String resourceId, @NonNull String content, @NonNull String branchId) {
         String projectId = projects.projectId(resourceId);
+        if (isReadme(resourceId)) {
+            Path root = projects.projectRoot(projectId, branchId);
+            Path file = root.resolve(README).normalize();
+            if (Files.isDirectory(file)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "resource is a folder: " + README);
+            }
+            if (Files.isRegularFile(file) && !entry(root, file).isEditable()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "file is too large or is not a text file: " + README);
+            }
+            try {
+                Files.createDirectories(root);
+                Files.writeString(file, content, StandardCharsets.UTF_8);
+            } catch (IOException error) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "cannot save resource: " + error.getMessage());
+            }
+            return read(resourceId, branchId);
+        }
         String rootName = root(resourceId);
         String relative = relative(resourceId, rootName);
         Path root = root(projectId, branchId, rootName);
@@ -258,6 +318,14 @@ public class ProjectResourceService {
                     "cannot save resource: " + error.getMessage());
         }
         return read(resourceId(projectId, rootName, relative), branchId);
+    }
+
+    private boolean isReadme(String resourceId) {
+        try {
+            return projects.relativePath(resourceId).equals(README);
+        } catch (IllegalArgumentException error) {
+            return false;
+        }
     }
 
     private String root(String resourceId) {

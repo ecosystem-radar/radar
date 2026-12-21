@@ -42,8 +42,11 @@
             <span class="soft-pill">overview</span>
           </div>
           <div class="project-description-body">
-            <h2>{{ projectTitle }}</h2>
-            <p>{{ project?.description || 'No project description yet.' }}</p>
+            <div v-if="hasReadme" class="project-description-readme" v-html="projectDescriptionHtml"></div>
+            <template v-else>
+              <h2>{{ projectTitle }}</h2>
+              <p>{{ project?.description || 'No project description yet.' }}</p>
+            </template>
           </div>
         </section>
       </div>
@@ -66,6 +69,10 @@
           <span class="project-stat-label"><AppIcon name="hard-drive" :size="13" class="project-stat-icon" /><span>Project storage</span></span>
           <strong class="project-stat-value">{{ formatSize(project?.sizeBytes) || '—' }}</strong>
         </div>
+        <div class="project-stats-divider" aria-hidden="true"></div>
+        <button class="project-description-action" type="button" :disabled="descriptionActionDisabled" :title="descriptionActionTitle" @click="editDescription">
+          <AppIcon name="plus" :size="12" /><span>Add Description</span>
+        </button>
       </aside>
     </div>
     <footer class="page-footer"><span>Radar control room</span><span class="footer-sep">·</span><span>project overview</span><span class="footer-spacer"></span><span class="mono">project</span></footer>
@@ -73,35 +80,72 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import PlanRunMenu from '../components/PlanRunMenu.vue'
 import RunBar from '../components/RunBar.vue'
 import { api, formatSize } from '../api/client'
+import { createProjectResourceFile, getProjectResource } from '../api/catalog'
+import { renderMarkdown } from '../ui/markdown'
 import type { EcosystemSummary, Feature, Plan, Project } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
+const router = useRouter()
 const projectName = computed(() => String(route.query.projectId || ''))
-const { branchId } = useProjectBranch(projectName)
+const { branchId, writable } = useProjectBranch(projectName)
 const projects = ref<Project[]>([])
 const features = ref<Feature[]>([])
 const plans = ref<Plan[]>([])
 const ecosystems = ref<EcosystemSummary[]>([])
 const error = ref('')
+const readmeContent = ref('')
+const hasReadme = ref(false)
 const project = computed(() => projects.value.find((item) => item.id === projectName.value) || null)
 const projectTitle = computed(() => project.value?.name || projectName.value)
 const projectSubtitle = computed(() => {
   if (!project.value) return 'Project workspace'
   return project.value.integrationType === 'gitlab' ? 'GitLab repository' : 'Local repository'
 })
+const projectDescriptionHtml = computed(() => hasReadme.value ? renderMarkdown(readmeContent.value) : '')
+const descriptionActionDisabled = computed(() => !branchId.value || (!hasReadme.value && !writable.value))
+const descriptionActionTitle = computed(() => {
+  if (!branchId.value) return ''
+  return !hasReadme.value && !writable.value ? 'Main is read-only; create a branch first' : 'Add Description'
+})
 function visiblePath(path: string) {
   const prefix = `/${projectName.value}/`
   if (!path.startsWith(prefix)) return false
   return !path.slice(prefix.length).split('/').some((part) => part.startsWith('.'))
 }
+async function loadReadme() {
+  readmeContent.value = ''
+  hasReadme.value = false
+  if (!branchId.value) return
+  try {
+    const file = await getProjectResource(`/${projectName.value}/README.md`, branchId.value)
+    readmeContent.value = file.content || ''
+    hasReadme.value = true
+  } catch {
+    readmeContent.value = ''
+  }
+}
+async function editDescription() {
+  if (descriptionActionDisabled.value) return
+  const resourceId = `/${projectName.value}/README.md`
+  if (!hasReadme.value) {
+    try {
+      await createProjectResourceFile(resourceId, branchId.value, `# ${projectTitle.value}\n`)
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : String(cause)
+      return
+    }
+  }
+  await router.push({ path: '/resource-edit', query: { resourceId, projectId: projectName.value, branchId: branchId.value } })
+}
 async function load() {
   if (!branchId.value) return
   error.value = ''
+  void loadReadme()
   try {
     const q = `branchId=${encodeURIComponent(branchId.value)}`
     const [p, f, pl, e] = await Promise.all([api<Project[]>('/api/projects'), api<Feature[]>(`/tests-api/api/feature/catalog?${q}`), api<Plan[]>(`/tests-api/api/feature/plan/plans?${q}`), api<EcosystemSummary[]>(`/launcher-api/api/ecosystems?${q}`)])

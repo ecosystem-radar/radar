@@ -63,8 +63,8 @@ export const getProjectResource = (resourceId: string, branchId: string) =>
   api<ProjectResourceFile>(`/api/project-resources/file?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)
 export const saveProjectResource = (resourceId: string, content: string, branchId: string) =>
   api(`/api/project-resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content }, 'PUT'))
-export const createProjectResourceFile = (resourceId: string, branchId: string) =>
-  api(`/api/project-resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content: '' }, 'POST'))
+export const createProjectResourceFile = (resourceId: string, branchId: string, content = '') =>
+  api(`/api/project-resources/file?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId, content }, 'POST'))
 export const createProjectResourceFolder = (resourceId: string, branchId: string) =>
   api(`/api/project-resources/folder?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ resourceId }))
 export const renameProjectResourceFolder = (resourceId: string, name: string, branchId: string) =>
