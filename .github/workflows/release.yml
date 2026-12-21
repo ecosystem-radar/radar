@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   build-and-release:
-    name: Build installers and publish GitHub release
+    name: Build installers and draft GitHub release
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -139,7 +139,7 @@ jobs:
             release/artifacts/build-time-*.txt
           retention-days: 7
 
-      - name: Publish GitHub release
+      - name: Create or update draft GitHub release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -201,15 +201,23 @@ jobs:
             "release/artifacts/SHA256SUMS"
           )
 
+          # Immutable releases only accept new assets while the release is a
+          # draft. The Release CLI workflow attaches the Python packages and
+          # publishes the draft after PyPI succeeds.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release ${TAG} exists; updating notes and assets."
+            if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" != "true" ]; then
+              echo "Release ${TAG} is already published and immutable; create a new version instead." >&2
+              exit 1
+            fi
+            echo "Draft release ${TAG} exists; updating notes and assets."
             gh release edit "$TAG" \
               --title "Radar ${VERSION}" \
               --notes-file "${RUNNER_TEMP}/release-notes.md"
-            gh release upload "$TAG" "${FILES[@]}" --clobber
           else
-            gh release create "$TAG" "${FILES[@]}" \
+            gh release create "$TAG" \
+              --draft \
               --verify-tag \
               --title "Radar ${VERSION}" \
               --notes-file "${RUNNER_TEMP}/release-notes.md"
           fi
+          gh release upload "$TAG" "${FILES[@]}" --clobber
