@@ -85,6 +85,23 @@ radar install runner central
 
 [Full macOS guide](documentation/install/macos.md)
 
+## Run your first test
+
+After the install commands finish, try Radar on its built-in project:
+
+1. Open **http://localhost:8092**.
+2. Go to **Projects → radar-project**.
+3. Select **Radar minimal regression** in the **Plan** selector and press the **Run** button.
+4. Follow the progress and results in the **Runs** panel.
+
+The first run can take a few minutes while Docker downloads the unit images.
+
+`radar-project` is also a lab you can freely experiment with. Its ecosystems, features and plans are regular
+project files: open them in the tree, change a check, add a new feature or plan, or try to break something on
+purpose. Every run starts a fresh isolated ground, so experiments do not affect your machine or other
+projects. The tests here are the same ones Radar uses for its own self-testing; they are included so you can
+read real examples, run them and borrow the patterns for your own project.
+
 ## Hello world project
 
 A minimal radar project has one **ecosystem**, one **feature** and one plan. In the repository, Radar files
