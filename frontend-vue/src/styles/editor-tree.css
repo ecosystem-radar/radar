@@ -150,7 +150,7 @@ body.is-resizing * {
 }
 
 .editor-tree-folder-row .editor-tree-icon {
-  color: #6aa9ff;
+  color: var(--muted);
 }
 
 .editor-tree-folder-row .editor-tree-count {
@@ -287,8 +287,12 @@ body.is-resizing * {
   stroke-linejoin: round;
 }
 
+.editor-tree-file[data-icon="ecosystem"] .editor-tree-icon { color: var(--blue); }
+.editor-tree-file[data-icon="file-play"] .editor-tree-icon { color: var(--green); }
+.editor-tree-file[data-icon="scroll"] .editor-tree-icon { color: #2f9e78; }
+
 .editor-project-tree .project-tree-project .editor-tree-icon {
-  color: #8bbfff;
+  color: var(--muted);
 }
 
 .editor-tree-node.is-collapsed > .editor-tree-project-row .editor-tree-chevron,

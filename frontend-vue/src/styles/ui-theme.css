@@ -265,7 +265,7 @@ html[data-ui-theme="light"] .editor-project-tree .editor-tree-file.is-current .e
 }
 
 html[data-ui-theme="light"] .editor-tree-project-node { background: var(--sidebar); }
-html[data-ui-theme="light"] .editor-tree-folder-row .editor-tree-icon { color: #3b82f6; }
+html[data-ui-theme="light"] .editor-tree-folder-row .editor-tree-icon { color: var(--muted); }
 html[data-ui-theme="light"] .editor-tree-chevron { color: var(--muted-2); }
 html[data-ui-theme="light"] .editor-tree-section { color: var(--muted-2); }
 

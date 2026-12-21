@@ -23,7 +23,7 @@
     </div>
     <div class="editor-tree-children"><div class="editor-tree-children-inner">
       <TreeFolder v-for="dir in node.dirs" :key="dir.path" :node="dir" :depth="depth + 1" :current="current" :expanded-paths="expandedPaths" @menu="$emit('menu', $event)" @toggle="$emit('toggle', $event)" />
-      <RouterLink v-for="file in node.files" :key="file.path" class="project-tree-item editor-tree-file" :class="{ 'is-current': file.current }" :style="{ '--depth': depth + 1 }" :to="file.href" :title="file.title">
+      <RouterLink v-for="file in node.files" :key="file.path" class="project-tree-item editor-tree-file" :class="{ 'is-current': file.current }" :data-icon="file.icon" :style="{ '--depth': depth + 1 }" :to="file.href" :title="file.title">
         <AppIcon v-if="file.current" name="chevron" :size="11" class="editor-tree-file-arrow" />
         <AppIcon :name="file.icon" :size="13" tree />
         <span class="editor-tree-file-name">{{ file.name }}</span>
