@@ -16,6 +16,7 @@
 
 - [Ground flow](images/ground-flow.png)
 - [Scenario editor](images/scenario-example.png)
+- [Project runs](images/project-runs.webp)
 
 ## Personalization
 

@@ -226,7 +226,7 @@ Radar ships with a web UI for exploring projects, features, plans and ecosystems
 GitLab project or any Git repository, write and edit tests in the editor, and launch them from the
 interface — or trigger the same runs from CI.
 
-![The Radar UI feature editor with syntax highlighting for scenarios and steps](documentation/images/scenario-example.png)
+![The Radar project page with runs, features, scenarios and steps](documentation/images/project-runs.webp)
 
 ## Documentation
 
