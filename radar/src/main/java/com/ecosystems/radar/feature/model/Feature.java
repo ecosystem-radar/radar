@@ -21,6 +21,7 @@ import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import com.ecosystems.radar.scenario.Scenario;
 import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -41,4 +42,6 @@ public class Feature {
     private List<StepImport> imports;
     @Nullable
     private String runtime;
+    @NonNull
+    private Map<String, String> aliases;
 }

@@ -41,6 +41,7 @@ export interface Feature {
   scenarios?: Array<{ name?: string; steps?: Array<{ keyword?: string; text?: string }>; onFailSteps?: Array<{ keyword?: string; text?: string }> }>
   imports?: Array<{ packageName?: string; version?: string }>
   runtime?: string
+  aliases?: Record<string, string>
 }
 
 export interface Plan {

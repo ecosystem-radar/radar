@@ -16,7 +16,7 @@
 
 <template>
   <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :readonly="!writable" mode="YAML" footer="plan source" @update:content="content = $event">
-    <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" :file-name="fileName" :saving="busy" :save-readonly="!writable" :saved-token="savedToken" @save="save" /></template>
+    <template #runbar><RunBar mode="plan" :project="project" :initial-plan="planPath" :file-name="fileName" :file-path="displayPath" :saving="busy" :save-readonly="!writable" :saved-token="savedToken" @save="save" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
   <div v-else class="content"><div class="page-error">{{ loadError }}</div></div>

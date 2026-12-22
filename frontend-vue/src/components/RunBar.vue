@@ -16,25 +16,25 @@
 <template>
   <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice), 'has-menu': branchMenuOpen || planMenuOpen || ecosystemMenuOpen }">
     <div class="run-bar-fields">
-      <div v-if="fileName" class="run-bar-field run-bar-file-field">
+      <div v-if="fileDisplayPath" class="run-bar-field run-bar-file-field">
         <span>File</span>
         <div class="run-bar-file-row">
-          <span class="run-bar-file-name" :title="fileName">
-            <span class="run-bar-file-text">{{ fileName }}</span>
+          <span class="run-bar-file-name" :title="fileDisplayPath">
+            <span class="run-bar-file-text">{{ fileDisplayPath }}</span>
           </span>
           <span class="run-bar-save-wrap">
             <button class="btn btn-ghost run-bar-save" type="button" :disabled="saving || saveDisabled" :aria-disabled="saving || saveDisabled || saveReadonly" :title="saveTitle" aria-label="Save" @click="requestSave">
-              <AppIcon name="save" :size="13" />
+              <AppIcon name="floppy2" :size="14" />
             </button>
             <SaveBranchHint :open="showSaveHint" @close="showSaveHint = false" />
             <span v-if="savedNotice" class="run-bar-saved-hint" role="status">Saved</span>
           </span>
         </div>
       </div>
-      <span v-if="fileName" class="run-bar-separator run-bar-file-separator" aria-hidden="true"></span>
+      <span v-if="fileDisplayPath" class="run-bar-separator run-bar-file-separator" aria-hidden="true"></span>
       <label v-if="mode === 'feature'" class="run-bar-field run-bar-feature-field">
         <span>Feature</span>
-        <div class="run-bar-readonly" :title="featureName">{{ featureName }}</div>
+        <div class="run-bar-readonly" :title="currentFeaturePath">{{ featureName }}</div>
       </label>
       <div v-if="mode === 'feature'" class="run-bar-field run-bar-ecosystem-field">
         <span>Ecosystem</span>
@@ -57,7 +57,7 @@
       <div v-else class="run-bar-field run-bar-plan">
         <span>Plan</span>
         <div ref="planPicker" class="plan-picker">
-          <button class="branch-trigger" type="button" :disabled="busy || (!plans.length && !features.length)" :aria-expanded="planMenuOpen" aria-haspopup="menu" @click="togglePlanMenu">
+          <button class="branch-trigger" type="button" :title="currentPlanTitle || currentPlanLabel" :disabled="busy || (!plans.length && !features.length)" :aria-expanded="planMenuOpen" aria-haspopup="menu" @click="togglePlanMenu">
             <span class="branch-name">{{ currentPlanLabel }}</span>
             <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': planMenuOpen }" />
           </button>
@@ -84,7 +84,7 @@
               <div v-if="!features.length" class="plan-menu-empty">No features</div>
             </div>
             <div v-if="activeFeature" class="plan-submenu" :style="{ top: `${featureMenuTop}px` }" role="menu">
-              <div class="plan-submenu-title">{{ featureOptionLabel(activeFeature) }}</div>
+              <div class="plan-submenu-title">ecosystems</div>
               <div class="branch-menu-list plan-submenu-list">
                 <button v-for="item in ecosystems" :key="item.ecosystemId" class="branch-menu-branch" type="button" role="menuitem" :disabled="busy" @click="selectTemporaryTarget(activeFeature, item)">
                   <span class="branch-menu-name">{{ item.name }}</span>
@@ -170,6 +170,7 @@ import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, star
 import type { EcosystemSummary, Feature, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
+import { projectRelativePath } from '../api/display'
 import { showPlanPanel } from '../ui/planPanel'
 
 
@@ -179,6 +180,7 @@ const props = withDefaults(defineProps<{
   project?: string
   initialPlan?: string
   fileName?: string
+  filePath?: string
   saving?: boolean
   saveReadonly?: boolean
   saveDisabled?: boolean
@@ -228,12 +230,24 @@ const { layout, load: loadLayout, update: updateLayout } = useLayoutSettings()
 let stopped = false
 let runId = ''
 
-const featureName = computed(() => (props.featureId || '').split('/').pop() || 'Feature')
+const currentFeature = computed(() => features.value.find((item) => item.featureId === props.featureId) || null)
+const featureName = computed(() => {
+  const name = currentFeature.value?.name?.trim()
+  if (name) return name
+  return ((props.featureId || '').split('/').pop() || 'Feature').replace(/\.rfl$/, '')
+})
+const currentFeaturePath = computed(() => props.featureId ? projectRelativePath(props.featureId, props.project || '') : '')
+const fileDisplayPath = computed(() => props.filePath || props.fileName || '')
 const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : (temporaryTarget.value || plan.value))))
 const currentBranch = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
 const currentEcosystem = computed(() => ecosystems.value.find((item) => item.ecosystemId === ecosystem.value) || null)
 const currentPlan = computed(() => plans.value.find((item) => item.planId === plan.value) || null)
-const currentPlanLabel = computed(() => temporaryTarget.value ? `${featureFileLabel(temporaryTarget.value.feature)} | ${temporaryTarget.value.ecosystem.name}` : (currentPlan.value ? planOptionLabel(currentPlan.value) : (plans.value.length ? 'Select plan' : (features.value.length ? 'Select plan or feature' : 'No existing plans'))))
+const currentPlanTitle = computed(() => temporaryTarget.value
+  ? `${projectRelativePath(temporaryTarget.value.feature.featureId, props.project || '')} | ${temporaryTarget.value.ecosystem.name}`
+  : (currentPlan.value?.planId ? projectRelativePath(currentPlan.value.planId, props.project || '') : ''))
+const currentPlanLabel = computed(() => temporaryTarget.value
+  ? `${projectRelativePath(temporaryTarget.value.feature.featureId, props.project || '')} | ${temporaryTarget.value.ecosystem.name}`
+  : (currentPlan.value ? (currentPlanTitle.value || planOptionLabel(currentPlan.value)) : (plans.value.length ? 'Select plan' : (features.value.length ? 'Select plan or feature' : 'No existing plans'))))
 
 const saveTitle = computed(() => props.saveDisabled ? 'Preview only' : props.saving ? 'Saving…' : props.saveReadonly ? 'Read-only' : 'Save')
 
@@ -293,10 +307,6 @@ function planOptionLabel(item: Plan) {
 
 function featureOptionLabel(feature: Feature) {
   return feature.name || feature.featureId.split('/').pop() || feature.featureId
-}
-
-function featureFileLabel(feature: Feature) {
-  return (feature.featureId.split('/').pop() || feature.featureId).replace(/\.rfl$/, '')
 }
 
 async function loadPlan() {

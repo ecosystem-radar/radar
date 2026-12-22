@@ -27,7 +27,7 @@
     </header>
     <header v-else class="plan-run-panel-head plan-run-embedded-head">
       <div class="plan-run-panel-title">
-        <AppIcon name="play" :size="12" />
+        <AppIcon name="radar" :size="14" />
         <strong>Runs</strong>
       </div>
       <span v-if="runningEntries.length" class="plan-run-embedded-status">
@@ -38,10 +38,10 @@
     <div v-if="embedded || panelOpen" class="plan-run-tree">
       <div v-if="embedded && !visibleEntries.length" class="plan-run-note">No plan runs yet.</div>
       <div v-for="entry in visibleEntries" :key="entry.planId" class="plan-run-node">
-        <button class="plan-run-row plan-run-plan-row" :class="{ 'is-running-plan': isRunningEntry(entry) }" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
+        <button class="plan-run-row plan-run-plan-row" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
           <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isOpen(entry.planId) }" />
-          <span class="plan-run-status" :class="statusClass(planStatus(entry))"><AppIcon v-if="planStatus(entry) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="planStatus(entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
-          <AppIcon name="plan" :size="14" />
+          <span class="plan-run-status" :class="statusClass(planStatus(entry))"><AppIcon v-if="planStatus(entry) === 'PASSED'" name="check2-all" :size="13" /><AppIcon v-else-if="planStatus(entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
+          <AppIcon name="file-play" :size="14" tree class="plan-run-plan-icon" />
           <span class="plan-run-name">{{ entry.planName }}</span>
           <span class="plan-run-when">{{ historyMeta(entry) }}</span>
           <span class="plan-run-count">{{ entry.state?.completedFeatures ?? 0 }}/{{ entry.state?.totalFeatures ?? entry.features.length }}</span>
@@ -53,31 +53,44 @@
               <button class="plan-run-row" type="button" :aria-expanded="isFeatureOpen(entry.planId, item.featureId)" @click="toggleFeature(entry.planId, item.featureId)">
                 <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isFeatureOpen(entry.planId, item.featureId) }" />
                 <span class="plan-run-status" :class="statusClass(featureStatus(item))"><AppIcon v-if="featureStatus(item) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="featureStatus(item) === 'FAILED'" name="x" :size="11" /><span v-else-if="featureStatus(item) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
-                <AppIcon name="feature" :size="13" />
+                <AppIcon name="scroll" :size="13" tree class="plan-run-feature-icon" />
                 <span class="plan-run-name">{{ featureName(item.featureId) }}</span>
                 <span class="plan-run-feature-meta">
-                  <span v-if="item.ecosystemId" class="plan-run-count">{{ item.ecosystemId }}</span>
+                  <span v-if="stepCount(item)" class="plan-run-count plan-run-step-count" :title="`${passedStepCount(item)} of ${stepCount(item)} steps passed`">{{ passedStepCount(item) }}/{{ stepCount(item) }} steps</span>
                   <span class="plan-run-time">{{ durationText(item.durationMs) }}</span>
                 </span>
               </button>
               <div v-if="isFeatureOpen(entry.planId, item.featureId)" class="plan-run-children">
                 <div v-if="featureStatus(item) === 'RUNNING'" class="plan-run-note">Running…</div>
-                <div v-else-if="!stepsFor(item).length" class="plan-run-note">{{ featureStatus(item) === 'NOT_RUN' ? 'Waiting…' : 'No steps' }}</div>
-                <RouterLink v-for="(step, stepIndex) in stepsFor(item)" :key="`${entry.planId}-${index}-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
-                  <span class="plan-run-step-space"></span>
-                  <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
-                  <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
-                  <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
-                </RouterLink>
-                <template v-if="onFailStepsFor(item).length">
-                  <div class="plan-run-note" title="Diagnostics that ran after the scenario failed">On fail diagnostics</div>
-                  <RouterLink v-for="(step, stepIndex) in onFailStepsFor(item)" :key="`${entry.planId}-${index}-on-fail-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
-                    <span class="plan-run-step-space"></span>
-                    <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
-                    <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ step.text }}</span>
-                    <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
-                  </RouterLink>
-                </template>
+                <div v-else-if="!scenariosFor(item).length" class="plan-run-note">{{ featureStatus(item) === 'NOT_RUN' ? 'Waiting…' : 'No scenarios' }}</div>
+                <div v-for="(scenario, scenarioIndex) in scenariosFor(item)" :key="`${entry.planId}-${index}-${scenarioIndex}`" class="plan-run-node">
+                  <button class="plan-run-row plan-run-scenario-row" type="button" :aria-expanded="isScenarioOpen(entry.planId, item.featureId, scenarioIndex)" @click="toggleScenario(entry.planId, item.featureId, scenarioIndex)">
+                    <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isScenarioOpen(entry.planId, item.featureId, scenarioIndex) }" />
+                    <span class="plan-run-status" :class="statusClass(scenarioStatus(scenario))"><AppIcon v-if="scenarioStatus(scenario) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="scenarioStatus(scenario) === 'FAILED'" name="x" :size="11" /><span v-else-if="scenarioStatus(scenario) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
+                    <span class="plan-run-name">{{ scenario.name }}</span>
+                    <span class="plan-run-feature-meta">
+                      <span class="plan-run-time">{{ durationText(scenario.durationMs) }}</span>
+                    </span>
+                  </button>
+                  <div v-if="isScenarioOpen(entry.planId, item.featureId, scenarioIndex)" class="plan-run-children">
+                    <div v-if="!scenario.steps?.length" class="plan-run-note">No steps</div>
+                    <RouterLink v-for="(step, stepIndex) in scenario.steps" :key="`${entry.planId}-${index}-${scenarioIndex}-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
+                      <span class="plan-run-step-space"></span>
+                      <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
+                      <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ displayStepText(step.text, item.featureId) }}</span>
+                      <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
+                    </RouterLink>
+                    <template v-if="scenario.onFailSteps?.length">
+                      <div class="plan-run-note" title="Diagnostics that ran after the scenario failed">On fail diagnostics</div>
+                      <RouterLink v-for="(step, stepIndex) in scenario.onFailSteps" :key="`${entry.planId}-${index}-${scenarioIndex}-on-fail-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
+                        <span class="plan-run-step-space"></span>
+                        <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
+                        <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ displayStepText(step.text, item.featureId) }}</span>
+                        <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
+                      </RouterLink>
+                    </template>
+                  </div>
+                </div>
               </div>
             </div>
           </template>
@@ -89,8 +102,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { getPlanHistories, getPlans } from '../api/catalog'
-import type { PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Plan, StepExecutionResult } from '../api/types'
+import { getFeatures, getPlanHistories, getPlans } from '../api/catalog'
+import type { Feature, PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Plan, ScenarioExecutionResult, StepExecutionResult } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
 
@@ -107,6 +120,7 @@ interface Entry {
   features: PlanFeatureExecutionResult[]
 }
 const plans = ref<Plan[]>([])
+const featureCatalog = ref<Feature[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
 const error = ref('')
 const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
@@ -135,6 +149,7 @@ const visibleEntries = computed<Entry[]>(() => {
     })
 })
 const openFeatures = reactive<Record<string, boolean>>({})
+const openScenarios = reactive<Record<string, boolean>>({})
 let timer: ReturnType<typeof setTimeout> | null = null
 let alive = true
 
@@ -186,16 +201,45 @@ function isOpen(path: string) {
 }
 
 function togglePlan(path: string) {
-  openPlans[path] = !isOpen(path)
+  const next = !isOpen(path)
+  openPlans[path] = next
+  collapsePlanFeatures(path)
+}
+
+function collapsePlanFeatures(planId: string) {
+  const prefix = `${planId}:`
+  for (const key of Object.keys(openFeatures)) {
+    if (key.startsWith(prefix)) delete openFeatures[key]
+  }
+  for (const key of Object.keys(openScenarios)) {
+    if (key.startsWith(prefix)) delete openScenarios[key]
+  }
+}
+
+function collapseFeatureScenarios(planId: string, featureId: string) {
+  const prefix = `${planId}:${featureId}:`
+  for (const key of Object.keys(openScenarios)) {
+    if (key.startsWith(prefix)) delete openScenarios[key]
+  }
 }
 
 function isFeatureOpen(planId: string, feature: string) {
-  return openFeatures[`${planId}:${feature}`] !== false
+  return openFeatures[`${planId}:${feature}`] === true
 }
 
 function toggleFeature(planId: string, feature: string) {
   const key = `${planId}:${feature}`
   openFeatures[key] = !isFeatureOpen(planId, feature)
+  collapseFeatureScenarios(planId, feature)
+}
+
+function isScenarioOpen(planId: string, featureId: string, scenarioIndex: number) {
+  return openScenarios[`${planId}:${featureId}:${scenarioIndex}`] === true
+}
+
+function toggleScenario(planId: string, featureId: string, scenarioIndex: number) {
+  const key = `${planId}:${featureId}:${scenarioIndex}`
+  openScenarios[key] = !isScenarioOpen(planId, featureId, scenarioIndex)
 }
 
 function ecosystemName(id?: string | null) {
@@ -203,7 +247,37 @@ function ecosystemName(id?: string | null) {
 }
 
 function featureName(path: string) {
-  return path.split('/').pop() || path
+  const name = featureCatalog.value.find((item) => item.featureId === path)?.name
+  if (name && name.trim()) return name.trim()
+  return (path.split('/').pop() || path).replace(/\.rfl$/, '')
+}
+
+function shorten(text: string, max = 30) {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+function aliasLabel(name: string) {
+  return shorten(`$${name}`)
+}
+
+function resourceLabel(path: string) {
+  const base = path.replace(/\/+$/, '').split('/').filter(Boolean).pop() || path
+  return shorten(base)
+}
+
+function displayStepText(text: string, featureId: string) {
+  let value = text || ''
+  const aliases = Object.entries(featureCatalog.value.find((item) => item.featureId === featureId)?.aliases || {})
+    .filter(([, raw]) => Boolean(raw))
+    .sort((left, right) => right[1].length - left[1].length)
+  for (const [name, raw] of aliases) {
+    value = value.split(raw).join(aliasLabel(name))
+  }
+  value = value.replace(/['"]\/(?:tests|ecosystems)\/resources\/[^'"]*['"]/g, (match) => {
+    const path = match.slice(1, -1)
+    return `'${resourceLabel(path)}'`
+  })
+  return value.replace(/\s+/g, ' ').trim()
 }
 
 function featureLink(entry: Entry, item: PlanFeatureExecutionResult) {
@@ -216,8 +290,23 @@ function stepsFor(item: PlanFeatureExecutionResult): StepExecutionResult[] {
   return (item.featureResult?.scenarios || []).flatMap((scenario) => scenario.steps || [])
 }
 
-function onFailStepsFor(item: PlanFeatureExecutionResult): StepExecutionResult[] {
-  return (item.featureResult?.scenarios || []).flatMap((scenario) => scenario.onFailSteps || [])
+function scenariosFor(item: PlanFeatureExecutionResult): ScenarioExecutionResult[] {
+  return item.featureResult?.scenarios || []
+}
+
+function scenarioStatus(scenario: ScenarioExecutionResult) {
+  if (scenario.status) return scenario.status
+  if ((scenario.steps || []).some((step) => step.status === 'FAILED')) return 'FAILED'
+  if ((scenario.steps || []).length && (scenario.steps || []).every((step) => step.status === 'PASSED')) return 'PASSED'
+  return 'NOT_RUN'
+}
+
+function stepCount(item: PlanFeatureExecutionResult) {
+  return stepsFor(item).length
+}
+
+function passedStepCount(item: PlanFeatureExecutionResult) {
+  return stepsFor(item).filter((step) => step.status === 'PASSED').length
 }
 
 function featureStatus(item: PlanFeatureExecutionResult) {
@@ -299,8 +388,14 @@ function stop() {
 async function loadPlans() {
   if (!props.project) return
   if (!branchId.value) return
-  try { plans.value = await getPlans(branchId.value) }
-  catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause) }
+  try {
+    const [planList, featureList] = await Promise.all([
+      getPlans(branchId.value),
+      getFeatures(branchId.value).catch(() => [] as Feature[]),
+    ])
+    plans.value = planList
+    featureCatalog.value = featureList
+  } catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause) }
 }
 
 async function refresh() {
@@ -317,8 +412,8 @@ async function refresh() {
 }
 
 watch(() => [props.project, branchId.value], () => { void loadPlans(); void refresh() })
-watch(() => props.context, () => { for (const key of Object.keys(openPlans)) delete openPlans[key]; if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
-watch(() => props.reveal, () => { if (props.reveal > 0) { panelOpen.value = true; if (props.focusPlan) openPlans[props.focusPlan] = true; void refresh() } }, { immediate: true })
-onMounted(async () => { await loadLayout(); setPanelHeight(layout.value.planPanelHeight); if (props.focusPlan) openPlans[props.focusPlan] = true; void loadPlans(); void refresh() })
+watch(() => props.context, () => { for (const key of Object.keys(openPlans)) delete openPlans[key]; if (props.focusPlan) { openPlans[props.focusPlan] = true; collapsePlanFeatures(props.focusPlan) } void loadPlans(); void refresh() })
+watch(() => props.reveal, () => { if (props.reveal > 0) { panelOpen.value = true; if (props.focusPlan) { openPlans[props.focusPlan] = true; collapsePlanFeatures(props.focusPlan) } void refresh() } }, { immediate: true })
+onMounted(async () => { await loadLayout(); setPanelHeight(layout.value.planPanelHeight); if (props.focusPlan) { openPlans[props.focusPlan] = true; collapsePlanFeatures(props.focusPlan) } void loadPlans(); void refresh() })
 onBeforeUnmount(() => { alive = false; stop() })
 </script>
