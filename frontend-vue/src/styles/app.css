@@ -284,5 +284,6 @@ body[data-page="step-view"] .run-bar.is-floating { top: 83px; }
 
 .plan-run-row .plan-run-plan-icon { color: var(--green); }
 .plan-run-row .plan-run-feature-icon { color: #2f9e78; }
+.plan-run-row .plan-run-scenario-icon { color: var(--blue); }
 .plan-run-feature-meta .plan-run-time { margin-left: 0; }
 .plan-run-step-count { white-space: nowrap; }

@@ -40,7 +40,7 @@
       <div v-for="entry in visibleEntries" :key="entry.planId" class="plan-run-node">
         <button class="plan-run-row plan-run-plan-row" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
           <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isOpen(entry.planId) }" />
-          <span class="plan-run-status" :class="statusClass(planStatus(entry))"><AppIcon v-if="planStatus(entry) === 'PASSED'" name="check2-all" :size="13" /><AppIcon v-else-if="planStatus(entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
+          <span class="plan-run-status" :class="statusClass(planStatus(entry))"><AppIcon v-if="planStatus(entry) === 'PASSED'" name="check2-all" :size="11" /><AppIcon v-else-if="planStatus(entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
           <AppIcon name="file-play" :size="14" tree class="plan-run-plan-icon" />
           <span class="plan-run-name">{{ entry.planName }}</span>
           <span class="plan-run-when">{{ historyMeta(entry) }}</span>
@@ -67,6 +67,7 @@
                   <button class="plan-run-row plan-run-scenario-row" type="button" :aria-expanded="isScenarioOpen(entry.planId, item.featureId, scenarioIndex)" @click="toggleScenario(entry.planId, item.featureId, scenarioIndex)">
                     <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isScenarioOpen(entry.planId, item.featureId, scenarioIndex) }" />
                     <span class="plan-run-status" :class="statusClass(scenarioStatus(scenario))"><AppIcon v-if="scenarioStatus(scenario) === 'PASSED'" name="check" :size="11" /><AppIcon v-else-if="scenarioStatus(scenario) === 'FAILED'" name="x" :size="11" /><span v-else-if="scenarioStatus(scenario) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
+                    <AppIcon name="radar" :size="12" tree class="plan-run-scenario-icon" />
                     <span class="plan-run-name">{{ scenario.name }}</span>
                     <span class="plan-run-feature-meta">
                       <span class="plan-run-time">{{ durationText(scenario.durationMs) }}</span>
