@@ -56,7 +56,7 @@
                 <AppIcon name="scroll" :size="13" tree class="plan-run-feature-icon" />
                 <span class="plan-run-name">{{ featureName(item.featureId) }}</span>
                 <span class="plan-run-feature-meta">
-                  <span v-if="stepCount(item)" class="plan-run-count plan-run-step-count" :title="`${passedStepCount(item)} of ${stepCount(item)} steps passed`">{{ passedStepCount(item) }}/{{ stepCount(item) }} steps</span>
+                  <span class="plan-run-count plan-run-step-count" :title="`${scenarioCount(item)} scenarios`">{{ scenarioCount(item) }} scenarios</span>
                   <span class="plan-run-time">{{ durationText(item.durationMs) }}</span>
                 </span>
               </button>
@@ -70,6 +70,7 @@
                     <AppIcon name="radar" :size="12" tree class="plan-run-scenario-icon" />
                     <span class="plan-run-name">{{ scenario.name }}</span>
                     <span class="plan-run-feature-meta">
+                      <span class="plan-run-count plan-run-step-count" :title="`${scenarioStepCount(scenario)} steps`">{{ scenarioStepCount(scenario) }} steps</span>
                       <span class="plan-run-time">{{ durationText(scenario.durationMs) }}</span>
                     </span>
                   </button>
@@ -295,6 +296,14 @@ function scenariosFor(item: PlanFeatureExecutionResult): ScenarioExecutionResult
   return item.featureResult?.scenarios || []
 }
 
+function scenarioCount(item: PlanFeatureExecutionResult) {
+  return scenariosFor(item).length
+}
+
+function scenarioStepCount(scenario: ScenarioExecutionResult) {
+  return (scenario.steps || []).length
+}
+
 function scenarioStatus(scenario: ScenarioExecutionResult) {
   if (scenario.status) return scenario.status
   if ((scenario.steps || []).some((step) => step.status === 'FAILED')) return 'FAILED'
@@ -302,13 +311,6 @@ function scenarioStatus(scenario: ScenarioExecutionResult) {
   return 'NOT_RUN'
 }
 
-function stepCount(item: PlanFeatureExecutionResult) {
-  return stepsFor(item).length
-}
-
-function passedStepCount(item: PlanFeatureExecutionResult) {
-  return stepsFor(item).filter((step) => step.status === 'PASSED').length
-}
 
 function featureStatus(item: PlanFeatureExecutionResult) {
   const steps = stepsFor(item)
