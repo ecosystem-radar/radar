@@ -246,8 +246,8 @@ const currentPlanTitle = computed(() => temporaryTarget.value
   ? `${projectRelativePath(temporaryTarget.value.feature.featureId, props.project || '')} | ${temporaryTarget.value.ecosystem.name}`
   : (currentPlan.value?.planId ? projectRelativePath(currentPlan.value.planId, props.project || '') : ''))
 const currentPlanLabel = computed(() => temporaryTarget.value
-  ? `${projectRelativePath(temporaryTarget.value.feature.featureId, props.project || '')} | ${temporaryTarget.value.ecosystem.name}`
-  : (currentPlan.value ? (currentPlanTitle.value || planOptionLabel(currentPlan.value)) : (plans.value.length ? 'Select plan' : (features.value.length ? 'Select plan or feature' : 'No existing plans'))))
+  ? `${featureOptionLabel(temporaryTarget.value.feature)} | ${temporaryTarget.value.ecosystem.name}`
+  : (currentPlan.value ? planOptionLabel(currentPlan.value) : (plans.value.length ? 'Select plan' : (features.value.length ? 'Select plan or feature' : 'No existing plans'))))
 
 const saveTitle = computed(() => props.saveDisabled ? 'Preview only' : props.saving ? 'Saving…' : props.saveReadonly ? 'Read-only' : 'Save')
 
