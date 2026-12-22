@@ -16,7 +16,7 @@
 
 <template>
   <div class="content resource-editor-page">
-    <RunBar mode="plan" :project="project" :file-name="fileName" :file-path="displayPath" :saving="busy" :save-readonly="!writable && fileEditable" :save-disabled="!fileEditable" :saved-token="savedToken" @save="save" />
+    <RunBar mode="plan" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable && fileEditable" :save-disabled="!fileEditable" :saved-token="savedToken" @save="save" />
     <section v-if="!error" class="panel editor-panel resource-file-panel">
       <div v-if="fileEditable" class="vue-source-body"><CodeEditor v-model="content" :path="displayPath" :readonly="!writable" /></div>
       <div v-else class="resource-file-body"><div class="resource-file-preview">{{ note }}</div></div>

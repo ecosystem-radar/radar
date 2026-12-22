@@ -19,12 +19,10 @@
       <div v-if="fileDisplayPath" class="run-bar-field run-bar-file-field">
         <span>File</span>
         <div class="run-bar-file-row">
-          <span class="run-bar-file-name" :title="fileDisplayPath">
-            <span class="run-bar-file-text">{{ fileDisplayPath }}</span>
-          </span>
+          <span class="run-bar-file-name" :title="fileDisplayPath">{{ fileDisplayPath }}</span>
           <span class="run-bar-save-wrap">
             <button class="btn btn-ghost run-bar-save" type="button" :disabled="saving || saveDisabled" :aria-disabled="saving || saveDisabled || saveReadonly" :title="saveTitle" aria-label="Save" @click="requestSave">
-              <AppIcon name="floppy2" :size="14" />
+              <AppIcon name="save-floppy" :size="12" />
             </button>
             <SaveBranchHint :open="showSaveHint" @close="showSaveHint = false" />
             <span v-if="savedNotice" class="run-bar-saved-hint" role="status">Saved</span>
@@ -180,7 +178,6 @@ const props = withDefaults(defineProps<{
   project?: string
   initialPlan?: string
   fileName?: string
-  filePath?: string
   saving?: boolean
   saveReadonly?: boolean
   saveDisabled?: boolean
@@ -237,7 +234,7 @@ const featureName = computed(() => {
   return ((props.featureId || '').split('/').pop() || 'Feature').replace(/\.rfl$/, '')
 })
 const currentFeaturePath = computed(() => props.featureId ? projectRelativePath(props.featureId, props.project || '') : '')
-const fileDisplayPath = computed(() => props.filePath || props.fileName || '')
+const fileDisplayPath = computed(() => props.fileName || '')
 const canRun = computed(() => Boolean(branchId.value && (props.mode === 'feature' ? ecosystem.value : (temporaryTarget.value || plan.value))))
 const currentBranch = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
 const currentEcosystem = computed(() => ecosystems.value.find((item) => item.ecosystemId === ecosystem.value) || null)
