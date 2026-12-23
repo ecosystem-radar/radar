@@ -18,6 +18,7 @@ package com.ecosystems.ecosystem.repository;
 
 import lombok.NonNull;
 import com.ecosystems.ecosystem.model.Ecosystem;
+import com.ecosystems.ecosystem.model.EcosystemUnitReference;
 import com.ecosystems.ecosystem.model.ProjectEcosystem;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.units.model.EcosystemUnit;
@@ -73,6 +74,27 @@ public class EcosystemRepository {
             return new Ecosystem(projectId, name, units);
         } catch (IOException error) {
             throw new RuntimeException("cannot parse ecosystem " + name + ": " + error.getMessage(), error);
+        }
+    }
+
+    /** Returns the unit type/version references declared by an ecosystem source. */
+    public Set<EcosystemUnitReference> unitReferences(@NonNull String source) {
+        Set<EcosystemUnitReference> references = new LinkedHashSet<>();
+        try {
+            JsonNode document = mapper.readTree(source);
+            document.fields().forEachRemaining(section -> {
+                if (!section.getValue().isArray()) return;
+                for (JsonNode unit : section.getValue()) {
+                    String type = unit.path("type").asText("");
+                    String version = unit.path("version").asText("");
+                    if (!type.isBlank() && !version.isBlank()) {
+                        references.add(new EcosystemUnitReference(type, version));
+                    }
+                }
+            });
+            return references;
+        } catch (IOException error) {
+            throw new RuntimeException("cannot read ecosystem unit references: " + error.getMessage(), error);
         }
     }
 

@@ -16,13 +16,14 @@
 
 package com.radar.runner.render;
 
-import com.ecosystems.ecosystem.repository.EcosystemRepository;
+import com.ecosystems.ecosystem.model.EcosystemUnitReference;
+import com.ecosystems.ecosystem.service.EcosystemService;
 import com.ecosystems.ground.model.Ground;
 import com.ecosystems.ground.service.GroundService;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.units.service.EcosystemUnitService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.radar.runner.extensions.UnitCatalogEntry;
+import com.radar.runner.extensions.UnitCatalogService;
 import com.radar.runner.home.RunnerPaths;
 import java.io.IOException;
 import java.net.URL;
@@ -30,7 +31,6 @@ import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.NonNull;
@@ -49,10 +49,10 @@ public class GroundRenderer {
     private static final Logger log = LoggerFactory.getLogger(GroundRenderer.class);
 
     private final ApplicationContext parentContext;
-    private final ObjectMapper json;
     private final RunnerPaths paths;
-    private final EcosystemRepository ecosystems;
+    private final EcosystemService ecosystemService;
     private final ProjectRepository projects;
+    private final UnitCatalogService unitCatalog;
     private final GroundService grounds;
     private final EcosystemRestClient downloads;
 
@@ -88,12 +88,12 @@ public class GroundRenderer {
             log.info("ground {}: loaded {} unit jars / {} unit services in {} ms",
                     groundName, selected.size(), services.size(), elapsed(started));
 
-            Ground ground = grounds.render(ecosystems.fromSource(
+            Ground ground = grounds.render(ecosystemService.fromSource(
                     downloaded.projectId(), groundName, downloaded.source(), services),
                     downloaded.resources());
             log.info("ground {}: rendered {} units at {}; classloader ready to close after {} ms",
                     groundName, services.size(), ground.getDirectory(), elapsed(started));
-        } catch (IOException | ClassNotFoundException error) {
+        } catch (ClassNotFoundException error) {
             throw new IllegalStateException("cannot render ground " + name + ": " + error.getMessage(), error);
         } finally {
             Thread.currentThread().setContextClassLoader(previous);
@@ -105,36 +105,22 @@ public class GroundRenderer {
         }
     }
 
-    private List<SelectedUnit> selectedUnits(String source) throws IOException {
-        Set<String> required = new LinkedHashSet<>();
-        JsonNode document = json.readTree(source);
-        document.fields().forEachRemaining(section -> {
-            if (!section.getValue().isArray()) return;
-            for (JsonNode unit : section.getValue()) {
-                String type = unit.path("type").asText("");
-                String version = unit.path("version").asText("");
-                if (!type.isBlank() && !version.isBlank()) required.add(type + "\u0000" + version);
-            }
-        });
-        JsonNode catalog = json.readTree(Files.readString(
-                paths.getCacheDirectory().resolve("units").resolve("catalog.json")));
+    private List<SelectedUnit> selectedUnits(String source) {
+        Set<EcosystemUnitReference> required = ecosystemService.unitReferences(source);
+        List<UnitCatalogEntry> catalog = unitCatalog.units();
         List<SelectedUnit> jars = new ArrayList<>();
-        for (String key : required) {
-            String[] parts = key.split("\u0000", 2);
-            boolean found = false;
-            for (JsonNode entry : catalog.path("units")) {
-                if (parts[0].equals(entry.path("type").asText())
-                        && parts[1].equals(entry.path("version").asText())) {
-                    Path jar = paths.getCacheDirectory().resolve("units").resolve(entry.path("file").asText());
-                    if (!Files.isRegularFile(jar)) {
-                        throw new IllegalStateException("missing unit jar " + jar);
-                    }
-                    jars.add(new SelectedUnit(jar, entry.path("service").asText()));
-                    found = true;
-                    break;
-                }
+        for (EcosystemUnitReference unit : required) {
+            UnitCatalogEntry entry = catalog.stream()
+                    .filter(candidate -> unit.getType().equals(candidate.getType())
+                            && unit.getVersion().equals(candidate.getVersion()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(
+                            "no extension for unit " + unit.getType() + " " + unit.getVersion()));
+            Path jar = paths.getCacheDirectory().resolve("units").resolve(entry.getFile());
+            if (!Files.isRegularFile(jar)) {
+                throw new IllegalStateException("missing unit jar " + jar);
             }
-            if (!found) throw new IllegalStateException("no extension for unit " + parts[0] + " " + parts[1]);
+            jars.add(new SelectedUnit(jar, entry.getService()));
         }
         return jars;
     }
