@@ -126,7 +126,7 @@ The runner keeps its own runtime home separately from the installed archive:
 | runtime config | `~/.radar/runner/config.yaml` |
 | extension cache | `~/.radar/runner/cache/` |
 | temporary files | `~/.radar/runner/tmp/` |
-| default ground directory | `~/.radar/runner/ground/` |
+| generated grounds (default) | `~/.radar/runner/ground/` |
 
 The archive is self-contained, so `jre/` and `radar-runner.jar` stay in the
 installation directory; no system Java or Gradle is used.

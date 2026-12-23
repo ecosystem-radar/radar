@@ -69,6 +69,8 @@ cat > "$PKG/etc/radar-runner/radar-runner.env" <<'ENV'
 # RADAR_RUNNER_NAME=local-runner
 # RADAR_RUNNER_TYPE=docker-mac
 # RUNNER_PORT=8091
+# Generated grounds are stored in /var/lib/radar-runner/ground.
+# Uncomment to use the package-created directory; otherwise /ground is the fallback.
 # GROUND_DIRECTORY=/var/lib/radar-runner/ground
 # TEST_RUNNER_CONTAINER=radar_central
 ENV

@@ -18,6 +18,7 @@ HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 if [ -f "$HERE/radar-runner.env" ]; then
   . "$HERE/radar-runner.env"
 fi
+# Generated grounds live under ~/.radar/runner/ground unless GROUND_DIRECTORY is set.
 : "${GROUND_DIRECTORY:=$HOME/.radar/runner/ground}"
 : "${RADAR_CENTRAL_URL:=http://localhost:8090}"
 : "${RADAR_HUB_URL:=http://localhost:8098}"

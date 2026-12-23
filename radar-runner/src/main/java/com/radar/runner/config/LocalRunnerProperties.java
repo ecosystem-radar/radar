@@ -20,10 +20,26 @@ import java.nio.file.Path;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Configuration for the standalone Docker ground console. */
+/**
+ * Configuration for the standalone Docker ground console.
+ *
+ * <p>Generated grounds are disposable Compose projects, one directory per
+ * ecosystem and branch. They are stored under {@link #groundDirectory}.</p>
+ */
 @Data
 @ConfigurationProperties(prefix = "local-runner")
 public class LocalRunnerProperties {
-    /** Directory containing generated grounds, each with docker-compose.yml. */
+    /**
+     * Directory containing generated grounds, each with a docker-compose.yml.
+     *
+     * <p>Actual location by launcher:</p>
+     * <ul>
+     *   <li>{@code ./start-runner.sh} in a source checkout: {@code <repository>/docker/ground};</li>
+     *   <li>installed macOS runner: {@code ~/.radar/runner/ground};</li>
+     *   <li>Debian/RPM package: {@code /var/lib/radar-runner/ground} when set in
+     *       {@code /etc/radar-runner/radar-runner.env};</li>
+     *   <li>when {@code GROUND_DIRECTORY} is not set: {@code /ground} (legacy fallback).</li>
+     * </ul>
+     */
     private Path groundDirectory = Path.of("/ground");
 }

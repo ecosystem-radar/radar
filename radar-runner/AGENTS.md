@@ -77,14 +77,29 @@ Key classes:
 - `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
   or `down`.
 
+## Ground storage
+
+Generated grounds are disposable Compose projects. Their root is controlled by
+`GROUND_DIRECTORY`:
+
+| Launcher | Ground directory |
+| --- | --- |
+| `./start-runner.sh` (source checkout) | `<repository>/docker/ground` |
+| installed macOS runner | `~/.radar/runner/ground` |
+| Debian / RPM package | `/var/lib/radar-runner/ground` (set in `/etc/radar-runner/radar-runner.env`) |
+| no environment override | `/ground` (legacy fallback) |
+
+Each run writes one directory per ecosystem and branch:
+`<ground directory>/<ecosystem>-<branchId>/docker-compose.yml`.
+
 ## Compose paths
 
 `DockerComposeService` derives:
 
 ```text
-composeFile      = /ground/<ecosystem>-<branchId>/docker-compose.yml
+composeFile      = <ground directory>/<ecosystem>-<branchId>/docker-compose.yml
 projectName      = <ecosystem>-<branchId>-ground
-projectDirectory = ground directory (for --project-directory)
+projectDirectory = <ground directory>/<ecosystem>-<branchId> (for --project-directory)
 ```
 
 `--project-directory` resolves relative bind mounts; `-p` keeps the project name

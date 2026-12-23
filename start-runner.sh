@@ -83,6 +83,7 @@ CONFIG
 fi
 
 export RUNNER_PORT="$SERVER_PORT"
+# Generated grounds live in the checkout under docker/ground.
 export GROUND_DIRECTORY="${GROUND_DIRECTORY:-$ROOT/docker/ground}"
 export TEST_RUNNER_CONTAINER="${TEST_RUNNER_CONTAINER:-radar_central}"
 export ECOSYSTEM_ECOSYSTEMS_DIRECTORY="${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:-$ROOT/projects}"

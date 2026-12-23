@@ -107,8 +107,8 @@ The Debian runner package itself always installs into the system paths above.
 
 The package creates `/var/lib/radar-runner/ground/`, but the path is not active
 until `GROUND_DIRECTORY=/var/lib/radar-runner/ground` is set in
-`/etc/radar-runner/radar-runner.env`; otherwise the runner uses its application
-default.
+`/etc/radar-runner/radar-runner.env`; without that setting the runner falls back
+to `/ground`, the application default.
 
 Projects and the database are stored in Docker named volumes, not in these
 directories:

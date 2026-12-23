@@ -19,6 +19,12 @@ spring:
     max-in-memory-size: 16MB
 
 local-runner:
+  # Generated Compose grounds are written here, one folder per ecosystem and branch.
+  # Override with GROUND_DIRECTORY:
+  #   ./start-runner.sh      -> <repository>/docker/ground
+  #   installed macOS runner -> ~/.radar/runner/ground
+  #   Debian/RPM package     -> /var/lib/radar-runner/ground (when set in radar-runner.env)
+  # If GROUND_DIRECTORY is unset, /ground is the legacy fallback.
   ground-directory: ${GROUND_DIRECTORY:/ground}
   test-runner-container: ${TEST_RUNNER_CONTAINER:radar_central}
 
