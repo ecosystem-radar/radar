@@ -60,7 +60,7 @@ that branch.
 com.radar.runner
 ├── testing                # GroundSessionService, FeatureTestContainerService, RunnerTestController
 ├── render                 # GroundRenderer, EcosystemRestClient, GroundName
-├── backend/dockermac      # DockerComposeService, HostMountResolver
+├── backend/dockermac      # DockerComposeService
 ├── attach                 # RunnerAttachService (central project attach)
 ├── extensions             # extension cache
 ├── home                   # runner config/home
@@ -84,11 +84,11 @@ Key classes:
 ```text
 composeFile      = /ground/<ecosystem>-<branchId>/docker-compose.yml
 projectName      = <ecosystem>-<branchId>-ground
-projectDirectory = host ground path (for --project-directory)
+projectDirectory = ground directory (for --project-directory)
 ```
 
-`--project-directory` resolves host bind mounts; `-p` keeps the project name
-stable. Build contexts resolve against the container ground path.
+`--project-directory` resolves relative bind mounts; `-p` keeps the project name
+stable. Build contexts resolve against the ground directory.
 
 ## Build
 

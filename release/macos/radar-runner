@@ -19,12 +19,10 @@ if [ -f "$HERE/radar-runner.env" ]; then
   . "$HERE/radar-runner.env"
 fi
 : "${GROUND_DIRECTORY:=$HOME/.radar/runner/ground}"
-: "${HOST_GROUND_DIRECTORY:=$GROUND_DIRECTORY}"
-: "${LOCAL_RUNNER_HOST_GROUND_DIRECTORY:=$HOST_GROUND_DIRECTORY}"
 : "${RADAR_CENTRAL_URL:=http://localhost:8090}"
 : "${RADAR_HUB_URL:=http://localhost:8098}"
 : "${RUNNER_PORT:=8091}"
-export GROUND_DIRECTORY HOST_GROUND_DIRECTORY LOCAL_RUNNER_HOST_GROUND_DIRECTORY
+export GROUND_DIRECTORY
 export RADAR_CENTRAL_URL RADAR_HUB_URL
 export RUNNER_PORT
 exec "$HERE/jre/Contents/Home/bin/java" ${JAVA_OPTS:-} \

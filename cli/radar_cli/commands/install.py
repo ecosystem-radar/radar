@@ -400,8 +400,6 @@ def _start_runner(info, target, runner):
         "RADAR_RUNNER_NAME": "local-runner",
         "RADAR_RUNNER_TYPE": "docker-mac",
         "GROUND_DIRECTORY": str(ground),
-        "HOST_GROUND_DIRECTORY": str(ground),
-        "LOCAL_RUNNER_HOST_GROUND_DIRECTORY": str(ground),
     })
     log_path = home / "install.log"
     home.mkdir(parents=True, exist_ok=True)

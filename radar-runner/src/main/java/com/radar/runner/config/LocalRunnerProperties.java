@@ -26,6 +26,4 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class LocalRunnerProperties {
     /** Directory containing generated grounds, each with docker-compose.yml. */
     private Path groundDirectory = Path.of("/ground");
-    /** Host path of the same directory, used by docker compose relative bindings. */
-    private Path hostGroundDirectory;
 }

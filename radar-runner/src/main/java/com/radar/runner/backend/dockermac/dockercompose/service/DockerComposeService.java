@@ -40,20 +40,16 @@ public class DockerComposeService {
     private static final int MAX_OUTPUT_LINES = 400;
 
     private final Path groundRoot;
-    private final HostMountResolver hostMountResolver;
 
-    public DockerComposeService(@NonNull LocalRunnerProperties properties,
-                                @NonNull HostMountResolver hostMountResolver) {
+    public DockerComposeService(@NonNull LocalRunnerProperties properties) {
         this.groundRoot = properties.getGroundDirectory().toAbsolutePath().normalize();
-        this.hostMountResolver = hostMountResolver;
     }
 
     public ComposeExecutionResult start(@NonNull String ecosystem) {
         Path composeFile = composeFile(ecosystem);
         String projectName = projectName(ecosystem);
 
-        // Build runs inside the console container, so build contexts must resolve
-        // against the container path where the ground is mounted.
+        // Build contexts resolve against the ground directory on the runner host.
         ComposeExecutionResult build = run(composeFile, composeFile.getParent(), projectName, "build");
         if (build.getExitCode() != 0) {
             return build;
@@ -72,7 +68,7 @@ public class DockerComposeService {
     }
 
     private Path projectDirectory(String ecosystem) {
-        return hostMountResolver.hostGroundDirectory().resolve(ecosystem);
+        return groundRoot.resolve(ecosystem);
     }
 
     private static String projectName(String ecosystem) {
@@ -83,9 +79,7 @@ public class DockerComposeService {
                               String... action) {
         List<String> command = new ArrayList<>(List.of(
                 "docker", "compose",
-                // Bind mounts are host paths. The console sees the ground under
-                // /ground, but Compose must resolve relative paths against the host
-                // ground directory so generated volumes point at real host files.
+                // Relative bind mounts must resolve against the host ground directory.
                 "--project-directory", projectDirectory.toString(),
                 // Keep a stable project name. Without -p Compose derives it from the
                 // directory, which can make different grounds collide.
