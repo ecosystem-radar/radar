@@ -129,13 +129,13 @@ The project and branch come from the ecosystem id and request, not a random name
 `DockerComposeService` derives:
 
 ```text
-composeFile      = <ground directory>/<projectId>/<branchId>/radar/rendered_ground/docker-compose.yml
-projectName      = <ecosystem>-ground
-projectDirectory = <ground directory>/<projectId>/<branchId>/radar/rendered_ground (for --project-directory)
+composeFile = <ground directory>/<projectId>/<branchId>/radar/rendered_ground/docker-compose.yml
+projectName = <ecosystem>-ground
 ```
 
-`--project-directory` resolves relative bind mounts; `-p` keeps the project name
-stable. Build contexts resolve against the ground directory.
+The Compose file's directory is the default project directory, so relative build
+contexts and bind mounts resolve against the ground directory without an extra
+flag. `-p` keeps the project name stable.
 
 ## Build
 

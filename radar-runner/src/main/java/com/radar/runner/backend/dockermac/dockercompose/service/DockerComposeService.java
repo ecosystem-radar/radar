@@ -40,33 +40,29 @@ public class DockerComposeService {
     private static final int MAX_OUTPUT_LINES = 400;
 
     public ComposeExecutionResult start(@NonNull Ground ground) {
-        Path projectDirectory = ground.getDirectory();
         String projectName = projectName(ground);
 
-        // Build contexts resolve against the ground directory on the runner host.
-        ComposeExecutionResult build = run(ground.getComposeFile(), projectDirectory, projectName, "build");
+        // The Compose file lives in the ground directory, so relative build paths
+        // and bind mounts resolve against it by default.
+        ComposeExecutionResult build = run(ground.getComposeFile(), projectName, "build");
         if (build.getExitCode() != 0) {
             return build;
         }
-        return run(ground.getComposeFile(), projectDirectory, projectName,
+        return run(ground.getComposeFile(), projectName,
                 "up", "-d", "--remove-orphans", "--wait", "--wait-timeout", "900");
     }
 
     public ComposeExecutionResult stop(@NonNull Ground ground) {
-        return run(ground.getComposeFile(), ground.getDirectory(), projectName(ground),
-                "down", "--remove-orphans");
+        return run(ground.getComposeFile(), projectName(ground), "down", "--remove-orphans");
     }
 
     private static String projectName(Ground ground) {
         return ground.getEcosystem() + "-ground";
     }
 
-    private ComposeExecutionResult run(Path composeFile, Path projectDirectory, String projectName,
-                              String... action) {
+    private ComposeExecutionResult run(Path composeFile, String projectName, String... action) {
         List<String> command = new ArrayList<>(List.of(
                 "docker", "compose",
-                // Relative bind mounts must resolve against the host ground directory.
-                "--project-directory", projectDirectory.toString(),
                 // Keep a stable project name. Without -p Compose derives it from the
                 // directory, which can make different grounds collide.
                 "-p", projectName,
