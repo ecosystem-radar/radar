@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.home.RunnerConfig;
 import com.radar.runner.home.RunnerHome;
 import com.radar.runner.home.RunnerPaths;
+import com.radar.runner.testing.model.GroundSession;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -60,7 +61,7 @@ public class FeatureTestContainerService {
     private final AtomicReference<Process> running = new AtomicReference<>();
     private final HttpClient http = HttpClient.newHttpClient();
 
-    public JsonNode run(@NonNull GroundSessionService.GroundSession ground, @NonNull String branchId,
+    public JsonNode run(@NonNull GroundSession ground, @NonNull String branchId,
                         @NonNull String featureId) {
         if (!featureLock.tryLock()) {
             throw new IllegalStateException("another feature is already running");
@@ -72,7 +73,7 @@ public class FeatureTestContainerService {
         }
     }
 
-    private JsonNode runFeature(GroundSessionService.GroundSession ground, String branchId,
+    private JsonNode runFeature(GroundSession ground, String branchId,
                                 String featureId) {
         String runId = UUID.randomUUID().toString();
         String container = "radar-feature-" + runId;
@@ -92,11 +93,11 @@ public class FeatureTestContainerService {
             Files.createDirectories(result);
             downloadFeature(featureId, branchId, featureFile, featureProjectId, resourceDir);
 
-            runtime = startRuntime(featureFile, ground.network(), runId);
+            runtime = startRuntime(featureFile, ground.getNetwork(), runId);
 
             List<String> command = new ArrayList<>(List.of(
                     "docker", "run", "--rm", "--name", container,
-                    "--network", ground.network(),
+                    "--network", ground.getNetwork(),
                     "-v", work.toAbsolutePath() + ":/work",
                     "-v", result.toAbsolutePath() + ":/result",
                     "-v", paths.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
@@ -110,7 +111,7 @@ public class FeatureTestContainerService {
                 command.add("RADAR_RUNTIME_URL=" + runtime.url());
             }
             command.add("radar-feature-executor:local");
-            log.info("starting feature container for {} on {}: {}", featureId, ground.network(), container);
+            log.info("starting feature container for {} on {}: {}", featureId, ground.getNetwork(), container);
             Path containerLog = result.resolve("container.log");
             Process process = new ProcessBuilder(command)
                     .redirectErrorStream(true)

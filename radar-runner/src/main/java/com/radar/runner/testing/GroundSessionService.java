@@ -20,6 +20,7 @@ import lombok.NonNull;
 import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
 import com.ecosystems.ground.model.Ground;
 import com.radar.runner.render.GroundRenderer;
+import com.radar.runner.testing.model.GroundSession;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -60,7 +61,7 @@ public class GroundSessionService {
 
     public GroundSession require(@NonNull String groundId) {
         GroundSession session = active;
-        if (session == null || !session.id().equals(groundId)) {
+        if (session == null || !session.getId().equals(groundId)) {
             throw new IllegalStateException("ground is not active: " + groundId);
         }
         return session;
@@ -68,7 +69,7 @@ public class GroundSessionService {
 
     public void stop(@NonNull String groundId) {
         synchronized (lock) {
-            if (active == null || !active.id().equals(groundId)) return;
+            if (active == null || !active.getId().equals(groundId)) return;
             stopActive();
         }
     }
@@ -79,9 +80,9 @@ public class GroundSessionService {
         testContainer.abortAll();
         if (session == null) return;
         try {
-            compose.stop(session.ground());
+            compose.stop(session.getGround());
         } catch (RuntimeException error) {
-            log.warn("cannot stop ground {}: {}", session.ecosystem(), error.getMessage());
+            log.warn("cannot stop ground {}: {}", session.getEcosystem(), error.getMessage());
         }
     }
 
@@ -89,10 +90,4 @@ public class GroundSessionService {
         return branchId + ":" + ecosystemId;
     }
 
-    public record GroundSession(@NonNull String id, @NonNull String branchId, @NonNull String ecosystem,
-                                @NonNull Ground ground, @NonNull Instant startedAt) {
-        public String network() {
-            return ground.getNetwork();
-        }
-    }
 }

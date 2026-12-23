@@ -17,6 +17,7 @@
 package com.radar.runner.testing;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.radar.runner.testing.model.GroundSession;
 import java.util.Map;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -35,9 +36,9 @@ public class RunnerTestController {
 
     @PostMapping("/grounds/start")
     public Map<String, Object> start(@NonNull @RequestBody Map<String, String> body) {
-        GroundSessionService.GroundSession session = grounds.start(body.get("branchId"), body.get("ecosystemId"));
-        return Map.of("groundId", session.id(), "ecosystemId", session.ecosystem(), "network", session.network(),
-                "status", "UP", "startedAt", session.startedAt().toString());
+        GroundSession session = grounds.start(body.get("branchId"), body.get("ecosystemId"));
+        return Map.of("groundId", session.getId(), "ecosystemId", session.getEcosystem(), "network", session.getNetwork(),
+                "status", "UP", "startedAt", session.getStartedAt().toString());
     }
 
     @PostMapping("/grounds/stop")
@@ -48,7 +49,7 @@ public class RunnerTestController {
 
     @PostMapping("/features/run")
     public JsonNode run(@NonNull @RequestBody Map<String, String> body) {
-        GroundSessionService.GroundSession ground = grounds.require(body.get("groundId"));
+        GroundSession ground = grounds.require(body.get("groundId"));
         return tests.run(ground, body.get("branchId"), body.get("featureId"));
     }
 
