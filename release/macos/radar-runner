@@ -15,16 +15,12 @@
 
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# Optional overrides only. The primary source of settings is
+# ~/.radar/runner/config.yaml; variables in radar-runner.env, when set, win.
 if [ -f "$HERE/radar-runner.env" ]; then
+  set -a
   . "$HERE/radar-runner.env"
+  set +a
 fi
-# Generated grounds live under ~/.radar/runner/ground unless GROUND_DIRECTORY is set.
-: "${GROUND_DIRECTORY:=$HOME/.radar/runner/ground}"
-: "${RADAR_CENTRAL_URL:=http://localhost:8090}"
-: "${RADAR_HUB_URL:=http://localhost:8098}"
-: "${RUNNER_PORT:=8091}"
-export GROUND_DIRECTORY
-export RADAR_CENTRAL_URL RADAR_HUB_URL
-export RUNNER_PORT
 exec "$HERE/jre/Contents/Home/bin/java" ${JAVA_OPTS:-} \
   -jar "$HERE/radar-runner.jar" "$@"

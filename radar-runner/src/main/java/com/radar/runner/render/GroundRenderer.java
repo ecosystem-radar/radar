@@ -22,7 +22,7 @@ import com.ecosystems.ground.service.GroundService;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -48,7 +48,7 @@ public class GroundRenderer {
 
     private final ApplicationContext parentContext;
     private final ObjectMapper json;
-    private final RunnerHome home;
+    private final RunnerPaths paths;
     private final EcosystemRepository ecosystems;
     private final GroundService grounds;
     private final EcosystemRestClient downloads;
@@ -120,7 +120,7 @@ public class GroundRenderer {
             }
         });
         JsonNode catalog = json.readTree(Files.readString(
-                home.getCacheDirectory().resolve("units").resolve("catalog.json")));
+                paths.getCacheDirectory().resolve("units").resolve("catalog.json")));
         List<SelectedUnit> jars = new ArrayList<>();
         for (String key : required) {
             String[] parts = key.split("\u0000", 2);
@@ -128,7 +128,7 @@ public class GroundRenderer {
             for (JsonNode entry : catalog.path("units")) {
                 if (parts[0].equals(entry.path("type").asText())
                         && parts[1].equals(entry.path("version").asText())) {
-                    Path jar = home.getCacheDirectory().resolve("units").resolve(entry.path("file").asText());
+                    Path jar = paths.getCacheDirectory().resolve("units").resolve(entry.path("file").asText());
                     if (!Files.isRegularFile(jar)) {
                         throw new IllegalStateException("missing unit jar " + jar);
                     }

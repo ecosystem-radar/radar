@@ -17,7 +17,7 @@
 package com.radar.runner.backend.dockermac.dockercompose.service;
 
 import lombok.NonNull;
-import com.radar.runner.config.LocalRunnerProperties;
+import com.radar.runner.home.RunnerPaths;
 import com.radar.runner.backend.dockermac.dockercompose.model.ComposeExecutionResult;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -41,8 +41,8 @@ public class DockerComposeService {
 
     private final Path groundRoot;
 
-    public DockerComposeService(@NonNull LocalRunnerProperties properties) {
-        this.groundRoot = properties.getGroundDirectory().toAbsolutePath().normalize();
+    public DockerComposeService(@NonNull RunnerPaths paths) {
+        this.groundRoot = paths.getGroundDirectory();
     }
 
     public ComposeExecutionResult start(@NonNull String ecosystem) {

@@ -128,6 +128,11 @@ The runner keeps its own runtime home separately from the installed archive:
 | temporary files | `~/.radar/runner/tmp/` |
 | generated grounds (default) | `~/.radar/runner/ground/` |
 
+The runner reads `~/.radar/runner/config.yaml` as its primary configuration.
+The optional variables in `radar-runner.env` override matching values from that
+file: `GROUND_DIRECTORY`, `RADAR_RUNNER_CACHE`, `RADAR_RUNNER_TEMP` and
+`RADAR_PROJECTS_DIRECTORY`.
+
 The archive is self-contained, so `jre/` and `radar-runner.jar` stay in the
 installation directory; no system Java or Gradle is used.
 

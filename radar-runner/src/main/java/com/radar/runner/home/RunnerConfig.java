@@ -19,7 +19,7 @@ package com.radar.runner.home;
 import java.nio.file.Path;
 import lombok.Data;
 
-/** Persisted runner configuration from ~/.radar/ranner/config.yaml. */
+/** Persisted runner configuration from ~/.radar/runner/config.yaml. */
 @Data
 public class RunnerConfig {
     private String centralUrl;
@@ -28,5 +28,8 @@ public class RunnerConfig {
     private String runnerType;
     private String runnerName;
     private Path cacheDirectory;
+    private Path tempDirectory;
+    private Path groundDirectory;
+    private Path projectsDirectory;
     private int serverPort;
 }

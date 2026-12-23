@@ -6,6 +6,7 @@ package com.radar.runner.config;
 
 import com.ecosystems.EcosystemProperties;
 import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -20,14 +21,14 @@ public class EcosystemRunnerProperties {
     private static final Logger log = LoggerFactory.getLogger(EcosystemRunnerProperties.class);
 
     private final EcosystemProperties ecosystem;
-    private final LocalRunnerProperties runner;
+    private final RunnerPaths paths;
     private final RunnerHome home;
 
     @PostConstruct
     void apply() {
         home.initialize();
-        ecosystem.setGroundDirectory(runner.getGroundDirectory());
-        ecosystem.setUnitsDirectory(home.getCacheDirectory().resolve("units"));
+        ecosystem.setGroundDirectory(paths.getGroundDirectory());
+        ecosystem.setUnitsDirectory(paths.getCacheDirectory().resolve("units"));
         log.info("generated grounds directory: {}", ecosystem.getGroundDirectory().toAbsolutePath().normalize());
     }
 }

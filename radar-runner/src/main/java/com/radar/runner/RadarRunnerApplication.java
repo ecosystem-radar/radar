@@ -16,7 +16,6 @@
 
 package com.radar.runner;
 
-import com.radar.runner.config.LocalRunnerProperties;
 import com.ecosystems.EcosystemProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -33,7 +32,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.ecosystems.units.repository"
 })
 @EnableScheduling
-@EnableConfigurationProperties({LocalRunnerProperties.class, EcosystemProperties.class})
+@EnableConfigurationProperties(EcosystemProperties.class)
 public class RadarRunnerApplication {
     public static void main(String[] args) {
         SpringApplication.run(RadarRunnerApplication.class, args);

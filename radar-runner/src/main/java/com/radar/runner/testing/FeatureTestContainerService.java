@@ -20,7 +20,9 @@ import lombok.NonNull;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.radar.runner.home.RunnerConfig;
 import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -51,13 +53,11 @@ public class FeatureTestContainerService {
     private static final Logger log = LoggerFactory.getLogger(FeatureTestContainerService.class);
     private static final Duration TIMEOUT = Duration.ofMinutes(5);
 
+    private final RunnerPaths paths;
     private final RunnerHome home;
     private final ObjectMapper json;
     private final ConcurrentHashMap<String, Process> running = new ConcurrentHashMap<>();
     private final HttpClient http = HttpClient.newHttpClient();
-
-    @org.springframework.beans.factory.annotation.Value("${ecosystem.url:http://localhost:8090}")
-    private String centralUrl;
 
     public JsonNode run(@NonNull GroundSessionService.GroundSession ground, @NonNull String branchId,
                         @NonNull String featureId, @NonNull Path runRoot) {
@@ -91,8 +91,8 @@ public class FeatureTestContainerService {
                     "--network", ground.network(),
                     "-v", work.toAbsolutePath() + ":/work",
                     "-v", result.toAbsolutePath() + ":/result",
-                    "-v", home.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
-                    "-v", home.getCacheDirectory().resolve("libraries").toAbsolutePath() + ":/libraries:ro",
+                    "-v", paths.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
+                    "-v", paths.getCacheDirectory().resolve("libraries").toAbsolutePath() + ":/libraries:ro",
                     "-e", "FEATURE=" + featureId,
                     "-e", "BRANCH=" + branchId,
                     "-e", "STEPS=/steps",
@@ -144,7 +144,7 @@ public class FeatureTestContainerService {
         if (image == null || image.isBlank()) return null;
 
         JsonNode catalog = json.readTree(Files.readString(
-                home.getCacheDirectory().resolve("runtimes").resolve("catalog.json")));
+                paths.getCacheDirectory().resolve("runtimes").resolve("catalog.json")));
         JsonNode entry = null;
         String runtimeName = image;
         String runtimeVersion = null;
@@ -202,6 +202,9 @@ public class FeatureTestContainerService {
 
     private void downloadFeature(String featureId, String branchId, Path target, String projectId, Path resourceRoot)
             throws IOException, InterruptedException {
+        RunnerConfig config = home.getConfig();
+        if (config == null) config = home.initialize();
+        String centralUrl = config.getCentralUrl();
         String source = get(centralUrl + "/api/feature/source?featureId=" + encode(featureId)
                 + "&branchId=" + encode(branchId));
         JsonNode sourceJson = json.readTree(source);

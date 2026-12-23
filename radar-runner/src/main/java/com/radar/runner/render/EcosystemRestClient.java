@@ -18,7 +18,9 @@ package com.radar.runner.render;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.radar.runner.home.RunnerConfig;
 import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -35,7 +37,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /** Downloads an ecosystem source and its resources through the ecosystem REST API. */
@@ -46,17 +47,18 @@ public class EcosystemRestClient {
     private static final Logger log = LoggerFactory.getLogger(EcosystemRestClient.class);
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
 
+    private final RunnerPaths paths;
     private final RunnerHome home;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
-    @Value("${ecosystem.url:http://localhost:8093}")
-    private String ecosystemUrl;
-
     public Downloaded download(String ecosystemId, String branchId) {
+        RunnerConfig config = home.getConfig();
+        if (config == null) config = home.initialize();
+        String ecosystemUrl = config.getCentralUrl();
         String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
         String name = file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
-        Path root = home.getTempDirectory().resolve("ecosystems")
+        Path root = paths.getTempDirectory().resolve("ecosystems")
                 .resolve(branchId == null || branchId.isBlank() ? "default" : branchId)
                 .resolve(name).normalize();
         String normalizedId = ecosystemId.startsWith("/") ? ecosystemId.substring(1) : ecosystemId;

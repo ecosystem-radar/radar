@@ -18,7 +18,7 @@ package com.radar.runner.testing;
 
 import lombok.NonNull;
 import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
-import com.radar.runner.config.LocalRunnerProperties;
+import com.radar.runner.home.RunnerPaths;
 import com.radar.runner.render.GroundName;
 import com.radar.runner.render.GroundRenderer;
 import java.time.Instant;
@@ -39,7 +39,7 @@ public class GroundSessionService {
 
     private final GroundRenderer renderer;
     private final DockerComposeService compose;
-    private final LocalRunnerProperties properties;
+    private final RunnerPaths paths;
     private final FeatureTestContainerService testContainer;
 
     private final Object lock = new Object();
@@ -59,7 +59,7 @@ public class GroundSessionService {
                         + String.join("\n", result.getOutput()));
             }
             active = new GroundSession(UUID.randomUUID().toString(), branchId, ecosystemId, groundName,
-                    properties.getGroundDirectory().resolve(groundName).toAbsolutePath().normalize(),
+                    paths.getGroundDirectory().resolve(groundName).toAbsolutePath().normalize(),
                     groundName + "-ground_default", Instant.now());
             return active;
         }

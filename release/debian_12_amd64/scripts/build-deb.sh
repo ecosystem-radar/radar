@@ -52,8 +52,11 @@ install -m 0644 "$JAR" "$PKG/opt/radar-runner/radar-runner.jar"
 cat > "$PKG/usr/bin/radar-runner" <<'LAUNCHER'
 #!/bin/sh
 set -eu
+# config.yaml is primary; values in radar-runner.env are optional overrides.
 if [ -f /etc/radar-runner/radar-runner.env ]; then
+  set -a
   . /etc/radar-runner/radar-runner.env
+  set +a
 fi
 exec /opt/radar-runner/jre/bin/java ${JAVA_OPTS:-} \
   -jar /opt/radar-runner/radar-runner.jar "$@"
@@ -62,6 +65,8 @@ chmod 0755 "$PKG/usr/bin/radar-runner"
 
 cat > "$PKG/etc/radar-runner/radar-runner.env" <<'ENV'
 # Radar standalone runner configuration.
+# The primary source of settings is ~/.radar/runner/config.yaml.
+# Any variable below, when set, overrides the matching config value.
 # Get the runner id from Projects -> <project> -> CI/CD.
 # RADAR_RUNNER_ID=
 # RADAR_CENTRAL_URL=http://localhost:8090
@@ -69,10 +74,11 @@ cat > "$PKG/etc/radar-runner/radar-runner.env" <<'ENV'
 # RADAR_RUNNER_NAME=local-runner
 # RADAR_RUNNER_TYPE=docker-mac
 # RUNNER_PORT=8091
-# Generated grounds are stored in /var/lib/radar-runner/ground.
-# Uncomment to use the package-created directory; otherwise /ground is the fallback.
+# The package defaults grounds to /var/lib/radar-runner/ground.
 # GROUND_DIRECTORY=/var/lib/radar-runner/ground
-# TEST_RUNNER_CONTAINER=radar_central
+# RADAR_RUNNER_CACHE=$HOME/.radar/runner/cache
+# RADAR_RUNNER_TEMP=$HOME/.radar/runner/tmp
+# RADAR_PROJECTS_DIRECTORY=$HOME/.radar/runner/projects
 ENV
 chmod 0644 "$PKG/etc/radar-runner/radar-runner.env"
 

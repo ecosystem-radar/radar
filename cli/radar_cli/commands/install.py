@@ -304,6 +304,9 @@ def _write_runner_config(runner):
         return
     home.mkdir(parents=True, exist_ok=True)
     cache = home / "cache"
+    temp = home / "tmp"
+    grounds = home / "ground"
+    projects = home / "projects"
     path.write_text(
         "central:\n"
         f"  url: {config.CORE_URL}\n"
@@ -314,6 +317,9 @@ def _write_runner_config(runner):
         "  type: docker-mac\n"
         "  name: local-runner\n"
         f"cache: {cache}\n"
+        f"temp: {temp}\n"
+        f"grounds: {grounds}\n"
+        f"projects: {projects}\n"
         "server:\n"
         "  port: 8091\n"
     )
@@ -382,30 +388,20 @@ def _port_open(port=8091):
         return False
 
 
-def _start_runner(info, target, runner):
+def _start_runner(info, target):
     binary = _runner_binary(info, target)
     if not binary.is_file():
         raise RadarError(f"runner executable not found: {binary}")
     if info["runner_kind"] == "macos" and _install_macos_autostart(info, target):
         return None, MACOS_RUNNER_LOG
-    central = config.CORE_URL
-    hub = os.getenv("RADAR_HUB_URL", "http://localhost:8098")
     home = Path.home() / ".radar" / "runner"
-    ground = home / "ground"
-    env = os.environ.copy()
-    env.update({
-        "RADAR_RUNNER_ID": runner["id"],
-        "RADAR_CENTRAL_URL": central,
-        "RADAR_HUB_URL": hub,
-        "RADAR_RUNNER_NAME": "local-runner",
-        "RADAR_RUNNER_TYPE": "docker-mac",
-        "GROUND_DIRECTORY": str(ground),
-    })
     log_path = home / "install.log"
     home.mkdir(parents=True, exist_ok=True)
+    # Settings come from ~/.radar/runner/config.yaml. Any inherited RADAR_*
+    # environment variables remain explicit user overrides.
     with open(log_path, "ab") as log:
         process = subprocess.Popen(
-            [str(binary)], env=env, stdout=log, stderr=subprocess.STDOUT,
+            [str(binary)], stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
     print(f"Runner started in background (log: {log_path})")
     return process, log_path
@@ -440,7 +436,7 @@ def _connect_runner(info, target):
             "installing a new one")
     runner = _register_runner()
     _write_runner_config(runner)
-    process, log_path = _start_runner(info, target, runner)
+    process, log_path = _start_runner(info, target)
     _wait_for_runner(runner["projectId"], runner["id"], process, log_path)
     print(f"Runner {runner['id']} connected to {runner['projectName']}.")
     print("Installation complete. Open http://localhost:8092")

@@ -12,30 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Primary runner settings live in ~/.radar/runner/config.yaml.
+# Values below are application fallbacks; matching environment variables
+# override config.yaml through RunnerHome/RunnerPaths.
 spring:
   application:
     name: radar-runner
   codec:
     max-in-memory-size: 16MB
 
-local-runner:
-  # Generated Compose grounds are written here, one folder per ecosystem and branch.
-  # Override with GROUND_DIRECTORY:
-  #   ./start-runner.sh      -> <repository>/docker/ground
-  #   installed macOS runner -> ~/.radar/runner/ground
-  #   Debian/RPM package     -> /var/lib/radar-runner/ground (when set in radar-runner.env)
-  # If GROUND_DIRECTORY is unset, /ground is the legacy fallback.
-  ground-directory: ${GROUND_DIRECTORY:/ground}
-  test-runner-container: ${TEST_RUNNER_CONTAINER:radar_central}
-
 server:
+  # RUNNER_PORT > ~/.radar/runner/config.yaml server.port > this fallback.
   port: ${RUNNER_PORT:8091}
 
-ecosystem:
-  url: ${ECOSYSTEM_URL:http://localhost:8090}
-
 radar:
-  projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}
   runner:
     central-url: ${RADAR_CENTRAL_URL:http://localhost:8090}
     hub-url: ${RADAR_HUB_URL:http://localhost:8098}

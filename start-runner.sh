@@ -23,6 +23,9 @@ HUB_URL="${RADAR_HUB_URL:-http://localhost:8098}"
 RUNNER_TYPE="${RADAR_RUNNER_TYPE:-docker-mac}"
 RUNNER_NAME="${RADAR_RUNNER_NAME:-local-runner}"
 CACHE_DIR="${RADAR_RUNNER_CACHE:-$HOME/.radar/runner/cache}"
+TEMP_DIR="${RADAR_RUNNER_TEMP:-$HOME/.radar/runner/tmp}"
+GROUNDS_DIR="${GROUND_DIRECTORY:-$ROOT/docker/ground}"
+PROJECTS_DIR="${RADAR_PROJECTS_DIRECTORY:-$HOME/.radar/runner/projects}"
 SERVER_PORT="${RUNNER_PORT:-8091}"
 SAVE_CONFIG=0
 
@@ -38,6 +41,8 @@ Usage: start-runner.sh [options]
   --cache=DIR            runner cache directory
   --port=PORT            runner HTTP port (default 8091)
 
+Settings not passed as options are read from ~/.radar/runner/config.yaml.
+Environment variables override matching config.yaml values.
 Options are saved to ~/.radar/runner/config.yaml before the runner starts.
 USAGE
 }
@@ -76,22 +81,16 @@ runner:
   type: "$RUNNER_TYPE"
   name: "$RUNNER_NAME"
 cache: "$CACHE_DIR"
+temp: "$TEMP_DIR"
+grounds: "$GROUNDS_DIR"
+projects: "$PROJECTS_DIR"
 server:
   port: $SERVER_PORT
 CONFIG
   echo "runner config saved to $CONFIG"
 fi
 
-export RUNNER_PORT="$SERVER_PORT"
-# Generated grounds live in the checkout under docker/ground.
-export GROUND_DIRECTORY="${GROUND_DIRECTORY:-$ROOT/docker/ground}"
-export TEST_RUNNER_CONTAINER="${TEST_RUNNER_CONTAINER:-radar_central}"
-export ECOSYSTEM_ECOSYSTEMS_DIRECTORY="${ECOSYSTEM_ECOSYSTEMS_DIRECTORY:-$ROOT/projects}"
-export RADAR_CENTRAL_URL="$CENTRAL_URL"
-export RADAR_HUB_URL="$HUB_URL"
-export RADAR_RUNNER_ID="$RUNNER_ID"
-export RADAR_RUNNER_TYPE="$RUNNER_TYPE"
-export RADAR_RUNNER_NAME="$RUNNER_NAME"
-export ECOSYSTEM_URL="${ECOSYSTEM_URL:-$CENTRAL_URL}"
-
+# config.yaml is the primary source of settings. The variables above are only
+# written to it when command-line options are passed; explicit environment
+# overrides are left to the user and read by RunnerHome/RunnerPaths.
 exec ./gradlew --no-daemon :radar-runner:bootRun

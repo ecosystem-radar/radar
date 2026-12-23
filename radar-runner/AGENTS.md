@@ -63,8 +63,8 @@ com.radar.runner
 ├── backend/dockermac      # DockerComposeService
 ├── attach                 # RunnerAttachService (central project attach)
 ├── extensions             # extension cache
-├── home                   # runner config/home
-├── config                 # LocalRunnerProperties
+├── home                   # RunnerHome, RunnerPaths, RunnerConfig
+├── config                 # Spring wiring for runner properties
 └── RadarRunnerApplication
 ```
 
@@ -77,17 +77,44 @@ Key classes:
 - `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
   or `down`.
 
-## Ground storage
+## Path resolution
 
-Generated grounds are disposable Compose projects. Their root is controlled by
-`GROUND_DIRECTORY`:
+`RunnerPaths` is the single source of truth for the runner filesystem layout
+and is injected everywhere paths are needed. `~/.radar/runner/config.yaml` is
+the primary configuration. For every path the resolution order is explicit:
+
+1. the environment variable, when the user set it;
+2. the matching key in `~/.radar/runner/config.yaml`;
+3. the installation default.
+
+| Path | Environment override | config.yaml key |
+| --- | --- | --- |
+| extension/step cache | `RADAR_RUNNER_CACHE` | `cache` |
+| temporary files | `RADAR_RUNNER_TEMP` | `temp` |
+| generated grounds | `GROUND_DIRECTORY` | `grounds` |
+| temporary project repository | `RADAR_PROJECTS_DIRECTORY` | `projects` |
+
+Installation defaults:
 
 | Launcher | Ground directory |
 | --- | --- |
 | `./start-runner.sh` (source checkout) | `<repository>/docker/ground` |
 | installed macOS runner | `~/.radar/runner/ground` |
-| Debian / RPM package | `/var/lib/radar-runner/ground` (set in `/etc/radar-runner/radar-runner.env`) |
-| no environment override | `/ground` (legacy fallback) |
+| Debian / RPM package | `/var/lib/radar-runner/ground` |
+
+A source checkout is detected by running from class directories with the
+repository markers in the current or parent working directory (`bootRun` uses
+the module directory); the Debian/RPM package is detected by its
+`/var/lib/radar-runner/ground` directory. Everything else uses the runner-home
+default. Configuration, cache and temporary paths default under
+`~/.radar/runner`.
+
+Non-path settings follow the same environment-first rule:
+`RADAR_CENTRAL_URL`, `RADAR_HUB_URL`, `RADAR_RUNNER_ID`,
+`RADAR_RUNNER_TYPE` and `RADAR_RUNNER_NAME` override `central.url`,
+`hub.url` and the `runner` section. `server.port` is read from
+`config.yaml`, unless `RUNNER_PORT` is set. The temporary project repository
+uses the same order with `RADAR_PROJECTS_DIRECTORY` and the `projects` key.
 
 Each run writes one directory per ecosystem and branch:
 `<ground directory>/<ecosystem>-<branchId>/docker-compose.yml`.

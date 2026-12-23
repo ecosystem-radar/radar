@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.home.RunnerConfig;
 import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -46,13 +47,14 @@ public class HubCacheService {
     private static final Duration TIMEOUT = Duration.ofSeconds(60);
 
     private final RunnerHome home;
+    private final RunnerPaths paths;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
     public synchronized CacheResult sync() {
         RunnerConfig config = home.getConfig();
         if (config == null) config = home.initialize();
-        Path root = config.getCacheDirectory();
+        Path root = paths.getCacheDirectory();
         try {
             int unitFiles = syncCatalog(config.getHubUrl(), "units", root.resolve("units"));
             extractUnitResources(root.resolve("units"));
@@ -73,7 +75,7 @@ public class HubCacheService {
     }
 
     public CacheResult status() {
-        Path root = home.getCacheDirectory();
+        Path root = paths.getCacheDirectory();
         return new CacheResult(countJars(root.resolve("units")), countJars(root.resolve("steps")),
                 countJars(root.resolve("libraries")), size(root));
     }

@@ -5,17 +5,20 @@
 package com.radar.runner.config;
 
 import com.ecosystems.radar.project.ProjectRepository;
-import java.nio.file.Path;
-import org.springframework.beans.factory.annotation.Value;
+import com.radar.runner.home.RunnerPaths;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /** The runner renders downloaded ecosystems; it has no database project lookup. */
 @Configuration
+@RequiredArgsConstructor
 public class ProjectDirectoryConfiguration {
 
+    private final RunnerPaths paths;
+
     @Bean
-    ProjectRepository projectRepository(@Value("${radar.projects-directory:/projects}") Path projectsDirectory) {
-        return new ProjectRepository(projectsDirectory);
+    ProjectRepository projectRepository() {
+        return new ProjectRepository(paths.getProjectsDirectory());
     }
 }

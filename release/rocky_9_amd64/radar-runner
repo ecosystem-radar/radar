@@ -14,8 +14,11 @@
 # limitations under the License.
 
 set -eu
+# config.yaml is primary; values in radar-runner.env are optional overrides.
 if [ -f /etc/radar-runner/radar-runner.env ]; then
+  set -a
   . /etc/radar-runner/radar-runner.env
+  set +a
 fi
 exec /opt/radar-runner/jre/bin/java ${JAVA_OPTS:-} \
   -jar /opt/radar-runner/radar-runner.jar "$@"

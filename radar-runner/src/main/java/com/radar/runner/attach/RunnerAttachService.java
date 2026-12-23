@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.extensions.HubCacheService;
 import com.radar.runner.home.RunnerConfig;
 import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import jakarta.annotation.PostConstruct;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -42,6 +43,7 @@ public class RunnerAttachService {
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
 
     private final RunnerHome home;
+    private final RunnerPaths paths;
     private final HubCacheService cache;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
@@ -113,7 +115,7 @@ public class RunnerAttachService {
         if (!warnedMissingId) {
             warnedMissingId = true;
             log.warn("runner id is empty; create a runner on the project CI/CD page and set runner.id in {}",
-                    home.getConfigFile());
+                    paths.getConfigFile());
         }
     }
 }

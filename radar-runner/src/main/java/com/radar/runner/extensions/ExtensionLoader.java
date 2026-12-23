@@ -16,7 +16,7 @@
 
 package com.radar.runner.extensions;
 
-import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -37,10 +37,10 @@ public class ExtensionLoader {
 
     private static final Logger log = LoggerFactory.getLogger(ExtensionLoader.class);
 
-    private final RunnerHome home;
+    private final RunnerPaths paths;
 
     public LoadedExtensions load(String kind) {
-        Path directory = home.getCacheDirectory().resolve(kind);
+        Path directory = paths.getCacheDirectory().resolve(kind);
         List<URL> urls = new ArrayList<>();
         try (var paths = Files.walk(directory)) {
             paths.filter(path -> path.toString().endsWith(".jar")).forEach(path -> {

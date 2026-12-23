@@ -16,7 +16,7 @@
 
 package com.radar.runner.extensions;
 
-import com.radar.runner.home.RunnerHome;
+import com.radar.runner.home.RunnerPaths;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,12 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class CacheController {
     private final HubCacheService cache;
-    private final RunnerHome home;
+    private final RunnerPaths paths;
 
     @GetMapping("/cache")
     public Map<String, Object> cache() {
         HubCacheService.CacheResult result = cache.status();
-        return Map.of("config", home.getConfigFile().toString(), "directory", home.getCacheDirectory().toString(),
+        return Map.of("config", paths.getConfigFile().toString(), "directory", paths.getCacheDirectory().toString(),
                 "unitJars", result.unitJars(), "stepJars", result.stepJars(), "libraryJars", result.libraryJars(), "bytes", result.bytes());
     }
 }
