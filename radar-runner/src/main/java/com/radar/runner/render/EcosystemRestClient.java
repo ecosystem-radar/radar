@@ -65,8 +65,7 @@ public class EcosystemRestClient {
         RunnerConfig config = home.getConfig();
         String ecosystemUrl = config.getCentralUrl();
         String projectId = projects.projectId(ecosystemId);
-        String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
-        String name = file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
+        String name = projects.name(ecosystemId);
         Path root = paths.getTempDirectory().resolve("ecosystems")
                 .resolve(projectId)
                 .resolve(branchId)

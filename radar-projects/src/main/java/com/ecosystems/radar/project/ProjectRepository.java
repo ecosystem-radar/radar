@@ -123,6 +123,23 @@ public class ProjectRepository {
         return relative;
     }
 
+    /** Returns the entity file name from a public id. */
+    public String fileName(@NonNull String entityId) {
+        return Path.of(relativePath(entityId)).getFileName().toString();
+    }
+
+    /** Returns the entity name from a public id, without the file extension. */
+    public String name(@NonNull String entityId) {
+        return name(Path.of(fileName(entityId)));
+    }
+
+    /** Returns a file name without its last extension. */
+    public String name(@NonNull Path file) {
+        String name = file.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+
     public Path file(@NonNull String entityId, @NonNull String branchId) {
         String normalized = normalizedEntityId(entityId);
         int slash = normalized.indexOf('/');

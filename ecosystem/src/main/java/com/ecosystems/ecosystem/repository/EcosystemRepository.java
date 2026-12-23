@@ -96,7 +96,7 @@ public class EcosystemRepository {
     public String create(@NonNull String ecosystemId, @NonNull String content, @NonNull String branchId) {
         Path file = projects.file(ecosystemId, branchId);
         String projectId = projects.projectId(ecosystemId);
-        String name = ecosystemName(file);
+        String name = projects.name(file);
         Path root = definitionsDirectory(projectId, branchId);
         if (!file.startsWith(root) || !file.getFileName().toString().endsWith(".json")
                 || !name.matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
@@ -122,11 +122,6 @@ public class EcosystemRepository {
         throw new RuntimeException("ecosystem not found: " + ecosystemId);
     }
 
-    private static String ecosystemName(Path file) {
-        String name = file.getFileName().toString();
-        return name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;
-    }
-
     private Path definitionsDirectory(String projectId, String branchId) {
         return projects.projectRoot(projectId, branchId).resolve("ecosystems/definitions").normalize();
     }
@@ -143,7 +138,7 @@ public class EcosystemRepository {
                         .forEach(path -> {
                             String relative = root.relativize(path).toString().replace('\\', '/');
                             ecosystems.add(new ProjectEcosystem("/" + projectId + "/ecosystems/definitions/" + relative,
-                                    ecosystemName(path)));
+                                    projects.name(path)));
                         });
             } catch (IOException e) {
                 throw new RuntimeException("cannot list ecosystems: " + e.getMessage(), e);

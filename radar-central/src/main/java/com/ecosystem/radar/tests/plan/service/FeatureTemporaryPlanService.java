@@ -41,13 +41,11 @@ public class FeatureTemporaryPlanService {
         if (!Files.isRegularFile(projects.file(ecosystemId, branchId))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ecosystem not found");
         }
-        String featureName = relativeFeature.substring(relativeFeature.lastIndexOf('/') + 1)
-                .replaceFirst("\\.rfl$", "")
+        String featureName = projects.name(featureId)
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
         String featureSlug = relativeFeature.replaceFirst("^tests/features/", "")
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
-        String ecosystemName = relativeEcosystem.substring(relativeEcosystem.lastIndexOf('/') + 1)
-                .replaceFirst("\\.json$", "")
+        String ecosystemName = projects.name(ecosystemId)
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
         String planId = "/" + projectId + "/tests/plans/tmp/" + featureSlug + "-" + ecosystemName + "-tmp-plan.yaml";
         String planName = featureName + " | " + ecosystemName;

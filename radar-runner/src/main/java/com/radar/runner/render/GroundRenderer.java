@@ -19,6 +19,7 @@ package com.radar.runner.render;
 import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import com.ecosystems.ground.model.Ground;
 import com.ecosystems.ground.service.GroundService;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.units.service.EcosystemUnitService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -51,13 +52,12 @@ public class GroundRenderer {
     private final ObjectMapper json;
     private final RunnerPaths paths;
     private final EcosystemRepository ecosystems;
+    private final ProjectRepository projects;
     private final GroundService grounds;
     private final EcosystemRestClient downloads;
 
     public void render(@NonNull String ecosystemId, @NonNull String branchId) {
-        String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
-        String name = file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
-        renderInternal(ecosystemId, name, branchId);
+        renderInternal(ecosystemId, projects.name(ecosystemId), branchId);
     }
 
     private void renderInternal(String ecosystemId, String name, String branchId) {

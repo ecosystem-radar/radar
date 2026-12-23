@@ -18,6 +18,7 @@ package com.radar.runner.testing;
 
 import lombok.NonNull;
 import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
+import com.ecosystems.radar.project.ProjectRepository;
 import com.radar.runner.home.RunnerPaths;
 import com.radar.runner.render.GroundName;
 import com.radar.runner.render.GroundRenderer;
@@ -38,6 +39,7 @@ public class GroundSessionService {
     private static final Logger log = LoggerFactory.getLogger(GroundSessionService.class);
 
     private final GroundRenderer renderer;
+    private final ProjectRepository projects;
     private final DockerComposeService compose;
     private final RunnerPaths paths;
     private final FeatureTestContainerService testContainer;
@@ -49,7 +51,7 @@ public class GroundSessionService {
         synchronized (lock) {
             stopActive();
             testContainer.abortAll();
-            String name = ecosystemName(ecosystemId);
+            String name = projects.name(ecosystemId);
             String groundName = GroundName.of(name, branchId);
             log.info("starting ground {} for branch {}", ecosystemId, branchId);
             renderer.render(ecosystemId, branchId);
@@ -65,10 +67,6 @@ public class GroundSessionService {
         }
     }
 
-    private static String ecosystemName(String ecosystemId) {
-        String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
-        return file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
-    }
 
     public GroundSession require(@NonNull String groundId) {
         GroundSession session = active;

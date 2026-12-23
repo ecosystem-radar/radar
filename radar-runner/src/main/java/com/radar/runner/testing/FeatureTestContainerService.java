@@ -55,6 +55,7 @@ public class FeatureTestContainerService {
 
     private final RunnerPaths paths;
     private final RunnerHome home;
+    private final ProjectRepository projects;
     private final ObjectMapper json;
     private final ConcurrentHashMap<String, Process> running = new ConcurrentHashMap<>();
     private final HttpClient http = HttpClient.newHttpClient();
@@ -67,13 +68,8 @@ public class FeatureTestContainerService {
         Path result = runRoot.resolve("result");
         RuntimeHandle runtime = null;
         try {
-            String normalizedFeatureId = featureId.startsWith("/") ? featureId.substring(1) : featureId;
-            int slash = normalizedFeatureId.indexOf('/');
-            if (slash <= 0 || slash == normalizedFeatureId.length() - 1) {
-                throw new IOException("invalid feature id: " + featureId);
-            }
-            String featureProjectId = normalizedFeatureId.substring(0, slash);
-            String relativeFeature = normalizedFeatureId.substring(slash + 1);
+            String featureProjectId = projects.projectId(featureId);
+            String relativeFeature = projects.relativePath(featureId);
             Path projectRoot = ProjectRepository.radarRoot(
                     work.resolve("projects").resolve(featureProjectId).resolve(branchId));
             Path featureFile = projectRoot.resolve(relativeFeature).normalize();

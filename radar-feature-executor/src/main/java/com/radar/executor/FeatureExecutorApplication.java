@@ -45,8 +45,7 @@ public class FeatureExecutorApplication {
         String featurePath = env("FEATURE", "/00000000-0000-0000-0000-000000000001/tests/features/http.rfl");
         String branchId = env("BRANCH", "");
         if (branchId.isBlank()) throw new IllegalStateException("BRANCH is required");
-        String normalizedFeature = featurePath.startsWith("/") ? featurePath.substring(1) : featurePath;
-        String projectId = normalizedFeature.contains("/") ? normalizedFeature.substring(0, normalizedFeature.indexOf('/')) : "";
+        String projectId = new ProjectRepository(work.resolve("projects")).projectId(featurePath);
         System.setProperty("radar.projects-directory", work.resolve("projects").toString());
         System.setProperty("radar.tests-directory",
                 ProjectRepository.radarRoot(work.resolve("projects").resolve(projectId).resolve(branchId))
