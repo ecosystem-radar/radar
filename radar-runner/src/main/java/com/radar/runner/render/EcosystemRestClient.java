@@ -44,9 +44,10 @@ import org.springframework.stereotype.Service;
 /**
  * Downloads an ecosystem source and its resources through the ecosystem REST API.
  *
- * <p>Each download is isolated under
- * {@code <tmp>/ecosystems/<projectId>/<branchId>/<ecosystemName>/}; the
- * directory mirrors the project/branch ordering used by the project repository.</p>
+ * <p>Downloads use a disposable {@link ProjectRepository} rooted at
+ * {@code <tmp>/ecosystems/}. The repository resolves the project, branch and
+ * radar paths for the ecosystem source and its resources; no random paths are
+ * invented here.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -57,29 +58,29 @@ public class EcosystemRestClient {
 
     private final RunnerPaths paths;
     private final RunnerHome home;
-    private final ProjectRepository projects;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
     public Downloaded download(@NonNull String ecosystemId, @NonNull String branchId) {
         RunnerConfig config = home.getConfig();
         String ecosystemUrl = config.getCentralUrl();
+        Path root = paths.getTempDirectory().resolve("ecosystems");
+        ProjectRepository projects = new ProjectRepository(root);
         String projectId = projects.projectId(ecosystemId);
         String name = projects.name(ecosystemId);
-        Path root = paths.getTempDirectory().resolve("ecosystems")
-                .resolve(projectId)
-                .resolve(branchId)
-                .resolve(name).normalize();
+        projects.createBranchRoot(projectId, branchId);
+        Path sourceFile = projects.file(ecosystemId, branchId);
+        String resourceRoot = "/" + projectId + "/ecosystems/resources";
+        Path resourcesDirectory = projects.file(resourceRoot, branchId);
         try {
-            delete(root);
-            Files.createDirectories(root.resolve("resources"));
+            Files.createDirectories(sourceFile.getParent());
+            Files.createDirectories(resourcesDirectory);
             String sourceResponse = get(ecosystemUrl + "/api/ecosystems/source?ecosystemId=" + encode(ecosystemId)
                     + "&branchId=" + encode(branchId));
             JsonNode sourceJson = json.readTree(sourceResponse);
             String source = sourceJson.path("content").asText("");
-            Files.writeString(root.resolve(name + ".json"), source);
+            Files.writeString(sourceFile, source);
 
-            String resourceRoot = "/" + projectId + "/ecosystems/resources";
             String resourcesResponse = get(ecosystemUrl + "/api/project-resources?resourceId=" + encode(resourceRoot)
                     + "&branchId=" + encode(branchId));
             JsonNode resourcesJson = json.readTree(resourcesResponse);
@@ -91,11 +92,8 @@ public class EcosystemRestClient {
                 if (!entry.path("editable").asBoolean(false)) continue;
                 String path = entry.path("path").asText("");
                 if (path.isBlank()) continue;
-                Path target = root.resolve("resources").resolve(path).normalize();
-                if (!target.startsWith(root.resolve("resources"))) {
-                    throw new IllegalStateException("resource escapes ecosystem directory: " + path);
-                }
                 String resourceId = entry.path("resourceId").asText(resourceRoot + "/" + path);
+                Path target = projects.file(resourceId, branchId);
                 String resourceResponse = get(ecosystemUrl + "/api/project-resources/file?resourceId=" + encode(resourceId)
                         + "&branchId=" + encode(branchId));
                 String content = json.readTree(resourceResponse).path("content").asText("");
@@ -106,7 +104,7 @@ public class EcosystemRestClient {
             }
             log.info("downloaded ecosystem {} ({}) from {}: {} resources, {}", name, projectId,
                     ecosystemUrl, downloaded, human(bytes));
-            return new Downloaded(projectId, name, source, root.resolve("resources"), root);
+            return new Downloaded(projectId, name, source, resourcesDirectory, projects.branchRoot(projectId, branchId));
         } catch (IOException | InterruptedException error) {
             if (error instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new IllegalStateException("cannot download ecosystem " + name + ": " + error.getMessage(), error);

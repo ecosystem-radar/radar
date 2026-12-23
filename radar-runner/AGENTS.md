@@ -108,8 +108,10 @@ uses the same order with `RADAR_PROJECTS_DIRECTORY` and the `projects` key.
 Each run writes one directory per ecosystem and branch:
 `<ground directory>/<ecosystem>-<branchId>/docker-compose.yml`.
 
-Temporary ecosystem downloads follow the project repository ordering:
-`<tmp>/ecosystems/<projectId>/<branchId>/<ecosystem>/`.
+Temporary ecosystem downloads use a disposable `ProjectRepository` rooted at
+`<tmp>/ecosystems/`; the repository resolves
+`<root>/<projectId>/<branchId>/radar/ecosystems/...` for sources and resources.
+The project and branch come from the ecosystem id and request, not a random name.
 
 ## Compose paths
 

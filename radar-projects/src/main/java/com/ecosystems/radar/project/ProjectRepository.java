@@ -88,6 +88,23 @@ public class ProjectRepository {
         return branchRoot.resolve(RADAR_DIRECTORY).normalize();
     }
 
+    /** Creates an empty branch directory under this repository root. */
+    public Path createBranchRoot(@NonNull String projectId, @NonNull String branchId) {
+        if (!isProjectId(projectId)) {
+            throw new IllegalArgumentException("invalid project id: " + projectId);
+        }
+        Path branch = root.resolve(projectId).resolve(normalizedBranchId(branchId)).normalize();
+        if (!branch.startsWith(root)) {
+            throw new IllegalArgumentException("invalid branch id: " + branchId);
+        }
+        try {
+            Files.createDirectories(branch);
+        } catch (IOException error) {
+            throw new IllegalStateException("cannot create branch directory " + branch + ": " + error.getMessage(), error);
+        }
+        return branch;
+    }
+
     public Path branchRoot(@NonNull String projectId, @NonNull String branchId) {
         String normalizedBranch = normalizedBranchId(branchId);
         Path project = projectDirectory(projectId);
