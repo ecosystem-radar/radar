@@ -20,7 +20,6 @@ import lombok.NonNull;
 import com.ecosystems.EcosystemProperties;
 import com.ecosystems.ecosystem.model.Ecosystem;
 import com.ecosystems.ground.model.Ground;
-import com.ecosystems.ground.repository.GroundRepository;
 import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.utils.UnitFile;
 import com.ecosystems.units.unit.ground.DockerComposeYamlPart;
@@ -50,17 +49,15 @@ public class GroundService {
 
     private static final Logger log = LoggerFactory.getLogger(GroundService.class);
 
-    private final GroundRepository groundRepository;
     private final EcosystemProperties properties;
 
     /** Renders a downloaded ecosystem using the unit services currently registered. */
-    public Ground render(@NonNull Ecosystem ecosystem, @NonNull Path resources) {
+    public Ground render(@NonNull Ecosystem ecosystem, @NonNull Path resources, @NonNull Path target) {
         String name = ecosystem.getName();
-        Path groundRoot = properties.getGroundDirectory().toAbsolutePath().normalize();
-        Path target = groundRoot.resolve(name);
-        Path rendering = groundRoot.resolve("." + name + ".rendering");
+        Path groundDirectory = target.toAbsolutePath().normalize();
+        Path rendering = groundDirectory.resolveSibling("." + groundDirectory.getFileName() + ".rendering");
         UnitRenderContext context = new UnitRenderContext(
-                name, resources, target, properties.getUnitsDirectory().toAbsolutePath().normalize(),
+                name, resources, groundDirectory, properties.getUnitsDirectory().toAbsolutePath().normalize(),
                 ecosystem.getUnits());
 
         deleteRecursively(rendering);
@@ -96,11 +93,11 @@ public class GroundService {
                     + new Yaml(options).dump(compose);
             Files.writeString(rendering.resolve("docker-compose.yml"), yaml, StandardCharsets.UTF_8);
 
-            deleteRecursively(target);
-            Files.move(rendering, target);
+            deleteRecursively(groundDirectory);
+            Files.move(rendering, groundDirectory);
             log.info("Generated ground for ecosystem {} at {} ({} unit(s))",
-                    name, target, ecosystem.getUnits().size());
-            return new Ground(name, target, target.resolve("docker-compose.yml"),
+                    name, groundDirectory, ecosystem.getUnits().size());
+            return new Ground(name, groundDirectory, groundDirectory.resolve("docker-compose.yml"),
                     name + "-ground_default");
         } catch (IOException error) {
             throw new IllegalStateException("cannot render ground for " + name + ": " + error.getMessage(), error);

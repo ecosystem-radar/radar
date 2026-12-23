@@ -84,11 +84,11 @@ radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
 ecosystem ──> projects/<project>/<branch>/radar/ecosystems/definitions + radar/ecosystems/resources + unit resources
-             renders ~/.radar/runner/ground/<ground> (default)
+             renders ~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground (default)
 
 radar-runner ──> :ecosystem (unit rendering)
                                  projects via radar-central REST
-                                 ~/.radar/runner/ground (compose files, default)
+                                 ~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground (compose files, default)
                                  host Docker socket
 
 radar ──> project feature/plan/testing core
@@ -270,7 +270,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Nginx resolves backend service names dynamically through Docker DNS. If proxy
   routes still look stale after unusual container changes, recreate
   `radar_frontend_vue`.
-- One running ground per ecosystem is enough; multiple grounds are permitted.
+- The runner intentionally keeps one active ground and runs one feature at a time; concurrent grounds are not supported yet.
 - Step names are prefixed with their family: `body-`, `chromium-`, `http-`, `json-`,
   `kafka-`, `redis-`, `sql-database-`, `xml-`.
 - Shared step helpers (connections, clients, resource readers) live under

@@ -44,22 +44,25 @@ POST /internal/runner/features/run       {groundId, branchId, featureId}
 POST /internal/runner/grounds/stop       {groundId}
 ```
 
-The branch id is mandatory. Ground names and Compose projects include it:
+The branch id is mandatory. The runner keeps at most one ground active; starting
+a new ground stops the current one. The ground id is `branchId:ecosystemId`; the
+Compose project and network are named from the ecosystem name:
 
 ```text
-<ecosystem>-<branchId>-ground
+<ecosystem>-ground
+<ecosystem>-ground_default
 ```
 
-The feature test container runs on `<ground>-ground_default` and receives
-`BRANCH` and `FEATURE`; it downloads the feature and resources from central for
-that branch.
+At most one feature runs at a time while a ground is active. The feature test
+container runs on the ground network and receives `BRANCH` and `FEATURE`; it
+downloads the feature and resources from central for that branch.
 
 ## Structure
 
 ```text
 com.radar.runner
 ├── testing                # GroundSessionService, FeatureTestContainerService, RunnerTestController
-├── render                 # GroundRenderer, EcosystemRestClient, GroundName
+├── render                 # GroundRenderer, EcosystemRestClient
 ├── backend/dockermac      # DockerComposeService
 ├── attach                 # RunnerAttachService (central project attach)
 ├── extensions             # extension cache
@@ -70,10 +73,12 @@ com.radar.runner
 
 Key classes:
 
-- `GroundSessionService` — owns one active ground session at a time.
-- `GroundRenderer` — downloads the branch's ecosystem and renders the ground.
-- `FeatureTestContainerService` — downloads feature/resources for the branch,
-  starts the feature executor container and collects its result.
+- `GroundSessionService` — owns the one active ground session.
+- `GroundRenderer` — downloads the branch's ecosystem, resolves the ground
+  directory through `ProjectRepository`, and renders into it.
+- `FeatureTestContainerService` — downloads feature/resources through its
+  disposable `ProjectRepository` worktree, runs the single feature executor
+  container, and collects its result.
 - `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
   or `down`.
 
@@ -105,8 +110,14 @@ Non-path settings follow the same environment-first rule:
 `config.yaml`, unless `RUNNER_PORT` is set. The temporary project repository
 uses the same order with `RADAR_PROJECTS_DIRECTORY` and the `projects` key.
 
-Each run writes one directory per ecosystem and branch:
-`<ground directory>/<ecosystem>-<branchId>/docker-compose.yml`.
+Each run renders into the project repository layout under the ground root:
+
+```text
+<ground directory>/<projectId>/<branchId>/radar/rendered_ground/
+```
+
+The path is resolved by `ProjectRepository`; the ecosystem id identifies the
+ground and the branch id comes from the start request.
 
 Temporary ecosystem downloads use a disposable `ProjectRepository` rooted at
 `<tmp>/ecosystems/`; the repository resolves
@@ -118,9 +129,9 @@ The project and branch come from the ecosystem id and request, not a random name
 `DockerComposeService` derives:
 
 ```text
-composeFile      = <ground directory>/<ecosystem>-<branchId>/docker-compose.yml
-projectName      = <ecosystem>-<branchId>-ground
-projectDirectory = <ground directory>/<ecosystem>-<branchId> (for --project-directory)
+composeFile      = <ground directory>/<projectId>/<branchId>/radar/rendered_ground/docker-compose.yml
+projectName      = <ecosystem>-ground
+projectDirectory = <ground directory>/<projectId>/<branchId>/radar/rendered_ground (for --project-directory)
 ```
 
 `--project-directory` resolves relative bind mounts; `-p` keeps the project name
@@ -139,7 +150,7 @@ docker build -f radar-runner/Dockerfile -t radar-runner:local .
 - Docker socket mount is privileged; dev only.
 - Compose file metadata (`labels`) and ecosystem unit definitions must stay
   aligned.
-- Multiple grounds can run; don't reintroduce a single-ground guard.
+- One ground and one feature at a time is intentional; keep the single-ground guard.
 - Do not add public ground-control endpoints here; the runner exposes only the
   internal API driven by radar-central for plan execution.
 

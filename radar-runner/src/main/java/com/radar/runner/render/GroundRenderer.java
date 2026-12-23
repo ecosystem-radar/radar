@@ -51,18 +51,21 @@ public class GroundRenderer {
     private final ApplicationContext parentContext;
     private final RunnerPaths paths;
     private final EcosystemService ecosystemService;
-    private final ProjectRepository projects;
     private final UnitCatalogService unitCatalog;
     private final GroundService grounds;
     private final EcosystemRestClient downloads;
 
-    public void render(@NonNull String ecosystemId, @NonNull String branchId) {
-        renderInternal(ecosystemId, projects.name(ecosystemId), branchId);
+    public Ground render(@NonNull String ecosystemId, @NonNull String branchId) {
+        ProjectRepository groundProjects = new ProjectRepository(paths.getGroundDirectory());
+        String projectId = groundProjects.projectId(ecosystemId);
+        String name = groundProjects.name(ecosystemId);
+        groundProjects.createBranchRoot(projectId, branchId);
+        Path directory = groundProjects.projectRoot(projectId, branchId).resolve("rendered_ground");
+        return renderInternal(ecosystemId, name, branchId, directory);
     }
 
-    private void renderInternal(String ecosystemId, String name, String branchId) {
+    private Ground renderInternal(String ecosystemId, String name, String branchId, Path directory) {
         long started = System.nanoTime();
-        String groundName = GroundName.of(name, branchId);
         EcosystemRestClient.Downloaded downloaded = downloads.download(ecosystemId, branchId);
         AnnotationConfigApplicationContext child = null;
         URLClassLoader loader = null;
@@ -86,13 +89,14 @@ public class GroundRenderer {
             List<EcosystemUnitService> services = new ArrayList<>(
                     child.getBeansOfType(EcosystemUnitService.class).values());
             log.info("ground {}: loaded {} unit jars / {} unit services in {} ms",
-                    groundName, selected.size(), services.size(), elapsed(started));
+                    name, selected.size(), services.size(), elapsed(started));
 
             Ground ground = grounds.render(ecosystemService.fromSource(
-                    downloaded.projectId(), groundName, downloaded.source(), services),
-                    downloaded.resources());
+                    downloaded.projectId(), name, downloaded.source(), services),
+                    downloaded.resources(), directory);
             log.info("ground {}: rendered {} units at {}; classloader ready to close after {} ms",
-                    groundName, services.size(), ground.getDirectory(), elapsed(started));
+                    name, services.size(), ground.getDirectory(), elapsed(started));
+            return ground;
         } catch (ClassNotFoundException error) {
             throw new IllegalStateException("cannot render ground " + name + ": " + error.getMessage(), error);
         } finally {

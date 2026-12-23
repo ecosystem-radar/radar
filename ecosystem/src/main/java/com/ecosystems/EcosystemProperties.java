@@ -20,10 +20,9 @@ import java.nio.file.Path;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Configuration for the ecosystem/ground generator. */
+/** Configuration for ecosystem unit resources. */
 @Data
 @ConfigurationProperties(prefix = "ecosystem")
 public class EcosystemProperties {
-    private Path groundDirectory;
     private Path unitsDirectory;
 }

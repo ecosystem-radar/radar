@@ -42,7 +42,7 @@ radar_projects           -> project working copies (named volume)
 ```
 
 The local runner runs on the host and uses the host Docker socket; generated grounds
-live under the runner ground directory, `~/.radar/runner/ground/` by default. Unit, step and library changes
+live under the runner ground directory, `~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground/` by default. Unit, step and library changes
 are published by rebuilding the radar-hub image, which generates the extension jars
 and catalogs from source; there is no extension volume.
 

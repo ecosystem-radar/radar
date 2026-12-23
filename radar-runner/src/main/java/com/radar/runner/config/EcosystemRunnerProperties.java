@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Binds ecosystem rendering paths to the runner's configured ground/cache directories. */
+/** Binds ecosystem unit paths to the runner's configured cache directory. */
 @Component
 @RequiredArgsConstructor
 public class EcosystemRunnerProperties {
@@ -27,8 +27,7 @@ public class EcosystemRunnerProperties {
     @PostConstruct
     void apply() {
         home.initialize();
-        ecosystem.setGroundDirectory(paths.getGroundDirectory());
         ecosystem.setUnitsDirectory(paths.getCacheDirectory().resolve("units"));
-        log.info("generated grounds directory: {}", ecosystem.getGroundDirectory().toAbsolutePath().normalize());
+        log.info("runner grounds directory: {}", paths.getGroundDirectory().toAbsolutePath().normalize());
     }
 }

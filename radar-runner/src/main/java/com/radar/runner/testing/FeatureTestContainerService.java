@@ -34,11 +34,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Optional;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -55,26 +55,38 @@ public class FeatureTestContainerService {
 
     private final RunnerPaths paths;
     private final RunnerHome home;
-    private final ProjectRepository projects;
     private final ObjectMapper json;
-    private final ConcurrentHashMap<String, Process> running = new ConcurrentHashMap<>();
+    private final ReentrantLock featureLock = new ReentrantLock();
+    private final AtomicReference<Process> running = new AtomicReference<>();
     private final HttpClient http = HttpClient.newHttpClient();
 
     public JsonNode run(@NonNull GroundSessionService.GroundSession ground, @NonNull String branchId,
-                        @NonNull String featureId, @NonNull Path runRoot) {
+                        @NonNull String featureId) {
+        if (!featureLock.tryLock()) {
+            throw new IllegalStateException("another feature is already running");
+        }
+        try {
+            return runFeature(ground, branchId, featureId);
+        } finally {
+            featureLock.unlock();
+        }
+    }
+
+    private JsonNode runFeature(GroundSessionService.GroundSession ground, String branchId,
+                                String featureId) {
         String runId = UUID.randomUUID().toString();
         String container = "radar-feature-" + runId;
+        Path runRoot = paths.getTempDirectory().resolve("features");
         Path work = runRoot.resolve("work");
         Path result = runRoot.resolve("result");
         RuntimeHandle runtime = null;
         try {
-            String featureProjectId = projects.projectId(featureId);
-            String relativeFeature = projects.relativePath(featureId);
-            Path projectRoot = ProjectRepository.radarRoot(
-                    work.resolve("projects").resolve(featureProjectId).resolve(branchId));
-            Path featureFile = projectRoot.resolve(relativeFeature).normalize();
-            Path resourceDir = projectRoot.resolve("tests/resources").normalize();
-            if (!featureFile.startsWith(projectRoot)) throw new IOException("invalid feature path: " + featureId);
+            delete(runRoot);
+            ProjectRepository workProjects = new ProjectRepository(work.resolve("projects"));
+            String featureProjectId = workProjects.projectId(featureId);
+            workProjects.createBranchRoot(featureProjectId, branchId);
+            Path featureFile = workProjects.file(featureId, branchId);
+            Path resourceDir = workProjects.file("/" + featureProjectId + "/tests/resources", branchId);
             Files.createDirectories(featureFile.getParent());
             Files.createDirectories(resourceDir);
             Files.createDirectories(result);
@@ -104,7 +116,7 @@ public class FeatureTestContainerService {
                     .redirectErrorStream(true)
                     .redirectOutput(containerLog.toFile())
                     .start();
-            running.put(runId, process);
+            running.set(process);
             boolean finished = process.waitFor(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
             if (!finished) {
                 process.destroyForcibly();
@@ -120,7 +132,7 @@ public class FeatureTestContainerService {
             if (error instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new IllegalStateException("feature container failed: " + error.getMessage(), error);
         } finally {
-            running.remove(runId);
+            running.set(null);
             if (runtime != null) stopRuntime(runtime);
             try { delete(runRoot); } catch (IOException ignored) { }
         }
@@ -244,8 +256,10 @@ public class FeatureTestContainerService {
     }
 
     public void abortAll() {
-        running.values().forEach(Process::destroyForcibly);
-        running.clear();
+        Process process = running.get();
+        if (process != null) {
+            process.destroyForcibly();
+        }
     }
 
     private static void delete(Path root) throws IOException {

@@ -17,7 +17,7 @@
 package com.radar.runner.backend.dockermac.dockercompose.service;
 
 import lombok.NonNull;
-import com.radar.runner.home.RunnerPaths;
+import com.ecosystems.ground.model.Ground;
 import com.radar.runner.backend.dockermac.dockercompose.model.ComposeExecutionResult;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -39,40 +39,26 @@ public class DockerComposeService {
     private static final Duration TIMEOUT = Duration.ofMinutes(15);
     private static final int MAX_OUTPUT_LINES = 400;
 
-    private final Path groundRoot;
-
-    public DockerComposeService(@NonNull RunnerPaths paths) {
-        this.groundRoot = paths.getGroundDirectory();
-    }
-
-    public ComposeExecutionResult start(@NonNull String ecosystem) {
-        Path composeFile = composeFile(ecosystem);
-        String projectName = projectName(ecosystem);
+    public ComposeExecutionResult start(@NonNull Ground ground) {
+        Path projectDirectory = ground.getDirectory();
+        String projectName = projectName(ground);
 
         // Build contexts resolve against the ground directory on the runner host.
-        ComposeExecutionResult build = run(composeFile, composeFile.getParent(), projectName, "build");
+        ComposeExecutionResult build = run(ground.getComposeFile(), projectDirectory, projectName, "build");
         if (build.getExitCode() != 0) {
             return build;
         }
-        return run(composeFile, projectDirectory(ecosystem), projectName,
+        return run(ground.getComposeFile(), projectDirectory, projectName,
                 "up", "-d", "--remove-orphans", "--wait", "--wait-timeout", "900");
     }
 
-    public ComposeExecutionResult stop(@NonNull String ecosystem) {
-        return run(composeFile(ecosystem), projectDirectory(ecosystem), projectName(ecosystem),
+    public ComposeExecutionResult stop(@NonNull Ground ground) {
+        return run(ground.getComposeFile(), ground.getDirectory(), projectName(ground),
                 "down", "--remove-orphans");
     }
 
-    private Path composeFile(String ecosystem) {
-        return groundRoot.resolve(ecosystem).resolve("docker-compose.yml");
-    }
-
-    private Path projectDirectory(String ecosystem) {
-        return groundRoot.resolve(ecosystem);
-    }
-
-    private static String projectName(String ecosystem) {
-        return ecosystem + "-ground";
+    private static String projectName(Ground ground) {
+        return ground.getEcosystem() + "-ground";
     }
 
     private ComposeExecutionResult run(Path composeFile, Path projectDirectory, String projectName,

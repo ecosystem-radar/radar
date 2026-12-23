@@ -134,7 +134,7 @@ tests/features/database.rfl
 ## Ground generation
 
 Ecosystem definitions are read by `radar-central`; the runner renders them into
-the runner ground directory (default `~/.radar/runner/ground/<ecosystem>`) and the generated ground is disposable. Do not edit
+the runner ground directory (default `~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground/`) and the generated ground is disposable. Do not edit
 generated ground files here.
 
 ## Gotchas

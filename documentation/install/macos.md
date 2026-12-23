@@ -126,7 +126,7 @@ The runner keeps its own runtime home separately from the installed archive:
 | runtime config | `~/.radar/runner/config.yaml` |
 | extension cache | `~/.radar/runner/cache/` |
 | temporary files | `~/.radar/runner/tmp/` |
-| generated grounds (default) | `~/.radar/runner/ground/` |
+| generated grounds (default) | `~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground/` |
 
 The runner reads `~/.radar/runner/config.yaml` as its primary configuration.
 The optional variables in `radar-runner.env` override matching values from that

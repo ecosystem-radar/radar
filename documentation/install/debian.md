@@ -77,7 +77,7 @@ The Debian package installs the runner system-wide:
 | runner jar | `/opt/radar-runner/radar-runner.jar` |
 | bundled Java 21 | `/opt/radar-runner/jre/` |
 | environment file | `/etc/radar-runner/radar-runner.env` |
-| generated grounds (default) | `~/.radar/runner/ground/` |
+| generated grounds (default) | `~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground/` |
 
 The Rocky/RHEL RPM uses the same launcher, `/opt`, `/etc` and `/var/lib` paths.
 

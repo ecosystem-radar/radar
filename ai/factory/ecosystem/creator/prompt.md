@@ -27,7 +27,7 @@ An ecosystem is a JSON document stored in
 unit section; the section name becomes the unit tag. Every object in the array
 must have a known `type` and a unique `name` within the ecosystem.
 
-An ecosystem becomes a Docker Compose ground under the runner ground directory (default `~/.radar/runner/ground/<name>`).
+An ecosystem becomes a Docker Compose ground under the runner ground directory (default `~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground/`).
 The ground can be started, observed and tested. An ecosystem is not a running
 process by itself: it is the declarative definition of a ground.
 

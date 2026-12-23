@@ -17,10 +17,7 @@
 package com.radar.runner.testing;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.radar.runner.home.RunnerPaths;
-import java.nio.file.Path;
 import java.util.Map;
-import java.util.UUID;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,7 +32,6 @@ public class RunnerTestController {
 
     private final GroundSessionService grounds;
     private final FeatureTestContainerService tests;
-    private final RunnerPaths paths;
 
     @PostMapping("/grounds/start")
     public Map<String, Object> start(@NonNull @RequestBody Map<String, String> body) {
@@ -53,8 +49,7 @@ public class RunnerTestController {
     @PostMapping("/features/run")
     public JsonNode run(@NonNull @RequestBody Map<String, String> body) {
         GroundSessionService.GroundSession ground = grounds.require(body.get("groundId"));
-        Path runRoot = paths.getTempDirectory().resolve("features").resolve(UUID.randomUUID().toString());
-        return tests.run(ground, body.get("branchId"), body.get("featureId"), runRoot);
+        return tests.run(ground, body.get("branchId"), body.get("featureId"));
     }
 
 }
