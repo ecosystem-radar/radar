@@ -17,6 +17,7 @@
 package com.ecosystems.radar.library.ftp;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -68,16 +69,18 @@ public class FtpClientService {
         }
     }
 
-    public void updateFile(ScanContext context, String resource, String remote, String connection) {
+    public StepExecutionResultData updateFile(ScanContext context, String resource, String remote, String connection) {
         FtpConnection config = connection(connection);
         String target = remoteFile(remote);
         byte[] content = readResource(resource);
         FTPClient client = connect(config);
         try {
             if (client.getSize(target) == null) {
-                throw new TestFailureException("FTP file does not exist: " + target);
+                return StepExecutionResultData.failure("FTP file does not exist: " + target,
+                        FtpAttachments.state("remote", target));
             }
             store(client, target, content);
+            return StepExecutionResultData.success();
         } catch (IOException error) {
             throw failure("cannot update FTP file " + target, error);
         } finally {
@@ -85,16 +88,21 @@ public class FtpClientService {
         }
     }
 
-    public void readFile(ScanContext context, String remote, String connection) {
+    public StepExecutionResultData readFile(ScanContext context, String remote, String connection) {
         FtpConnection config = connection(connection);
         String target = remoteFile(remote);
         FTPClient client = connect(config);
         try {
+            if (client.getSize(target) == null) {
+                return StepExecutionResultData.failure("FTP file does not exist: " + target,
+                        FtpAttachments.state("remote", target));
+            }
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             if (!client.retrieveFile(target, output)) {
                 throw failure("cannot read FTP file " + target, client);
             }
             context.setBody(output.toString(StandardCharsets.UTF_8));
+            return StepExecutionResultData.success();
         } catch (IOException error) {
             throw failure("cannot read FTP file " + target, error);
         } finally {
@@ -102,21 +110,26 @@ public class FtpClientService {
         }
     }
 
-    public void waitForFile(ScanContext context, String remote, String connection, String seconds) {
+    public StepExecutionResultData waitForFile(ScanContext context, String remote, String connection, String seconds) {
         FtpConnection config = connection(connection);
         String target = remoteFile(remote);
         Duration timeout = seconds == null || seconds.isBlank() ? DEFAULT_WAIT : duration(seconds);
+        if (timeout == null) {
+            return StepExecutionResultData.failure("invalid FTP wait duration: " + seconds,
+                    FtpAttachments.state("remote", target, "seconds", seconds));
+        }
         long deadline = System.nanoTime() + timeout.toNanos();
         FTPClient client = connect(config);
         try {
             while (true) {
                 if (client.getSize(target) != null) {
-                    return;
+                    return StepExecutionResultData.success();
                 }
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0) {
-                    throw new TestFailureException("timed out after " + timeoutText(timeout)
-                            + " waiting for FTP file " + target);
+                    return StepExecutionResultData.failure("timed out after " + timeoutText(timeout)
+                            + " waiting for FTP file " + target,
+                            FtpAttachments.state("remote", target, "seconds", seconds));
                 }
                 sleep(Math.min(POLL_INTERVAL.toMillis(),
                         Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining))));
@@ -128,12 +141,16 @@ public class FtpClientService {
         }
     }
 
-    public void listFiles(ScanContext context, String path, String connection) {
+    public StepExecutionResultData listFiles(ScanContext context, String path, String connection) {
         FtpConnection config = connection(connection);
         String directory = remoteDirectory(path);
         FTPClient client = connect(config);
         try {
-            FTPFile[] entries = client.listFiles(directory);
+            if (!client.changeWorkingDirectory(directory)) {
+                return StepExecutionResultData.failure("FTP directory does not exist: " + directory,
+                        FtpAttachments.state("path", directory));
+            }
+            FTPFile[] entries = client.listFiles();
             if (entries == null) {
                 throw failure("cannot list FTP directory " + directory, client);
             }
@@ -148,6 +165,7 @@ public class FtpClientService {
             }
             names.sort(String::compareTo);
             context.setBody(mapper.valueToTree(names));
+            return StepExecutionResultData.success();
         } catch (IOException error) {
             throw failure("cannot list FTP directory " + directory, error);
         } finally {
@@ -331,13 +349,13 @@ public class FtpClientService {
     private static Duration duration(String raw) {
         Matcher matcher = DURATION.matcher(raw.trim());
         if (!matcher.matches()) {
-            throw new TestFailureException("invalid FTP wait duration: " + raw);
+            return null;
         }
         long value;
         try {
             value = Long.parseLong(matcher.group(1));
         } catch (NumberFormatException error) {
-            throw new TestFailureException("invalid FTP wait duration: " + raw);
+            return null;
         }
         String unit = matcher.group(2);
         if (unit == null) {
@@ -348,7 +366,7 @@ public class FtpClientService {
             case "s" -> Duration.ofSeconds(value);
             case "m" -> Duration.ofMinutes(value);
             case "h" -> Duration.ofHours(value);
-            default -> throw new TestFailureException("invalid FTP wait duration: " + raw);
+            default -> null;
         };
     }
 

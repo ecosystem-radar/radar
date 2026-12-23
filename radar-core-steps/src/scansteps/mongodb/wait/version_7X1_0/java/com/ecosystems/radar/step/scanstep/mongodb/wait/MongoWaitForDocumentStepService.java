@@ -17,6 +17,7 @@
 package com.ecosystems.radar.step.scanstep.mongodb.wait;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.library.mongodb.MongoAttachments;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -41,8 +42,15 @@ public class MongoWaitForDocumentStepService extends AbstractMongoStep {
     public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
-        int seconds = support.integer(context, "seconds");
+        String secondsText = support.require(context, "seconds");
         var filter = support.json(support.require(context, "filter"));
+        int seconds;
+        try {
+            seconds = Integer.parseInt(secondsText.trim());
+        } catch (NumberFormatException error) {
+            return StepExecutionResultData.failure("mongodb wait seconds must be an integer: " + secondsText,
+                    MongoAttachments.state("collection", collection, "filter", filter.toString(), "seconds", secondsText));
+        }
         long deadline = System.currentTimeMillis() + seconds * 1000L;
         try (var mongo = support.connect(connection)) {
             while (System.currentTimeMillis() <= deadline) {
@@ -56,7 +64,8 @@ public class MongoWaitForDocumentStepService extends AbstractMongoStep {
                     throw new TestFailureException("interrupted while waiting for mongodb");
                 }
             }
-            throw new TestFailureException("timed out waiting for mongodb document in " + collection);
+            return StepExecutionResultData.failure("timed out waiting for mongodb document in " + collection,
+                    MongoAttachments.state("collection", collection, "filter", filter.toString(), "seconds", secondsText));
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {

@@ -38,8 +38,7 @@ public class S3ReadObjectStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.readObject(context, context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"));
-        return StepExecutionResultData.success();
+        return client.readObject(context, context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"));
     }
 
     @Override

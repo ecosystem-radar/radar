@@ -38,8 +38,7 @@ public class FtpReadFileStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.readFile(context, context.parameters().get("remote"), context.parameters().get("connection"));
-        return StepExecutionResultData.success();
+        return client.readFile(context, context.parameters().get("remote"), context.parameters().get("connection"));
     }
 
     @Override

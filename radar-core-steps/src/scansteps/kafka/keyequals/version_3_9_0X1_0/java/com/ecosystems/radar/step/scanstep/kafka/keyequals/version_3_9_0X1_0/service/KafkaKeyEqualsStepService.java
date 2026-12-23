@@ -37,8 +37,7 @@ public class KafkaKeyEqualsStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        kafka.keyEquals(context);
-        return StepExecutionResultData.success();
+        return kafka.keyEquals(context);
     }
 
     @Override

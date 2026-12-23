@@ -18,7 +18,6 @@ package com.ecosystems.radar.library.xml;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
-import com.ecosystems.radar.step.model.HttpResponseAttachments;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import java.io.ByteArrayInputStream;
@@ -113,7 +112,7 @@ public class XmlAssertionsService {
     }
 
     private static StepExecutionResultData failure(ScanContext context, String message) {
-        return StepExecutionResultData.failure(List.of(message), HttpResponseAttachments.from(context));
+        return StepExecutionResultData.failure(List.of(message), XmlAttachments.from(context));
     }
 
     private Document parse(String xml, String source) {

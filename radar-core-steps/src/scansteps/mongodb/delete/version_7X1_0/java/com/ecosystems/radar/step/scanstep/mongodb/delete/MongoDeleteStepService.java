@@ -17,6 +17,7 @@
 package com.ecosystems.radar.step.scanstep.mongodb.delete;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.library.mongodb.MongoAttachments;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -45,8 +46,10 @@ public class MongoDeleteStepService extends AbstractMongoStep {
         try (var mongo = support.connect(connection)) {
             var result = mongo.database().getCollection(collection).deleteMany(filter);
             if (result.getDeletedCount() == 0) {
-                throw new TestFailureException("mongodb delete in " + collection
-                        + " matched no documents");
+                return StepExecutionResultData.failure("mongodb delete in " + collection
+                        + " matched no documents",
+                        MongoAttachments.state("collection", collection, "filter", filter.toString(),
+                                "deletedCount", result.getDeletedCount()));
             }
         } catch (TestFailureException error) {
             throw error;

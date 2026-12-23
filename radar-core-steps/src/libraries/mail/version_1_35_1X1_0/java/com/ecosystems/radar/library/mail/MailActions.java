@@ -17,6 +17,7 @@
 package com.ecosystems.radar.library.mail;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -64,13 +65,16 @@ public class MailActions {
         request(connection, "DELETE", "/api/v1/messages");
     }
 
-    public void waitForEmail(ScanContext context) {
+    public StepExecutionResultData waitForEmail(ScanContext context) {
         String connection = required(context.parameters(), "connection");
         String recipient = required(context.parameters(), "recipient");
         String subject = required(context.parameters(), "subject");
         String seconds = context.parameters().get("seconds");
-        Duration timeout = seconds == null || seconds.isBlank()
-                ? DEFAULT_WAIT : duration(seconds);
+        Duration timeout = seconds == null || seconds.isBlank() ? DEFAULT_WAIT : duration(seconds);
+        if (timeout == null) {
+            return StepExecutionResultData.failure("invalid email wait duration: " + seconds,
+                    MailAttachments.state("recipient", recipient, "subject", subject, "seconds", seconds));
+        }
         long deadline = System.nanoTime() + timeout.toNanos();
 
         while (true) {
@@ -86,33 +90,39 @@ public class MailActions {
                 stored.put("html", message.html());
                 context.headers().put(MESSAGE_HEADER, stored);
                 context.setBody(message.text());
-                return;
+                return StepExecutionResultData.success();
             }
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) {
-                throw new TestFailureException("timed out after " + timeoutText(timeout)
-                        + " waiting for email to '" + recipient + "' with subject '" + subject + "'");
+                return StepExecutionResultData.failure("timed out after " + timeoutText(timeout)
+                        + " waiting for email to '" + recipient + "' with subject '" + subject + "'",
+                        MailAttachments.state("recipient", recipient, "subject", subject,
+                                "timeout", timeoutText(timeout)));
             }
             sleep(Math.min(POLL_INTERVAL.toMillis(), Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining))));
         }
     }
 
-    public void bodyContains(ScanContext context) {
+    public StepExecutionResultData bodyContains(ScanContext context) {
         String expected = required(context.parameters(), "text");
         Object stored = context.headers().get(MESSAGE_HEADER);
         if (!(stored instanceof Map<?, ?> message)) {
-            throw new TestFailureException("Email body contains requires a preceding wait-for-email step");
+            return StepExecutionResultData.failure("Email body contains requires a preceding wait-for-email step",
+                    MailAttachments.state("expectedText", expected));
         }
         String text = text(message.get("text"));
         String html = text(message.get("html"));
         if (!(text + "\n" + html).contains(expected)) {
-            throw new TestFailureException("email to '" + text(message.get("recipient"))
+            var attachments = new java.util.ArrayList<>(MailAttachments.from(context));
+            attachments.addAll(MailAttachments.state("expectedText", expected));
+            return StepExecutionResultData.failure("email to '" + text(message.get("recipient"))
                     + "' with subject '" + text(message.get("subject"))
-                    + "' does not contain '" + expected + "' in its body");
+                    + "' does not contain '" + expected + "' in its body", attachments);
         }
+        return StepExecutionResultData.success();
     }
 
-    public void countEquals(ScanContext context) {
+    public StepExecutionResultData countEquals(ScanContext context) {
         String connection = required(context.parameters(), "connection");
         String recipient = required(context.parameters(), "recipient");
         String expectedText = required(context.parameters(), "count");
@@ -120,7 +130,8 @@ public class MailActions {
         try {
             expected = Integer.parseInt(expectedText);
         } catch (NumberFormatException error) {
-            throw new TestFailureException("email count must be an integer: " + expectedText);
+            return StepExecutionResultData.failure("email count must be an integer: " + expectedText,
+                    MailAttachments.state("recipient", recipient, "expectedCount", expectedText));
         }
         int actual = 0;
         for (JsonNode message : messages(connection)) {
@@ -129,9 +140,11 @@ public class MailActions {
             }
         }
         if (actual != expected) {
-            throw new TestFailureException("expected " + expected + " email(s) to '" + recipient
-                    + "' but found " + actual);
+            return StepExecutionResultData.failure("expected " + expected + " email(s) to '" + recipient
+                    + "' but found " + actual,
+                    MailAttachments.state("recipient", recipient, "expectedCount", expected, "actualCount", actual));
         }
+        return StepExecutionResultData.success();
     }
 
     private JsonNode findMessage(String connection, String recipient, String subject) {
@@ -244,13 +257,13 @@ public class MailActions {
     private static Duration duration(String raw) {
         Matcher matcher = DURATION.matcher(raw.trim());
         if (!matcher.matches()) {
-            throw new TestFailureException("invalid email wait duration: " + raw);
+            return null;
         }
         long value;
         try {
             value = Long.parseLong(matcher.group(1));
         } catch (NumberFormatException error) {
-            throw new TestFailureException("invalid email wait duration: " + raw);
+            return null;
         }
         String unit = matcher.group(2);
         if (unit == null) {
@@ -261,7 +274,7 @@ public class MailActions {
             case "s" -> Duration.ofSeconds(value);
             case "m" -> Duration.ofMinutes(value);
             case "h" -> Duration.ofHours(value);
-            default -> throw new TestFailureException("invalid email wait duration: " + raw);
+            default -> null;
         };
     }
 

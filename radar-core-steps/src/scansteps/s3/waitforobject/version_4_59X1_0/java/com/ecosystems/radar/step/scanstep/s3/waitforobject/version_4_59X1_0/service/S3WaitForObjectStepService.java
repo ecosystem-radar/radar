@@ -38,8 +38,7 @@ public class S3WaitForObjectStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.waitForObject(context, context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"), context.parameters().get("seconds"));
-        return StepExecutionResultData.success();
+        return client.waitForObject(context, context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"), context.parameters().get("seconds"));
     }
 
     @Override

@@ -38,8 +38,7 @@ public class S3UpdateObjectStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.updateObject(context, context.parameters().get("resource"), context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"));
-        return StepExecutionResultData.success();
+        return client.updateObject(context, context.parameters().get("resource"), context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"));
     }
 
     @Override

@@ -80,7 +80,7 @@ public class KafkaSupport {
         try {
             return Duration.parse(text);
         } catch (Exception e) {
-            throw new TestFailureException("invalid duration: " + value);
+            return null;
         }
     }
 }

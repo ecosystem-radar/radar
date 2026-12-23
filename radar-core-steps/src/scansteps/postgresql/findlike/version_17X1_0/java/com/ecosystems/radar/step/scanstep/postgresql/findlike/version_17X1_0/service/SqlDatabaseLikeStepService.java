@@ -18,6 +18,7 @@ package com.ecosystems.radar.step.scanstep.postgresql.findlike.version_17X1_0.se
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.postgresql.PostgresSupport;
+import com.ecosystems.radar.library.postgresql.PostgresAttachments;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -53,7 +54,6 @@ public class SqlDatabaseLikeStepService implements ScanStep {
         String pattern = context.parameters().get("value");
         requireIdentifier(table, "table");
         requireIdentifier(field, "field");
-
         Map<String, Object> config = resources.variables(database);
         String sql = "SELECT 1 FROM \"" + table + "\" WHERE CAST(\"" + field + "\" AS TEXT) LIKE ? LIMIT 1";
         try (Connection connection = PostgresSupport.connect(config);
@@ -61,8 +61,9 @@ public class SqlDatabaseLikeStepService implements ScanStep {
             statement.setString(1, pattern);
             try (ResultSet result = statement.executeQuery()) {
                 if (!result.next()) {
-                    throw new TestFailureException("no row in " + table + " where "
-                            + field + " like " + pattern);
+                    return StepExecutionResultData.failure("no row in " + table + " where "
+                            + field + " like " + pattern,
+                    PostgresAttachments.query(database, table, field, pattern, "like"));
                 }
             }
         } catch (SQLException e) {

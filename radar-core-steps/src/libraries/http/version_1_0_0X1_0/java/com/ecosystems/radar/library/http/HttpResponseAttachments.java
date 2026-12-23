@@ -14,30 +14,33 @@
  * limitations under the License.
  */
 
-package com.ecosystems.radar.step.model;
+package com.ecosystems.radar.library.http;
 
+import com.ecosystems.radar.step.model.Attachment;
+import com.ecosystems.radar.step.model.ScanContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Builds evidence attachments from the HTTP response held in a scan context. */
+/** Attachments describing the HTTP response held in a scan context. */
 public final class HttpResponseAttachments {
     private HttpResponseAttachments() {
     }
 
     public static List<Attachment> from(ScanContext context) {
         List<Attachment> attachments = new ArrayList<>();
-        Object responseHeaders = context.headers().get("httpResponseHeaders");
-        Object requestHeaders = context.headers().get("httpRequestHeaders");
-        Map<?, ?> headers = responseHeaders instanceof Map<?, ?> map ? map : null;
-        if (context.body() != null) {
-            attachments.add(Attachment.text("body", bodyType(headers), bodyText(context.body())));
+        Map<?, ?> responseHeaders = headers(context.headers().get("httpResponseHeaders"));
+        Map<?, ?> requestHeaders = headers(context.headers().get("httpRequestHeaders"));
+        if (context.body() instanceof byte[] bytes) {
+            attachments.add(Attachment.of("body", bodyType(responseHeaders), bytes));
+        } else if (context.body() != null) {
+            attachments.add(Attachment.text("body", bodyType(responseHeaders), bodyText(context.body())));
         }
-        if (headers != null) {
-            attachments.add(Attachment.text("headers", "txt", headerText(headers)));
+        if (responseHeaders != null) {
+            attachments.add(Attachment.text("headers", "txt", headerText(responseHeaders)));
         }
-        Object cookie = header(headers, "set-cookie");
+        Object cookie = header(responseHeaders, "set-cookie");
         if (cookie == null) cookie = header(requestHeaders, "cookie");
         if (cookie != null) {
             attachments.add(Attachment.text("cookie", "txt", String.valueOf(cookie)));
@@ -64,18 +67,22 @@ public final class HttpResponseAttachments {
         StringBuilder text = new StringBuilder();
         for (Map.Entry<?, ?> entry : headers.entrySet()) {
             if (text.length() > 0) text.append('\n');
-            text.append(entry.getKey()).append(": ").append(entry.getValue());
+            text.append(entry.getKey()).append(": ").append(String.valueOf(entry.getValue()));
         }
         return text.toString();
     }
 
-    private static Object header(Object headers, String name) {
-        if (!(headers instanceof Map<?, ?> map)) return null;
-        for (Map.Entry<?, ?> entry : map.entrySet()) {
+    private static Object header(Map<?, ?> headers, String name) {
+        if (headers == null) return null;
+        for (Map.Entry<?, ?> entry : headers.entrySet()) {
             if (entry.getKey() != null && String.valueOf(entry.getKey()).equalsIgnoreCase(name)) {
                 return entry.getValue();
             }
         }
         return null;
+    }
+
+    private static Map<?, ?> headers(Object value) {
+        return value instanceof Map<?, ?> map ? map : null;
     }
 }

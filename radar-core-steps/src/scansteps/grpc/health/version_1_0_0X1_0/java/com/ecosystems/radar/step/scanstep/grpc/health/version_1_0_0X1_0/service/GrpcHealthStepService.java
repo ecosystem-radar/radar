@@ -18,6 +18,7 @@ package com.ecosystems.radar.step.scanstep.grpc.health.version_1_0_0X1_0.service
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.library.grpc.GrpcAttachments;
 import com.ecosystems.radar.library.grpc.GrpcSupport;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -59,8 +60,10 @@ public class GrpcHealthStepService implements ScanStep {
                     .check(HealthCheckRequest.newBuilder().setService(service == null ? "" : service).build());
             String actual = response.getStatus().name();
             if (!actual.equalsIgnoreCase(expected)) {
-                throw new TestFailureException("expected gRPC health " + expected + " for service '"
-                        + service + "' but was " + actual);
+                return StepExecutionResultData.failure("expected gRPC health " + expected + " for service '"
+                        + service + "' but was " + actual,
+                        GrpcAttachments.state("target", target, "service", service,
+                                "expectedStatus", expected, "actualStatus", actual));
             }
             context.headers().put("grpcHealthStatus", actual);
             context.headers().put("grpcTarget", target);

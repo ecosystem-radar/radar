@@ -17,6 +17,7 @@
 package com.ecosystems.radar.step.scanstep.mongodb.count;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.library.mongodb.MongoAttachments;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -41,13 +42,22 @@ public class MongoCountStepService extends AbstractMongoStep {
     public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
-        int expected = support.integer(context, "count");
+        String expectedText = support.require(context, "count");
         var filter = support.json(support.require(context, "filter"));
+        int expected;
+        try {
+            expected = Integer.parseInt(expectedText.trim());
+        } catch (NumberFormatException error) {
+            return StepExecutionResultData.failure("mongodb count must be an integer: " + expectedText,
+                    MongoAttachments.state("collection", collection, "filter", filter.toString(), "expectedCount", expectedText));
+        }
         try (var mongo = support.connect(connection)) {
             long actual = mongo.database().getCollection(collection).countDocuments(filter);
             if (actual != expected) {
-                throw new TestFailureException("mongodb collection " + collection + " expected "
-                        + expected + " documents but found " + actual);
+                return StepExecutionResultData.failure("mongodb collection " + collection + " expected "
+                        + expected + " documents but found " + actual,
+                        MongoAttachments.state("collection", collection, "filter", filter.toString(),
+                                "expectedCount", expected, "actualCount", actual));
             }
         } catch (TestFailureException error) {
             throw error;

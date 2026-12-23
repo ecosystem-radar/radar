@@ -23,6 +23,7 @@ import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.waitforvalue.version_7X1_0.model.RedisWaitForValueStepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.waitforvalue.version_7X1_0.repository.RedisWaitForValueStepDefinitionRepository;
+import com.ecosystems.radar.library.redis.RedisAttachments;
 import com.ecosystems.radar.library.redis.RedisStepSupport;
 import com.ecosystems.radar.step.service.StepDefinitionYamlValuesService;
 import java.util.Map;
@@ -56,7 +57,14 @@ public class RedisWaitForValueStepService implements ScanStep {
     public StepExecutionResultData execute(ScanContext context) {
         String key = support.require(context, "key");
         String expected = support.require(context, "value");
-        int seconds = support.integer(context, "seconds");
+        String secondsText = support.require(context, "seconds");
+        int seconds;
+        try {
+            seconds = Integer.parseInt(secondsText.trim());
+        } catch (NumberFormatException error) {
+            return StepExecutionResultData.failure("redis wait seconds must be an integer: " + secondsText,
+                    RedisAttachments.state("key", key, "expected", expected, "seconds", secondsText));
+        }
         String connection = support.require(context, "connection");
         long deadline = System.nanoTime() + seconds * 1_000_000_000L;
         String last = null;
@@ -73,8 +81,9 @@ public class RedisWaitForValueStepService implements ScanStep {
         } catch (RuntimeException error) {
             throw new TestFailureException("redis wait failed for key " + key + ": " + error.getMessage());
         }
-        throw new TestFailureException(
-                "redis key " + key + " did not equal " + expected + " within " + seconds + "s (last value: " + last + ")");
+        return StepExecutionResultData.failure(
+                "redis key " + key + " did not equal " + expected + " within " + seconds + "s (last value: " + last + ")",
+                RedisAttachments.state("key", key, "expected", expected, "seconds", secondsText, "last", last));
     }
 
     private static void sleep() {

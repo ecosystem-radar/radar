@@ -17,6 +17,7 @@
 package com.ecosystems.radar.step.scanstep.mongodb.exists;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.library.mongodb.MongoAttachments;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -44,8 +45,9 @@ public class MongoExistsStepService extends AbstractMongoStep {
         var filter = support.json(support.require(context, "filter"));
         try (var mongo = support.connect(connection)) {
             if (mongo.database().getCollection(collection).find(filter).first() == null) {
-                throw new TestFailureException("mongodb collection " + collection
-                        + " has no matching document");
+                return StepExecutionResultData.failure("mongodb collection " + collection
+                        + " has no matching document",
+                        MongoAttachments.state("collection", collection, "filter", filter.toString()));
             }
         } catch (TestFailureException error) {
             throw error;

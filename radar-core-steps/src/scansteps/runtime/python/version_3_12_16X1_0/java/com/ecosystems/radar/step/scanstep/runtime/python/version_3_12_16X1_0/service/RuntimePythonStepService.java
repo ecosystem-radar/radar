@@ -18,6 +18,7 @@ package com.ecosystems.radar.step.scanstep.runtime.python.version_3_12_16X1_0.se
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.step.model.Attachment;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -35,6 +36,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -83,8 +86,8 @@ public class RuntimePythonStepService implements ScanStep {
             context.headers().put("runtimeExitCode", String.valueOf(exitCode));
             context.headers().put("runtimeStderr", stderr);
             if (exitCode != 0) {
-                throw new TestFailureException("runtime script failed with exit code " + exitCode
-                        + (stderr.isBlank() ? "" : ": " + stderr));
+                return StepExecutionResultData.failure("runtime script failed with exit code " + exitCode
+                        + (stderr.isBlank() ? "" : ": " + stderr), attachments(context));
             }
         } catch (TestFailureException error) {
             throw error;
@@ -92,6 +95,23 @@ public class RuntimePythonStepService implements ScanStep {
             throw new TestFailureException("runtime execution failed: " + error.getMessage());
         }
         return StepExecutionResultData.success();
+    }
+
+    private static List<Attachment> attachments(ScanContext context) {
+        List<Attachment> attachments = new ArrayList<>();
+        if (context.body() != null) {
+            attachments.add(Attachment.text("body", "txt", String.valueOf(context.body())));
+        }
+        StringBuilder text = new StringBuilder();
+        context.headers().forEach((name, value) -> {
+            if (!name.startsWith("runtime")) return;
+            if (text.length() > 0) text.append('\n');
+            text.append(name).append(": ").append(String.valueOf(value));
+        });
+        if (text.length() > 0) {
+            attachments.add(Attachment.text("headers", "txt", text.toString()));
+        }
+        return attachments;
     }
 
     private static byte[] zip(Map<String, String> files) throws Exception {

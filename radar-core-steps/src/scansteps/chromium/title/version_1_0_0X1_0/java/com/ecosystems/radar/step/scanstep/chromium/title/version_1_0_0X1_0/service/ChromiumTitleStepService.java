@@ -17,7 +17,7 @@
 package com.ecosystems.radar.step.scanstep.chromium.title.version_1_0_0X1_0.service;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
-import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.library.chromium.ChromiumAttachments;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -39,12 +39,13 @@ public class ChromiumTitleStepService implements ScanStep {
     public StepExecutionResultData execute(ScanContext context) {
         Object actual = context.headers().get("chromiumTitle");
         if (actual == null) {
-            throw new TestFailureException("no Chromium page captured; run a Chromium open step first");
+            return StepExecutionResultData.failure("no Chromium page captured; run a Chromium open step first",
+                    ChromiumAttachments.from(context));
         }
         String expected = context.parameters().get("title");
         if (!String.valueOf(actual).equals(expected)) {
-            throw new TestFailureException("expected Chromium page title \"" + expected
-                    + "\" but was \"" + actual + "\"");
+            return StepExecutionResultData.failure("expected Chromium page title \"" + expected
+                    + "\" but was \"" + actual + "\"", ChromiumAttachments.from(context));
         }
         return StepExecutionResultData.success();
     }

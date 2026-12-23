@@ -37,8 +37,7 @@ public class KafkaReadLastStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        kafka.readLast(context);
-        return StepExecutionResultData.success();
+        return kafka.readLast(context);
     }
 
     @Override

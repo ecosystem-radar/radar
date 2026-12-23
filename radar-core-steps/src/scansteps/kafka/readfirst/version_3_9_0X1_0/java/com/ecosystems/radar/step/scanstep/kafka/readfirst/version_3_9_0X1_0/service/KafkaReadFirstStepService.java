@@ -37,8 +37,7 @@ public class KafkaReadFirstStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        kafka.readFirst(context);
-        return StepExecutionResultData.success();
+        return kafka.readFirst(context);
     }
 
     @Override

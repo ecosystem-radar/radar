@@ -17,6 +17,7 @@
 package com.ecosystems.radar.step.scanstep.mongodb.fieldequals;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.library.mongodb.MongoAttachments;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -48,14 +49,19 @@ public class MongoFieldEqualsStepService extends AbstractMongoStep {
         try (var mongo = support.connect(connection)) {
             Document document = mongo.database().getCollection(collection).find(filter).first();
             if (document == null) {
-                throw new TestFailureException("mongodb collection " + collection
-                        + " has no document matching the filter");
+                return StepExecutionResultData.failure("mongodb collection " + collection
+                        + " has no document matching the filter",
+                        MongoAttachments.state("collection", collection, "filter", filter.toString(),
+                                "field", field, "expected", expected));
             }
             Object actual = document.get(field);
             String text = actual == null ? null : String.valueOf(actual);
             if (!expected.equals(text)) {
-                throw new TestFailureException("mongodb field " + field + " expected '"
-                        + expected + "' but was '" + text + "'");
+                return StepExecutionResultData.failure("mongodb field " + field + " expected '"
+                        + expected + "' but was '" + text + "'",
+                        MongoAttachments.state("collection", collection, "filter", filter.toString(),
+                                "field", field, "expected", expected, "actual", text,
+                                "document", document.toJson()));
             }
         } catch (TestFailureException error) {
             throw error;

@@ -17,7 +17,6 @@
 package com.ecosystems.radar.library.http;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
-import com.ecosystems.radar.step.model.HttpResponseAttachments;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;

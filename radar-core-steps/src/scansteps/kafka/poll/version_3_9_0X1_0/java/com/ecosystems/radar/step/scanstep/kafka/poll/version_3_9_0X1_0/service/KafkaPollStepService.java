@@ -37,8 +37,7 @@ public class KafkaPollStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        kafka.poll(context);
-        return StepExecutionResultData.success();
+        return kafka.poll(context);
     }
 
     @Override

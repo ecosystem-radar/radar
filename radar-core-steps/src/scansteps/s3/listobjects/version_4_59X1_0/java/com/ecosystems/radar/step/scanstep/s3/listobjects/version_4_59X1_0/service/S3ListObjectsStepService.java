@@ -38,8 +38,7 @@ public class S3ListObjectsStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.listObjects(context, context.parameters().get("bucket"), context.parameters().get("prefix"), context.parameters().get("connection"));
-        return StepExecutionResultData.success();
+        return client.listObjects(context, context.parameters().get("bucket"), context.parameters().get("prefix"), context.parameters().get("connection"));
     }
 
     @Override

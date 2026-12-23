@@ -17,6 +17,7 @@
 package com.ecosystems.radar.library.kafka;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import java.time.Duration;
@@ -99,67 +100,85 @@ public class KafkaActions {
         context.headers().put("kafkaMessage", message);
     }
 
-    public void readFirst(ScanContext context) {
-        store(context, read(context.parameters().get("topic"), null, null, true, false));
+    public StepExecutionResultData readFirst(ScanContext context) {
+        return readInto(context, context.parameters().get("topic"), null, null, true, false);
     }
 
-    public void readLast(ScanContext context) {
-        store(context, read(context.parameters().get("topic"), null, null, false, true));
+    public StepExecutionResultData readLast(ScanContext context) {
+        return readInto(context, context.parameters().get("topic"), null, null, false, true);
     }
 
-    public void readOffset(ScanContext context) {
+    public StepExecutionResultData readOffset(ScanContext context) {
         String topic = context.parameters().get("topic");
         int partition = integer(context.parameters().get("partition"), "partition");
         long offset = longValue(context.parameters().get("offset"), "offset");
-        store(context, read(topic, partition, offset, false, false));
+        return readInto(context, topic, partition, offset, false, false);
     }
 
-    public void poll(ScanContext context) {
+    public StepExecutionResultData poll(ScanContext context) {
         String topic = context.parameters().get("topic");
         support.validateTopic(topic);
-        Duration timeout = KafkaSupport.duration(context.parameters().get("duration"));
+        String durationText = context.parameters().get("duration");
+        Duration timeout = KafkaSupport.duration(durationText);
+        if (timeout == null) {
+            return StepExecutionResultData.failure("invalid Kafka duration: " + durationText,
+                    KafkaAttachments.state("topic", topic, "duration", durationText));
+        }
         try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(support.consumerProperties("radar-poll-" + UUID.randomUUID()))) {
             consumer.subscribe(List.of(topic));
             ConsumerRecord<String, String> record = pollUntil(consumer, timeout);
             if (record == null) {
-                throw new TestFailureException("timed out after " + timeout.toSeconds() + "s waiting for a Kafka message on " + topic);
+                return StepExecutionResultData.failure("timed out after " + timeout.toSeconds()
+                        + "s waiting for a Kafka message on " + topic,
+                        KafkaAttachments.state("topic", topic, "duration", durationText));
             }
             store(context, record);
+            return StepExecutionResultData.success();
         }
     }
 
-    public void keyEquals(ScanContext context) {
+    public StepExecutionResultData keyEquals(ScanContext context) {
         Object actual = context.headers().get("kafkaKey");
         String expected = context.parameters().get("key");
         if (actual == null || !String.valueOf(actual).equals(expected)) {
-            throw new TestFailureException("expected Kafka key \"" + expected + "\" but was " + actual);
+            return failure(context, "expected Kafka key \"" + expected + "\" but was " + actual);
         }
+        return StepExecutionResultData.success();
     }
 
-    public void valueEquals(ScanContext context) {
+    public StepExecutionResultData valueEquals(ScanContext context) {
         String actual = String.valueOf(context.body() == null ? "" : context.body());
         String expected = context.parameters().get("value");
         if (!actual.equals(expected)) {
-            throw new TestFailureException("expected Kafka value \"" + expected + "\" but was \"" + actual + "\"");
+            return failure(context, "expected Kafka value \"" + expected + "\" but was \"" + actual + "\"");
         }
+        return StepExecutionResultData.success();
     }
 
-    public void valueResource(ScanContext context) {
+    public StepExecutionResultData valueResource(ScanContext context) {
         String expected = resources.readFile(context.parameters().get("resource"));
         String actual = String.valueOf(context.body() == null ? "" : context.body());
         if (!actual.equals(expected)) {
-            throw new TestFailureException("Kafka value does not equal resource '" + context.parameters().get("resource") + "'");
+            return failure(context, "Kafka value does not equal resource '" + context.parameters().get("resource") + "'");
         }
+        return StepExecutionResultData.success();
     }
 
-    private ConsumerRecord<String, String> read(String topic, Integer partition, Long offset,
-                                                boolean first, boolean last) {
+    private StepExecutionResultData failure(ScanContext context, String message) {
+        return StepExecutionResultData.failure(message, KafkaAttachments.from(context));
+    }
+
+    private StepExecutionResultData readInto(ScanContext context, String topic, Integer partition, Long offset,
+                                             boolean first, boolean last) {
         support.validateTopic(topic);
         try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(support.consumerProperties("radar-read-" + UUID.randomUUID()))) {
             List<TopicPartition> partitions = consumer.partitionsFor(topic).stream()
                     .map(info -> new TopicPartition(info.topic(), info.partition()))
                     .toList();
-            if (partitions.isEmpty()) throw new TestFailureException("Kafka topic has no partitions: " + topic);
+            if (partitions.isEmpty()) {
+                return StepExecutionResultData.failure("Kafka topic has no partitions: " + topic,
+                        KafkaAttachments.state("topic", topic, "partition", partition, "offset", offset));
+            }
             if (partition != null) {
                 TopicPartition selected = new TopicPartition(topic, partition);
                 consumer.assign(List.of(selected));
@@ -169,7 +188,11 @@ public class KafkaActions {
                 TopicPartition selected = partitions.stream()
                         .filter(tp -> ends.getOrDefault(tp, 0L) > 0)
                         .findFirst()
-                        .orElseThrow(() -> new TestFailureException("Kafka topic is empty: " + topic));
+                        .orElse(null);
+                if (selected == null) {
+                    return StepExecutionResultData.failure("Kafka topic is empty: " + topic,
+                            KafkaAttachments.state("topic", topic, "partition", partition, "offset", offset));
+                }
                 consumer.assign(List.of(selected));
                 consumer.seek(selected, ends.get(selected) - 1);
             } else {
@@ -177,8 +200,12 @@ public class KafkaActions {
                 if (first) consumer.seekToBeginning(partitions);
             }
             ConsumerRecord<String, String> record = pollUntil(consumer, Duration.ofSeconds(10));
-            if (record == null) throw new TestFailureException("no Kafka message found on " + topic);
-            return record;
+            if (record == null) {
+                return StepExecutionResultData.failure("no Kafka message found on " + topic,
+                        KafkaAttachments.state("topic", topic, "partition", partition, "offset", offset));
+            }
+            store(context, record);
+            return StepExecutionResultData.success();
         }
     }
 

@@ -17,7 +17,7 @@
 package com.ecosystems.radar.step.scanstep.chromium.containstext.version_1_0_0X1_0.service;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
-import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.library.chromium.ChromiumAttachments;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -39,11 +39,13 @@ public class ChromiumContainsTextStepService implements ScanStep {
     public StepExecutionResultData execute(ScanContext context) {
         Object html = context.headers().get("chromiumHtml");
         if (html == null) {
-            throw new TestFailureException("no Chromium page captured; run a Chromium open step first");
+            return StepExecutionResultData.failure("no Chromium page captured; run a Chromium open step first",
+                    ChromiumAttachments.from(context));
         }
         String expected = context.parameters().get("text");
         if (!String.valueOf(html).contains(expected)) {
-            throw new TestFailureException("Chromium page HTML does not contain: " + expected);
+            return StepExecutionResultData.failure("Chromium page HTML does not contain: " + expected,
+                    ChromiumAttachments.from(context));
         }
         return StepExecutionResultData.success();
     }

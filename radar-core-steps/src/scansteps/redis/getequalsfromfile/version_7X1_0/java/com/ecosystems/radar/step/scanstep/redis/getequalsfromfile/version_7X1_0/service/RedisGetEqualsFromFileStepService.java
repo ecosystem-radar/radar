@@ -23,6 +23,7 @@ import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.getequalsfromfile.version_7X1_0.model.RedisGetEqualsFromFileStepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.getequalsfromfile.version_7X1_0.repository.RedisGetEqualsFromFileStepDefinitionRepository;
+import com.ecosystems.radar.library.redis.RedisAttachments;
 import com.ecosystems.radar.library.redis.RedisStepSupport;
 import com.ecosystems.radar.step.service.StepDefinitionYamlValuesService;
 import java.util.Map;
@@ -61,11 +62,12 @@ public class RedisGetEqualsFromFileStepService implements ScanStep {
         try (Jedis jedis = support.connect(connection)) {
             String actual = jedis.get(key);
             if (actual == null) {
-                throw new TestFailureException("redis key " + key + " is missing");
+                return StepExecutionResultData.failure("redis key " + key + " is missing", RedisAttachments.state("key", key, "file", file, "expected", expected, "actual", actual));
             }
             if (!expected.equals(actual)) {
-                throw new TestFailureException(
-                        "redis key " + key + " does not match file " + file);
+                return StepExecutionResultData.failure(
+                        "redis key " + key + " does not match file " + file,
+                        RedisAttachments.state("key", key, "file", file, "expected", expected, "actual", actual));
             }
         } catch (TestFailureException error) {
             throw error;

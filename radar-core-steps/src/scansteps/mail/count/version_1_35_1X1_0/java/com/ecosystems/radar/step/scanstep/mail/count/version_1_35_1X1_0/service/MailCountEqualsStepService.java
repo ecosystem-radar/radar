@@ -37,8 +37,7 @@ public class MailCountEqualsStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        mail.countEquals(context);
-        return StepExecutionResultData.success();
+        return mail.countEquals(context);
     }
 
     @Override

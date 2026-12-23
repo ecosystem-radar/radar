@@ -38,8 +38,7 @@ public class FtpListFilesStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.listFiles(context, context.parameters().getOrDefault("path", "/"), context.parameters().get("connection"));
-        return StepExecutionResultData.success();
+        return client.listFiles(context, context.parameters().getOrDefault("path", "/"), context.parameters().get("connection"));
     }
 
     @Override

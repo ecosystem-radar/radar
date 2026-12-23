@@ -38,8 +38,7 @@ public class FtpWaitForFileStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.waitForFile(context, context.parameters().get("remote"), context.parameters().get("connection"), context.parameters().get("seconds"));
-        return StepExecutionResultData.success();
+        return client.waitForFile(context, context.parameters().get("remote"), context.parameters().get("connection"), context.parameters().get("seconds"));
     }
 
     @Override

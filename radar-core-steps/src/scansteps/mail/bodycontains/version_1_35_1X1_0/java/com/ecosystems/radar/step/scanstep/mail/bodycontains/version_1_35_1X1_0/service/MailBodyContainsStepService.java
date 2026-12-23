@@ -37,8 +37,7 @@ public class MailBodyContainsStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        mail.bodyContains(context);
-        return StepExecutionResultData.success();
+        return mail.bodyContains(context);
     }
 
     @Override

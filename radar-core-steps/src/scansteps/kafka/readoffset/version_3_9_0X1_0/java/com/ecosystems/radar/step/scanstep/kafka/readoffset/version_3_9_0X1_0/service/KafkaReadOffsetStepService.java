@@ -37,8 +37,7 @@ public class KafkaReadOffsetStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        kafka.readOffset(context);
-        return StepExecutionResultData.success();
+        return kafka.readOffset(context);
     }
 
     @Override

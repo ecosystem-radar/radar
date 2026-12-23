@@ -17,6 +17,7 @@
 package com.ecosystems.radar.library.s3;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -46,6 +47,7 @@ import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
+import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
@@ -75,29 +77,37 @@ public class S3ClientService {
         }
     }
 
-    public void updateObject(ScanContext context, String resource, String bucket, String key, String connection) {
+    public StepExecutionResultData updateObject(ScanContext context, String resource, String bucket, String key, String connection) {
         String target = key(key);
         String bucketName = bucket(bucket);
         byte[] content = readResource(resource);
         try (S3Client client = client(connection)) {
             if (!exists(client, bucketName, target)) {
-                throw new TestFailureException("S3 object does not exist: " + bucketName + "/" + target);
+                return StepExecutionResultData.failure("S3 object does not exist: " + bucketName + "/" + target,
+                        S3Attachments.state("bucket", bucketName, "key", target));
             }
             store(client, bucketName, target, content);
+            return StepExecutionResultData.success();
         } catch (SdkException error) {
             throw failure("cannot update S3 object " + bucketName + "/" + target, error);
         }
     }
 
-    public void readObject(ScanContext context, String bucket, String key, String connection) {
+    public StepExecutionResultData readObject(ScanContext context, String bucket, String key, String connection) {
         String target = key(key);
         String bucketName = bucket(bucket);
-        try (S3Client client = client(connection);
-             ResponseInputStream<GetObjectResponse> response = client.getObject(
-                     GetObjectRequest.builder().bucket(bucketName).key(target).build())) {
-            context.setBody(new String(response.readAllBytes(), StandardCharsets.UTF_8));
-            context.headers().put("s3Bucket", bucketName);
-            context.headers().put("s3Key", target);
+        try (S3Client client = client(connection)) {
+            if (!exists(client, bucketName, target)) {
+                return StepExecutionResultData.failure("S3 object does not exist: " + bucketName + "/" + target,
+                        S3Attachments.state("bucket", bucketName, "key", target));
+            }
+            try (ResponseInputStream<GetObjectResponse> response = client.getObject(
+                    GetObjectRequest.builder().bucket(bucketName).key(target).build())) {
+                context.setBody(new String(response.readAllBytes(), StandardCharsets.UTF_8));
+                context.headers().put("s3Bucket", bucketName);
+                context.headers().put("s3Key", target);
+                return StepExecutionResultData.success();
+            }
         } catch (IOException error) {
             throw failure("cannot read S3 object " + bucketName + "/" + target, error);
         } catch (SdkException error) {
@@ -105,7 +115,7 @@ public class S3ClientService {
         }
     }
 
-    public void listObjects(ScanContext context, String bucket, String prefix, String connection) {
+    public StepExecutionResultData listObjects(ScanContext context, String bucket, String prefix, String connection) {
         String bucketName = bucket(bucket);
         String objectPrefix = prefix(prefix);
         List<String> keys = new ArrayList<>();
@@ -126,27 +136,36 @@ public class S3ClientService {
                 continuationToken = Boolean.TRUE.equals(response.isTruncated())
                         ? response.nextContinuationToken() : null;
             } while (continuationToken != null && !continuationToken.isBlank());
+        } catch (NoSuchBucketException error) {
+            return StepExecutionResultData.failure("S3 bucket does not exist: " + bucketName,
+                    S3Attachments.state("bucket", bucketName, "prefix", objectPrefix));
         } catch (SdkException error) {
             throw failure("cannot list S3 bucket " + bucketName, error);
         }
         keys.sort(String::compareTo);
         context.setBody(mapper.valueToTree(keys));
+        return StepExecutionResultData.success();
     }
 
-    public void waitForObject(ScanContext context, String bucket, String key, String connection, String seconds) {
+    public StepExecutionResultData waitForObject(ScanContext context, String bucket, String key, String connection, String seconds) {
         String bucketName = bucket(bucket);
         String target = key(key);
         Duration timeout = seconds == null || seconds.isBlank() ? DEFAULT_WAIT : duration(seconds);
+        if (timeout == null) {
+            return StepExecutionResultData.failure("invalid S3 wait duration: " + seconds,
+                    S3Attachments.state("bucket", bucketName, "key", target, "seconds", seconds));
+        }
         long deadline = System.nanoTime() + timeout.toNanos();
         try (S3Client client = client(connection)) {
             while (true) {
                 if (exists(client, bucketName, target)) {
-                    return;
+                    return StepExecutionResultData.success();
                 }
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0) {
-                    throw new TestFailureException("timed out after " + timeoutText(timeout)
-                            + " waiting for S3 object " + bucketName + "/" + target);
+                    return StepExecutionResultData.failure("timed out after " + timeoutText(timeout)
+                            + " waiting for S3 object " + bucketName + "/" + target,
+                            S3Attachments.state("bucket", bucketName, "key", target, "seconds", seconds));
                 }
                 sleep(Math.min(POLL_INTERVAL.toMillis(),
                         Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining))));
@@ -286,13 +305,13 @@ public class S3ClientService {
     private static Duration duration(String raw) {
         Matcher matcher = DURATION.matcher(raw.trim());
         if (!matcher.matches()) {
-            throw new TestFailureException("invalid S3 wait duration: " + raw);
+            return null;
         }
         long value;
         try {
             value = Long.parseLong(matcher.group(1));
         } catch (NumberFormatException error) {
-            throw new TestFailureException("invalid S3 wait duration: " + raw);
+            return null;
         }
         String unit = matcher.group(2);
         if (unit == null) {
@@ -303,7 +322,7 @@ public class S3ClientService {
             case "s" -> Duration.ofSeconds(value);
             case "m" -> Duration.ofMinutes(value);
             case "h" -> Duration.ofHours(value);
-            default -> throw new TestFailureException("invalid S3 wait duration: " + raw);
+            default -> null;
         };
     }
 

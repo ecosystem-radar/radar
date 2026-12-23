@@ -23,6 +23,7 @@ import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.waitforkey.version_7X1_0.model.RedisWaitForKeyStepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.waitforkey.version_7X1_0.repository.RedisWaitForKeyStepDefinitionRepository;
+import com.ecosystems.radar.library.redis.RedisAttachments;
 import com.ecosystems.radar.library.redis.RedisStepSupport;
 import com.ecosystems.radar.step.service.StepDefinitionYamlValuesService;
 import java.util.Map;
@@ -55,7 +56,14 @@ public class RedisWaitForKeyStepService implements ScanStep {
     @Override
     public StepExecutionResultData execute(ScanContext context) {
         String key = support.require(context, "key");
-        int seconds = support.integer(context, "seconds");
+        String secondsText = support.require(context, "seconds");
+        int seconds;
+        try {
+            seconds = Integer.parseInt(secondsText.trim());
+        } catch (NumberFormatException error) {
+            return StepExecutionResultData.failure("redis wait seconds must be an integer: " + secondsText,
+                    RedisAttachments.state("key", key, "seconds", secondsText));
+        }
         String connection = support.require(context, "connection");
         long deadline = System.nanoTime() + seconds * 1_000_000_000L;
         boolean found = false;
@@ -73,7 +81,8 @@ public class RedisWaitForKeyStepService implements ScanStep {
             throw new TestFailureException("redis wait failed for key " + key + ": " + error.getMessage());
         }
         if (!found) {
-            throw new TestFailureException("redis key " + key + " did not appear within " + seconds + "s");
+            return StepExecutionResultData.failure("redis key " + key + " did not appear within " + seconds + "s",
+                    RedisAttachments.state("key", key, "seconds", secondsText));
         }
         return StepExecutionResultData.success();
     }

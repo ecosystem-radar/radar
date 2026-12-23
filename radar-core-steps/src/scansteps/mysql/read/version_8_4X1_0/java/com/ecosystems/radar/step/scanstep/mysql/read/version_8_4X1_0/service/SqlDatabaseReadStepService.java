@@ -18,6 +18,7 @@ package com.ecosystems.radar.step.scanstep.mysql.read.version_8_4X1_0.service;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mysql.MysqlSupport;
+import com.ecosystems.radar.library.mysql.MysqlAttachments;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -54,7 +55,6 @@ public class SqlDatabaseReadStepService implements ScanStep {
         String expected = context.parameters().get("value");
         requireIdentifier(table, "table");
         requireIdentifier(field, "field");
-
         Map<String, Object> config = resources.variables(database);
         String sql = "SELECT 1 FROM `" + table + "` WHERE CAST(`" + field + "` AS CHAR) = ? LIMIT 1";
         try (Connection connection = MysqlSupport.connect(config);
@@ -62,8 +62,9 @@ public class SqlDatabaseReadStepService implements ScanStep {
             statement.setString(1, expected);
             try (ResultSet result = statement.executeQuery()) {
                 if (!result.next()) {
-                    throw new TestFailureException("no row in " + table + " where "
-                            + field + " equals " + expected);
+                    return StepExecutionResultData.failure("no row in " + table + " where "
+                            + field + " equals " + expected,
+                    MysqlAttachments.query(database, table, field, expected, "equals"));
                 }
             }
         } catch (SQLException e) {

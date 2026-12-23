@@ -17,6 +17,7 @@
 package com.ecosystems.radar.step.scanstep.mongodb.update;
 
 import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.library.mongodb.MongoAttachments;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -46,8 +47,10 @@ public class MongoUpdateStepService extends AbstractMongoStep {
         try (var mongo = support.connect(connection)) {
             var result = mongo.database().getCollection(collection).updateMany(filter, update);
             if (result.getMatchedCount() == 0) {
-                throw new TestFailureException("mongodb update in " + collection
-                        + " matched no documents");
+                return StepExecutionResultData.failure("mongodb update in " + collection
+                        + " matched no documents",
+                        MongoAttachments.state("collection", collection, "filter", filter.toString(),
+                                "update", update.toString(), "matchedCount", result.getMatchedCount()));
             }
         } catch (TestFailureException error) {
             throw error;

@@ -38,8 +38,7 @@ public class FtpUpdateFileStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        client.updateFile(context, context.parameters().get("resource"), context.parameters().get("remote"), context.parameters().get("connection"));
-        return StepExecutionResultData.success();
+        return client.updateFile(context, context.parameters().get("resource"), context.parameters().get("remote"), context.parameters().get("connection"));
     }
 
     @Override

@@ -195,11 +195,18 @@ Steps have no ordering constraints; any defined step can follow any other step.
 Step definitions are English-only.
 
 `StepExecutorService` returns `StepExecutionResultData` with `success`,
-human-readable `errorMessage` lines, and `attachments`. Steps return logical
-outcomes directly; uncaught exceptions are recorded as `stepCrashException` and
-displayed separately. HTTP response assertion failures attach the response
-`body`, `headers` and `cookie` as base64 attachments. Attachments are rendered in
-the runner's Attachments tab (text and images).
+human-readable `errorMessage` lines, and `attachments`. Logical assertion
+failures must be returned with `StepExecutionResultData.failure(...)`; do not
+throw for an expected/actual mismatch. Each step family builds its own
+attachments in its library from the evidence that family owns (for example HTTP
+response body/headers/cookie, JSON/XML body, Kafka message body/metadata, SQL
+query metadata, Redis key/value state) rather than assuming another step's
+state. Do not add error-only values to `ScanContext.headers()`: headers are step
+outputs for subsequent steps. Failure evidence belongs in attachments, as text,
+JSON (`type: "json"`), or base64-encoded binary (`Attachment.of`). Uncaught
+exceptions are system failures, recorded as `stepCrashException` and displayed
+separately. Attachments are rendered in the runner's Attachments tab (text and
+images).
 
 ## Feature imports
 

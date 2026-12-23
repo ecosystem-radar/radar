@@ -37,8 +37,7 @@ public class MailWaitForEmailStepService implements ScanStep {
 
     @Override
     public StepExecutionResultData execute(ScanContext context) {
-        mail.waitForEmail(context);
-        return StepExecutionResultData.success();
+        return mail.waitForEmail(context);
     }
 
     @Override

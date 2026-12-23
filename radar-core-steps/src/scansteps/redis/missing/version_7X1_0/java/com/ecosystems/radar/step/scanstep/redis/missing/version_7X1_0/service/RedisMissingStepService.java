@@ -23,6 +23,7 @@ import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.missing.version_7X1_0.model.RedisMissingStepDefinition;
 import com.ecosystems.radar.step.scanstep.redis.missing.version_7X1_0.repository.RedisMissingStepDefinitionRepository;
+import com.ecosystems.radar.library.redis.RedisAttachments;
 import com.ecosystems.radar.library.redis.RedisStepSupport;
 import com.ecosystems.radar.step.service.StepDefinitionYamlValuesService;
 import java.util.Map;
@@ -58,7 +59,7 @@ public class RedisMissingStepService implements ScanStep {
         String connection = support.require(context, "connection");
         try (Jedis jedis = support.connect(connection)) {
             if (jedis.exists(key)) {
-                throw new TestFailureException("redis key " + key + " should be missing");
+                return StepExecutionResultData.failure("redis key " + key + " should be missing", RedisAttachments.state("key", key));
             }
         } catch (TestFailureException error) {
             throw error;
