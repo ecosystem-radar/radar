@@ -19,12 +19,8 @@ installed release from `~/radar/central`.
 `radar_projects`. Use `--keep-data` to preserve them.
 Runtime logs are written to `.run/`.
 
-Generated grounds are also split by mode:
-
-| Mode | Ground directory |
-| --- | --- |
-| source runner (`./start-runner.sh`) | `docker/ground/` |
-| installed macOS release | `~/.radar/runner/ground/` |
+Both the source runner and the installed release keep runtime data — including
+generated grounds — under the standard runner home, `~/.radar/runner/`.
 
 ### Full clean
 

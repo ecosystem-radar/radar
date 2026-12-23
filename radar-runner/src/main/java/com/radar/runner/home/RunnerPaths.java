@@ -16,7 +16,6 @@
 
 package com.radar.runner.home;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.Getter;
 
@@ -27,7 +26,7 @@ import lombok.Getter;
  * <ol>
  *   <li><b>Environment variable</b> — checked first; if the user set it, it wins.</li>
  *   <li><b>{@code ~/.radar/runner/config.yaml}</b> — used when the variable is not set.</li>
- *   <li><b>Installation default</b> — used when neither of the above is set.</li>
+ *   <li><b>Runner-home default</b> — used when neither of the above is set.</li>
  * </ol>
  *
  * <p>Environment overrides and config keys:</p>
@@ -43,35 +42,16 @@ import lombok.Getter;
  * <p>The runner home itself ({@code ~/.radar/runner}) and its
  * {@code config.yaml} are fixed so that the config can always be found.</p>
  *
- * <p>Installation defaults when neither the environment variable nor the
- * config key is set:</p>
- * <table>
- *   <caption>Installation defaults</caption>
- *   <tr><th>Installation</th><th>cache / temp / projects</th><th>grounds</th></tr>
- *   <tr>
- *     <td>Local source ({@code ./start-runner.sh})</td>
- *     <td>{@code ~/.radar/runner/cache}, {@code tmp}, {@code projects}</td>
- *     <td>{@code <repository>/docker/ground}</td>
- *   </tr>
- *   <tr>
- *     <td>Installed macOS runner</td>
- *     <td>{@code ~/.radar/runner/cache}, {@code tmp}, {@code projects}</td>
- *     <td>{@code ~/.radar/runner/ground}</td>
- *   </tr>
- *   <tr>
- *     <td>Debian/RPM package</td>
- *     <td>{@code ~/.radar/runner/cache}, {@code tmp}, {@code projects}</td>
- *     <td>{@code /var/lib/radar-runner/ground}</td>
- *   </tr>
- * </table>
+ * <p>Every launcher uses the same standard runner-home layout:</p>
+ * <ul>
+ *   <li>{@code ~/.radar/runner/cache} — extension/step cache;</li>
+ *   <li>{@code ~/.radar/runner/tmp} — temporary workspace;</li>
+ *   <li>{@code ~/.radar/runner/projects} — temporary project repository;</li>
+ *   <li>{@code ~/.radar/runner/ground} — generated Compose grounds.</li>
+ * </ul>
  *
- * <p>Source checkouts and packages are recognized by their standard layout:
- * a local source runner runs from class directories and finds
- * {@code settings.gradle.kts} and {@code radar-runner/} in the process working
- * directory or its parent ({@code bootRun} uses the {@code radar-runner}
- * module directory); the Debian/RPM package creates
- * {@code /var/lib/radar-runner/ground}. Every other installation, including
- * the installed macOS runner, uses the runner-home defaults.</p>
+ * <p>Any custom location can be selected explicitly through the matching
+ * environment variable or {@code config.yaml} key.</p>
  */
 @Getter
 public class RunnerPaths {
@@ -104,7 +84,7 @@ public class RunnerPaths {
         return Path.of(System.getProperty("user.home"), ".radar", "runner").toAbsolutePath().normalize();
     }
 
-    /** Built-in installation defaults, without config.yaml or environment overrides. */
+    /** Built-in runner-home defaults, without config.yaml or environment overrides. */
     public static RunnerPaths defaults(Path home) {
         Path normalizedHome = normalize(home);
         return new RunnerPaths(
@@ -147,46 +127,12 @@ public class RunnerPaths {
         if (configValue != null) {
             return normalize(configValue);
         }
-        // Step 3: the installation default.
+        // Step 3: the standard runner-home default.
         return fallback;
     }
 
     private static Path defaultGroundDirectory(Path home) {
-        Path checkout = localCheckout();
-        if (checkout != null) {
-            return checkout.resolve("docker").resolve("ground");
-        }
-        Path packageDirectory = Path.of("/var/lib/radar-runner/ground");
-        if (Files.isDirectory(packageDirectory)) {
-            return packageDirectory;
-        }
         return home.resolve("ground");
-    }
-
-    /**
-     * Gradle {@code bootRun} runs from class directories; packaged runners run
-     * from a jar. The resource protocol check avoids treating an installed jar
-     * launched from a repository directory as a source runner. {@code bootRun}
-     * uses the module directory, so the repository markers may be one level up.
-     */
-    private static Path localCheckout() {
-        try {
-            var resource = RunnerPaths.class.getResource("RunnerPaths.class");
-            if (resource == null || !"file".equals(resource.getProtocol())) {
-                return null;
-            }
-            Path candidate = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
-            for (int level = 0; level < 3 && candidate != null; level++) {
-                if (Files.isRegularFile(candidate.resolve("settings.gradle.kts"))
-                        && Files.isDirectory(candidate.resolve("radar-runner"))) {
-                    return candidate;
-                }
-                candidate = candidate.getParent();
-            }
-            return null;
-        } catch (Exception ignored) {
-            return null;
-        }
     }
 
     private static Path normalize(Path path) {

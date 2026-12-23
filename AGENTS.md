@@ -84,11 +84,11 @@ radar-central ──> radar_db
 ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
 ecosystem ──> projects/<project>/<branch>/radar/ecosystems/definitions + radar/ecosystems/resources + unit resources
-             renders docker/ground/<ground>
+             renders ~/.radar/runner/ground/<ground> (default)
 
 radar-runner ──> :ecosystem (unit rendering)
                                  projects via radar-central REST
-                                 docker/ground (compose files)
+                                 ~/.radar/runner/ground (compose files, default)
                                  host Docker socket
 
 radar ──> project feature/plan/testing core

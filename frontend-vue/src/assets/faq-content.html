@@ -41,7 +41,7 @@
               <a href="#units">5. Units &amp; resources</a> for the file details.</p>
 
             <h3 id="concept-ground">Ground — an isolated space to break things</h3>
-            <p>Starting an ecosystem renders <code>docker/ground/&lt;name&gt;</code> and launches its
+            <p>Starting an ecosystem renders <code>~/.radar/runner/ground/&lt;name&gt;</code> and launches its
               containers. The ground is its own Docker network: <strong>isolated from your machine,
               from other grounds and from the project files</strong>. You can stop it, reset it or let
               a test break it — nothing outside the ground is affected, and the next start is clean
@@ -108,7 +108,7 @@ radar plan start example/simple-plan-one-feature-only.yaml</pre>
             <table class="faq-table">
               <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
               <tbody>
-                <tr><td><code>name</code></td><td>Ecosystem name. Also the ground folder name under <code>docker/ground/</code>.</td></tr>
+                <tr><td><code>name</code></td><td>Ecosystem name. Also the ground folder name under the runner ground directory (<code>~/.radar/runner/ground/</code> by default).</td></tr>
                 <tr><td><code>http-rest-servers</code></td><td>A section with units of one kind. Each array is a tag; any number of sections can coexist.</td></tr>
                 <tr><td><code>name</code> (unit)</td><td>Service name inside the ground network. Features reach it as <code>http://my-rest</code>.</td></tr>
                 <tr><td><code>type</code></td><td>Which unit template to use — here <code>http-rest-server</code>.</td></tr>
@@ -120,7 +120,7 @@ radar plan start example/simple-plan-one-feature-only.yaml</pre>
             <h3>What the runner writes</h3>
             <p>Starting an ecosystem first renders it into a compose project. The source JSON stays
               untouched; the generated ground is disposable.</p>
-            <pre class="faq-tree-view">docker/ground/my-http/
+            <pre class="faq-tree-view">~/.radar/runner/ground/my-http/
 ├── docker-compose.yml
 └── http-rest-servers/
     └── my-rest/

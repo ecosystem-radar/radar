@@ -24,7 +24,7 @@ and radar-runner; it does **not** start or stop Docker and exposes no HTTP API.
 - Plain Java library; no HTTP service and no Spring Boot application class.
 - Reads ecosystem JSON from `projects/<project>/<branch>/radar/ecosystems/definitions` recursively and returns `projectId`.
 - Copies unit templates from `ecosystem-core-units/src/main/resources/ecosystems/units`.
-- Writes generated files to `docker/ground/<ecosystem>`.
+- Writes generated files to the configured ground directory (default `~/.radar/runner/ground/<ecosystem>`).
 - No Docker socket, database or Redis.
 
 ## HTTP API

@@ -85,7 +85,7 @@ the primary configuration. For every path the resolution order is explicit:
 
 1. the environment variable, when the user set it;
 2. the matching key in `~/.radar/runner/config.yaml`;
-3. the installation default.
+3. the runner-home default.
 
 | Path | Environment override | config.yaml key |
 | --- | --- | --- |
@@ -94,20 +94,9 @@ the primary configuration. For every path the resolution order is explicit:
 | generated grounds | `GROUND_DIRECTORY` | `grounds` |
 | temporary project repository | `RADAR_PROJECTS_DIRECTORY` | `projects` |
 
-Installation defaults:
-
-| Launcher | Ground directory |
-| --- | --- |
-| `./start-runner.sh` (source checkout) | `<repository>/docker/ground` |
-| installed macOS runner | `~/.radar/runner/ground` |
-| Debian / RPM package | `/var/lib/radar-runner/ground` |
-
-A source checkout is detected by running from class directories with the
-repository markers in the current or parent working directory (`bootRun` uses
-the module directory); the Debian/RPM package is detected by its
-`/var/lib/radar-runner/ground` directory. Everything else uses the runner-home
-default. Configuration, cache and temporary paths default under
-`~/.radar/runner`.
+Every launcher uses the same standard runner-home layout, including
+`~/.radar/runner/ground` for generated grounds. Any custom location remains
+available as an explicit config or environment override.
 
 Non-path settings follow the same environment-first rule:
 `RADAR_CENTRAL_URL`, `RADAR_HUB_URL`, `RADAR_RUNNER_ID`,

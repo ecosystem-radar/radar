@@ -77,7 +77,7 @@ The Debian package installs the runner system-wide:
 | runner jar | `/opt/radar-runner/radar-runner.jar` |
 | bundled Java 21 | `/opt/radar-runner/jre/` |
 | environment file | `/etc/radar-runner/radar-runner.env` |
-| generated grounds (package default) | `/var/lib/radar-runner/ground/` |
+| generated grounds (default) | `~/.radar/runner/ground/` |
 
 The Rocky/RHEL RPM uses the same launcher, `/opt`, `/etc` and `/var/lib` paths.
 
@@ -106,11 +106,10 @@ Then the Compose file is at `~/.radar/central/docker-compose.yml`.
 The Debian runner package itself always installs into the system paths above.
 
 The runner reads `~/.radar/runner/config.yaml` as its primary configuration.
-The package-created `/var/lib/radar-runner/ground/` is the default grounds
-directory for the packaged runner. To change it, set `grounds` in
-`config.yaml`; the optional `GROUND_DIRECTORY` variable in
-`/etc/radar-runner/radar-runner.env` overrides that value. The same order
-applies to `cache`/`RADAR_RUNNER_CACHE`, `temp`/`RADAR_RUNNER_TEMP` and
+Generated grounds default to `~/.radar/runner/ground/`; any custom location can
+be set through `grounds` in `config.yaml` or `GROUND_DIRECTORY` in
+`/etc/radar-runner/radar-runner.env`. The same order applies to
+`cache`/`RADAR_RUNNER_CACHE`, `temp`/`RADAR_RUNNER_TEMP` and
 `projects`/`RADAR_PROJECTS_DIRECTORY`.
 
 Projects and the database are stored in Docker named volumes, not in these

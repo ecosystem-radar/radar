@@ -42,15 +42,10 @@ rm -rf %{buildroot}
 install -d %{buildroot}/opt/radar-runner/jre
 install -d %{buildroot}/etc/radar-runner
 install -d %{buildroot}/usr/bin
-install -d %{buildroot}/var/lib/radar-runner/ground
 cp -aL %{jre_source}/. %{buildroot}/opt/radar-runner/jre/
 install -m 0644 /input/radar-runner.jar %{buildroot}/opt/radar-runner/radar-runner.jar
 install -m 0755 /input/radar-runner.launcher %{buildroot}/usr/bin/radar-runner
 install -m 0644 /input/radar-runner.env %{buildroot}/etc/radar-runner/radar-runner.env
-
-%post
-mkdir -p /var/lib/radar-runner/ground
-chmod 0755 /var/lib/radar-runner /var/lib/radar-runner/ground
 
 %files
 %dir /opt/radar-runner
@@ -59,8 +54,6 @@ chmod 0755 /var/lib/radar-runner /var/lib/radar-runner/ground
 /opt/radar-runner/radar-runner.jar
 /usr/bin/radar-runner
 %config(noreplace) /etc/radar-runner/radar-runner.env
-%dir /var/lib/radar-runner
-%dir /var/lib/radar-runner/ground
 
 %changelog
 * Sat Dec 12 2026 Rikard Berg <rikardbergemail@gmail.com> - %{rpm_version}-1

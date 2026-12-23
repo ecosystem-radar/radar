@@ -74,8 +74,6 @@ cat > "$PKG/etc/radar-runner/radar-runner.env" <<'ENV'
 # RADAR_RUNNER_NAME=local-runner
 # RADAR_RUNNER_TYPE=docker-mac
 # RUNNER_PORT=8091
-# The package defaults grounds to /var/lib/radar-runner/ground.
-# GROUND_DIRECTORY=/var/lib/radar-runner/ground
 # RADAR_RUNNER_CACHE=$HOME/.radar/runner/cache
 # RADAR_RUNNER_TEMP=$HOME/.radar/runner/tmp
 # RADAR_PROJECTS_DIRECTORY=$HOME/.radar/runner/projects
@@ -95,14 +93,6 @@ Description: Radar standalone test runner (Debian 12 amd64)
  This package bundles a Java 21 runtime and the radar-runner fat jar.
 CONTROL
 
-cat > "$PKG/DEBIAN/postinst" <<'POSTINST'
-#!/bin/sh
-set -e
-mkdir -p /var/lib/radar-runner/ground
-chmod 0755 /var/lib/radar-runner /var/lib/radar-runner/ground
-exit 0
-POSTINST
-chmod 0755 "$PKG/DEBIAN/postinst"
 chmod 0644 "$PKG/DEBIAN/control"
 
 dpkg-deb --build --root-owner-group "$PKG" "$OUT"

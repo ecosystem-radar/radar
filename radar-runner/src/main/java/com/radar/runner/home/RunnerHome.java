@@ -36,30 +36,21 @@ import org.yaml.snakeyaml.Yaml;
  * contains {@code config.yaml}, the primary settings file.</p>
  *
  * <p>The other paths are resolved by {@link RunnerPaths}, which is the single
- * source of truth for the runner filesystem layout. By default the cache,
- * temporary workspace, temporary project repository and (for most
- * installations) generated grounds live under this home; the local source and
- * Debian/RPM package keep generated grounds in their installation-specific
- * directories instead. For each path the order is:</p>
+ * source of truth for the runner filesystem layout. All generated data lives
+ * under this home by default: cache, temporary workspace, temporary project
+ * repository and generated grounds. Any path can be moved through
+ * {@code config.yaml} or an environment override. For each path the order is:</p>
  * <ol>
  *   <li>the environment variable ({@code RADAR_RUNNER_CACHE},
  *       {@code RADAR_RUNNER_TEMP}, {@code GROUND_DIRECTORY},
  *       {@code RADAR_PROJECTS_DIRECTORY});</li>
  *   <li>the matching key in {@code ~/.radar/runner/config.yaml}
  *       ({@code cache}, {@code temp}, {@code grounds}, {@code projects});</li>
- *   <li>the installation default.</li>
+ *   <li>the runner-home default.</li>
  * </ol>
  *
- * <p>Installation defaults (also documented in detail on
- * {@link RunnerPaths}):</p>
- * <ul>
- *   <li>local source checkout ({@code ./start-runner.sh}): grounds under
- *       {@code <repository>/docker/ground};</li>
- *   <li>installed macOS runner: grounds under {@code ~/.radar/runner/ground};</li>
- *   <li>Debian/RPM package: grounds under
- *       {@code /var/lib/radar-runner/ground} when that package directory
- *       exists.</li>
- * </ul>
+ * <p>The standard layout is the same for every launcher:
+ * {@code ~/.radar/runner/{cache,tmp,projects,ground}}.</p>
  *
  * <p>The same environment-first rule applies to non-path settings read here:
  * {@code RADAR_CENTRAL_URL}, {@code RADAR_HUB_URL},
