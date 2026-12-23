@@ -18,6 +18,8 @@ package com.radar.runner.testing;
 
 import lombok.NonNull;
 import com.ecosystems.radar.project.ProjectRepository;
+import com.radar.runner.backend.dockermac.dockercompose.model.RuntimeContainer;
+import com.radar.runner.backend.dockermac.dockercompose.service.DockerComposeService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.home.RunnerConfig;
@@ -34,13 +36,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,13 +50,12 @@ import org.springframework.stereotype.Service;
 public class FeatureTestContainerService {
 
     private static final Logger log = LoggerFactory.getLogger(FeatureTestContainerService.class);
-    private static final Duration TIMEOUT = Duration.ofMinutes(5);
 
     private final RunnerPaths paths;
     private final RunnerHome home;
     private final ObjectMapper json;
+    private final DockerComposeService docker;
     private final ReentrantLock featureLock = new ReentrantLock();
-    private final AtomicReference<Process> running = new AtomicReference<>();
     private final HttpClient http = HttpClient.newHttpClient();
 
     public JsonNode run(@NonNull GroundSession ground, @NonNull String branchId,
@@ -76,11 +73,10 @@ public class FeatureTestContainerService {
     private JsonNode runFeature(GroundSession ground, String branchId,
                                 String featureId) {
         String runId = UUID.randomUUID().toString();
-        String container = "radar-feature-" + runId;
         Path runRoot = paths.getTempDirectory().resolve("features");
         Path work = runRoot.resolve("work");
         Path result = runRoot.resolve("result");
-        RuntimeHandle runtime = null;
+        RuntimeContainer runtime = null;
         try {
             delete(runRoot);
             ProjectRepository workProjects = new ProjectRepository(work.resolve("projects"));
@@ -94,36 +90,9 @@ public class FeatureTestContainerService {
             downloadFeature(featureId, branchId, featureFile, featureProjectId, resourceDir);
 
             runtime = startRuntime(featureFile, ground.getNetwork(), runId);
-
-            List<String> command = new ArrayList<>(List.of(
-                    "docker", "run", "--rm", "--name", container,
-                    "--network", ground.getNetwork(),
-                    "-v", work.toAbsolutePath() + ":/work",
-                    "-v", result.toAbsolutePath() + ":/result",
-                    "-v", paths.getCacheDirectory().resolve("steps").toAbsolutePath() + ":/steps:ro",
-                    "-v", paths.getCacheDirectory().resolve("libraries").toAbsolutePath() + ":/libraries:ro",
-                    "-e", "FEATURE=" + featureId,
-                    "-e", "BRANCH=" + branchId,
-                    "-e", "STEPS=/steps",
-                    "-e", "LIBRARIES=/libraries"));
-            if (runtime != null) {
-                command.add("-e");
-                command.add("RADAR_RUNTIME_URL=" + runtime.url());
-            }
-            command.add("radar-feature-executor:local");
-            log.info("starting feature container for {} on {}: {}", featureId, ground.getNetwork(), container);
-            Path containerLog = result.resolve("container.log");
-            Process process = new ProcessBuilder(command)
-                    .redirectErrorStream(true)
-                    .redirectOutput(containerLog.toFile())
-                    .start();
-            running.set(process);
-            boolean finished = process.waitFor(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
-            if (!finished) {
-                process.destroyForcibly();
-                new ProcessBuilder("docker", "rm", "-f", container).redirectErrorStream(true).start();
-                throw new IllegalStateException("feature execution timed out; log: " + tail(containerLog));
-            }
+            docker.runFeatureContainer(runId, ground.getNetwork(), work, result,
+                    paths.getCacheDirectory().resolve("steps"), paths.getCacheDirectory().resolve("libraries"),
+                    featureId, branchId, runtime == null ? null : runtime.getUrl());
             Path resultFile = result.resolve("result.json");
             if (!Files.isRegularFile(resultFile)) {
                 throw new IllegalStateException("feature executor did not write result.json");
@@ -133,13 +102,12 @@ public class FeatureTestContainerService {
             if (error instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new IllegalStateException("feature container failed: " + error.getMessage(), error);
         } finally {
-            running.set(null);
-            if (runtime != null) stopRuntime(runtime);
+            if (runtime != null) docker.stopRuntime(runtime);
             try { delete(runRoot); } catch (IOException ignored) { }
         }
     }
 
-    private RuntimeHandle startRuntime(Path featureFile, String network, String runId)
+    private RuntimeContainer startRuntime(Path featureFile, String network, String runId)
             throws IOException, InterruptedException {
         if (!Files.isRegularFile(featureFile)) return null;
         String image = null;
@@ -174,39 +142,7 @@ public class FeatureTestContainerService {
         if (entry == null) throw new IllegalStateException("unknown runtime: " + image);
         int port = entry.path("port").asInt(8000);
         String health = entry.path("healthPath").asText("/health");
-        String name = "radar-runtime-" + runId;
-        String alias = "radar-runtime";
-        Process start = new ProcessBuilder("docker", "run", "-d", "--rm", "--name", name,
-                "--network", network, "--network-alias", alias, image)
-                .redirectErrorStream(true).start();
-        String output = new String(start.getInputStream().readAllBytes());
-        if (start.waitFor() != 0) throw new IllegalStateException("cannot start runtime " + image + ": " + output);
-        waitHealthy(name, port, health);
-        log.info("runtime {} started as {} ({})", image, name, alias);
-        return new RuntimeHandle(name, "http://" + alias + ":" + port);
-    }
-
-    private void waitHealthy(String container, int port, String health) throws IOException, InterruptedException {
-        for (int attempt = 0; attempt < 60; attempt++) {
-            Process inspect = new ProcessBuilder("docker", "inspect", "--format",
-                    "{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", container)
-                    .redirectErrorStream(true).start();
-            String status = new String(inspect.getInputStream().readAllBytes()).trim();
-            inspect.waitFor();
-            if ("healthy".equals(status) || "none".equals(status)) return;
-            Thread.sleep(1000);
-        }
-        throw new IllegalStateException("runtime did not become healthy: " + container);
-    }
-
-    private void stopRuntime(RuntimeHandle runtime) {
-        try {
-            new ProcessBuilder("docker", "rm", "-f", runtime.name()).redirectErrorStream(true).start().waitFor();
-        } catch (Exception ignored) {
-        }
-    }
-
-    private record RuntimeHandle(String name, String url) {
+        return docker.startRuntime(runId, network, image, port, health);
     }
 
     private void downloadFeature(String featureId, String branchId, Path target, String projectId, Path resourceRoot)
@@ -247,20 +183,8 @@ public class FeatureTestContainerService {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
-    private static String tail(Path path) {
-        try {
-            var lines = Files.readAllLines(path);
-            return String.join("\n", lines.subList(Math.max(0, lines.size() - 20), lines.size()));
-        } catch (IOException error) {
-            return error.getMessage();
-        }
-    }
-
     public void abortAll() {
-        Process process = running.get();
-        if (process != null) {
-            process.destroyForcibly();
-        }
+        docker.abortFeature();
     }
 
     private static void delete(Path root) throws IOException {

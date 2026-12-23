@@ -79,8 +79,9 @@ Key classes:
 - `FeatureTestContainerService` — downloads feature/resources through its
   disposable `ProjectRepository` worktree, runs the single feature executor
   container, and collects its result.
-- `DockerComposeService` — synchronous `docker compose build` + `up -d --wait`,
-  or `down`.
+- `DockerComposeService` — owns all Docker CLI commands: Compose build/up/down,
+  runtime containers, and feature containers. Other runner services call it
+  instead of building `docker` commands themselves.
 
 ## Path resolution
 
