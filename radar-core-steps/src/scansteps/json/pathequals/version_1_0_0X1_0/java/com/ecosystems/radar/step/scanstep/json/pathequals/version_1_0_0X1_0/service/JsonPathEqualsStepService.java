@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.json.pathequals.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -35,8 +36,8 @@ public class JsonPathEqualsStepService implements ScanStep {
     private final JsonAssertionsService assertions;
 
     @Override
-    public void execute(ScanContext context) {
-        assertions.pathEquals(context, context.parameters().get("path"), context.parameters().get("value"));
+    public StepExecutionResultData execute(ScanContext context) {
+        return assertions.pathEquals(context, context.parameters().get("path"), context.parameters().get("value"));
     }
 
     @Override

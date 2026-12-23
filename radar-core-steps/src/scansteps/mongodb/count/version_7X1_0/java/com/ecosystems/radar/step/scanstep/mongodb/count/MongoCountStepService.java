@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mongodb.count;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -37,7 +38,7 @@ public class MongoCountStepService extends AbstractMongoStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
         int expected = support.integer(context, "count");
@@ -53,5 +54,6 @@ public class MongoCountStepService extends AbstractMongoStep {
         } catch (RuntimeException error) {
             throw new TestFailureException("mongodb count in " + collection + " failed: " + error.getMessage());
         }
+        return StepExecutionResultData.success();
     }
 }

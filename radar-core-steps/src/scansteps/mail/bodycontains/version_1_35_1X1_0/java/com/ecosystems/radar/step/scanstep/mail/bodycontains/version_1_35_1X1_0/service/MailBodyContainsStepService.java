@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mail.bodycontains.version_1_35_1X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mail.MailActions;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -35,8 +36,9 @@ public class MailBodyContainsStepService implements ScanStep {
     private final MailActions mail;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         mail.bodyContains(context);
+        return StepExecutionResultData.success();
     }
 
     @Override

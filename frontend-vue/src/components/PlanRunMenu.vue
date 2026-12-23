@@ -14,13 +14,14 @@
   limitations under the License.
 -->
 <template>
-  <aside v-if="embedded || entries.length" class="plan-run-panel" :class="{ 'is-collapsed': !embedded && !panelOpen, 'is-embedded': embedded }" :style="embedded ? undefined : { '--plan-run-height': `${panelHeight}px` }">
+  <aside ref="panel" v-if="embedded || entries.length" class="plan-run-panel" :class="{ 'is-collapsed': !embedded && !panelOpen, 'is-embedded': embedded }" :style="embedded ? undefined : { '--plan-run-height': `${panelHeight}px` }">
     <div v-if="!embedded && panelOpen" class="plan-run-resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize plan history" @pointerdown="startHeightResize" @keydown="resizeHeightKey"></div>
     <header v-if="!embedded" class="plan-run-panel-head">
       <div class="plan-run-panel-title">
         <div class="plan-run-tabs" role="tablist" aria-label="Plan panel">
           <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'runs' }" type="button" role="tab" :aria-selected="activeTab === 'runs'" @click="activeTab = 'runs'">Runs</button>
           <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'results' }" type="button" role="tab" :aria-selected="activeTab === 'results'" @click="activeTab = 'results'">Results</button>
+          <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'attachments' }" type="button" role="tab" :aria-selected="activeTab === 'attachments'" @click="activeTab = 'attachments'">Attachments</button>
         </div>
         <span v-if="runningEntries.length" class="plan-run-running-summary" :title="runningEntries.length === 1 ? runningEntries[0].planName : `${runningEntries.length} running plans`">
           <span class="plan-run-spinner"></span>
@@ -38,6 +39,7 @@
         <div class="plan-run-tabs" role="tablist" aria-label="Project runs">
           <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'runs' }" type="button" role="tab" :aria-selected="activeTab === 'runs'" @click="activeTab = 'runs'">Runs</button>
           <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'results' }" type="button" role="tab" :aria-selected="activeTab === 'results'" @click="activeTab = 'results'">Results</button>
+          <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'attachments' }" type="button" role="tab" :aria-selected="activeTab === 'attachments'" @click="activeTab = 'attachments'">Attachments</button>
         </div>
       </div>
       <span v-if="runningEntries.length" class="plan-run-embedded-status">
@@ -87,20 +89,20 @@
                   </button>
                   <div v-if="isScenarioOpen(entry.planId, item.featureId, scenarioIndex)" class="plan-run-children">
                     <div v-if="!scenario.steps?.length" class="plan-run-note">No steps</div>
-                    <RouterLink v-for="(step, stepIndex) in scenario.steps" :key="`${entry.planId}-${index}-${scenarioIndex}-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
+                    <button v-for="(step, stepIndex) in scenario.steps" :key="`${entry.planId}-${index}-${scenarioIndex}-${stepIndex}`" class="plan-run-row plan-run-step" type="button" title="Open step result" @click="openStepResult(entry.planId, item.featureId, scenarioIndex, false, stepIndex)">
                       <span class="plan-run-step-space"></span>
                       <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
                       <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ displayStepText(step.text, item.featureId) }}</span>
                       <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
-                    </RouterLink>
+                    </button>
                     <template v-if="scenario.onFailSteps?.length">
                       <div class="plan-run-note" title="Diagnostics that ran after the scenario failed">On fail diagnostics</div>
-                      <RouterLink v-for="(step, stepIndex) in scenario.onFailSteps" :key="`${entry.planId}-${index}-${scenarioIndex}-on-fail-${stepIndex}`" class="plan-run-row plan-run-step" :to="featureLink(entry, item)" title="Open feature in editor">
+                      <button v-for="(step, stepIndex) in scenario.onFailSteps" :key="`${entry.planId}-${index}-${scenarioIndex}-on-fail-${stepIndex}`" class="plan-run-row plan-run-step" type="button" title="Open step result" @click="openStepResult(entry.planId, item.featureId, scenarioIndex, true, stepIndex)">
                         <span class="plan-run-step-space"></span>
                         <span class="plan-run-status" :class="statusClass(step.status)"><AppIcon v-if="step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
                         <span class="plan-run-step-text"><b>{{ step.keyword }}</b> {{ displayStepText(step.text, item.featureId) }}</span>
                         <span class="plan-run-time">{{ durationText(step.durationMs) }}</span>
-                      </RouterLink>
+                      </button>
                     </template>
                   </div>
                 </div>
@@ -110,38 +112,42 @@
         </div>
       </div>
       </template>
-      <template v-else>
-        <div v-if="!resultGroups.length" class="plan-run-note">{{ embedded && !visibleEntries.length ? 'No plan runs yet.' : 'No step results yet.' }}</div>
-        <div v-for="group in resultGroups" :key="`results-${group.entry.planId}`" class="plan-run-results-group">
-          <div class="plan-run-results-head">
-            <span class="plan-run-status" :class="statusClass(planStatus(group.entry))"><AppIcon v-if="planStatus(group.entry) === 'PASSED'" name="check2-all" :size="11" /><AppIcon v-else-if="planStatus(group.entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(group.entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
-            <span class="plan-run-results-plan">{{ group.entry.planName }}</span>
-            <span class="plan-run-when">{{ historyMeta(group.entry) }}</span>
-            <span class="plan-run-count plan-run-result-count">{{ group.rows.length }} steps</span>
+      <template v-else-if="activeTab === 'results'">
+        <div v-if="selectedResult" class="plan-run-result-readout">
+          <div class="plan-run-result-readout-path">{{ branchLabel(selectedResult.branchId) }}</div>
+          <div class="plan-run-result-readout-path">{{ relativePath(selectedResult.ecosystemId) }}</div>
+          <div class="plan-run-result-readout-path">{{ relativePath(selectedResult.featureId) }}</div>
+          <div class="plan-run-result-readout-gap"></div>
+          <div class="plan-run-result-readout-step" :class="statusClass(selectedResult.step.status)">
+            <AppIcon name="chevron" :size="11" />
+            <span><b>{{ selectedResult.step.keyword }}</b> {{ displayStepText(selectedResult.step.text, selectedResult.featureId) }}</span>
           </div>
-          <div v-for="row in group.rows" :key="row.key" class="plan-run-result-item">
-            <button class="plan-run-row plan-run-result-row" type="button" :aria-expanded="selectedResultKey === row.key" @click="toggleResult(row.key)">
-              <span class="plan-run-status" :class="statusClass(row.step.status)"><AppIcon v-if="row.step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="row.step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
-              <span class="plan-run-result-text"><b>{{ row.step.keyword }}</b> {{ displayStepText(row.step.text, row.featureId) }}</span>
-              <span v-if="row.onFail" class="plan-run-result-tag">on fail</span>
-              <span class="plan-run-time">{{ durationText(row.step.durationMs) }}</span>
-              <AppIcon name="chevron" :size="11" class="plan-run-chevron plan-run-result-chevron" :class="{ 'is-open': selectedResultKey === row.key }" />
-            </button>
-            <div v-if="selectedResultKey === row.key" class="plan-run-result-detail">
-              <div class="plan-run-result-detail-head">
-                <span>{{ row.featureName }} <span class="plan-run-result-sep">›</span> {{ row.scenarioName }}</span>
-                <span v-if="row.onFail" class="plan-run-result-tag">on fail diagnostics</span>
-              </div>
-              <div class="plan-run-result-line"><span>Step</span><b><span class="plan-run-result-keyword">{{ row.step.keyword }}</span> {{ displayStepText(row.step.text, row.featureId) }}</b></div>
-              <div class="plan-run-result-line"><span>Status</span><b class="plan-run-result-status" :class="statusClass(row.step.status)">{{ row.step.status }}</b></div>
-              <div class="plan-run-result-line"><span>Duration</span><b>{{ durationText(row.step.durationMs) || '—' }}</b></div>
-              <div class="plan-run-result-line"><span>Feature</span><b>{{ row.featureName }}</b></div>
-              <div class="plan-run-result-line"><span>Scenario</span><b>{{ row.scenarioName }}</b></div>
-              <div v-if="row.step.error" class="plan-run-result-error">
-                <AppIcon name="x" :size="11" />
-                <div><strong>Error</strong><p>{{ row.step.error }}</p></div>
-              </div>
-            </div>
+          <div class="plan-run-result-readout-gap"></div>
+          <div class="plan-run-result-readout-status" :class="statusClass(selectedResult.step.status)">
+            <span>{{ selectedResult.step.status === 'PASSED' ? 'SUCCESS' : selectedResult.step.status }}</span>
+            <span v-if="durationText(selectedResult.step.durationMs)" class="plan-run-result-readout-time">{{ durationText(selectedResult.step.durationMs) }}</span>
+          </div>
+          <div v-if="selectedErrorLines.length" class="plan-run-result-readout-errors">
+            <div v-for="(line, index) in selectedErrorLines" :key="index">{{ line }}</div>
+          </div>
+          <div v-if="selectedAttachments.length" class="plan-run-result-readout-attachments">
+            <span>attachments:</span>
+            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-link" @click="openAttachment(attachment.uuid)">{{ attachment.name }}</button>
+          </div>
+          <div v-if="selectedResult.step.stepCrashException" class="plan-run-result-readout-crash">
+            <div>STEP CRASH</div>
+            <div>{{ selectedResult.step.stepCrashException }}</div>
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <div v-if="selectedResult && selectedAttachments.length" class="plan-run-attachment-view">
+          <div class="plan-run-attachment-tabs">
+            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-tab" :class="{ 'is-active': selectedAttachment?.uuid === attachment.uuid }" @click="selectedAttachmentUuid = attachment.uuid">{{ attachment.name }}</button>
+          </div>
+          <div v-if="selectedAttachment" class="plan-run-attachment-content">
+            <img v-if="isImageAttachment(selectedAttachment)" :src="attachmentImageUrl(selectedAttachment)" :alt="selectedAttachment.name">
+            <pre v-else>{{ attachmentText(selectedAttachment) }}</pre>
           </div>
         </div>
       </template>
@@ -149,17 +155,17 @@
   </aside>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { getFeatures, getPlanHistories, getPlans } from '../api/catalog'
-import type { Feature, PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Plan, ScenarioExecutionResult, StepExecutionResult } from '../api/types'
+import type { Attachment, Feature, PlanExecutionHistory, PlanFeatureExecutionResult, PlanRunState, Plan, ScenarioExecutionResult, StepExecutionResult } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
 
 const props = withDefaults(defineProps<{ project: string; plan?: string; onlyPlan?: string; onlyPlanName?: string; includeTemporary?: boolean; reveal?: number; focusPlan?: string; open?: boolean; context?: number; embedded?: boolean }>(), { includeTemporary: false, reveal: 0, open: false, embedded: false })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const projectRef = computed(() => props.project || '')
-const { branchId } = useProjectBranch(projectRef)
+const { branches, branchId } = useProjectBranch(projectRef)
 const { layout, load: loadLayout, update: updateLayout } = useLayoutSettings()
 interface Entry {
   planId: string
@@ -170,6 +176,8 @@ interface Entry {
 }
 interface ResultRow {
   key: string
+  branchId: string
+  ecosystemId: string
   featureId: string
   featureName: string
   scenarioName: string
@@ -184,8 +192,10 @@ const plans = ref<Plan[]>([])
 const featureCatalog = ref<Feature[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
 const error = ref('')
-const activeTab = ref<'runs' | 'results'>('runs')
+const activeTab = ref<'runs' | 'results' | 'attachments'>('runs')
 const selectedResultKey = ref('')
+const selectedAttachmentUuid = ref('')
+const panel = ref<HTMLElement | null>(null)
 const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
 
 function togglePanel() {
@@ -349,10 +359,30 @@ function displayStepText(text: string, featureId: string) {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-function featureLink(entry: Entry, item: PlanFeatureExecutionResult) {
-  const project = entry.planId.split('/').filter(Boolean)[0] || props.project
-  const feature = item.featureId.startsWith(`/${project}/`) ? item.featureId : `/${project}/${item.featureId}`
-  return { path: '/feature-edit', query: { featureId: feature, projectId: project, branchId: branchId.value, from: 'plan' } }
+function branchLabel(id?: string | null) {
+  return branches.value.find((branch) => branch.id === id)?.name || id || branchId.value || '—'
+}
+
+function relativePath(id?: string | null) {
+  const value = id || ''
+  const project = props.project
+  if (project && value.startsWith(`/${project}/`)) return value.slice(project.length + 1)
+  return value || '—'
+}
+
+function resultKey(planId: string, featureId: string, scenarioIndex: number, onFail: boolean, stepIndex: number) {
+  return `${planId}:${featureId}:${scenarioIndex}:${onFail ? 'on-fail' : 'step'}:${stepIndex}`
+}
+
+function openStepResult(planId: string, featureId: string, scenarioIndex: number, onFail: boolean, stepIndex: number) {
+  const key = resultKey(planId, featureId, scenarioIndex, onFail, stepIndex)
+  selectedResultKey.value = key
+  selectedAttachmentUuid.value = ''
+  activeTab.value = 'results'
+  void nextTick(() => {
+    panel.value?.querySelector<HTMLElement>('.plan-run-result-readout')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  })
 }
 
 function stepsFor(item: PlanFeatureExecutionResult): StepExecutionResult[] {
@@ -379,10 +409,6 @@ function scenarioStatus(scenario: ScenarioExecutionResult) {
 }
 
 
-function toggleResult(key: string) {
-  selectedResultKey.value = selectedResultKey.value === key ? '' : key
-}
-
 const resultGroups = computed<ResultGroup[]>(() => visibleEntries.value
   .filter((entry) => Boolean(entry.history))
   .map((entry) => {
@@ -393,7 +419,9 @@ const resultGroups = computed<ResultGroup[]>(() => visibleEntries.value
         const addRows = (steps: StepExecutionResult[] | undefined, onFail: boolean) => {
           for (const [stepIndex, step] of (steps || []).entries()) {
             rows.push({
-              key: `${entry.planId}:${item.featureId}:${scenarioIndex}:${onFail ? 'on-fail' : 'step'}:${stepIndex}`,
+              key: resultKey(entry.planId, item.featureId, scenarioIndex, onFail, stepIndex),
+              branchId: entry.history?.branchId || entry.state?.branchId || branchId.value,
+              ecosystemId: item.ecosystemId,
               featureId: item.featureId,
               featureName: featureName(item.featureId),
               scenarioName: scenario.name || 'Scenario',
@@ -409,6 +437,51 @@ const resultGroups = computed<ResultGroup[]>(() => visibleEntries.value
     return { entry, rows }
   })
   .filter((group) => group.rows.length > 0))
+
+const selectedResult = computed<ResultRow | null>(() => resultGroups.value
+  .flatMap((group) => group.rows)
+  .find((row) => row.key === selectedResultKey.value) || null)
+
+const selectedErrorLines = computed<string[]>(() => {
+  const step = selectedResult.value?.step
+  if (!step) return []
+  if (step.errorMessage?.length) return step.errorMessage
+  return step.error ? [step.error] : []
+})
+
+const selectedAttachments = computed<Attachment[]>(() => selectedResult.value?.step.attachments || [])
+
+const selectedAttachment = computed<Attachment | null>(() => selectedAttachments.value
+  .find((attachment) => attachment.uuid === selectedAttachmentUuid.value) || selectedAttachments.value[0] || null)
+
+function openAttachment(uuid: string) {
+  selectedAttachmentUuid.value = uuid
+  activeTab.value = 'attachments'
+}
+
+function attachmentBytes(attachment: Attachment) {
+  try {
+    const binary = atob(attachment.body || '')
+    const bytes = new Uint8Array(binary.length)
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+    return bytes
+  } catch {
+    return new Uint8Array()
+  }
+}
+
+function attachmentText(attachment: Attachment) {
+  return new TextDecoder().decode(attachmentBytes(attachment))
+}
+
+function isImageAttachment(attachment: Attachment) {
+  return attachment.type === 'png' || attachment.type === 'jpeg'
+}
+
+function attachmentImageUrl(attachment: Attachment) {
+  const mime = attachment.type === 'jpeg' ? 'image/jpeg' : 'image/png'
+  return `data:${mime};base64,${attachment.body}`
+}
 
 function featureStatus(item: PlanFeatureExecutionResult) {
   const steps = stepsFor(item)

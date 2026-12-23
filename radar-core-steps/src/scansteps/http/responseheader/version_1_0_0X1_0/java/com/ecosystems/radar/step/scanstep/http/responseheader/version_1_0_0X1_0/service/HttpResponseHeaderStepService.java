@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.http.responseheader.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.http.HttpAssertionsService;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -36,8 +37,8 @@ public class HttpResponseHeaderStepService implements ScanStep {
     private final HttpAssertionsService assertions;
 
     @Override
-    public void execute(ScanContext context) {
-        assertions.headerEquals(context,
+    public StepExecutionResultData execute(ScanContext context) {
+        return assertions.headerEquals(context,
                 context.parameters().get("name"),
                 context.parameters().get("value"));
     }

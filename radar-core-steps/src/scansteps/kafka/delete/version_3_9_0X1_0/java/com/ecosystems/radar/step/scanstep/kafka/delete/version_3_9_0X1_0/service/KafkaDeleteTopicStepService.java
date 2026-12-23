@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.kafka.delete.version_3_9_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -35,8 +36,9 @@ public class KafkaDeleteTopicStepService implements ScanStep {
     private final KafkaActions kafka;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         kafka.delete(context);
+        return StepExecutionResultData.success();
     }
 
     @Override

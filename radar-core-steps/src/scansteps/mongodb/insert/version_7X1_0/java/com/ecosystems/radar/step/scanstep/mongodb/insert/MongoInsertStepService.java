@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mongodb.insert;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -38,7 +39,7 @@ public class MongoInsertStepService extends AbstractMongoStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
         Document document = support.json(support.require(context, "document"));
@@ -49,5 +50,6 @@ public class MongoInsertStepService extends AbstractMongoStep {
         } catch (RuntimeException error) {
             throw new TestFailureException("mongodb insert into " + collection + " failed: " + error.getMessage());
         }
+        return StepExecutionResultData.success();
     }
 }

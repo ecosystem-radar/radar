@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.s3.waitforobject.version_4_59X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.s3.S3ClientService;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -36,8 +37,9 @@ public class S3WaitForObjectStepService implements ScanStep {
     private final S3ClientService client;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         client.waitForObject(context, context.parameters().get("bucket"), context.parameters().get("key"), context.parameters().get("connection"), context.parameters().get("seconds"));
+        return StepExecutionResultData.success();
     }
 
     @Override

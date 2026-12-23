@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mysql.findlike.version_8_4X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mysql.MysqlSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -45,7 +46,7 @@ public class SqlDatabaseLikeStepService implements ScanStep {
     private final StepDefinitionYamlValuesService values;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String database = context.parameters().get("database");
         String table = context.parameters().get("table");
         String field = context.parameters().get("field");
@@ -70,6 +71,7 @@ public class SqlDatabaseLikeStepService implements ScanStep {
         }
         context.headers().put("database", database);
         context.headers().put("table", table);
+        return StepExecutionResultData.success();
     }
 
     @Override

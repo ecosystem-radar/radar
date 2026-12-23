@@ -16,10 +16,12 @@
 
 package com.ecosystems.radar.step.model;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
+
 /** A single executable step from the scan library. */
 public interface ScanStep {
 
     StepDefinition getStepDefinition();
 
-    void execute(ScanContext context);
+    StepExecutionResultData execute(ScanContext context);
 }

@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.redis.waitforvalue.version_7X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -52,7 +53,7 @@ public class RedisWaitForValueStepService implements ScanStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String key = support.require(context, "key");
         String expected = support.require(context, "value");
         int seconds = support.integer(context, "seconds");
@@ -63,7 +64,7 @@ public class RedisWaitForValueStepService implements ScanStep {
             while (System.nanoTime() < deadline) {
                 last = jedis.get(key);
                 if (expected.equals(last)) {
-                    return;
+                    return StepExecutionResultData.success();
                 }
                 sleep();
             }

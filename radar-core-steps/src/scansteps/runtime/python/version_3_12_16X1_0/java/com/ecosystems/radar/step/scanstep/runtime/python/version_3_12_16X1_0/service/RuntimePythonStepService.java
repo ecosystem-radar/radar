@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.runtime.python.version_3_12_16X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -51,7 +52,7 @@ public class RuntimePythonStepService implements ScanStep {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String runtimeUrl = System.getenv("RADAR_RUNTIME_URL");
         if (runtimeUrl == null || runtimeUrl.isBlank()) {
             throw new TestFailureException("feature runtime is not available");
@@ -90,6 +91,7 @@ public class RuntimePythonStepService implements ScanStep {
         } catch (Exception error) {
             throw new TestFailureException("runtime execution failed: " + error.getMessage());
         }
+        return StepExecutionResultData.success();
     }
 
     private static byte[] zip(Map<String, String> files) throws Exception {

@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.redis.waitforkey.version_7X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -52,7 +53,7 @@ public class RedisWaitForKeyStepService implements ScanStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String key = support.require(context, "key");
         int seconds = support.integer(context, "seconds");
         String connection = support.require(context, "connection");
@@ -74,6 +75,7 @@ public class RedisWaitForKeyStepService implements ScanStep {
         if (!found) {
             throw new TestFailureException("redis key " + key + " did not appear within " + seconds + "s");
         }
+        return StepExecutionResultData.success();
     }
 
     private static void sleep() {

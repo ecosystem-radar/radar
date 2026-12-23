@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mysql.clean.version_8_4X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mysql.MysqlSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -45,7 +46,7 @@ public class SqlDatabaseCleanStepService implements ScanStep {
     private final StepDefinitionYamlValuesService values;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String database = context.parameters().get("database");
         Map<String, Object> config = resources.variables(database);
         try (Connection connection = MysqlSupport.connect(config);
@@ -70,6 +71,7 @@ public class SqlDatabaseCleanStepService implements ScanStep {
             throw new TestFailureException("database clean failed: " + e.getMessage());
         }
         context.headers().put("database", database);
+        return StepExecutionResultData.success();
     }
 
     @Override

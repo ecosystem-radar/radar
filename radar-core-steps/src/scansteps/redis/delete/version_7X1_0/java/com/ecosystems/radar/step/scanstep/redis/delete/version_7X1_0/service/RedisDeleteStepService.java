@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.redis.delete.version_7X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -52,7 +53,7 @@ public class RedisDeleteStepService implements ScanStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String key = support.require(context, "key");
         String connection = support.require(context, "connection");
         try (Jedis jedis = support.connect(connection)) {
@@ -62,6 +63,7 @@ public class RedisDeleteStepService implements ScanStep {
         } catch (RuntimeException error) {
             throw new TestFailureException("redis delete failed for key " + key + ": " + error.getMessage());
         }
+        return StepExecutionResultData.success();
     }
 
     private static void sleep() {

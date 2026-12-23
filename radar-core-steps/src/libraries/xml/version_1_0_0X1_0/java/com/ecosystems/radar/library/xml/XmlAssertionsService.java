@@ -17,11 +17,14 @@
 package com.ecosystems.radar.library.xml;
 
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.step.model.HttpResponseAttachments;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.repository.TestStepResourcesRepository;
 import java.io.ByteArrayInputStream;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -72,26 +75,45 @@ public class XmlAssertionsService {
         }
     }
 
-    public void equalsResource(ScanContext context, String resource) {
-        Document expected = parse(resources.readFile(resource), resource);
-        Document actual = body(context);
-        if (!canonical(actual).equals(canonical(expected))) {
-            throw new TestFailureException("XML body does not equal resource '" + resource + "'");
+    public StepExecutionResultData equalsResource(ScanContext context, String resource) {
+        try {
+            Document expected = parse(resources.readFile(resource), resource);
+            Document actual = body(context);
+            if (!canonical(actual).equals(canonical(expected))) {
+                return failure(context, "XML body does not equal resource '" + resource + "'");
+            }
+            return StepExecutionResultData.success();
+        } catch (TestFailureException e) {
+            return failure(context, e.getMessage());
         }
     }
 
-    public void pathEquals(ScanContext context, String xpath, String expected) {
-        String actual = at(body(context), xpath);
-        if (!actual.equals(expected)) {
-            throw new TestFailureException("expected XML path \"" + xpath + "\" to equal \""
-                    + expected + "\" but was \"" + actual + "\"");
+    public StepExecutionResultData pathEquals(ScanContext context, String xpath, String expected) {
+        try {
+            String actual = at(body(context), xpath);
+            if (!actual.equals(expected)) {
+                return failure(context, "expected XML path \"" + xpath + "\" to equal \""
+                        + expected + "\" but was \"" + actual + "\"");
+            }
+            return StepExecutionResultData.success();
+        } catch (TestFailureException e) {
+            return failure(context, e.getMessage());
         }
     }
 
-    public void pathNotEmpty(ScanContext context, String xpath) {
-        if (at(body(context), xpath).isBlank()) {
-            throw new TestFailureException("expected XML path \"" + xpath + "\" to be non-empty");
+    public StepExecutionResultData pathNotEmpty(ScanContext context, String xpath) {
+        try {
+            if (at(body(context), xpath).isBlank()) {
+                return failure(context, "expected XML path \"" + xpath + "\" to be non-empty");
+            }
+            return StepExecutionResultData.success();
+        } catch (TestFailureException e) {
+            return failure(context, e.getMessage());
         }
+    }
+
+    private static StepExecutionResultData failure(ScanContext context, String message) {
+        return StepExecutionResultData.failure(List.of(message), HttpResponseAttachments.from(context));
     }
 
     private Document parse(String xml, String source) {

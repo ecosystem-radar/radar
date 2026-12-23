@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mail.waitforemail.version_1_35_1X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mail.MailActions;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -35,8 +36,9 @@ public class MailWaitForEmailStepService implements ScanStep {
     private final MailActions mail;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         mail.waitForEmail(context);
+        return StepExecutionResultData.success();
     }
 
     @Override

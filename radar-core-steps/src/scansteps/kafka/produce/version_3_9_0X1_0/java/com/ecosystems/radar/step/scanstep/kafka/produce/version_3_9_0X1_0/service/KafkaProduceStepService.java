@@ -15,7 +15,8 @@
  */
 
 package com.ecosystems.radar.step.scanstep.kafka.produce.version_3_9_0X1_0.service;
-import java.util.Map;
+
+import com.ecosystems.radar.feature.model.StepExecutionResultData;import java.util.Map;
 import com.ecosystems.radar.step.service.StepDefinitionYamlValuesService;
 import com.ecosystems.radar.step.scanstep.kafka.produce.version_3_9_0X1_0.repository.KafkaProduceStepDefinitionRepository;
 import com.ecosystems.radar.step.scanstep.kafka.produce.version_3_9_0X1_0.model.KafkaProduceStepDefinition;
@@ -53,7 +54,7 @@ public class KafkaProduceStepService implements ScanStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String topic = context.parameters().get("topic");
         String resource = context.parameters().get("resource");
         if (!TOPIC.matcher(topic).matches()) {
@@ -81,6 +82,7 @@ public class KafkaProduceStepService implements ScanStep {
         }
         context.headers().put("kafkaTopic", topic);
         context.headers().put("kafkaMessage", message);
+        return StepExecutionResultData.success();
     }
 
 

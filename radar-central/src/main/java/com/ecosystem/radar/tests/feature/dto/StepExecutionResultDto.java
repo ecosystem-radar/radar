@@ -16,7 +16,10 @@
 
 package com.ecosystem.radar.tests.feature.dto;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.Data;
 
@@ -31,5 +34,9 @@ public class StepExecutionResultDto {
     private String status;
     private long durationMs;
     @NonNull
-    private String error;
+    private List<String> errorMessage = new ArrayList<>();
+    @NonNull
+    private List<AttachmentDto> attachments = new ArrayList<>();
+    @Nullable
+    private String stepCrashException;
 }

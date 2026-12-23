@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.chromium.title.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -35,7 +36,7 @@ public class ChromiumTitleStepService implements ScanStep {
     private final StepDefinitionYamlValuesService values;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         Object actual = context.headers().get("chromiumTitle");
         if (actual == null) {
             throw new TestFailureException("no Chromium page captured; run a Chromium open step first");
@@ -45,6 +46,7 @@ public class ChromiumTitleStepService implements ScanStep {
             throw new TestFailureException("expected Chromium page title \"" + expected
                     + "\" but was \"" + actual + "\"");
         }
+        return StepExecutionResultData.success();
     }
 
     @Override

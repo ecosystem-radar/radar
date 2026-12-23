@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.http.post.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.http.HttpAssertionsService;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.library.http.HttpClientService;
@@ -44,7 +45,7 @@ public class HttpPostStepService implements ScanStep {
     private final ObjectMapper mapper;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String url = context.parameters().get("url");
         String bodyPath = context.parameters().get("body");
         JsonNode body;
@@ -54,6 +55,7 @@ public class HttpPostStepService implements ScanStep {
             throw new TestFailureException("invalid JSON body " + bodyPath + ": " + e.getMessage());
         }
         client.execute(context, "POST", url, Map.of(), body);
+        return StepExecutionResultData.success();
     }
 
     @Override

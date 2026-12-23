@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.ftp.waitforfile.version_1_0_54X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.ftp.FtpClientService;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -36,8 +37,9 @@ public class FtpWaitForFileStepService implements ScanStep {
     private final FtpClientService client;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         client.waitForFile(context, context.parameters().get("remote"), context.parameters().get("connection"), context.parameters().get("seconds"));
+        return StepExecutionResultData.success();
     }
 
     @Override

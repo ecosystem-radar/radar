@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.json.pathnotempty.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -35,8 +36,8 @@ public class JsonPathNotEmptyStepService implements ScanStep {
     private final JsonAssertionsService assertions;
 
     @Override
-    public void execute(ScanContext context) {
-        assertions.pathNotEmpty(context, context.parameters().get("path"));
+    public StepExecutionResultData execute(ScanContext context) {
+        return assertions.pathNotEmpty(context, context.parameters().get("path"));
     }
 
     @Override

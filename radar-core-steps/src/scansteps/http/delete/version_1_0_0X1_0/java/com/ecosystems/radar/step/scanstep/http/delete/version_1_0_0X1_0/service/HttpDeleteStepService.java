@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.http.delete.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.http.HttpAssertionsService;
 import com.ecosystems.radar.library.http.HttpClientService;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -40,13 +41,14 @@ public class HttpDeleteStepService implements ScanStep {
     private final HttpClientService client;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String url = context.parameters().get("url");
         String parameters = context.parameters().get("parameters");
         Map<String, Object> values = resources.variables(parameters);
         Map<String, String> query = new LinkedHashMap<>();
         values.forEach((key, value) -> query.put(key, String.valueOf(value)));
         client.execute(context, "DELETE", url, query, null);
+        return StepExecutionResultData.success();
     }
 
     @Override

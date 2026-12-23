@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.chromium.open.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.chromium.ChromiumClientService;
 import com.ecosystems.radar.library.chromium.ChromiumPage;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -37,7 +38,7 @@ public class ChromiumOpenStepService implements ScanStep {
     private final ChromiumClientService chromium;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         ChromiumPage page = chromium.open(
                 context.parameters().get("browser"),
                 context.parameters().get("url"));
@@ -45,6 +46,7 @@ public class ChromiumOpenStepService implements ScanStep {
         context.headers().put("chromiumUrl", page.getUrl());
         context.headers().put("chromiumTitle", page.getTitle());
         context.headers().put("chromiumHtml", page.getHtml());
+        return StepExecutionResultData.success();
     }
 
     @Override

@@ -15,7 +15,8 @@
  */
 
 package com.ecosystems.radar.step.scanstep.mysql.insert.version_8_4X1_0.service;
-import com.ecosystems.radar.library.mysql.MysqlSupport;
+
+import com.ecosystems.radar.feature.model.StepExecutionResultData;import com.ecosystems.radar.library.mysql.MysqlSupport;
 import com.ecosystems.radar.step.service.StepDefinitionYamlValuesService;
 import com.ecosystems.radar.step.scanstep.mysql.insert.version_8_4X1_0.repository.SqlDatabaseInsertStepDefinitionRepository;
 import com.ecosystems.radar.step.scanstep.mysql.insert.version_8_4X1_0.model.SqlDatabaseInsertStepDefinition;
@@ -66,7 +67,7 @@ public class SqlDatabaseInsertStepService implements ScanStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String database = context.parameters().get("database");
         String table = context.parameters().get("table");
         String resource = context.parameters().get("resource");
@@ -85,6 +86,7 @@ public class SqlDatabaseInsertStepService implements ScanStep {
         context.headers().put("database", database);
         context.headers().put("table", table);
         context.headers().put("databaseRows", rows.size());
+        return StepExecutionResultData.success();
     }
 
     private List<JsonNode> readRows(String resource) {

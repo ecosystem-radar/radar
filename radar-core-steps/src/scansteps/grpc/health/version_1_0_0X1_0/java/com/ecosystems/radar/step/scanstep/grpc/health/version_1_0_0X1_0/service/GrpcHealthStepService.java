@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.grpc.health.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.library.grpc.GrpcSupport;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -44,7 +45,7 @@ public class GrpcHealthStepService implements ScanStep {
     private final StepDefinitionYamlValuesService values;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String target = context.parameters().get("target");
         String service = context.parameters().getOrDefault("service", "");
         String expected = context.parameters().getOrDefault("status", "SERVING");
@@ -70,6 +71,7 @@ public class GrpcHealthStepService implements ScanStep {
         } finally {
             channel.shutdownNow();
         }
+        return StepExecutionResultData.success();
     }
 
     @Override

@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mongodb.clear;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -38,7 +39,7 @@ public class MongoClearStepService extends AbstractMongoStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
         try (var mongo = support.connect(connection)) {
@@ -48,5 +49,6 @@ public class MongoClearStepService extends AbstractMongoStep {
         } catch (RuntimeException error) {
             throw new TestFailureException("mongodb clear failed: " + error.getMessage());
         }
+        return StepExecutionResultData.success();
     }
 }

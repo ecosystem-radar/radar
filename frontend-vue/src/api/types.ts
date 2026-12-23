@@ -82,12 +82,22 @@ export interface RuntimeEntry {
   builtIn?: boolean
 }
 
+export interface Attachment {
+  uuid: string
+  name: string
+  type: string
+  body: string
+}
+
 export interface StepExecutionResult {
   keyword: string
   text: string
   status: string
   durationMs?: number
   error?: string | null
+  errorMessage?: string[] | null
+  attachments?: Attachment[] | null
+  stepCrashException?: string | null
 }
 
 export interface ScenarioExecutionResult {

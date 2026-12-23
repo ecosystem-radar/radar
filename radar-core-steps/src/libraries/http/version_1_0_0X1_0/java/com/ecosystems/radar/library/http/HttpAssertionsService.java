@@ -16,53 +16,62 @@
 
 package com.ecosystems.radar.library.http;
 
-import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
+import com.ecosystems.radar.step.model.HttpResponseAttachments;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
 @Service
 public class HttpAssertionsService {
 
-    public void statusEquals(ScanContext context, String expected) {
+    public StepExecutionResultData statusEquals(ScanContext context, String expected) {
         Object actual = context.headers().get("httpStatus");
         if (actual == null) {
-            throw new TestFailureException("no HTTP response recorded; run an HTTP step first");
+            return failure(context, "no HTTP response recorded; run an HTTP step first");
         }
         int expectedStatus;
         try {
             expectedStatus = Integer.parseInt(expected);
         } catch (NumberFormatException e) {
-            throw new TestFailureException("invalid expected HTTP status: " + expected);
+            return failure(context, "invalid expected HTTP status: " + expected);
         }
         if (((Number) actual).intValue() != expectedStatus) {
-            throw new TestFailureException("expected HTTP status " + expectedStatus + " but was " + actual);
+            return failure(context, "expected HTTP status " + expectedStatus + " but was " + actual);
         }
+        return StepExecutionResultData.success();
     }
 
-    public void fieldEquals(ScanContext context, String field, String expected) {
+    public StepExecutionResultData fieldEquals(ScanContext context, String field, String expected) {
         Object body = context.body();
         if (!(body instanceof JsonNode node)) {
-            throw new TestFailureException("no HTTP JSON body recorded");
+            return failure(context, "no HTTP JSON body recorded");
         }
         JsonNode value = at(node, field);
         if (value.isMissingNode() || !value.asText().equals(expected)) {
-            throw new TestFailureException("expected HTTP response field \"" + field
+            return failure(context, "expected HTTP response field \"" + field
                     + "\" to equal \"" + expected + "\" but was " + value);
         }
+        return StepExecutionResultData.success();
     }
 
-    public void headerEquals(ScanContext context, String name, String expected) {
+    public StepExecutionResultData headerEquals(ScanContext context, String name, String expected) {
         Object headers = context.headers().get("httpResponseHeaders");
         if (!(headers instanceof Map<?, ?> map)) {
-            throw new TestFailureException("no HTTP response headers recorded");
+            return failure(context, "no HTTP response headers recorded");
         }
         Object actual = map.get(name.toLowerCase());
         if (actual == null || !String.valueOf(actual).equals(expected)) {
-            throw new TestFailureException("expected HTTP response header \"" + name
+            return failure(context, "expected HTTP response header \"" + name
                     + "\" to equal \"" + expected + "\" but was " + actual);
         }
+        return StepExecutionResultData.success();
+    }
+
+    private static StepExecutionResultData failure(ScanContext context, String message) {
+        return StepExecutionResultData.failure(List.of(message), HttpResponseAttachments.from(context));
     }
 
     private static JsonNode at(JsonNode root, String path) {

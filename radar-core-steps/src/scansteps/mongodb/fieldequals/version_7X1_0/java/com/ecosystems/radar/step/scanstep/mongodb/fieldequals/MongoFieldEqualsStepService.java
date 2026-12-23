@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mongodb.fieldequals;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -38,7 +39,7 @@ public class MongoFieldEqualsStepService extends AbstractMongoStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
         String field = support.require(context, "field");
@@ -61,5 +62,6 @@ public class MongoFieldEqualsStepService extends AbstractMongoStep {
         } catch (RuntimeException error) {
             throw new TestFailureException("mongodb field check failed: " + error.getMessage());
         }
+        return StepExecutionResultData.success();
     }
 }

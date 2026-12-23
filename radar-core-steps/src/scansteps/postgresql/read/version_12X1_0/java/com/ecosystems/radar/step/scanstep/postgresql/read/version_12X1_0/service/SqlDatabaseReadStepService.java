@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.postgresql.read.version_12X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.postgresql.PostgresSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -46,7 +47,7 @@ public class SqlDatabaseReadStepService implements ScanStep {
     private final StepDefinitionYamlValuesService values;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String database = context.parameters().get("database");
         String table = context.parameters().get("table");
         String field = context.parameters().get("field");
@@ -73,6 +74,7 @@ public class SqlDatabaseReadStepService implements ScanStep {
         context.headers().put("table", table);
         context.headers().put("field", field);
         context.headers().put("value", expected);
+        return StepExecutionResultData.success();
     }
 
     @Override

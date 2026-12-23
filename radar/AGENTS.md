@@ -187,12 +187,19 @@ version: "1.0.0X1.0"
 
 ```java
 StepDefinition getStepDefinition();
-void execute(ScanContext context);
+StepExecutionResultData execute(ScanContext context);
 ```
 
 `ScanStepRegistry` compiles templates into regexes and matches scenario text.
 Steps have no ordering constraints; any defined step can follow any other step.
 Step definitions are English-only.
+
+`StepExecutorService` returns `StepExecutionResultData` with `success`,
+human-readable `errorMessage` lines, and `attachments`. Steps return logical
+outcomes directly; uncaught exceptions are recorded as `stepCrashException` and
+displayed separately. HTTP response assertion failures attach the response
+`body`, `headers` and `cookie` as base64 attachments. Attachments are rendered in
+the runner's Attachments tab (text and images).
 
 ## Feature imports
 

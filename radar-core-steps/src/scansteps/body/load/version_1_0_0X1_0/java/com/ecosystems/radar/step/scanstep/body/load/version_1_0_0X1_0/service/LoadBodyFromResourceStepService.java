@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.body.load.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
 import com.ecosystems.radar.step.model.StepDefinition;
@@ -35,8 +36,9 @@ public class LoadBodyFromResourceStepService implements ScanStep {
     private final TestStepResourcesRepository resources;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         context.setBody(resources.readFile(context.parameters().get("resource")));
+        return StepExecutionResultData.success();
     }
 
     @Override

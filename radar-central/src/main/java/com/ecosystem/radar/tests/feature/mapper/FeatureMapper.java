@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.tests.feature.mapper;
 
+import com.ecosystem.radar.tests.feature.dto.AttachmentDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureExecutionResultDto;
 import com.ecosystem.radar.tests.feature.dto.FeatureSourceDto;
 import com.ecosystem.radar.tests.feature.dto.ScenarioExecutionResultDto;
@@ -24,6 +25,7 @@ import com.ecosystems.radar.feature.model.FeatureExecutionResult;
 import com.ecosystems.radar.feature.model.FeatureSource;
 import com.ecosystems.radar.feature.model.ScenarioExecutionResult;
 import com.ecosystems.radar.feature.model.StepExecutionResult;
+import com.ecosystems.radar.step.model.Attachment;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -34,6 +36,8 @@ public interface FeatureMapper {
     ScenarioExecutionResultDto toDto(ScenarioExecutionResult result);
 
     StepExecutionResultDto toDto(StepExecutionResult result);
+
+    AttachmentDto toDto(Attachment attachment);
 
     FeatureSourceDto fromModelToDto(FeatureSource source);
 

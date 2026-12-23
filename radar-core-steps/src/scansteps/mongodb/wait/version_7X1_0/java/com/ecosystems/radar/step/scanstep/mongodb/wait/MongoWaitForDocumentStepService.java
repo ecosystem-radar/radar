@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.mongodb.wait;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.mongodb.MongoStepSupport;
 import com.ecosystems.radar.feature.exception.TestFailureException;
 import com.ecosystems.radar.step.model.ScanContext;
@@ -37,7 +38,7 @@ public class MongoWaitForDocumentStepService extends AbstractMongoStep {
     }
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String collection = support.require(context, "collection");
         String connection = support.require(context, "connection");
         int seconds = support.integer(context, "seconds");
@@ -46,7 +47,7 @@ public class MongoWaitForDocumentStepService extends AbstractMongoStep {
         try (var mongo = support.connect(connection)) {
             while (System.currentTimeMillis() <= deadline) {
                 if (mongo.database().getCollection(collection).find(filter).first() != null) {
-                    return;
+                    return StepExecutionResultData.success();
                 }
                 try {
                     Thread.sleep(250);

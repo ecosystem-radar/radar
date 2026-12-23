@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.json.itemcount.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.json.JsonAssertionsService;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -35,8 +36,8 @@ public class JsonItemCountStepService implements ScanStep {
     private final JsonAssertionsService assertions;
 
     @Override
-    public void execute(ScanContext context) {
-        assertions.itemCount(context, context.parameters().get("count"));
+    public StepExecutionResultData execute(ScanContext context) {
+        return assertions.itemCount(context, context.parameters().get("count"));
     }
 
     @Override

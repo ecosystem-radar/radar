@@ -19,6 +19,7 @@ package com.ecosystems.radar.feature.service;
 import lombok.NonNull;
 import com.ecosystems.radar.feature.exception.FeatureNotFoundException;
 import com.ecosystems.radar.feature.exception.TestFailureException;
+import com.ecosystems.radar.step.model.Attachment;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.registry.ScanStepRegistry;
@@ -30,6 +31,7 @@ import com.ecosystems.radar.scenario.Scenario;
 import com.ecosystems.radar.feature.model.ScenarioExecutionResult;
 import com.ecosystems.radar.step.model.Step;
 import com.ecosystems.radar.feature.model.StepExecutionResult;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.model.TestStatus;
 import java.io.IOException;
@@ -85,42 +87,49 @@ public class TestFeatureService {
             for (Step step : scenario.getSteps()) {
                 long stepStart = System.nanoTime();
                 String status;
-                String error = null;
+                List<String> errorMessages = List.of();
+                List<Attachment> attachments = List.of();
+                String stepCrashException = null;
                 if (failed) {
                     status = TestStatus.SKIPPED;
-                    error = "previous step failed";
+                    errorMessages = List.of("previous step failed");
                 } else {
                     try {
-                        stepExecutor.execute(step, context, imported);
-                        status = TestStatus.PASSED;
-                    } catch (RuntimeException e) {
+                        StepExecutionResultData result = stepExecutor.execute(step, context, imported);
+                        status = result.isSuccess() ? TestStatus.PASSED : TestStatus.FAILED;
+                        errorMessages = result.getErrorMessage();
+                        attachments = result.getAttachments();
+                        if (!result.isSuccess()) {
+                            failed = true;
+                            anyFailed = true;
+                        }
+                    } catch (RuntimeException error) {
                         status = TestStatus.FAILED;
-                        error = e.getMessage();
+                        stepCrashException = crashMessage(error);
                         failed = true;
                         anyFailed = true;
                     }
                 }
                 stepResults.add(new StepExecutionResult(
                         step.getKeyword(), step.getText(), status,
-                        elapsedMillis(stepStart), error));
+                        elapsedMillis(stepStart), errorMessages, attachments, stepCrashException));
             }
 
             List<StepExecutionResult> onFailResults = new ArrayList<>();
             if (failed) {
                 for (Step verify : scenario.getOnFailSteps()) {
                     long verifyStart = System.nanoTime();
-                    String verifyStatus;
-                    String verifyError = null;
                     try {
-                        stepExecutor.execute(verify, context, imported);
-                        verifyStatus = TestStatus.PASSED;
-                    } catch (RuntimeException e) {
-                        verifyStatus = TestStatus.FAILED;
-                        verifyError = e.getMessage();
+                        StepExecutionResultData result = stepExecutor.execute(verify, context, imported);
+                        onFailResults.add(new StepExecutionResult(
+                                verify.getKeyword(), verify.getText(),
+                                result.isSuccess() ? TestStatus.PASSED : TestStatus.FAILED,
+                                elapsedMillis(verifyStart), result.getErrorMessage(), result.getAttachments(), null));
+                    } catch (RuntimeException error) {
+                        onFailResults.add(new StepExecutionResult(
+                                verify.getKeyword(), verify.getText(), TestStatus.FAILED,
+                                elapsedMillis(verifyStart), List.of(), List.of(), crashMessage(error)));
                     }
-                    onFailResults.add(new StepExecutionResult(
-                            verify.getKeyword(), verify.getText(), verifyStatus,
-                            elapsedMillis(verifyStart), verifyError));
                 }
             }
 
@@ -139,6 +148,12 @@ public class TestFeatureService {
                 status,
                 elapsedMillis(featureStart),
                 List.copyOf(scenarioResults));
+    }
+
+    private static String crashMessage(RuntimeException error) {
+        String message = error.getMessage();
+        if (message == null || message.isBlank()) return error.getClass().getSimpleName();
+        return error.getClass().getSimpleName() + ": " + message;
     }
 
     private Set<String> validateImports(Feature feature) {

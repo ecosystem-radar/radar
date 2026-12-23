@@ -19,6 +19,7 @@ package com.radar.executor;
 import com.ecosystems.radar.feature.model.Feature;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.ecosystems.radar.feature.model.FeatureExecutionResult;
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.service.FeatureParserService;
 import com.ecosystems.radar.feature.service.StepExecutorService;
@@ -187,10 +188,10 @@ public class FeatureExecutorService {
         }
 
         @Override
-        public void execute(ScanContext context) {
+        public StepExecutionResultData execute(ScanContext context) {
             ClassLoader previous = Thread.currentThread().getContextClassLoader();
             Thread.currentThread().setContextClassLoader(loader);
-            try { delegate.execute(context); }
+            try { return delegate.execute(context); }
             finally { Thread.currentThread().setContextClassLoader(previous); }
         }
     }

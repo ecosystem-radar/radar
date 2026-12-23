@@ -16,9 +16,12 @@
 
 package com.ecosystems.radar.feature.model;
 
+import com.ecosystems.radar.step.model.Attachment;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.NoArgsConstructor;
-import org.springframework.lang.Nullable;
 import lombok.NonNull;
+import org.springframework.lang.Nullable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -34,6 +37,10 @@ public class StepExecutionResult {
     @NonNull
     private String status;
     private long durationMs;
+    @NonNull
+    private List<String> errorMessage = new ArrayList<>();
+    @NonNull
+    private List<Attachment> attachments = new ArrayList<>();
     @Nullable
-    private String error;
+    private String stepCrashException;
 }

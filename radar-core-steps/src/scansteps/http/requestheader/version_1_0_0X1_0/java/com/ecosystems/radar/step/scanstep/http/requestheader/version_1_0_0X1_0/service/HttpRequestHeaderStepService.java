@@ -16,6 +16,7 @@
 
 package com.ecosystems.radar.step.scanstep.http.requestheader.version_1_0_0X1_0.service;
 
+import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.library.http.HttpAssertionsService;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.model.ScanStep;
@@ -36,13 +37,14 @@ public class HttpRequestHeaderStepService implements ScanStep {
     private final HttpAssertionsService assertions;
 
     @Override
-    public void execute(ScanContext context) {
+    public StepExecutionResultData execute(ScanContext context) {
         String name = context.parameters().get("name");
         String value = context.parameters().get("value");
         @SuppressWarnings("unchecked")
         Map<String, String> headers = (Map<String, String>) context.headers()
                 .computeIfAbsent("httpRequestHeaders", key -> new java.util.LinkedHashMap<>());
         headers.put(name, value);
+        return StepExecutionResultData.success();
     }
 
     @Override
