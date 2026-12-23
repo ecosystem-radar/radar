@@ -28,7 +28,38 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.yaml.snakeyaml.Yaml;
 
-/** Creates and reads the standalone runner home under ~/.radar/ranner. */
+/**
+ * Creates and reads the standalone runner home.
+ *
+ * <p>The runner home is {@code ~/.radar/runner} for the user running the
+ * process in every deployment mode ({@code /Users/<user>} on macOS and
+ * {@code /home/<user>} or {@code /root} on Debian/RPM). Default layout:</p>
+ * <ul>
+ *   <li>{@code config.yaml} — central/hub URLs, runner identity, cache path and server port;</li>
+ *   <li>{@code cache/} — downloaded extension artifacts and step resources, unless the
+ *       {@code cache} setting in {@code config.yaml} points elsewhere;</li>
+ *   <li>{@code tmp/} — temporary files and feature-test workspaces.</li>
+ * </ul>
+ *
+ * <p>Generated Compose grounds are managed through {@code GROUND_DIRECTORY},
+ * not by this class. Their location differs by launcher:</p>
+ * <table>
+ *   <caption>Generated ground locations</caption>
+ *   <tr><th>Mode</th><th>Runner home</th><th>Ground directory</th></tr>
+ *   <tr><td>Local source ({@code ./start-runner.sh})</td>
+ *       <td>{@code ~/.radar/runner}</td><td>{@code <repository>/docker/ground}</td></tr>
+ *   <tr><td>Installed macOS runner</td>
+ *       <td>{@code ~/.radar/runner}</td><td>{@code ~/.radar/runner/ground}</td></tr>
+ *   <tr><td>Debian/RPM package</td>
+ *       <td>{@code ~/.radar/runner}</td>
+ *       <td>{@code /var/lib/radar-runner/ground} when set in
+ *           {@code /etc/radar-runner/radar-runner.env}; otherwise the
+ *           {@code /ground} fallback</td></tr>
+ * </table>
+ *
+ * <p>See {@link com.radar.runner.config.LocalRunnerProperties} for the
+ * property and launcher details.</p>
+ */
 @Component
 public class RunnerHome {
 
