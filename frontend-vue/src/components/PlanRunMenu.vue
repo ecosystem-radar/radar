@@ -18,8 +18,15 @@
     <div v-if="!embedded && panelOpen" class="plan-run-resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize plan history" @pointerdown="startHeightResize" @keydown="resizeHeightKey"></div>
     <header v-if="!embedded" class="plan-run-panel-head">
       <div class="plan-run-panel-title">
-        <template v-if="runningEntries.length === 1"><span class="plan-run-spinner"></span><strong>{{ runningEntries[0].planName }}</strong></template>
-        <strong v-else-if="runningEntries.length > 1">Running plans: {{ runningEntries.length }}</strong>
+        <div class="plan-run-tabs" role="tablist" aria-label="Plan panel">
+          <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'runs' }" type="button" role="tab" :aria-selected="activeTab === 'runs'" @click="activeTab = 'runs'">Runs</button>
+          <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'results' }" type="button" role="tab" :aria-selected="activeTab === 'results'" @click="activeTab = 'results'">Results</button>
+        </div>
+        <span v-if="runningEntries.length" class="plan-run-running-summary" :title="runningEntries.length === 1 ? runningEntries[0].planName : `${runningEntries.length} running plans`">
+          <span class="plan-run-spinner"></span>
+          <span v-if="runningEntries.length === 1">{{ runningEntries[0].planName }}</span>
+          <span v-else>{{ runningEntries.length }} running</span>
+        </span>
       </div>
       <div class="plan-run-panel-actions">
         <button class="icon-button plan-run-panel-toggle" type="button" :title="panelOpen ? 'Collapse' : 'Expand'" :aria-label="panelOpen ? 'Collapse plan history' : 'Expand plan history'" :aria-expanded="panelOpen" @click="togglePanel"><AppIcon name="chevron" :size="12" class="plan-run-chevron" :class="{ 'is-open': panelOpen }" /></button>
@@ -28,7 +35,10 @@
     <header v-else class="plan-run-panel-head plan-run-embedded-head">
       <div class="plan-run-panel-title">
         <AppIcon name="radar" :size="14" />
-        <strong>Runs</strong>
+        <div class="plan-run-tabs" role="tablist" aria-label="Project runs">
+          <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'runs' }" type="button" role="tab" :aria-selected="activeTab === 'runs'" @click="activeTab = 'runs'">Runs</button>
+          <button class="plan-run-tab" :class="{ 'is-active': activeTab === 'results' }" type="button" role="tab" :aria-selected="activeTab === 'results'" @click="activeTab = 'results'">Results</button>
+        </div>
       </div>
       <span v-if="runningEntries.length" class="plan-run-embedded-status">
         <span class="plan-run-spinner"></span>{{ runningEntries.length }} running
@@ -36,7 +46,8 @@
       <span v-else class="plan-run-embedded-status is-idle">No running plans</span>
     </header>
     <div v-if="embedded || panelOpen" class="plan-run-tree">
-      <div v-if="embedded && !visibleEntries.length" class="plan-run-note">No plan runs yet.</div>
+      <template v-if="activeTab === 'runs'">
+        <div v-if="embedded && !visibleEntries.length" class="plan-run-note">No plan runs yet.</div>
       <div v-for="entry in visibleEntries" :key="entry.planId" class="plan-run-node">
         <button class="plan-run-row plan-run-plan-row" type="button" :aria-expanded="isOpen(entry.planId)" @click="togglePlan(entry.planId)">
           <AppIcon name="chevron" :size="11" class="plan-run-chevron" :class="{ 'is-open': isOpen(entry.planId) }" />
@@ -98,6 +109,42 @@
           </template>
         </div>
       </div>
+      </template>
+      <template v-else>
+        <div v-if="!resultGroups.length" class="plan-run-note">{{ embedded && !visibleEntries.length ? 'No plan runs yet.' : 'No step results yet.' }}</div>
+        <div v-for="group in resultGroups" :key="`results-${group.entry.planId}`" class="plan-run-results-group">
+          <div class="plan-run-results-head">
+            <span class="plan-run-status" :class="statusClass(planStatus(group.entry))"><AppIcon v-if="planStatus(group.entry) === 'PASSED'" name="check2-all" :size="11" /><AppIcon v-else-if="planStatus(group.entry) === 'FAILED'" name="x" :size="11" /><span v-else-if="planStatus(group.entry) === 'RUNNING'" class="plan-run-spinner"></span><span v-else class="plan-run-dot"></span></span>
+            <span class="plan-run-results-plan">{{ group.entry.planName }}</span>
+            <span class="plan-run-when">{{ historyMeta(group.entry) }}</span>
+            <span class="plan-run-count plan-run-result-count">{{ group.rows.length }} steps</span>
+          </div>
+          <div v-for="row in group.rows" :key="row.key" class="plan-run-result-item">
+            <button class="plan-run-row plan-run-result-row" type="button" :aria-expanded="selectedResultKey === row.key" @click="toggleResult(row.key)">
+              <span class="plan-run-status" :class="statusClass(row.step.status)"><AppIcon v-if="row.step.status === 'PASSED'" name="check" :size="10" /><AppIcon v-else-if="row.step.status === 'FAILED'" name="x" :size="10" /><span v-else class="plan-run-dot"></span></span>
+              <span class="plan-run-result-text"><b>{{ row.step.keyword }}</b> {{ displayStepText(row.step.text, row.featureId) }}</span>
+              <span v-if="row.onFail" class="plan-run-result-tag">on fail</span>
+              <span class="plan-run-time">{{ durationText(row.step.durationMs) }}</span>
+              <AppIcon name="chevron" :size="11" class="plan-run-chevron plan-run-result-chevron" :class="{ 'is-open': selectedResultKey === row.key }" />
+            </button>
+            <div v-if="selectedResultKey === row.key" class="plan-run-result-detail">
+              <div class="plan-run-result-detail-head">
+                <span>{{ row.featureName }} <span class="plan-run-result-sep">›</span> {{ row.scenarioName }}</span>
+                <span v-if="row.onFail" class="plan-run-result-tag">on fail diagnostics</span>
+              </div>
+              <div class="plan-run-result-line"><span>Step</span><b><span class="plan-run-result-keyword">{{ row.step.keyword }}</span> {{ displayStepText(row.step.text, row.featureId) }}</b></div>
+              <div class="plan-run-result-line"><span>Status</span><b class="plan-run-result-status" :class="statusClass(row.step.status)">{{ row.step.status }}</b></div>
+              <div class="plan-run-result-line"><span>Duration</span><b>{{ durationText(row.step.durationMs) || '—' }}</b></div>
+              <div class="plan-run-result-line"><span>Feature</span><b>{{ row.featureName }}</b></div>
+              <div class="plan-run-result-line"><span>Scenario</span><b>{{ row.scenarioName }}</b></div>
+              <div v-if="row.step.error" class="plan-run-result-error">
+                <AppIcon name="x" :size="11" />
+                <div><strong>Error</strong><p>{{ row.step.error }}</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
     </div>
   </aside>
 </template>
@@ -121,10 +168,24 @@ interface Entry {
   state: PlanRunState | null
   features: PlanFeatureExecutionResult[]
 }
+interface ResultRow {
+  key: string
+  featureId: string
+  featureName: string
+  scenarioName: string
+  step: StepExecutionResult
+  onFail: boolean
+}
+interface ResultGroup {
+  entry: Entry
+  rows: ResultRow[]
+}
 const plans = ref<Plan[]>([])
 const featureCatalog = ref<Feature[]>([])
 const histories = ref<PlanExecutionHistory[]>([])
 const error = ref('')
+const activeTab = ref<'runs' | 'results'>('runs')
+const selectedResultKey = ref('')
 const panelOpen = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) })
 
 function togglePanel() {
@@ -180,6 +241,12 @@ const entries = computed<Entry[]>(() => {
     if (!props.includeTemporary && !props.onlyPlan && (history.planId.includes('/tmp/') || history.planId.endsWith('-tmp-plan.yaml'))) continue
     if (selected && history.planId !== selected) continue
     const plan = plans.value.find((item) => (item.planId) === history.planId)
+    const existing = map.get(history.planId)
+    if (existing?.history) {
+      const existingStarted = Date.parse(existing.history.startedAt || '') || 0
+      const nextStarted = Date.parse(history.startedAt || '') || 0
+      if (existingStarted >= nextStarted) continue
+    }
     const state = history.state || null
     const features = state?.featureStatuses || state?.features || (plan ? featuresFor(plan) : [])
     map.set(history.planId, { planId: history.planId, planName: history.planName || state?.name || plan?.displayName || plan?.name || history.planId, history, state, features })
@@ -311,6 +378,37 @@ function scenarioStatus(scenario: ScenarioExecutionResult) {
   return 'NOT_RUN'
 }
 
+
+function toggleResult(key: string) {
+  selectedResultKey.value = selectedResultKey.value === key ? '' : key
+}
+
+const resultGroups = computed<ResultGroup[]>(() => visibleEntries.value
+  .filter((entry) => Boolean(entry.history))
+  .map((entry) => {
+    const rows: ResultRow[] = []
+    for (const item of entry.features) {
+      const scenarios = scenariosFor(item)
+      for (const [scenarioIndex, scenario] of scenarios.entries()) {
+        const addRows = (steps: StepExecutionResult[] | undefined, onFail: boolean) => {
+          for (const [stepIndex, step] of (steps || []).entries()) {
+            rows.push({
+              key: `${entry.planId}:${item.featureId}:${scenarioIndex}:${onFail ? 'on-fail' : 'step'}:${stepIndex}`,
+              featureId: item.featureId,
+              featureName: featureName(item.featureId),
+              scenarioName: scenario.name || 'Scenario',
+              step,
+              onFail,
+            })
+          }
+        }
+        addRows(scenario.steps, false)
+        addRows(scenario.onFailSteps, true)
+      }
+    }
+    return { entry, rows }
+  })
+  .filter((group) => group.rows.length > 0))
 
 function featureStatus(item: PlanFeatureExecutionResult) {
   const steps = stepsFor(item)
