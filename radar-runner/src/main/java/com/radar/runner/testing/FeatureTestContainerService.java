@@ -203,7 +203,6 @@ public class FeatureTestContainerService {
     private void downloadFeature(String featureId, String branchId, Path target, String projectId, Path resourceRoot)
             throws IOException, InterruptedException {
         RunnerConfig config = home.getConfig();
-        if (config == null) config = home.initialize();
         String centralUrl = config.getCentralUrl();
         String source = get(centralUrl + "/api/feature/source?featureId=" + encode(featureId)
                 + "&branchId=" + encode(branchId));

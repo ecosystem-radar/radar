@@ -16,6 +16,7 @@
 
 package com.radar.runner.render;
 
+import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.radar.runner.home.RunnerConfig;
@@ -34,12 +35,19 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Downloads an ecosystem source and its resources through the ecosystem REST API. */
+/**
+ * Downloads an ecosystem source and its resources through the ecosystem REST API.
+ *
+ * <p>Each download is isolated under
+ * {@code <tmp>/ecosystems/<projectId>/<branchId>/<ecosystemName>/}; the
+ * directory mirrors the project/branch ordering used by the project repository.</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class EcosystemRestClient {
@@ -49,32 +57,32 @@ public class EcosystemRestClient {
 
     private final RunnerPaths paths;
     private final RunnerHome home;
+    private final ProjectRepository projects;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
-    public Downloaded download(String ecosystemId, String branchId) {
+    public Downloaded download(@NonNull String ecosystemId, @NonNull String branchId) {
         RunnerConfig config = home.getConfig();
-        if (config == null) config = home.initialize();
         String ecosystemUrl = config.getCentralUrl();
+        String projectId = projects.projectId(ecosystemId);
         String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
         String name = file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
         Path root = paths.getTempDirectory().resolve("ecosystems")
-                .resolve(branchId == null || branchId.isBlank() ? "default" : branchId)
+                .resolve(projectId)
+                .resolve(branchId)
                 .resolve(name).normalize();
-        String normalizedId = ecosystemId.startsWith("/") ? ecosystemId.substring(1) : ecosystemId;
-        String projectId = normalizedId.contains("/") ? normalizedId.substring(0, normalizedId.indexOf('/')) : "unknown";
         try {
             delete(root);
             Files.createDirectories(root.resolve("resources"));
             String sourceResponse = get(ecosystemUrl + "/api/ecosystems/source?ecosystemId=" + encode(ecosystemId)
-                    + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
+                    + "&branchId=" + encode(branchId));
             JsonNode sourceJson = json.readTree(sourceResponse);
             String source = sourceJson.path("content").asText("");
             Files.writeString(root.resolve(name + ".json"), source);
 
             String resourceRoot = "/" + projectId + "/ecosystems/resources";
             String resourcesResponse = get(ecosystemUrl + "/api/project-resources?resourceId=" + encode(resourceRoot)
-                    + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
+                    + "&branchId=" + encode(branchId));
             JsonNode resourcesJson = json.readTree(resourcesResponse);
             int downloaded = 0;
             long bytes = source.getBytes(StandardCharsets.UTF_8).length;
@@ -90,7 +98,7 @@ public class EcosystemRestClient {
                 }
                 String resourceId = entry.path("resourceId").asText(resourceRoot + "/" + path);
                 String resourceResponse = get(ecosystemUrl + "/api/project-resources/file?resourceId=" + encode(resourceId)
-                        + (branchId == null || branchId.isBlank() ? "" : "&branchId=" + encode(branchId)));
+                        + "&branchId=" + encode(branchId));
                 String content = json.readTree(resourceResponse).path("content").asText("");
                 Files.createDirectories(target.getParent());
                 Files.writeString(target, content);

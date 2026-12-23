@@ -4,12 +4,14 @@
  */
 package com.radar.runner.render;
 
+import lombok.NonNull;
+
 /** Ground names are branch-scoped so equal ecosystems in different branches never overwrite each other. */
 public final class GroundName {
     private GroundName() {
     }
 
-    public static String of(String ecosystem, String branchId) {
-        return branchId == null || branchId.isBlank() ? ecosystem : ecosystem + "-" + branchId;
+    public static String of(@NonNull String ecosystem, @NonNull String branchId) {
+        return ecosystem + "-" + branchId;
     }
 }

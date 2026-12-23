@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,11 +54,7 @@ public class GroundRenderer {
     private final GroundService grounds;
     private final EcosystemRestClient downloads;
 
-    public void render(String ecosystemId) {
-        render(ecosystemId, null);
-    }
-
-    public void render(String ecosystemId, String branchId) {
+    public void render(@NonNull String ecosystemId, @NonNull String branchId) {
         String file = ecosystemId.substring(ecosystemId.lastIndexOf('/') + 1);
         String name = file.endsWith(".json") ? file.substring(0, file.length() - 5) : file;
         renderInternal(ecosystemId, name, branchId);

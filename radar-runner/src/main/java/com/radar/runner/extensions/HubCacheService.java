@@ -53,7 +53,6 @@ public class HubCacheService {
 
     public synchronized CacheResult sync() {
         RunnerConfig config = home.getConfig();
-        if (config == null) config = home.initialize();
         Path root = paths.getCacheDirectory();
         try {
             int unitFiles = syncCatalog(config.getHubUrl(), "units", root.resolve("units"));

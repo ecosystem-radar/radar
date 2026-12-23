@@ -63,7 +63,6 @@ public class RunnerAttachService {
     @Scheduled(fixedDelay = 10_000)
     public void attach() {
         RunnerConfig config = home.getConfig();
-        if (config == null) config = home.initialize();
         if (config.getRunnerId() == null || config.getRunnerId().isBlank()) {
             warnMissingId();
             return;
