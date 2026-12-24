@@ -228,6 +228,23 @@ public class GitProjectService {
         return base.replaceAll("/+$", "") + (relative.startsWith("/") ? relative : "/" + relative);
     }
 
+    public @Nullable String pipelineUrl(@NonNull String projectId, @Nullable String commitId,
+                                        @Nullable String mergeRequestUrl) {
+        if (commitId == null || commitId.isBlank()) return null;
+        if (mergeRequestUrl != null && !mergeRequestUrl.isBlank()) {
+            return mergeRequestUrl.replaceAll("/+$", "") + "/pipelines";
+        }
+        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId).orElse(null);
+        if (integration == null) return null;
+        ObjectNode parameters = parameters(integration);
+        String base = text(parameters.get("baseUrl"), "");
+        if (base.isBlank()) base = gitlabBaseUrl(text(parameters.get("url"), ""));
+        String path = gitlabProjectPath(text(parameters.get("url"), ""));
+        if (base.isBlank() || path.isBlank()) return null;
+        return base.replaceAll("/+$", "") + "/" + path + "/-/commit/"
+                + commitId + "/pipelines";
+    }
+
     public @Nullable String resolveMergeRequestPath(@NonNull String projectId, @NonNull String commitId) {
         ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId).orElse(null);
         if (integration == null || !"gitlab".equals(integration.getType())) return null;

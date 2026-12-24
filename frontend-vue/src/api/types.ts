@@ -37,6 +37,10 @@ export interface ProjectBranch {
   mergeRequest?: string | null
   mergeRequestUrl?: string | null
   buildStatus?: string | null
+  createdAt?: string | null
+  buildStartedAt?: string | null
+  buildFinishedAt?: string | null
+  pipelineUrl?: string | null
 }
 
 export interface Feature {

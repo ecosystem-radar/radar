@@ -4,7 +4,7 @@
 -->
 <template>
   <div class="content">
-    <section class="project-heading"><div><h1>Runners</h1><p>{{ project?.name || 'Project' }} · external runners for this project</p></div></section>
+    <section class="project-heading"><div><h1>Runners</h1><p>{{ project?.name || 'Project' }} · external runners for this project</p></div><div class="project-heading-actions"><RouterLink class="btn btn-ghost project-heading-button" :to="{ path: '/project-pipelines', query: { projectId: projectName, branchId: String(route.query.branchId || '') } }"><AppIcon name="engine" :size="13" /><span>Pipelines</span></RouterLink></div></section>
     <div v-if="error" class="page-error">{{ error }}</div>
     <section class="panel project-section">
       <div class="project-section-head"><div><div class="eyebrow">RUNNERS</div><h2>Available runners</h2></div><button class="btn btn-primary" type="button" @click="addDialog?.showModal()"><AppIcon name="plus" :size="12" /><span>Add runner</span></button></div>
@@ -25,7 +25,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import { api, jsonRequest } from '../api/client'
 import type { Project } from '../api/types'

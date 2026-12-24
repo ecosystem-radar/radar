@@ -28,6 +28,13 @@ based on the branch named by the caller. Commit branches are not pushed to GitLa
   an optional `mergeRequest` path. It is shown under **ci-builds** in the branch
   selector.
 
+The project has a separate **Pipelines** page under **CI/CD**. It lists retained
+CI builds for all branches, with commit, merge request, status, last run time,
+branch age and actions to open the branch, open GitLab pipelines to rerun, or
+delete the commit branch. The branch selector keeps the short commit branch name
+and shows the same status badge; editors show a visible `read-only (ci-build)`
+note.
+
 ## CI flow
 
 The CLI implements this sequence in `radar ci run`:

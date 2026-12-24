@@ -102,6 +102,7 @@
         <div ref="branchPicker" class="branch-picker">
           <button class="branch-trigger" type="button" :disabled="busy || merging || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
             <span class="branch-name">{{ currentBranch?.name || 'Loading branches…' }}</span>
+            <span v-if="currentBranch?.buildStatus" class="branch-menu-status" :class="'is-' + currentBranch.buildStatus.toLowerCase()">{{ currentBranch.buildStatus }}</span>
             <span v-if="merging" class="branch-spinner" aria-hidden="true"></span>
             <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': branchMenuOpen }" />
           </button>

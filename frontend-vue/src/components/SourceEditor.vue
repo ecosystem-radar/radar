@@ -18,6 +18,7 @@
   <div class="content vue-tree-page">
     <slot name="runbar" />
     <section class="panel editor-panel">
+      <div v-if="readonly && status.startsWith('read-only')" class="editor-readonly-note">{{ status }}</div>
       <div class="vue-source-body"><CodeEditor v-model="model" :path="path" :readonly="readonly" :line="line" /></div>
       <div v-if="error" class="editor-error">{{ error }}</div>
     </section>

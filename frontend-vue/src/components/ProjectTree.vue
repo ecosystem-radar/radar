@@ -26,6 +26,7 @@
     <div class="editor-tree-children"><div class="editor-tree-children-inner"><div class="editor-tree-actions">
       <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-settings', query: { projectId: project, branchId: branchId } }"><span class="editor-tree-action-mark">↳</span>Settings</RouterLink>
       <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-cicd', query: { projectId: project, branchId: branchId } }"><span class="editor-tree-action-mark">↳</span>CI/CD</RouterLink>
+      <RouterLink class="project-tree-item editor-tree-action" :to="{ path: '/project-pipelines', query: { projectId: project, branchId: branchId } }"><span class="editor-tree-action-mark">↳</span>Pipelines</RouterLink>
     </div></div></div>
     <div v-if="loading" class="editor-tree-loading">Loading project files…</div>
     <div v-else-if="error" class="editor-tree-empty">{{ error }}</div>

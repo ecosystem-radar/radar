@@ -15,6 +15,7 @@ import com.ecosystem.radar.projectbranch.model.ProjectBranchKind;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
+import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import com.ecosystem.radar.tests.plan.history.service.PlanExecutionHistoryService;
 import com.ecosystem.radar.usersettings.service.UserSettingsService;
 import java.time.Instant;
@@ -272,10 +273,14 @@ public class ProjectBranchService {
 
     public ProjectBranchDto toDto(@NonNull ProjectBranchEntity entity) {
         String mergeRequest = entity.getMergeRequest();
-        String buildStatus = entity.isCommit() ? histories.latestStatus(entity.getId()) : null;
+        PlanExecutionHistoryDto latest = entity.isCommit() ? histories.latestBranchRun(entity.getId()) : null;
+        String buildStatus = latest == null ? null : latest.getStatus();
+        String mergeRequestUrl = git.mergeRequestUrl(entity.getProjectId(), mergeRequest);
+        String pipelineUrl = git.pipelineUrl(entity.getProjectId(), entity.getCommitId(), mergeRequestUrl);
         return new ProjectBranchDto(entity.getId(), entity.getName(), entity.getKind(), writable(entity),
-                entity.getCommitId(), entity.getSourceBranch(), mergeRequest,
-                git.mergeRequestUrl(entity.getProjectId(), mergeRequest), buildStatus);
+                entity.getCommitId(), entity.getSourceBranch(), mergeRequest, mergeRequestUrl, buildStatus,
+                entity.getCreatedAt(), latest == null ? null : latest.getStartedAt(),
+                latest == null ? null : latest.getFinishedAt(), pipelineUrl);
     }
 
     private boolean writable(ProjectBranchEntity branch) {

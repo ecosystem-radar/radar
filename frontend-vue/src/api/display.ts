@@ -26,6 +26,13 @@ export function projectRelativePath(path: string, projectId?: string) {
   return relative
 }
 
+/** The numeric part of a GitLab merge request reference, for example "!6". */
+export function mergeRequestLabel(branch: { mergeRequest?: string | null; mergeRequestUrl?: string | null }) {
+  const value = branch.mergeRequestUrl || branch.mergeRequest || ''
+  const match = value.match(/merge_requests\/(\d+)/)
+  return match ? `!${match[1]}` : ''
+}
+
 /** Resolves the project id from explicit query or an editor path. */
 export function projectIdFromQuery(query: Record<string, unknown>): string {
   const explicit = query.projectId

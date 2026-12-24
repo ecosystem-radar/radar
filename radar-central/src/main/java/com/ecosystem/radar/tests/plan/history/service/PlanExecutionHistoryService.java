@@ -175,9 +175,9 @@ public class PlanExecutionHistoryService {
     }
 
     @Transactional(readOnly = true)
-    public synchronized @Nullable String latestStatus(@NonNull String branchId) {
+    public synchronized @Nullable PlanExecutionHistoryDto latestBranchRun(@NonNull String branchId) {
         return repository.findFirstByBranchIdOrderByStartedAtDesc(branchId)
-                .map(PlanExecutionHistoryEntity::getStatus)
+                .map(this::dto)
                 .orElse(null);
     }
 
