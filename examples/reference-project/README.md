@@ -145,9 +145,11 @@ account, update that file before importing and running the pipeline.
 ## One-time Radar setup
 
 1. Import this GitLab repository in Radar (Projects → Add GitLab project) using
-   the repository HTTP URL and a GitLab access token. If GitLab itself runs in
-   Docker, use `host.docker.internal` in the URL, for example
-   `http://host.docker.internal:8929/lab/reference-project.git`.
+   the repository HTTP URL and a GitLab access token. The token needs the
+   `read_repository`, `write_repository` and `api` scopes; see
+   [GitLab integration](../../documentation/operations/gitlab-integration.md).
+   If GitLab itself runs in Docker, use `host.docker.internal` in the URL, for
+   example `http://host.docker.internal:8929/lab/reference-project.git`.
 
    `radar-config.yaml` supplies the project name, branch and account email. The
    email must belong to an existing Radar account; the CLI signs in with that

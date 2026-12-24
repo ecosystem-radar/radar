@@ -123,8 +123,10 @@ Commit and push these files. Radar files live under the fixed `radar/` folder in
 the repository; application source can live next to it at the repository root.
 Radar IDs and UI paths omit that folder (`/tests/...`, `/ecosystems/...`). The Radar
 Git import reads the project name and branch from `radar-config.yaml`; only the
-repository URL and access token are entered in the UI. Pass a path to initialize
-another checkout:
+repository URL and access token are entered in the UI. The token needs the
+`read_repository`, `write_repository` and `api` scopes; see
+[GitLab integration](../documentation/operations/gitlab-integration.md). Pass a
+path to initialize another checkout:
 `radar gitlab-init ~/code/billing-service`.
 
 ## Examples

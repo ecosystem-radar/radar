@@ -236,6 +236,7 @@ interface — or trigger the same runs from CI.
 - [Extension versioning](documentation/standard/extension_versioning.md)
 - [CLI reference](cli/README.md)
 - [Release and development switching (macOS)](documentation/operations/release-and-development.md)
+- [GitLab integration and token scopes](documentation/operations/gitlab-integration.md)
 - [Extension hub](documentation/operations/extension-hub.md)
 
 ## Roadmap
