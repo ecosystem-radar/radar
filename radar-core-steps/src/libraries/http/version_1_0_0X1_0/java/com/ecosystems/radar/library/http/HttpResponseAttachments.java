@@ -32,6 +32,10 @@ public final class HttpResponseAttachments {
         List<Attachment> attachments = new ArrayList<>();
         Map<?, ?> responseHeaders = headers(context.headers().get("httpResponseHeaders"));
         Map<?, ?> requestHeaders = headers(context.headers().get("httpRequestHeaders"));
+        Object status = context.headers().get("httpStatus");
+        if (status != null) {
+            attachments.add(Attachment.text("status", "txt", String.valueOf(status)));
+        }
         if (context.body() instanceof byte[] bytes) {
             attachments.add(Attachment.of("body", bodyType(responseHeaders), bytes));
         } else if (context.body() != null) {
