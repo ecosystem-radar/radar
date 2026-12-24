@@ -36,6 +36,7 @@ export interface ProjectBranch {
   sourceBranch?: string | null
   mergeRequest?: string | null
   mergeRequestUrl?: string | null
+  buildStatus?: string | null
 }
 
 export interface Feature {

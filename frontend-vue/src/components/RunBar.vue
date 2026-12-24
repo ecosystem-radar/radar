@@ -117,6 +117,8 @@
                 <button v-if="branch.kind !== 'main'" class="branch-menu-delete" type="button" title="Delete branch" aria-label="Delete branch" :disabled="busy || merging" @click.stop="askDeleteBranch(branch)"><AppIcon name="x" :size="10" /></button>
               </div>
             </div>
+            <div class="branch-menu-separator"></div>
+            <button class="branch-menu-create" type="button" :disabled="busy || merging" @click="openNewBranch"><AppIcon name="plus" :size="11" /><span>create new branch</span></button>
             <template v-if="ciBranches.length">
               <div class="branch-menu-separator"></div>
               <div class="branch-menu-group-label">ci-builds</div>
@@ -126,14 +128,13 @@
                     <AppIcon v-if="branch.id === branchId" name="chevron" :size="11" class="branch-menu-arrow" />
                     <span v-else class="branch-menu-arrow-spacer" aria-hidden="true"></span>
                     <span class="branch-menu-name">{{ branch.name }}</span>
+                    <span v-if="branch.buildStatus" class="branch-menu-status" :class="'is-' + branch.buildStatus.toLowerCase()">{{ branch.buildStatus }}</span>
                   </button>
                   <a v-if="branch.mergeRequestUrl" class="branch-menu-mr" :href="branch.mergeRequestUrl" target="_blank" rel="noopener" title="Open merge request" @click.stop>MR</a>
                   <button class="branch-menu-delete" type="button" title="Delete branch" aria-label="Delete branch" :disabled="busy || merging" @click.stop="askDeleteBranch(branch)"><AppIcon name="x" :size="10" /></button>
                 </div>
               </div>
             </template>
-            <div class="branch-menu-separator"></div>
-            <button class="branch-menu-create" type="button" :disabled="busy || merging" @click="openNewBranch"><AppIcon name="plus" :size="11" /><span>create new branch</span></button>
           </div>
           <div v-if="mergeNotice" class="branch-notice" role="status">
             <span>{{ mergeNotice }}</span>

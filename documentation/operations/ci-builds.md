@@ -68,10 +68,12 @@ ci:
 
 3. After a successful result the client deletes the commit branch. Deleting it
    also deletes its plan runs and worktree. Failed or stopped runs leave the
-   branch in place so it stays visible under **ci-builds** for inspection. A
-   later CI retry for the same commit reuses that branch; if it passes, the
-   branch is deleted. If the client dies or loses the terminal result, the
-   leftover branch is removed by the cleanup route.
+   branch in place so it stays visible under **ci-builds** for inspection. The
+   branch API includes the latest run as `buildStatus`, and the branch selector
+   shows it next to the commit branch. A later CI retry for the same commit
+   reuses that branch; if it passes, the branch is deleted. If the client dies
+   or loses the terminal result, the leftover branch is removed by the cleanup
+   route.
 
 ## Cleanup route
 

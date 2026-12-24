@@ -122,6 +122,11 @@ body[data-page="faq"] .sidebar { display: flex; }
 .branch-menu-row.is-ci .branch-menu-branch, .branch-menu-row.is-ci.is-current .branch-menu-branch { color: #63748a; }
 .branch-menu-row.is-ci .branch-menu-branch:hover { color: #8193a9; }
 .branch-menu-mr { flex: none; padding: 3px 4px; color: #7fb8ff; font-family: var(--mono); font-size: 8px; text-decoration: none; }
+.branch-menu-status { flex: none; margin-left: auto; padding: 2px 4px; border: 1px solid #33475f; border-radius: 3px; color: #93a4ba; font-family: var(--mono); font-size: 7px; letter-spacing: .03em; line-height: 1.2; text-transform: uppercase; }
+.branch-menu-status.is-passed { border-color: rgba(118, 227, 174, .3); color: #76e3ae; }
+.branch-menu-status.is-failed { border-color: rgba(255, 126, 145, .32); color: #ff8da1; }
+.branch-menu-status.is-running, .branch-menu-status.is-stopping { border-color: rgba(127, 184, 255, .32); color: #7fb8ff; }
+.branch-menu-status.is-queued { border-color: rgba(183, 165, 255, .3); color: #b7a5ff; }
 .branch-menu-mr:hover { color: #b4d7ff; text-decoration: underline; }
 .branch-menu-branch:disabled { opacity: .45; cursor: default; }
 .plan-picker { position: relative; }

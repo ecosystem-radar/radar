@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -171,6 +172,13 @@ public class PlanExecutionHistoryService {
         entity.setState(write(state));
         entity.setUpdatedAt(now);
         repository.save(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public synchronized @Nullable String latestStatus(@NonNull String branchId) {
+        return repository.findFirstByBranchIdOrderByStartedAtDesc(branchId)
+                .map(PlanExecutionHistoryEntity::getStatus)
+                .orElse(null);
     }
 
     @Transactional(readOnly = true)

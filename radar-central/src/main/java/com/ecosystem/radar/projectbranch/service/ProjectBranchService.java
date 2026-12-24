@@ -272,9 +272,10 @@ public class ProjectBranchService {
 
     public ProjectBranchDto toDto(@NonNull ProjectBranchEntity entity) {
         String mergeRequest = entity.getMergeRequest();
+        String buildStatus = entity.isCommit() ? histories.latestStatus(entity.getId()) : null;
         return new ProjectBranchDto(entity.getId(), entity.getName(), entity.getKind(), writable(entity),
                 entity.getCommitId(), entity.getSourceBranch(), mergeRequest,
-                git.mergeRequestUrl(entity.getProjectId(), mergeRequest));
+                git.mergeRequestUrl(entity.getProjectId(), mergeRequest), buildStatus);
     }
 
     private boolean writable(ProjectBranchEntity branch) {
