@@ -20,7 +20,6 @@ package: "radar.core.json.path-equals-request-field"
 version: "1.0.0X1.0"
 stepDefinition:
   - "Response body is JSON and has field '{path}' equal to request field '{field}'"
-  - "Response body has field '{path}' equal to request field '{field}'"
 parameters:
   - name: "path"
     description: "Dot/array path in the JSON body"

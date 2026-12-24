@@ -20,7 +20,6 @@ package: "radar.core.json.response-body-items-equal-resource-any-order"
 version: "1.0.0X1.0"
 stepDefinition:
   - "Response body is JSON and has items equal resource '{resource}' in any order"
-  - "Response body has items equal resource '{resource}' in any order"
 parameters:
   - name: "resource"
     description: "Expected JSON array resource"
