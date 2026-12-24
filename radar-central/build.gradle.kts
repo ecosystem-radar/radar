@@ -46,6 +46,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.yaml:snakeyaml")
+    implementation("org.apache.camel.springboot:camel-spring-boot-starter:4.18.6")
+    implementation("org.apache.camel.springboot:camel-cron-starter:4.18.6")
 
     implementation("org.flywaydb:flyway-core")
     // Flyway 10+ ships database support as separate modules; Postgres needs this one.

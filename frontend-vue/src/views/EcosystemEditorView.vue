@@ -32,7 +32,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const project = computed(() => String(route.query.projectId || route.query.workspace || ''))
 const workspace = computed(() => String(route.query.workspace || route.query.projectId || ''))
-const { branchId, writable } = useProjectBranch(computed(() => project.value || workspace.value))
+const { branchId, writable, readonlyLabel, readonlyMessage } = useProjectBranch(computed(() => project.value || workspace.value))
 const ecosystemId = computed(() => {
   const explicit = String(route.query.ecosystemId || '')
   if (explicit) return explicit
@@ -52,11 +52,11 @@ const fileName = computed(() => ecosystemId.value.split('/').filter(Boolean).pop
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : 'read-only (main)' }
+  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : readonlyLabel.value }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (!writable.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
+  if (!writable.value) { message.value = readonlyMessage.value; return }
   busy.value = true; message.value = ''
   try { await saveEcosystemSource(ecosystemId.value, content.value, branchId.value); status.value = 'saved'; savedToken.value += 1 }
   catch (e) { message.value = `Could not save ecosystem: ${e instanceof Error ? e.message : e}` }

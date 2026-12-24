@@ -30,3 +30,35 @@ EMAIL = os.getenv("RADAR_USER_EMAIL", "")
 PROJECT_ID = os.getenv("RADAR_PROJECT_ID", "00000000-0000-0000-0000-000000000001")
 
 TEMPLATES = PACKAGE_DIR / "templates" / "project-init"
+
+
+def ci_poll_timeout_seconds():
+    """Polling timeout for CI runs, configurable in ~/.radar/runner/config.yaml."""
+    override = os.getenv("RADAR_CI_POLL_TIMEOUT_SECONDS")
+    if override:
+        try:
+            return max(1, int(override))
+        except ValueError:
+            pass
+    home = Path(os.getenv("RADAR_RUNNER_HOME", str(Path.home() / ".radar" / "runner"))).expanduser()
+    path = home / "config.yaml"
+    try:
+        text = path.read_text()
+    except OSError:
+        return 600
+    in_ci = False
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if not raw.startswith((" ", "\t")):
+            in_ci = raw.strip() == "ci:"
+            continue
+        if not in_ci:
+            continue
+        key, sep, value = raw.strip().partition(":")
+        if sep and key.strip() == "pollTimeoutSeconds":
+            try:
+                return max(1, int(value.strip().strip("\"'")))
+            except ValueError:
+                return 600
+    return 600

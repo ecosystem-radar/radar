@@ -6,6 +6,7 @@ package com.ecosystem.radar.projectbranch.entity;
 
 import lombok.NonNull;
 import com.ecosystem.radar.project.entity.ProjectEntity;
+import com.ecosystem.radar.projectbranch.model.ProjectBranchKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.lang.Nullable;
 
 @Entity
 @Table(name = "project_branches")
@@ -38,8 +40,21 @@ public class ProjectBranchEntity {
     @NonNull
     private String name;
 
-    @Column(nullable = false)
-    private boolean main;
+    @Column(nullable = false, length = 16)
+    @NonNull
+    private String kind;
+
+    @Column(name = "commit_id", length = 64)
+    @Nullable
+    private String commitId;
+
+    @Column(name = "source_branch", length = 255)
+    @Nullable
+    private String sourceBranch;
+
+    @Column(name = "merge_request", length = 1024)
+    @Nullable
+    private String mergeRequest;
 
     @Column(name = "created_at", nullable = false)
     @NonNull
@@ -47,5 +62,13 @@ public class ProjectBranchEntity {
 
     public String getProjectId() {
         return project.getId();
+    }
+
+    public boolean isMain() {
+        return ProjectBranchKind.MAIN.equals(kind);
+    }
+
+    public boolean isCommit() {
+        return ProjectBranchKind.COMMIT.equals(kind);
     }
 }

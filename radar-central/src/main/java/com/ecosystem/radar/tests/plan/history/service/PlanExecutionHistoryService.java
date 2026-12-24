@@ -179,6 +179,10 @@ public class PlanExecutionHistoryService {
                 branchId).stream().map(this::dto).toList();
     }
 
+    public synchronized void deleteByBranchId(@NonNull String branchId) {
+        repository.deleteByBranchId(branchId);
+    }
+
     @Transactional(readOnly = true)
     public synchronized Optional<PlanExecutionHistoryDto> get(@NonNull String id) {
         return repository.findById(id).map(this::dto);

@@ -27,22 +27,10 @@ fi
 
 echo "Running Radar plan '$plan' for project '$project' (branch '$branch')"
 
-# The CLI exits with a non-zero status for transport/CLI errors. A finished plan
-# can still be FAILED while the CLI exits with zero, so inspect the status line
-# as well. This makes the GitLab job fail when any Radar check fails.
-set +e
-"$radar_bin" plan run "$plan" \
+# The CI command refreshes main branches, creates (or reuses) a commit branch
+# pinned to the current commit, runs the plan and removes the branch after the
+# terminal result. It exits non-zero when the plan fails or polling times out.
+"$radar_bin" ci run "$plan" \
   --project "$project" \
   --email "$email" \
   --branch "$branch" | tee radar-plan.log
-status=${PIPESTATUS[0]}
-set -e
-
-if [ "$status" -ne 0 ]; then
-  exit "$status"
-fi
-
-if ! grep -Eq '^Status:[[:space:]]+PASSED' radar-plan.log; then
-  echo "Radar plan did not pass. See radar-plan.log above." >&2
-  exit 1
-fi

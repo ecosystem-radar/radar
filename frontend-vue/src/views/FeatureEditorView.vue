@@ -34,7 +34,7 @@ const route = useRoute()
 const featurePath = computed(() => String(route.query.featureId || ''))
 const line = computed(() => { const value = Number(route.query.line); return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0 })
 const project = computed(() => String(route.query.projectId || featurePath.value.split('/').filter(Boolean)[0] || ''))
-const { branchId, writable } = useProjectBranch(computed(() => project.value || route.query.projectId as string || ''))
+const { branchId, writable, readonlyLabel, readonlyMessage } = useProjectBranch(computed(() => project.value || route.query.projectId as string || ''))
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
@@ -63,11 +63,11 @@ const fileName = computed(() => featurePath.value.split('/').filter(Boolean).pop
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getFeatureSource(featurePath.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : 'read-only (main)' }
+  try { const data = await getFeatureSource(featurePath.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : readonlyLabel.value }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (!writable.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
+  if (!writable.value) { message.value = readonlyMessage.value; return }
   busy.value = true; message.value = ''
   try { await saveFeatureSource(featurePath.value, content.value, branchId.value); status.value = 'saved'; savedToken.value += 1 }
   catch (e) { message.value = `Could not save feature: ${e instanceof Error ? e.message : e}` }

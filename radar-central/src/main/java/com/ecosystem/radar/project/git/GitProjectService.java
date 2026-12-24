@@ -10,6 +10,7 @@ import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
@@ -59,6 +60,7 @@ public class GitProjectService {
     private final ProjectIntegrationRepository integrationRepository;
     private final ProjectBranchRepository branches;
     private final org.springframework.core.io.ResourceLoader resourceLoader;
+    private final ObjectMapper objectMapper;
 
     @Value("${radar.git-author-name:radar}")
     private String gitAuthorName;
@@ -160,6 +162,130 @@ public class GitProjectService {
         } catch (RuntimeException error) {
             deleteTree(target);
             throw error;
+        }
+    }
+
+    public void createCommitWorktree(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchId,
+                                     @NonNull String branchName, @NonNull String commitId) {
+        Path main = baseRepo(projectId, baseBranchId);
+        Path target = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        if (Files.isDirectory(target)) return;
+        try {
+            git(main, "worktree", "add", "--quiet", target.toString(), "-b", branchName, commitId);
+        } catch (RuntimeException error) {
+            deleteTree(target);
+            throw error;
+        }
+    }
+
+    public String resolveCommit(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String sourceBranch,
+                                @NonNull String commitId) {
+        if (!commitId.matches("[0-9a-fA-F]{7,64}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid commit id");
+        }
+        Path main = baseRepo(projectId, baseBranchId);
+        String sourceRef = "origin/" + sourceBranch;
+        try {
+            git(main, "rev-parse", "--verify", sourceRef);
+        } catch (RuntimeException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Source branch not found: " + sourceBranch, error);
+        }
+        String full;
+        try {
+            full = git(main, "rev-parse", "--verify", commitId + "^{commit}");
+        } catch (RuntimeException error) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Commit not found: " + commitId, error);
+        }
+        try {
+            git(main, "merge-base", "--is-ancestor", full, sourceRef);
+        } catch (RuntimeException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Commit " + full + " is not part of branch " + sourceBranch, error);
+        }
+        return full;
+    }
+
+    public String gitlabBaseUrl(@Nullable String url) {
+        if (url == null || url.isBlank()) return "";
+        try {
+            URI uri = URI.create(containerUrl(url));
+            if (uri.getScheme() == null || uri.getHost() == null) return "";
+            return uri.getScheme() + "://" + uri.getHost() + (uri.getPort() == -1 ? "" : ":" + uri.getPort());
+        } catch (IllegalArgumentException error) {
+            return "";
+        }
+    }
+
+    public @Nullable String mergeRequestUrl(@NonNull String projectId, @Nullable String relative) {
+        if (relative == null || relative.isBlank()) return null;
+        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId).orElse(null);
+        if (integration == null) return null;
+        String base = text(parameters(integration).get("baseUrl"), "");
+        if (base.isBlank()) base = gitlabBaseUrl(text(parameters(integration).get("url"), ""));
+        if (base.isBlank()) return null;
+        return base.replaceAll("/+$", "") + (relative.startsWith("/") ? relative : "/" + relative);
+    }
+
+    public @Nullable String resolveMergeRequestPath(@NonNull String projectId, @NonNull String commitId) {
+        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId).orElse(null);
+        if (integration == null || !"gitlab".equals(integration.getType())) return null;
+        ObjectNode parameters = parameters(integration);
+        String url = text(parameters.get("url"), "");
+        String token = text(parameters.get("token"), "");
+        if (url.isBlank() || token.isBlank()) return null;
+        String base = text(parameters.get("baseUrl"), "");
+        if (base.isBlank()) base = gitlabBaseUrl(url);
+        if (base.isBlank()) return null;
+        String repositoryPath = gitlabProjectPath(url);
+        if (repositoryPath.isBlank()) return null;
+        String project = URLEncoder.encode(repositoryPath, StandardCharsets.UTF_8).replace("+", "%20");
+        String target = base.replaceAll("/+$", "") + "/api/v4/projects/" + project
+                + "/repository/commits/" + URLEncoder.encode(commitId, StandardCharsets.UTF_8)
+                + "/merge_requests";
+        try {
+            HttpRequest request = HttpRequest.newBuilder(URI.create(target))
+                    .timeout(Duration.ofSeconds(30))
+                    .header("PRIVATE-TOKEN", token)
+                    .GET()
+                    .build();
+            HttpResponse<String> response = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10)).build()
+                    .send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                log.warn("GitLab merge request lookup failed for commit {}: HTTP {}", commitId, response.statusCode());
+                return null;
+            }
+            JsonNode found = objectMapper.readTree(response.body());
+            if (!found.isArray()) return null;
+            Integer selected = null;
+            boolean merged = false;
+            for (JsonNode item : found) {
+                String state = item.path("state").asText("");
+                boolean isMerged = "merged".equals(state);
+                if (item.hasNonNull("iid") && (selected == null || (isMerged && !merged))) {
+                    selected = item.get("iid").asInt();
+                    merged = isMerged;
+                }
+            }
+            if (selected == null) return null;
+            return "/" + repositoryPath + "/-/merge_requests/" + selected;
+        } catch (IOException | InterruptedException error) {
+            if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+            log.warn("GitLab merge request lookup failed for commit {}: {}", commitId, error.getMessage());
+            return null;
+        }
+    }
+
+    private String gitlabProjectPath(@NonNull String url) {
+        try {
+            URI uri = URI.create(containerUrl(url));
+            String path = uri.getPath() == null ? "" : uri.getPath().replaceAll("^/+", "").replaceAll("/+$", "");
+            if (path.endsWith(".git")) path = path.substring(0, path.length() - 4);
+            return path;
+        } catch (IllegalArgumentException error) {
+            return "";
         }
     }
 
@@ -324,25 +450,7 @@ public class GitProjectService {
     @Async
     public void refreshAsync(@NonNull String projectId) {
         try {
-            ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
-            ObjectNode parameters = parameters(integration);
-            if (!"gitlab".equals(integration.getType())) return;
-            ProjectBranchEntity base = branches
-                    .findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(projectId).orElse(null);
-            if (base == null) return;
-            String url = text(parameters.get("url"), "");
-            String token = text(parameters.get("token"), "");
-            fetchRemote(projectId, base.getId(), url, token);
-            String mainBranch = text(parameters.get("branch"), "");
-            if (!mainBranch.isBlank()) {
-                Path main = baseRepo(projectId, base.getId());
-                git(main, "reset", "--hard", "origin/" + mainBranch);
-            }
-            parameters.put("checkoutState", "READY");
-            parameters.put("lastCheckoutAt", java.time.Instant.now().toString());
-            parameters.remove("checkoutError");
-            integrationRepository.save(integration);
+            refreshMainBranches(projectId);
         } catch (RuntimeException error) {
             log.warn("Git refresh failed for project {}: {}", projectId, error.getMessage());
             integrationRepository.findByProject_Id(projectId).ifPresent(integration -> {
@@ -352,6 +460,31 @@ public class GitProjectService {
                 integrationRepository.save(integration);
             });
         }
+    }
+
+    /** Synchronously fetches remote heads and resets every Radar main branch worktree. */
+    public void refreshMainBranches(@NonNull String projectId) {
+        ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
+        ObjectNode parameters = parameters(integration);
+        if (!"gitlab".equals(integration.getType())) return;
+        ProjectBranchEntity base = branches
+                .findFirstByProject_IdAndKindOrderByCreatedAtAsc(projectId, com.ecosystem.radar.projectbranch.model.ProjectBranchKind.MAIN)
+                .orElse(null);
+        if (base == null) return;
+        String url = text(parameters.get("url"), "");
+        String token = text(parameters.get("token"), "");
+        fetchRemote(projectId, base.getId(), url, token);
+        List<ProjectBranchEntity> mains = branches.findByProject_IdOrderByCreatedAtAsc(projectId).stream()
+                .filter(ProjectBranchEntity::isMain).toList();
+        for (ProjectBranchEntity main : mains) {
+            Path worktree = projectFiles.projectDirectory(projectId).resolve(main.getId().toString());
+            git(worktree, "reset", "--hard", "origin/" + main.getName());
+        }
+        parameters.put("checkoutState", "READY");
+        parameters.put("lastCheckoutAt", java.time.Instant.now().toString());
+        parameters.remove("checkoutError");
+        integrationRepository.save(integration);
     }
 
     public String currentBranch(@NonNull String projectId, @NonNull String branchId) {

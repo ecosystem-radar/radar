@@ -16,6 +16,8 @@ export function useProjectBranch(project: Ref<string>) {
   const error = ref('')
   const writable = computed(() => branches.value.find((item) => item.id === branchId.value)?.writable ?? false)
   const current = computed(() => branches.value.find((item) => item.id === branchId.value) || null)
+  const readonlyLabel = computed(() => current.value?.kind === 'commit' ? 'read-only (ci-build)' : 'read-only (main)')
+  const readonlyMessage = computed(() => current.value?.kind === 'commit' ? 'This CI commit branch is read-only.' : 'The main branch is read-only. Create a branch first.')
 
   async function load() {
     if (!project.value) { branches.value = []; branchId.value = ''; return }
@@ -25,7 +27,7 @@ export function useProjectBranch(project: Ref<string>) {
       branches.value = await getBranches(project.value)
       const requested = String(route.query.branchId || '')
       const selected = branches.value.find((item) => item.id === requested)
-        || branches.value.find((item) => item.main)
+        || branches.value.find((item) => item.kind === 'main')
         || branches.value[0]
       branchId.value = selected?.id || ''
       if (selected && requested !== selected.id) {
@@ -52,5 +54,5 @@ export function useProjectBranch(project: Ref<string>) {
     else await load()
   })
 
-  return { branches, branchId, loading, error, writable, current, load, select }
+  return { branches, branchId, loading, error, writable, readonlyLabel, readonlyMessage, current, load, select }
 }

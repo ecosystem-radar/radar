@@ -45,7 +45,7 @@ const resourceId = computed(() => {
   return queryProject.value ? `/${queryProject.value}/${scope}/resources/${String(route.query.path || '')}` : ''
 })
 const project = computed(() => resourceId.value.split('/').filter(Boolean)[0] || queryProject.value)
-const { branchId, writable } = useProjectBranch(project)
+const { branchId, writable, readonlyLabel } = useProjectBranch(project)
 const content = ref('')
 const file = ref<ProjectResourceFile | null>(null)
 const note = ref('Loading file…')
@@ -68,7 +68,7 @@ async function load() {
     file.value = await getProjectResource(resourceId.value, branchId.value)
     content.value = file.value.content || ''
     note.value = file.value.editable
-      ? `${modeLabel.value.toLowerCase()} · ${formatSize(file.value.size)} · ${writable.value ? 'edit and save' : 'read-only (main)'}`
+      ? `${modeLabel.value.toLowerCase()} · ${formatSize(file.value.size)} · ${writable.value ? 'edit and save' : readonlyLabel.value}`
       : `Preview is not available for ${modeLabel.value.toLowerCase()} files.`
   } catch (e) { error.value = e instanceof Error ? e.message : String(e) }
 }

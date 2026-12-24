@@ -62,6 +62,10 @@ If GitLab runs in Docker and Radar runs in another container, use
 http://host.docker.internal:8929/lab/reference-project.git
 ```
 
+## CI builds
+
+For the CI API, commit branches, and cleanup route see [CI builds](ci-builds.md).
+
 ## Checkout errors
 
 - `401 Unauthorized` — the token is invalid, expired, or revoked.

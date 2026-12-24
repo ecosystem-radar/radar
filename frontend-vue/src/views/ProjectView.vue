@@ -92,7 +92,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const router = useRouter()
 const projectName = computed(() => String(route.query.projectId || ''))
-const { branchId, writable } = useProjectBranch(projectName)
+const { branchId, writable, readonlyMessage } = useProjectBranch(projectName)
 const projects = ref<Project[]>([])
 const features = ref<Feature[]>([])
 const plans = ref<Plan[]>([])
@@ -110,7 +110,7 @@ const projectDescriptionHtml = computed(() => hasReadme.value ? renderMarkdown(r
 const descriptionActionDisabled = computed(() => !branchId.value || (!hasReadme.value && !writable.value))
 const descriptionActionTitle = computed(() => {
   if (!branchId.value) return ''
-  return !hasReadme.value && !writable.value ? 'Main is read-only; create a branch first' : 'Add Description'
+  return !hasReadme.value && !writable.value ? readonlyMessage.value : 'Add Description'
 })
 function visiblePath(path: string) {
   const prefix = `/${projectName.value}/`

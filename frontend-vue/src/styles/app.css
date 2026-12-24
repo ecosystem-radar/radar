@@ -118,6 +118,11 @@ body[data-page="faq"] .sidebar { display: flex; }
 .branch-menu-delete { display: grid; flex: none; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5f6f84; cursor: pointer; }
 .branch-menu-delete:hover { color: #9aabc0; background: rgba(255, 255, 255, .04); }
 .branch-menu-branch.is-current { color: #fff; }
+.branch-menu-group-label { padding: 3px 7px 2px; color: #5f6f84; font-family: var(--mono); font-size: 8px; letter-spacing: .04em; text-transform: none; }
+.branch-menu-row.is-ci .branch-menu-branch, .branch-menu-row.is-ci.is-current .branch-menu-branch { color: #63748a; }
+.branch-menu-row.is-ci .branch-menu-branch:hover { color: #8193a9; }
+.branch-menu-mr { flex: none; padding: 3px 4px; color: #7fb8ff; font-family: var(--mono); font-size: 8px; text-decoration: none; }
+.branch-menu-mr:hover { color: #b4d7ff; text-decoration: underline; }
 .branch-menu-branch:disabled { opacity: .45; cursor: default; }
 .plan-picker { position: relative; }
 .plan-menu { width: 240px; }

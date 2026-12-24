@@ -78,7 +78,7 @@ radar runner autostart disable      disable macOS runner login autostart
 
 radar ecosystem ls [--project P] [--branch B]  list ecosystem definitions
 
-radar branch ls [--project P]       list branches (id, name, main)
+radar branch ls [--project P]       list branches (id, name, kind)
 radar branch create <name> [--project P]
 radar branch delete <name> [--project P]
 radar branch merge <name> [--project P]
@@ -94,6 +94,7 @@ radar plan ls [--project P] [--branch B]  list feature plans
 radar plan start <plan> [--project P] [--branch B]  start a plan
 radar plan status <run-id>         show plan progress and feature results
 radar plan run <plan> [--project P] [--branch B]  run a plan
+radar ci run <plan> [--project P] [--branch B] [--commit SHA]  run CI commit branch
 
 radar config                       show endpoints, folders and workspace
 ```
@@ -139,6 +140,7 @@ radar plan ls --branch feature/test
 radar plan start prod/radar-full-regression.yaml --branch feature/test
 radar plan status <run-id>
 radar branch merge feature/test
+radar ci run tests/plans/payments/payment-email.yaml --project reference-project --email user@gmail.com --branch main
 ```
 
 ## Configuration
@@ -152,6 +154,7 @@ RADAR_CORE_URL                      default http://localhost:8090
 RADAR_PROJECT_ID                    default managed radar-project id
 RADAR_WORKSPACE                     default current folder (gitlab-init)
 RADAR_USER_EMAIL                    optional account email
+RADAR_CI_POLL_TIMEOUT_SECONDS       optional CI polling timeout override
 ```
 
 `radar config` prints the active values. The CLI has no database and does not

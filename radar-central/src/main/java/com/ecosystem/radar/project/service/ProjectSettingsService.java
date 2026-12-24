@@ -63,7 +63,7 @@ public class ProjectSettingsService {
         dto.setId(project.getId());
         dto.setName(project.getName());
         dto.setIntegrationType(integration.getType());
-        branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(projectId)
+        branchRepository.findFirstByProject_IdAndKindOrderByCreatedAtAsc(projectId, "main")
                 .ifPresent(main -> dto.setFolderPath(projectFiles.branchRoot(projectId, main.getId().toString()).toString()));
         dto.setExternalId(text(parameters.get("id")));
         dto.setGitUrl(text(parameters.get("url")));
@@ -99,6 +99,7 @@ public class ProjectSettingsService {
         if ("gitlab".equals(integration.getType())) {
             if (request.getGitUrl() != null && !request.getGitUrl().isBlank()) {
                 parameters.put("url", request.getGitUrl().trim());
+                parameters.put("baseUrl", gitProjectService.gitlabBaseUrl(request.getGitUrl().trim()));
             }
             if (request.getToken() != null && !request.getToken().isBlank()) {
                 parameters.put("token", request.getToken().trim());
@@ -126,7 +127,7 @@ public class ProjectSettingsService {
     }
 
     private String mainBranchName(ProjectEntity project) {
-        return branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId())
+        return branchRepository.findFirstByProject_IdAndKindOrderByCreatedAtAsc(project.getId(), "main")
                 .map(ProjectBranchEntity::getName).orElse("");
     }
 

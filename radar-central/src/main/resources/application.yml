@@ -49,3 +49,6 @@ radar:
   projects-directory: ${RADAR_PROJECTS_DIRECTORY:/projects}
   git-author-name: ${RADAR_GIT_AUTHOR_NAME:radar}
   git-author-email: ${RADAR_GIT_AUTHOR_EMAIL:radar@localhost}
+  ci:
+    cleanup-schedule: "${RADAR_CI_CLEANUP_SCHEDULE:0 0/30 * * * ?}"
+    cleanup-age-hours: ${RADAR_CI_CLEANUP_AGE_HOURS:6}

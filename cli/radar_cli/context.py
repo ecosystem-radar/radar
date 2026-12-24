@@ -53,7 +53,7 @@ def resolve_branch(project_id, value=None):
                 return str(branch.get("id"))
         raise RadarError(f"branch not found in project {project_id}: {value}")
     for branch in branches:
-        if branch.get("main"):
+        if branch.get("kind") == "main":
             return str(branch.get("id"))
     for branch in branches:
         if branch.get("name") == "main":

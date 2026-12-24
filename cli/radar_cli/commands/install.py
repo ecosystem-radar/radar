@@ -322,6 +322,8 @@ def _write_runner_config(runner):
         f"projects: {projects}\n"
         "server:\n"
         "  port: 8091\n"
+        "ci:\n"
+        "  pollTimeoutSeconds: 600\n"
     )
     print(f"Runner config: {path}")
 

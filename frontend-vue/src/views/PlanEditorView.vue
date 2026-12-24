@@ -33,7 +33,7 @@ import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const planPath = computed(() => String(route.query.planId || ''))
 const project = computed(() => String(route.query.projectId || planPath.value.split('/').filter(Boolean)[0] || ''))
-const { branchId, writable } = useProjectBranch(project)
+const { branchId, writable, readonlyLabel, readonlyMessage } = useProjectBranch(project)
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
@@ -50,11 +50,11 @@ const fileName = computed(() => planPath.value.split('/').filter(Boolean).pop() 
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getPlanSource(planPath.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : 'read-only (main)' }
+  try { const data = await getPlanSource(planPath.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : readonlyLabel.value }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
-  if (!writable.value) { message.value = 'The main branch is read-only. Create a branch first.'; return }
+  if (!writable.value) { message.value = readonlyMessage.value; return }
   busy.value = true; message.value = ''
   try { await savePlanSource(planPath.value, content.value, branchId.value); status.value = 'saved'; savedToken.value += 1 }
   catch (e) { message.value = `Could not save plan: ${e instanceof Error ? e.message : e}` }

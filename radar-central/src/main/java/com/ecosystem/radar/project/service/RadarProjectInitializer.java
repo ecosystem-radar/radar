@@ -33,7 +33,7 @@ public class RadarProjectInitializer implements ApplicationRunner {
     public void run(@NonNull ApplicationArguments args) {
         projects.findById(RadarProject.ID).ifPresent(project -> {
             ProjectBranchEntity main = branches
-                    .findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(project.getId()).orElse(null);
+                    .findFirstByProject_IdAndKindOrderByCreatedAtAsc(project.getId(), "main").orElse(null);
             if (main == null) return;
             try {
                 Path repo = git.repositoryPath(project.getId(), main.getId());

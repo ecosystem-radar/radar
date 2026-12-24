@@ -10,6 +10,7 @@
 
 - [Container images](operations/container-images.md)
 - [GitLab integration](operations/gitlab-integration.md)
+- [CI builds](operations/ci-builds.md)
 - [Release and development switching (macOS)](operations/release-and-development.md)
 - [Extension hub](operations/extension-hub.md)
 

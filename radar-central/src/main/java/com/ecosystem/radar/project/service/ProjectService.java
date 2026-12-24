@@ -165,6 +165,7 @@ public class ProjectService {
                     .put("id", imported.externalId())
                     .put("name", name)
                     .put("url", request.getUrl())
+                    .put("baseUrl", gitProjectService.gitlabBaseUrl(request.getUrl()))
                     .put("token", request.getToken())
                     .put("branch", imported.branch())
                     .put("checkoutState", "READY")
@@ -203,7 +204,7 @@ public class ProjectService {
         project.setSizeBytes(folderSize(projectFiles.root().resolve(entity.getId())));
         integrationRepository.findByProject_Id(entity.getId()).ifPresent(integration -> {
             project.setIntegrationType(integration.getType());
-            branchRepository.findFirstByProject_IdAndMainTrueOrderByCreatedAtAsc(entity.getId()).ifPresent(main -> {
+            branchRepository.findFirstByProject_IdAndKindOrderByCreatedAtAsc(entity.getId(), "main").ifPresent(main -> {
                 Path branch = projectFiles.branchRoot(entity.getId(), main.getId().toString());
                 project.setFolderPath(branch.toString());
                 Path root = ProjectRepository.radarRoot(branch);

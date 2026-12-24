@@ -18,18 +18,18 @@ def _branches(project_id):
 
 def ls(args):
     project = _project(args)
-    rows = [[item.get("id", ""), item.get("name", ""), "yes" if item.get("main") else ""]
+    rows = [[item.get("id", ""), item.get("name", ""), item.get("kind", "")]
             for item in _branches(project)]
     if not rows:
         print("No branches found.")
         return
-    table(["ID", "BRANCH", "MAIN"], rows)
+    table(["ID", "BRANCH", "KIND"], rows)
 
 
 def create(args):
     project = _project(args)
     created = CLIENT.post(url(config.CORE_URL, f"/api/projects/{project}/branches"),
-                          {"name": args.name.strip(), "main": bool(getattr(args, "main", False))})
+                          {"name": args.name.strip()})
     print(f"Branch created: {created.get('name', args.name)}")
     print(f"ID:             {created.get('id', '')}")
 

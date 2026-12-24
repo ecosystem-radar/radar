@@ -41,6 +41,9 @@ public class ProjectBranchWriteService {
 
     public ProjectBranchEntity requireWritable(@NonNull String branchId) {
         ProjectBranchEntity branch = currentBranch(branchId);
+        if (branch.isCommit()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A commit branch is read-only");
+        }
         if (branch.isMain() && !"local".equals(integration(branch).getType())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A GitLab main branch is read-only; create a branch and merge it into main");
@@ -50,6 +53,9 @@ public class ProjectBranchWriteService {
 
     public void syncCurrent(@NonNull String branchId, @NonNull String message) {
         ProjectBranchEntity branch = currentBranch(branchId);
+        if (branch.isCommit()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A commit branch is read-only");
+        }
         ProjectEntity project = branch.getProject();
         ProjectIntegrationEntity integration = integration(branch);
         if (branch.isMain() && !"local".equals(integration.getType())) return;

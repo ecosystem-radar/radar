@@ -36,4 +36,8 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
               and history.status in ('PASSED', 'FAILED', 'STOPPED')
             """)
     int deleteTemporaryExcept(@NonNull @Param("planId") String planId, @NonNull @Param("branchId") String branchId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from PlanExecutionHistoryEntity history where history.branchId = :branchId")
+    int deleteByBranchId(@NonNull @Param("branchId") String branchId);
 }

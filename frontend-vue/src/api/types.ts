@@ -30,8 +30,12 @@ export interface Project {
 export interface ProjectBranch {
   id: string
   name: string
-  main: boolean
+  kind: 'normal' | 'main' | 'commit'
   writable: boolean
+  commitId?: string | null
+  sourceBranch?: string | null
+  mergeRequest?: string | null
+  mergeRequestUrl?: string | null
 }
 
 export interface Feature {

@@ -155,18 +155,19 @@ account, update that file before importing and running the pipeline.
    email must belong to an existing Radar account; the CLI signs in with that
    email and does not ask for a password.
 
-2. Configure the GitLab webhook so a push refreshes Radar's checkout before the
-   test stage. In Radar, open the project's **Settings → GitLab integration**,
-   set a webhook secret and copy the webhook URL. In GitLab open **Settings →
-   Webhooks**, add the URL, the same secret token and enable **Push events**.
+2. Configure the GitLab webhook so a push refreshes Radar's checkout for the UI.
+   The CI command also refreshes main branches itself before running a plan, so
+   the webhook is not required for CI correctness. In Radar, open the project's
+   **Settings → GitLab integration**, set a webhook secret and copy the webhook
+   URL. In GitLab open **Settings → Webhooks**, add the URL, the same secret token
+   and enable **Push events**.
    When GitLab runs in Docker and Radar runs on the host, use the
    `host.docker.internal` host in the URL (`http://host.docker.internal:8092/api/...`
    for the local frontend). If GitLab rejects that host name with
    `Invalid url given`, use the host gateway IP as seen from the GitLab
    container instead (`docker exec gitlab getent hosts host.docker.internal`).
-   The CI build stage gives the webhook time to finish. If you prefer to refresh
-   manually, use **Checkout now** in the same Radar settings page before running
-   the plan.
+   You can still use **Checkout now** in the same Radar settings page to refresh
+   the checkout manually.
 
 3. Check that the GitLab runner can execute the job:
 
@@ -187,22 +188,25 @@ account, update that file before importing and running the pipeline.
 | `build` | `build-images` | Builds both images with the `radar-latest` and `dev` tags. |
 | `radar-e2e` | `radar-e2e` | Runs the payment plan through the Radar CLI and fails when the plan is not `PASSED`. |
 
-The pipeline runs on the default branch. That branch is the branch Radar checks
-out, so it is the relevant branch for this example.
+The pipeline runs on the default branch. `radar ci run` refreshes that branch
+and creates a temporary commit branch for the pipeline commit, so the test uses
+exactly the code that was committed.
 
 The test command performed by [`scripts/radar-test.sh`](scripts/radar-test.sh)
 is equivalent to:
 
 ```bash
-radar plan run tests/plans/payments/payment-email.yaml \
+radar ci run tests/plans/payments/payment-email.yaml \
   --project reference-project \
   --email user@gmail.com \
   --branch main
 ```
 
-The project name, email and branch are read from `radar-config.yaml`. The script
-also inspects the final `Status:` line, because the CLI itself does not return a
-non-zero exit code for a failed plan.
+`radar ci run` refreshes the main branches, creates or reuses a temporary
+commit branch for `CI_COMMIT_SHA`, runs the plan and removes the branch after a
+terminal result. The project name, email and branch are read from
+`radar-config.yaml`; the commit is read from `CI_COMMIT_SHA` and `radar ci run`
+exits non-zero when the plan fails. See [CI builds](../../documentation/operations/ci-builds.md).
 
 Useful optional CI/CD variables:
 
@@ -211,7 +215,7 @@ Useful optional CI/CD variables:
 | `RADAR_CLI` | Path or name of the Radar CLI executable (default: `radar`). |
 | `RADAR_PROJECT` | Override the project name from `radar-config.yaml`. |
 | `RADAR_USER_EMAIL` | Override the Radar account email. |
-| `RADAR_BRANCH` | Override the branch name (default: `CI_COMMIT_BRANCH`, then `main`). |
+| `RADAR_BRANCH` | Override the branch name from `radar-config.yaml`. |
 | `RADAR_CORE_URL` | Radar central URL (default: `http://localhost:8090`). |
 | `RADAR_TESTS_URL` | Tests API URL (default: `http://localhost:8092/tests-api`). |
 | `RADAR_ECOSYSTEM_URL` | Ecosystem API URL (default: `http://localhost:8092/launcher-api`). |

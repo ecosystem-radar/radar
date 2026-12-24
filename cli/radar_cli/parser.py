@@ -17,7 +17,7 @@
 import argparse
 
 from radar_cli.commands import config as config_command
-from radar_cli.commands import branch, ecosystem, feature, install, plan, project, runner, step
+from radar_cli.commands import branch, ci, ecosystem, feature, install, plan, project, runner, step
 from radar_cli.version import __version__
 
 
@@ -98,7 +98,6 @@ def build_parser():
     branch_ls.set_defaults(func=branch.ls)
     branch_create = branch_commands.add_parser("create", help="create a local branch")
     branch_create.add_argument("name")
-    branch_create.add_argument("--main", action="store_true", help="create a main (read-only) branch")
     add_context(branch_create, branch=False)
     branch_create.set_defaults(func=branch.create)
     branch_delete = branch_commands.add_parser("delete", help="delete a branch")
@@ -110,6 +109,15 @@ def build_parser():
     branch_merge.add_argument("--target", help="main branch to merge into (default: project main)")
     add_context(branch_merge, branch=False)
     branch_merge.set_defaults(func=branch.merge)
+
+    ci_parser = groups.add_parser("ci", help="CI commit-branch runs")
+    ci_commands = ci_parser.add_subparsers(dest="command", required=True)
+    ci_run = ci_commands.add_parser("run", help="refresh mains, run a plan on a commit branch and clean up")
+    ci_run.add_argument("plan")
+    ci_run.add_argument("--commit", help="commit SHA (default CI_COMMIT_SHA or git HEAD)")
+    ci_run.add_argument("--merge-request", help="relative GitLab merge request path")
+    add_context(ci_run)
+    ci_run.set_defaults(func=ci.run)
 
     settings = groups.add_parser("config", help="show endpoints and folders")
     settings.set_defaults(func=config_command.show)
