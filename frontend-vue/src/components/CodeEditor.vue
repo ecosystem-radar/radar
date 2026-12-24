@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { basicSetup } from 'codemirror'
-import { Compartment, EditorState } from '@codemirror/state'
+import { Compartment, EditorState, StateEffect, StateField } from '@codemirror/state'
 import { foldEffect, foldService } from '@codemirror/language'
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { languageForPath, tokenize } from '../editor/tokenize'
@@ -33,7 +33,23 @@ const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
 let pendingLine = false
 let revealFrame: number | null = null
+let highlightTimer: ReturnType<typeof setTimeout> | null = null
 const readonlyCompartment = new Compartment()
+const setStepLineHighlight = StateEffect.define<number | null>()
+const stepLineHighlight = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(value, transaction) {
+    let next = value.map(transaction.changes)
+    for (const effect of transaction.effects) {
+      if (!effect.is(setStepLineHighlight)) continue
+      next = effect.value == null
+        ? Decoration.none
+        : Decoration.set([Decoration.line({ class: 'cm-step-line-highlight' }).range(effect.value)])
+    }
+    return next
+  },
+  provide: (field) => EditorView.decorations.from(field)
+})
 const AUTO_FOLD_MIN_LINES = 5
 const HASH_COMMENT_LANGUAGES = new Set([
   'rfl', 'yaml', 'python', 'shell', 'toml', 'dockerfile', 'properties', 'ini', 'ruby', 'php', 'plain'
@@ -93,6 +109,7 @@ function editorExtensions() {
   return [
     basicSetup,
     highlighter(),
+    stepLineHighlight,
     editorTheme,
     EditorView.lineWrapping,
     commentBlockFolding(),
@@ -156,10 +173,18 @@ function revealLine() {
   const target = view.state.doc.line(number)
   view.dispatch({
     selection: { anchor: target.from },
-    effects: EditorView.scrollIntoView(target.from, { y: 'start', yMargin: 32 })
+    effects: [
+      EditorView.scrollIntoView(target.from, { y: 'start', yMargin: 32 }),
+      setStepLineHighlight.of(target.from)
+    ]
   })
   view.focus()
   pendingLine = false
+  if (highlightTimer !== null) clearTimeout(highlightTimer)
+  highlightTimer = setTimeout(() => {
+    highlightTimer = null
+    if (view) view.dispatch({ effects: setStepLineHighlight.of(null) })
+  }, 1000)
 }
 
 function scheduleReveal() {
@@ -222,6 +247,8 @@ watch(() => props.line, (line) => {
 onBeforeUnmount(() => {
   if (revealFrame !== null) cancelAnimationFrame(revealFrame)
   revealFrame = null
+  if (highlightTimer !== null) clearTimeout(highlightTimer)
+  highlightTimer = null
   view?.destroy()
   view = null
 })
@@ -230,4 +257,10 @@ onBeforeUnmount(() => {
 .radar-code-editor { min-height: min(62vh, 680px); background: var(--editor-background); }
 .radar-code-editor .cm-editor { min-height: min(62vh, 680px); background: var(--editor-background); }
 .radar-code-editor .cm-scroller { overflow: auto; }
+@keyframes radar-step-line-highlight {
+  0% { background-color: rgba(196, 62, 82, .32); box-shadow: inset 2px 0 0 rgba(196, 62, 82, .62); }
+  20% { background-color: rgba(196, 62, 82, .24); }
+  100% { background-color: transparent; box-shadow: inset 2px 0 0 transparent; }
+}
+.radar-code-editor .cm-line.cm-step-line-highlight { animation: radar-step-line-highlight 1s ease-out; }
 </style>
