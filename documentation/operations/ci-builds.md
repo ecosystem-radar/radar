@@ -31,9 +31,10 @@ based on the branch named by the caller. Commit branches are not pushed to GitLa
 The project has a separate **Pipelines** page under **CI/CD**. It lists retained
 CI builds for all branches, with commit, merge request, status, last run time,
 branch age and actions to open the branch, open GitLab pipelines to rerun, or
-delete the commit branch. The branch selector keeps the short commit branch name
-and shows the same status badge; editors show a visible `read-only (ci-build)`
-note.
+delete the commit branch. Commit branches are opened from Pipelines; the normal
+branch selector only lists main and normal branches. When a commit branch is
+open, the branch trigger shows its short name and status badge, and editors show
+a visible `read-only (ci-build)` note.
 
 ## CI flow
 
@@ -73,25 +74,22 @@ ci:
   pollTimeoutSeconds: 600
 ```
 
-3. After a successful result the client deletes the commit branch. Deleting it
-   also deletes its plan runs and worktree. Failed or stopped runs leave the
-   branch in place so it stays visible under **ci-builds** for inspection. The
-   branch API includes the latest run as `buildStatus`, and the branch selector
-   shows it next to the commit branch. A later CI retry for the same commit
-   reuses that branch; if it passes, the branch is deleted. If the client dies
-   or loses the terminal result, the leftover branch is removed by the cleanup
-   route.
+3. The client does not delete the commit branch after the result. Successful and
+   failed/stopped runs stay visible under **Pipelines** for 2 days for
+   inspection. The branch API includes the latest run as `buildStatus`, and the
+   branch selector shows it next to the commit branch. A later CI retry for the
+   same commit reuses that branch. Central cleanup removes the branch and its
+   plan runs after 2 days.
 
 ## Cleanup route
 
 `CICleanupRoute` is an Apache Camel route that runs on a cron schedule every
-30 minutes. It removes leftover commit branches together with their worktrees
-and plan runs. A branch whose latest run did not fail is removed after 6 hours;
-a branch whose latest run is `FAILED` or `STOPPED` is kept for 2 days (48 hours)
-before removal. It does not store cron state in the database. The defaults can
-be overridden with `RADAR_CI_CLEANUP_SCHEDULE`,
+30 minutes. It removes commit branches together with their worktrees and plan
+runs after 2 days (48 hours). Successful and failed/stopped branches have the
+same default retention. It does not store cron state in the database. The
+defaults can be overridden with `RADAR_CI_CLEANUP_SCHEDULE`,
 `RADAR_CI_CLEANUP_SUCCESS_AGE_HOURS` and
-`RADAR_CI_CLEANUP_FAILURE_AGE_HOURS`.
+`RADAR_CI_CLEANUP_FAILURE_AGE_HOURS` (both default to 48).
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \

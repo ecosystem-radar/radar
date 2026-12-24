@@ -5,7 +5,6 @@
 
 import os
 import subprocess
-import sys
 import time
 import urllib.parse
 
@@ -42,9 +41,8 @@ def _merge_request(args):
 
 
 def run(args):
-    project, plan_id = context.resolve_entity(
+    _project, plan_id = context.resolve_entity(
         args.plan, getattr(args, "project", None), getattr(args, "email", None), "plan")
-    project_id = context.project_from_entity(plan_id) or project
     commit = _commit(args)
     branch = _branch(args)
     if not commit:
@@ -78,12 +76,5 @@ def run(args):
     status = history.get("status", "unknown")
     plan_command.print_state(history)
 
-    if status == "PASSED":
-        try:
-            CLIENT.delete(url(config.CORE_URL, f"/api/projects/{project_id}/branches/{branch_id}"))
-        except RadarError as error:
-            print(f"Warning: could not remove CI branch {branch_id}: {error}", file=sys.stderr)
-    else:
-        print(f"CI branch retained after {status}: {branch_id}", file=sys.stderr)
     if status != "PASSED":
         raise RadarError(f"CI run {run_id} finished with {status}")

@@ -203,11 +203,11 @@ radar ci run tests/plans/payments/payment-email.yaml \
 ```
 
 `radar ci run` refreshes the main branches, creates or reuses a temporary
-commit branch for `CI_COMMIT_SHA`, and runs the plan. A successful run removes
-the branch; a failed run leaves it visible under **ci-builds** for inspection.
-The project name, email and branch are read from `radar-config.yaml`; the
-commit is read from `CI_COMMIT_SHA` and `radar ci run` exits non-zero when the
-plan fails. See [CI builds](../../documentation/operations/ci-builds.md).
+commit branch for `CI_COMMIT_SHA`, and runs the plan. Successful and failed
+commit branches stay visible under **Pipelines** for 2 days; central cleanup
+removes them afterwards. The project name, email and branch are read from
+`radar-config.yaml`; the commit is read from `CI_COMMIT_SHA` and `radar ci run`
+exits non-zero when the plan fails. See [CI builds](../../documentation/operations/ci-builds.md).
 
 Useful optional CI/CD variables:
 

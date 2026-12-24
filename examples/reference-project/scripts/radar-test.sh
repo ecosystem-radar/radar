@@ -28,8 +28,9 @@ fi
 echo "Running Radar plan '$plan' for project '$project' (branch '$branch')"
 
 # The CI command refreshes main branches, creates (or reuses) a commit branch
-# pinned to the current commit, runs the plan and removes the branch after the
-# terminal result. It exits non-zero when the plan fails or polling times out.
+# pinned to the current commit and runs the plan. Commit branches are kept for
+# 2 days and cleaned up by central. It exits non-zero when the plan fails or
+# polling times out.
 "$radar_bin" ci run "$plan" \
   --project "$project" \
   --email "$email" \

@@ -29,7 +29,7 @@ public class CiCleanupService {
     private final PlanExecutionHistoryRepository histories;
     private final ProjectBranchService branchService;
 
-    @Value("${radar.ci.cleanup-success-age-hours:6}")
+    @Value("${radar.ci.cleanup-success-age-hours:48}")
     private long successAgeHours;
 
     @Value("${radar.ci.cleanup-failure-age-hours:48}")

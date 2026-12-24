@@ -23,7 +23,7 @@
       </div>
       <span class="soft-pill">{{ ciBranches.length }} retained</span>
     </div>
-    <p class="project-ci-builds-copy">Temporary read-only commit branches. Failed builds stay here for 2 days; successful ones are removed by CI.</p>
+    <p class="project-ci-builds-copy">Temporary read-only commit branches. Successful and failed builds stay here for 2 days.</p>
     <div v-if="!ciBranches.length" class="project-ci-builds-empty">No retained CI builds.</div>
     <div v-else class="project-ci-builds-table" role="table" aria-label="CI builds">
       <div class="project-ci-builds-row project-ci-builds-cols" role="row">
