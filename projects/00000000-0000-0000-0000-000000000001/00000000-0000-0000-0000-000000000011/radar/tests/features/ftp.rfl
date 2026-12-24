@@ -34,36 +34,36 @@ Feature: Radar FTP self-testing
 
   Scenario: Seeded files are listed and read
     Given Get FTP file list from root using '$ftp'
-    Then Response body equals resource '$root-list'
+    Then Response body is JSON and equals resource '$root-list'
     Given Get FTP file list from '/public' using '$ftp'
-    Then Response body equals resource '$public-list'
+    Then Response body is JSON and equals resource '$public-list'
     Given Read FTP file '/public/seed.json' using '$ftp'
-    Then Response body has field 'owner' equal to 'public'
-    And Response body has field 'value' equal to 'seed'
+    Then Response body is JSON and has field 'owner' equal to 'public'
+    And Response body is JSON and has field 'value' equal to 'seed'
 
   Scenario: Upload, list, read and update a file
     Given Put FTP file '$upload' at '/lab/hello.json' using '$ftp'
     And Get FTP file list from '/lab' using '$ftp'
-    Then Response body equals resource '$lab-list'
+    Then Response body is JSON and equals resource '$lab-list'
     Given Read FTP file '/lab/hello.json' using '$ftp'
-    Then Response body has field 'status' equal to 'created'
+    Then Response body is JSON and has field 'status' equal to 'created'
     Given Update FTP file '/lab/hello.json' from '$updated' using '$ftp'
     And Read FTP file '/lab/hello.json' using '$ftp'
-    Then Response body has field 'status' equal to 'updated'
-    And Response body has field 'value' equal to 'updated'
+    Then Response body is JSON and has field 'status' equal to 'updated'
+    And Response body is JSON and has field 'value' equal to 'updated'
 
   Scenario: Anonymous access can list, read and upload
     Given Get FTP file list from '/public' using '$ftp-anon'
-    Then Response body equals resource '$public-list'
+    Then Response body is JSON and equals resource '$public-list'
     Given Read FTP file '/public/seed.json' using '$ftp-anon'
-    Then Response body has field 'owner' equal to 'public'
+    Then Response body is JSON and has field 'owner' equal to 'public'
     Given Put FTP file '$upload' at '/anonymous/hello.json' using '$ftp-anon'
     And Read FTP file '/anonymous/hello.json' using '$ftp-anon'
-    Then Response body has field 'status' equal to 'created'
+    Then Response body is JSON and has field 'status' equal to 'created'
 
   Scenario: Wait for an uploaded file and read its content
     Given Put FTP file '$upload' at '/wait/hello.json' using '$ftp'
     Then Wait up to 5 seconds for FTP file '/wait/hello.json' using '$ftp'
     And Wait for FTP file '/wait/hello.json' using '$ftp'
     And Read FTP file '/wait/hello.json' using '$ftp'
-    Then Response body has field 'status' equal to 'created'
+    Then Response body is JSON and has field 'status' equal to 'created'

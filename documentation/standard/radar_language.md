@@ -236,7 +236,7 @@ A step is a keyword followed by whitespace and the step text:
 Given Send HTTP GET request to '$api/users'
 When  Poll Kafka topic 'orders' for '20s' waiting for message
 Then  HTTP response status equals '200'
-And   Response body has field 'name' equal to 'Jessica'
+And   Response body is JSON and has field 'name' equal to 'Jessica'
 But   ...
 ```
 
@@ -363,7 +363,7 @@ Feature: HTTP REST server
     Given Send HTTP GET request to '$http/users'
         with parameters '/tests/resources/radar/http/get-user/parameters.json'
     Then HTTP response status equals '200'
-    Then Response body has field 'name' equal to 'Jessica'
+    Then Response body is JSON and has field 'name' equal to 'Jessica'
     Then HTTP response header "X-Answer" equals "ok"
 
   Scenario: DELETE with query parameters

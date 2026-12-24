@@ -35,5 +35,5 @@ Feature: S3 listing
 
   Scenario: List objects
     Given Get S3 object list from bucket 'radar' with prefix 'public' using '$s3'
-    Then Response body equals resource '$public-list'
+    Then Response body is JSON and equals resource '$public-list'
 ```

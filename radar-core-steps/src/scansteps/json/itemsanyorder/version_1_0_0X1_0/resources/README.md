@@ -36,7 +36,7 @@ import radar.core.json.response-body-items-equal-resource-any-order@1.0.0X1.0
 Feature: Example assertion step
 
   Scenario: Use the step
-    Then Response body has items equal resource 'radar/assertion/message.json' in any order
+    Then Response body is JSON and has items equal resource 'radar/assertion/message.json' in any order
 ```
 
 Replace the example values with aliases or literals from your own project.

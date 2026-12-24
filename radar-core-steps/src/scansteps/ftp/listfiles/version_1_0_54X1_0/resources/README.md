@@ -35,7 +35,7 @@ Feature: FTP listing
 
   Scenario: List files
     When Get FTP file list from '/public' using '$ftp'
-    Then Response body has '1' items
+    Then Response body is JSON and has '1' items
 ```
 
 ## Connection

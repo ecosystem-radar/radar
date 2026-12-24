@@ -36,7 +36,7 @@ import radar.core.json.response-body-has-items@1.0.0X1.0
 Feature: Example assertion step
 
   Scenario: Use the step
-    Then Response body has '1' items
+    Then Response body is JSON and has '1' items
 ```
 
 Replace the example values with aliases or literals from your own project.

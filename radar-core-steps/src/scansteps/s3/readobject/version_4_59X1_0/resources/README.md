@@ -36,5 +36,5 @@ Feature: S3 read
 
   Scenario: Read and analyze an object
     Given Read S3 object 'public/seed.json' in bucket 'radar' using '$s3'
-    Then Response body has field 'value' equal to 'seed'
+    Then Response body is JSON and has field 'value' equal to 'seed'
 ```

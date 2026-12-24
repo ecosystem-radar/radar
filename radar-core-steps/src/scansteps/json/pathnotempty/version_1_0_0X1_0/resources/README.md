@@ -36,7 +36,7 @@ import radar.core.json.path-not-empty@1.0.0X1.0
 Feature: Example assertion step
 
   Scenario: Use the step
-    Then Response body has field '/user/name' not empty
+    Then Response body is JSON and has field '/user/name' not empty
 ```
 
 Replace the example values with aliases or literals from your own project.

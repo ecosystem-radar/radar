@@ -37,7 +37,7 @@ import radar.core.json.path-equals-request-field@1.0.0X1.0
 Feature: Example assertion step
 
   Scenario: Use the step
-    Then Response body has field '/user/name' equal to request field 'name'
+    Then Response body is JSON and has field '/user/name' equal to request field 'name'
 ```
 
 Replace the example values with aliases or literals from your own project.

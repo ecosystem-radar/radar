@@ -35,7 +35,7 @@ Feature: Kafka broker
           with key 'user-1' from resource '$message'
     When Poll Kafka topic 'radar-kafka-basic' for '20s' waiting for message
     Then Kafka message key equals 'user-1'
-    Then Response body equals resource '$message'
+    Then Response body is JSON and equals resource '$message'
     Then Delete Kafka topic 'radar-kafka-basic'
 
   Scenario: Read first last and specific offset

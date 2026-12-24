@@ -38,5 +38,5 @@ Feature: S3 wait
   Scenario: Wait and inspect content
     Given Wait up to 10 seconds for S3 object 'lab/hello.json' in bucket 'radar' using '$s3'
     When Read S3 object 'lab/hello.json' in bucket 'radar' using '$s3'
-    Then Response body has field 'status' equal to 'ready'
+    Then Response body is JSON and has field 'status' equal to 'ready'
 ```

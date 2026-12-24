@@ -36,7 +36,7 @@ Feature: FTP read
 
   Scenario: Read and analyze a file
     Given Read FTP file '/public/seed.json' using '$ftp'
-    Then Response body has field 'value' equal to 'seed'
+    Then Response body is JSON and has field 'value' equal to 'seed'
 ```
 
 ## Connection

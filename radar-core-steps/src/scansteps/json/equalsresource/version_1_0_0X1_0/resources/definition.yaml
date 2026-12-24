@@ -19,6 +19,7 @@ description: "Assert that the response body equals a JSON resource."
 package: "radar.core.json.equals-resource"
 version: "1.0.0X1.0"
 stepDefinition:
+  - "Response body is JSON and equals resource '{resource}'"
   - "Response body equals resource '{resource}'"
 parameters:
   - name: "resource"

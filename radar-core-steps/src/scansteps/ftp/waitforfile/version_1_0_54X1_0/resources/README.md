@@ -39,5 +39,5 @@ Feature: Wait for a file
   Scenario: Wait and inspect content
     Given Wait up to 10 seconds for FTP file '/lab/hello.json' using '$ftp'
     When Read FTP file '/lab/hello.json' using '$ftp'
-    Then Response body has field 'status' equal to 'ready'
+    Then Response body is JSON and has field 'status' equal to 'ready'
 ```

@@ -26,4 +26,4 @@ Feature: Radar Docker service self-testing
     Given Send HTTP GET request to '$service/api/v1/info'
         with parameters '/tests/resources/radar/docker-service/parameters.json'
     Then HTTP response status equals '200'
-    Then Response body has field 'Version' equal to 'v1.35.1'
+    Then Response body is JSON and has field 'Version' equal to 'v1.35.1'

@@ -177,7 +177,7 @@ Feature: Hello world REST service
     Given Send HTTP GET request to '$rest/hello'
         with parameters '/tests/resources/showcase/http/hello-parameters.json'
     Then HTTP response status equals '200'
-    Then Response body has field 'message' equal to 'hello world'
+    Then Response body is JSON and has field 'message' equal to 'hello world'
 ```
 
 The empty parameters file is `tests/resources/showcase/http/hello-parameters.json` (`{}`).

@@ -36,7 +36,7 @@ import radar.core.json.equals-resource@1.0.0X1.0
 Feature: Example assertion step
 
   Scenario: Use the step
-    Then Response body equals resource 'radar/assertion/message.json'
+    Then Response body is JSON and equals resource 'radar/assertion/message.json'
 ```
 
 Replace the example values with aliases or literals from your own project.

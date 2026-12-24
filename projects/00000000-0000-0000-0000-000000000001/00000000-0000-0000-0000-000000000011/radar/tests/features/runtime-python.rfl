@@ -21,4 +21,4 @@ Feature: Radar runtime Python
 
   Scenario: Execute a script with a helper module
     Then Run Python script 'main.py' from '/tests/resources/runtime/python'
-    Then Response body has field 'answer' equal to number 42
+    Then Response body is JSON and has field 'answer' equal to number 42

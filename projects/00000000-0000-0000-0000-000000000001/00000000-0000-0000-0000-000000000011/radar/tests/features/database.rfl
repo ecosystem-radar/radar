@@ -49,14 +49,14 @@ Feature: Radar self-testing database
   Scenario: SQL query row count
     Given Insert into sql database '$db' table 'self_testing' from resource '$count-json'
     And Make SQL query in database '$db' table 'self_testing' from file '$count-sql'
-    Then Response body has '1' items
+    Then Response body is JSON and has '1' items
 
   Scenario: SQL query rows match JSON in any order
     Given Insert into sql database '$db' table 'self_testing' from resource '$any-json'
     And Make SQL query in database '$db' table 'self_testing' from file '$any-sql'
-    Then Response body has items equal resource '$any-json' in any order
+    Then Response body is JSON and has items equal resource '$any-json' in any order
 
   Scenario: SQL query rows match JSON in order
     Given Insert into sql database '$db' table 'self_testing' from resource '$ordered-json'
     And Make SQL query in database '$db' table 'self_testing' from file '$ordered-sql'
-    Then Response body equals resource '$ordered-json'
+    Then Response body is JSON and equals resource '$ordered-json'

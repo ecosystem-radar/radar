@@ -19,6 +19,7 @@ description: "Assert the number of items in the response body array."
 package: "radar.core.json.response-body-has-items"
 version: "1.0.0X1.0"
 stepDefinition:
+  - "Response body is JSON and has '{count}' items"
   - "Response body has '{count}' items"
 parameters:
   - name: "count"

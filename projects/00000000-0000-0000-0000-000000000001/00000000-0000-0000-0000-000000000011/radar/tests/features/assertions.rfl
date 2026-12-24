@@ -26,10 +26,10 @@ Feature: General JSON and XML assertions
 
   Scenario: Assert a JSON fixture
     Given Load body from resource '/tests/resources/radar/assertions/user.json'
-    Then Response body equals resource '/tests/resources/radar/assertions/user.json'
-    Then Response body has field 'name' equal to 'Jessica'
-    Then Response body has field 'age' equal to number 37
-    Then Response body has field 'name' not empty
+    Then Response body is JSON and equals resource '/tests/resources/radar/assertions/user.json'
+    Then Response body is JSON and has field 'name' equal to 'Jessica'
+    Then Response body is JSON and has field 'age' equal to number 37
+    Then Response body is JSON and has field 'name' not empty
 
   Scenario: Assert an XML fixture
     Given Load body from resource '/tests/resources/radar/assertions/user.xml'

@@ -39,10 +39,10 @@ public class JsonAssertionsService {
         if (body instanceof JsonNode node) return node;
         if (body instanceof String text) {
             try { return mapper.readTree(text); } catch (IOException e) {
-                throw new TestFailureException("body is not valid JSON: " + e.getMessage());
+                throw new TestFailureException("Response body is not valid JSON: " + e.getMessage());
             }
         }
-        if (body == null) throw new TestFailureException("no response body recorded");
+        if (body == null) throw new TestFailureException("no response body recorded for JSON assertion");
         return mapper.valueToTree(body);
     }
 
@@ -69,7 +69,7 @@ public class JsonAssertionsService {
             JsonNode expected = mapper.readTree(resources.readFile(resource));
             JsonNode actual = body(context);
             if (!actual.equals(expected)) {
-                return failure(context, "JSON body does not equal resource '" + resource + "'");
+                return failure(context, "Response body is JSON and should equal resource '" + resource + "', but does not");
             }
             return StepExecutionResultData.success();
         } catch (IOException e) {
@@ -82,8 +82,12 @@ public class JsonAssertionsService {
     public StepExecutionResultData pathEquals(ScanContext context, String path, String expected) {
         try {
             JsonNode value = at(body(context), path);
-            if (value.isMissingNode() || value.isNull() || !value.asText().equals(expected)) {
-                return failure(context, "expected JSON path \"" + path + "\" to equal \"" + expected + "\" but was " + value);
+            if (value.isMissingNode()) {
+                return failure(context, "Response body is JSON but field \"" + path + "\" is missing; expected \"" + expected + "\"");
+            }
+            if (value.isNull() || !value.asText().equals(expected)) {
+                return failure(context, "Response body is JSON and should have field \"" + path
+                        + "\" equal to \"" + expected + "\", but was " + value);
             }
             return StepExecutionResultData.success();
         } catch (TestFailureException e) {
@@ -95,14 +99,15 @@ public class JsonAssertionsService {
         try {
             JsonNode value = at(body(context), path);
             if (value.isMissingNode() || value.isNull()) {
-                return failure(context, "JSON path \"" + path + "\" is missing");
+                return failure(context, "Response body is JSON but field \"" + path + "\" is missing; expected number " + expected);
             }
             if (Double.compare(value.asDouble(), Double.parseDouble(expected)) != 0) {
-                return failure(context, "expected JSON path \"" + path + "\" to equal number " + expected + " but was " + value);
+                return failure(context, "Response body is JSON and should have field \"" + path
+                        + "\" equal to number " + expected + ", but was " + value);
             }
             return StepExecutionResultData.success();
         } catch (NumberFormatException e) {
-            return failure(context, "invalid expected number: " + expected);
+            return failure(context, "invalid expected number for JSON field \"" + path + "\": " + expected);
         } catch (TestFailureException e) {
             return failure(context, e.getMessage());
         }
@@ -114,7 +119,7 @@ public class JsonAssertionsService {
             if (value.isMissingNode() || value.isNull()
                     || (value.isTextual() && value.asText().isBlank())
                     || (value.isContainerNode() && value.isEmpty())) {
-                return failure(context, "expected JSON path \"" + path + "\" to be non-empty");
+                return failure(context, "Response body is JSON and should have field \"" + path + "\" not empty");
             }
             return StepExecutionResultData.success();
         } catch (TestFailureException e) {
@@ -125,12 +130,13 @@ public class JsonAssertionsService {
     public StepExecutionResultData itemCount(ScanContext context, String expected) {
         try {
             JsonNode body = body(context);
-            if (!body.isArray()) return failure(context, "response body is not a JSON array");
+            if (!body.isArray()) return failure(context, "Response body is not a JSON array");
             int count;
             try { count = Integer.parseInt(expected); }
-            catch (NumberFormatException e) { return failure(context, "invalid expected count: " + expected); }
+            catch (NumberFormatException e) { return failure(context, "invalid expected JSON item count: " + expected); }
             if (body.size() != count) {
-                return failure(context, "expected " + count + " response body items but got " + body.size());
+                return failure(context, "Response body is JSON and should have " + count
+                        + " items, but has " + body.size());
             }
             return StepExecutionResultData.success();
         } catch (TestFailureException e) {
@@ -142,8 +148,8 @@ public class JsonAssertionsService {
         try {
             JsonNode expected = mapper.readTree(resources.readFile(resource));
             JsonNode actual = body(context);
-            if (!actual.isArray()) return failure(context, "response body is not a JSON array");
-            if (!expected.isArray()) return failure(context, "expected resource must be a JSON array");
+            if (!actual.isArray()) return failure(context, "Response body is not a JSON array");
+            if (!expected.isArray()) return failure(context, "Expected resource must be a JSON array");
             List<String> left = new java.util.ArrayList<>();
             List<String> right = new java.util.ArrayList<>();
             actual.forEach(node -> left.add(node.toString()));
@@ -151,7 +157,7 @@ public class JsonAssertionsService {
             left.sort(String::compareTo);
             right.sort(String::compareTo);
             if (!left.equals(right)) {
-                return failure(context, "response body items do not equal resource '" + resource + "' in any order");
+                return failure(context, "Response body is JSON and should have items equal resource '" + resource + "' in any order, but does not");
             }
             return StepExecutionResultData.success();
         } catch (TestFailureException e) {
@@ -164,15 +170,16 @@ public class JsonAssertionsService {
     public StepExecutionResultData pathEqualsRequestField(ScanContext context, String path, String requestField) {
         try {
             Object vars = context.headers().get("variables");
-            if (vars == null) return failure(context, "no request variables recorded");
+            if (vars == null) return failure(context, "no request variables recorded for JSON assertion");
             JsonNode request = vars instanceof JsonNode node ? node : mapper.valueToTree(vars);
             JsonNode expected = at(request, requestField);
             if (expected.isMissingNode()) expected = at(request, "request." + requestField);
-            if (expected.isMissingNode()) return failure(context, "request field \"" + requestField + "\" not found");
+            if (expected.isMissingNode()) return failure(context, "request field \"" + requestField + "\" not found for JSON assertion");
             JsonNode actual = at(body(context), path);
             if (actual.isMissingNode() || !actual.equals(expected)) {
-                return failure(context, "expected JSON path \"" + path + "\" to equal request field \"" + requestField
-                        + "\": expected " + expected + " but was " + actual);
+                return failure(context, "Response body is JSON and should have field \"" + path
+                        + "\" equal to request field \"" + requestField + "\": expected " + expected
+                        + " but was " + actual);
             }
             return StepExecutionResultData.success();
         } catch (TestFailureException e) {
