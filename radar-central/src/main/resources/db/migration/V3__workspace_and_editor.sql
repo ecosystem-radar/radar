@@ -12,6 +12,40 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
+CREATE TABLE user_settings (
+    id VARCHAR(36) PRIMARY KEY,
+    user_id VARCHAR(36) NOT NULL,
+    folding_settings JSONB NOT NULL DEFAULT '{"projectTree":{}}'::jsonb,
+    selected_files JSONB NOT NULL DEFAULT '{"projectFiles":{}}'::jsonb,
+    branch_pinned BOOLEAN NOT NULL DEFAULT FALSE,
+    sidebar_width INTEGER NOT NULL DEFAULT 236,
+    plan_panel_height INTEGER NOT NULL DEFAULT 340,
+    plan_panel_open BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_user_settings_user UNIQUE (user_id),
+    CONSTRAINT fk_user_settings_user
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE editor_theme (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    slug VARCHAR(160) NOT NULL,
+    appearance VARCHAR(16) NOT NULL,
+    schema_version INTEGER NOT NULL,
+    definition JSONB NOT NULL,
+    builtin BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT uk_editor_theme_slug UNIQUE (slug)
+);
+
+CREATE TABLE editor_theme_setting (
+    id VARCHAR(36) PRIMARY KEY,
+    active_theme_id VARCHAR(36) NOT NULL REFERENCES editor_theme(id)
+);
+
 CREATE TABLE editor_language (
     id VARCHAR(32) PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
@@ -61,3 +95,16 @@ INSERT INTO editor_language (id, name, extensions, tokenizer_key, builtin) VALUE
     ('xquery', 'XQuery', '.xq,.xquery', 'xquery', TRUE),
     ('xslt', 'XSLT', '.xsl,.xslt', 'xslt', TRUE),
     ('xsd', 'XML Schema', '.xsd', 'xsd', TRUE);
+
+CREATE TABLE custom_runtimes (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    version VARCHAR(64) NOT NULL,
+    image VARCHAR(512) NOT NULL,
+    port INTEGER NOT NULL,
+    health_path VARCHAR(255) NOT NULL,
+    execute_path VARCHAR(255) NOT NULL,
+    description VARCHAR(2000),
+    created_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT uk_custom_runtimes_name_version UNIQUE (name, version)
+);
