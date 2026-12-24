@@ -27,10 +27,12 @@ import { languageForPath, tokenize } from '../editor/tokenize'
 import { scopeClass, type SyntaxToken } from '../editor/scopes'
 import { loadEditorTheme } from '../editor/theme'
 
-const props = withDefaults(defineProps<{ modelValue: string; path?: string; readonly?: boolean }>(), { path: '', readonly: false })
+const props = withDefaults(defineProps<{ modelValue: string; path?: string; readonly?: boolean; line?: number }>(), { path: '', readonly: false, line: 0 })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
+let pendingLine = false
+let revealFrame: number | null = null
 const readonlyCompartment = new Compartment()
 const AUTO_FOLD_MIN_LINES = 5
 const HASH_COMMENT_LANGUAGES = new Set([
@@ -147,6 +149,28 @@ const editorTheme = EditorView.theme({
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.75' }
 })
 
+function revealLine() {
+  if (!view || !pendingLine || !props.line) return
+  if (view.state.doc.length === 0) return
+  const number = Math.max(1, Math.min(props.line, view.state.doc.lines))
+  const target = view.state.doc.line(number)
+  view.dispatch({
+    selection: { anchor: target.from },
+    effects: EditorView.scrollIntoView(target.from, { y: 'start', yMargin: 32 })
+  })
+  view.focus()
+  pendingLine = false
+}
+
+function scheduleReveal() {
+  if (!view || !pendingLine || !props.line) return
+  if (revealFrame !== null) cancelAnimationFrame(revealFrame)
+  revealFrame = requestAnimationFrame(() => {
+    revealFrame = null
+    revealLine()
+  })
+}
+
 function create() {
   if (!host.value) return
   view = new EditorView({
@@ -157,6 +181,8 @@ function create() {
     parent: host.value
   })
   autoFoldCommentBlocks()
+  pendingLine = props.line > 0
+  scheduleReveal()
 }
 
 onMounted(async () => {
@@ -169,6 +195,7 @@ watch(() => props.modelValue, (value) => {
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
     autoFoldCommentBlocks()
   }
+  if (pendingLine) scheduleReveal()
 })
 
 watch(() => props.path, () => {
@@ -178,6 +205,8 @@ watch(() => props.path, () => {
       extensions: editorExtensions()
     }))
     autoFoldCommentBlocks()
+    pendingLine = props.line > 0
+    if (pendingLine) scheduleReveal()
   }
 })
 
@@ -185,7 +214,17 @@ watch(() => props.readonly, (readonly) => {
   if (view) view.dispatch({ effects: readonlyCompartment.reconfigure(readonlyExtensions(readonly)) })
 })
 
-onBeforeUnmount(() => { view?.destroy(); view = null })
+watch(() => props.line, (line) => {
+  pendingLine = line > 0
+  if (pendingLine) scheduleReveal()
+})
+
+onBeforeUnmount(() => {
+  if (revealFrame !== null) cancelAnimationFrame(revealFrame)
+  revealFrame = null
+  view?.destroy()
+  view = null
+})
 </script>
 <style>
 .radar-code-editor { min-height: min(62vh, 680px); background: var(--editor-background); }

@@ -18,7 +18,7 @@
   <div class="content vue-tree-page">
     <slot name="runbar" />
     <section class="panel editor-panel">
-      <div class="vue-source-body"><CodeEditor v-model="model" :path="path" :readonly="readonly" /></div>
+      <div class="vue-source-body"><CodeEditor v-model="model" :path="path" :readonly="readonly" :line="line" /></div>
       <div v-if="error" class="editor-error">{{ error }}</div>
     </section>
     <slot />
@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CodeEditor from './CodeEditor.vue'
-const props = withDefaults(defineProps<{ title: string; path: string; content: string; mode?: string; status?: string; footer?: string; readonly?: boolean; error?: string }>(), { mode: 'SOURCE', status: '', footer: 'source editor', readonly: false, error: '' })
+const props = withDefaults(defineProps<{ title: string; path: string; content: string; mode?: string; status?: string; footer?: string; readonly?: boolean; error?: string; line?: number }>(), { mode: 'SOURCE', status: '', footer: 'source editor', readonly: false, error: '', line: 0 })
 const emit = defineEmits<{ 'update:content': [value: string] }>()
 const model = computed({ get: () => props.content, set: (value: string) => emit('update:content', value) })
 const fileName = computed(() => props.path.split('/').filter(Boolean).pop() || props.path)

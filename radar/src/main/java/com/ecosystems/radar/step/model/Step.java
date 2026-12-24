@@ -30,4 +30,5 @@ public class Step {
     private String keyword;
     @NonNull
     private String text;
+    private int line;
 }

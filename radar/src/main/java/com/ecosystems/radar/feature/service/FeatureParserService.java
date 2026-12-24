@@ -64,11 +64,14 @@ public class FeatureParserService {
 
         Map<String, String> aliases = new LinkedHashMap<>();
         List<String> lines = new ArrayList<>();
+        List<Integer> lineNumbers = new ArrayList<>();
         List<StepImport> imports = new ArrayList<>();
         boolean seenFeature = false;
         int aliasIndent = -1;
         String runtime = null;
-        for (String raw : rawLines) {
+        for (int lineIndex = 0; lineIndex < rawLines.size(); lineIndex++) {
+            String raw = rawLines.get(lineIndex);
+            int sourceLine = lineIndex + 1;
             int indent = raw.length() - raw.stripLeading().length();
             String line = raw.trim();
             if (line.startsWith("Feature:")) {
@@ -141,6 +144,7 @@ public class FeatureParserService {
                 }
             }
             lines.add(raw);
+            lineNumbers.add(sourceLine);
         }
         List<String> aliasNames = new ArrayList<>(aliases.keySet());
         aliasNames.sort(Comparator.comparingInt(String::length).reversed());
@@ -165,7 +169,9 @@ public class FeatureParserService {
         boolean inBackground = false;
         boolean inOnFail = false;
 
-        for (String raw : lines) {
+        for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
+            String raw = lines.get(lineIndex);
+            int sourceLine = lineNumbers.get(lineIndex);
             int indent = raw.length() - raw.stripLeading().length();
             String line = raw.trim();
             if (line.isEmpty() || line.startsWith("#") || line.startsWith("@")) {
@@ -233,7 +239,7 @@ public class FeatureParserService {
                 }
                 Matcher verify = VERIFY.matcher(line);
                 if (verify.matches()) {
-                    currentOnFailSteps.add(new Step("Verify", verify.group(1).trim()));
+                    currentOnFailSteps.add(new Step("Verify", verify.group(1).trim(), sourceLine));
                     currentOnFailStepIndent = indent;
                     continue;
                 }
@@ -252,7 +258,7 @@ public class FeatureParserService {
                 if (currentScenario == null && !inBackground) {
                     throw new TestFailureException("step outside a scenario in " + file + ": " + line);
                 }
-                currentSteps.add(new Step(matcher.group(1), matcher.group(2).trim()));
+                currentSteps.add(new Step(matcher.group(1), matcher.group(2).trim(), sourceLine));
                 currentStepIndent = indent;
             }
         }

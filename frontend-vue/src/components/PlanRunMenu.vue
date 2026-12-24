@@ -114,12 +114,11 @@
       </template>
       <template v-else-if="activeTab === 'results'">
         <div v-if="selectedResult" class="plan-run-result-readout">
-          <div class="plan-run-result-readout-path">{{ branchLabel(selectedResult.branchId) }}</div>
-          <div class="plan-run-result-readout-path">{{ relativePath(selectedResult.ecosystemId) }}</div>
-          <div class="plan-run-result-readout-path">{{ relativePath(selectedResult.featureId) }}</div>
+          <div class="plan-run-result-readout-path"><span class="plan-run-result-readout-label">branch:</span> {{ branchLabel(selectedResult.branchId) }}</div>
+          <div class="plan-run-result-readout-path"><span class="plan-run-result-readout-label">ecosystem:</span> <RouterLink class="plan-run-result-readout-link" :to="ecosystemFileRoute(selectedResult.ecosystemId, selectedResult.branchId)">{{ relativePath(selectedResult.ecosystemId) }}</RouterLink></div>
+          <div class="plan-run-result-readout-path"><span class="plan-run-result-readout-label">step:</span> <RouterLink class="plan-run-result-readout-link" :to="featureFileRoute(selectedResult.featureId, selectedResult.branchId, selectedStepLine)">{{ relativePath(selectedResult.featureId) }}<span v-if="selectedStepLine" class="plan-run-result-readout-line-number">:{{ selectedStepLine }}</span></RouterLink></div>
           <div class="plan-run-result-readout-gap"></div>
-          <div class="plan-run-result-readout-step" :class="statusClass(selectedResult.step.status)">
-            <AppIcon name="chevron" :size="11" />
+          <div v-if="!selectedStepLine || !selectedErrorLines.length" class="plan-run-result-readout-step" :class="statusClass(selectedResult.step.status)">
             <span><b>{{ selectedResult.step.keyword }}</b> {{ displayStepText(selectedResult.step.text, selectedResult.featureId) }}</span>
           </div>
           <div class="plan-run-result-readout-gap"></div>
@@ -128,7 +127,14 @@
             <span v-if="durationText(selectedResult.step.durationMs)" class="plan-run-result-readout-time">{{ durationText(selectedResult.step.durationMs) }}</span>
           </div>
           <div v-if="selectedErrorLines.length" class="plan-run-result-readout-errors">
-            <div v-for="(line, index) in selectedErrorLines" :key="index">{{ line }}</div>
+            <template v-if="selectedStepLine">
+              <RouterLink v-for="(line, index) in selectedErrorLines" :key="index" class="plan-run-result-readout-error-link" :to="featureFileRoute(selectedResult.featureId, selectedResult.branchId, selectedStepLine)" :title="`Open feature at line ${selectedStepLine}`">
+                <span class="plan-run-result-readout-error-location">{{ selectedStepLocation }}</span><span class="plan-run-result-readout-error-separator"> &gt; </span><span class="plan-run-result-readout-error-step"><b>{{ selectedResult.step.keyword }}</b> {{ displayStepText(selectedResult.step.text, selectedResult.featureId) }}</span><span class="plan-run-result-readout-error-separator">: </span><span class="plan-run-result-readout-error-line">{{ line }}</span>
+              </RouterLink>
+            </template>
+            <template v-else>
+              <div v-for="(line, index) in selectedErrorLines" :key="index">{{ line }}</div>
+            </template>
           </div>
           <div v-if="selectedAttachments.length" class="plan-run-result-readout-attachments">
             <span>attachments:</span>
@@ -180,7 +186,9 @@ interface ResultRow {
   ecosystemId: string
   featureId: string
   featureName: string
+  scenarioIndex: number
   scenarioName: string
+  stepIndex: number
   step: StepExecutionResult
   onFail: boolean
 }
@@ -365,9 +373,45 @@ function branchLabel(id?: string | null) {
 
 function relativePath(id?: string | null) {
   const value = id || ''
+  if (!value) return '—'
   const project = props.project
   if (project && value.startsWith(`/${project}/`)) return value.slice(project.length + 1)
-  return value || '—'
+  return `/${value.replace(/^\/+/, '')}`
+}
+
+function featureFileRoute(featureId: string, resultBranchId?: string | null, line?: number | null) {
+  const query: Record<string, string> = {
+    featureId,
+    projectId: props.project,
+    branchId: String(resultBranchId || branchId.value || ''),
+  }
+  if (line) query.line = String(line)
+  return { path: '/feature-edit', query }
+}
+
+function ecosystemFileRoute(ecosystemId: string, resultBranchId?: string | null) {
+  return {
+    path: '/ecosystem-edit',
+    query: {
+      ecosystemId,
+      workspace: props.project,
+      projectId: props.project,
+      branchId: String(resultBranchId || branchId.value || ''),
+    },
+  }
+}
+
+function resultLine(result: ResultRow | null) {
+  if (!result) return null
+  if (typeof result.step.line === 'number' && result.step.line > 0) return result.step.line
+  const feature = featureCatalog.value.find((item) => item.featureId === result.featureId)
+  const scenario = feature?.scenarios?.[result.scenarioIndex]
+  if (!scenario || scenario.name !== result.scenarioName) return null
+  const steps = result.onFail ? scenario.onFailSteps : scenario.steps
+  const step = steps?.[result.stepIndex]
+  if (typeof step?.line === 'number' && step.line > 0
+      && step.keyword === result.step.keyword && step.text === result.step.text) return step.line
+  return null
 }
 
 function resultKey(planId: string, featureId: string, scenarioIndex: number, onFail: boolean, stepIndex: number) {
@@ -424,7 +468,9 @@ const resultGroups = computed<ResultGroup[]>(() => visibleEntries.value
               ecosystemId: item.ecosystemId,
               featureId: item.featureId,
               featureName: featureName(item.featureId),
+              scenarioIndex,
               scenarioName: scenario.name || 'Scenario',
+              stepIndex,
               step,
               onFail,
             })
@@ -447,6 +493,13 @@ const selectedErrorLines = computed<string[]>(() => {
   if (!step) return []
   if (step.errorMessage?.length) return step.errorMessage
   return step.error ? [step.error] : []
+})
+
+const selectedStepLine = computed<number | null>(() => resultLine(selectedResult.value))
+const selectedStepLocation = computed(() => {
+  const result = selectedResult.value
+  if (!result || !selectedStepLine.value) return ''
+  return `${result.featureId.split('/').filter(Boolean).pop() || 'feature'}:${selectedStepLine.value}`
 })
 
 const selectedAttachments = computed<Attachment[]>(() => selectedResult.value?.step.attachments || [])

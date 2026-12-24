@@ -112,7 +112,7 @@ public class TestFeatureService {
                 }
                 stepResults.add(new StepExecutionResult(
                         step.getKeyword(), step.getText(), status,
-                        elapsedMillis(stepStart), errorMessages, attachments, stepCrashException));
+                        elapsedMillis(stepStart), errorMessages, attachments, stepCrashException, step.getLine()));
             }
 
             List<StepExecutionResult> onFailResults = new ArrayList<>();
@@ -124,11 +124,12 @@ public class TestFeatureService {
                         onFailResults.add(new StepExecutionResult(
                                 verify.getKeyword(), verify.getText(),
                                 result.isSuccess() ? TestStatus.PASSED : TestStatus.FAILED,
-                                elapsedMillis(verifyStart), result.getErrorMessage(), result.getAttachments(), null));
+                                elapsedMillis(verifyStart), result.getErrorMessage(), result.getAttachments(), null,
+                                verify.getLine()));
                     } catch (RuntimeException error) {
                         onFailResults.add(new StepExecutionResult(
                                 verify.getKeyword(), verify.getText(), TestStatus.FAILED,
-                                elapsedMillis(verifyStart), List.of(), List.of(), crashMessage(error)));
+                                elapsedMillis(verifyStart), List.of(), List.of(), crashMessage(error), verify.getLine()));
                     }
                 }
             }

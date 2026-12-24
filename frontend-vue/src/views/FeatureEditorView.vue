@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :readonly="!writable" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event">
+  <SourceEditor v-if="!loadError" :title="title" :path="displayPath" :content="content" :status="status" :readonly="!writable" :line="line" mode="RADAR FEATURE" footer="feature source" @update:content="content = $event">
     <template #runbar><RunBar mode="feature" :feature-id="featurePath" :project="project" :file-name="fileName" :saving="busy" :save-readonly="!writable" :saved-token="savedToken" @save="save" @update:ecosystem="selectedEcosystem = $event" /></template>
     <div v-if="message" class="page-error">{{ message }}</div>
   </SourceEditor>
@@ -32,6 +32,7 @@ import { projectRelativePath } from '../api/display'
 import { useProjectBranch } from '../composables/useProjectBranch'
 const route = useRoute()
 const featurePath = computed(() => String(route.query.featureId || ''))
+const line = computed(() => { const value = Number(route.query.line); return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0 })
 const project = computed(() => String(route.query.projectId || featurePath.value.split('/').filter(Boolean)[0] || ''))
 const { branchId, writable } = useProjectBranch(computed(() => project.value || route.query.projectId as string || ''))
 const content = ref('')

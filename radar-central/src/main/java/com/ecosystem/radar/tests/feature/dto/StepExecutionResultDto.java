@@ -39,4 +39,6 @@ public class StepExecutionResultDto {
     private List<AttachmentDto> attachments = new ArrayList<>();
     @Nullable
     private String stepCrashException;
+    @Nullable
+    private Integer line;
 }

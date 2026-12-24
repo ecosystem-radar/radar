@@ -302,12 +302,12 @@ body[data-page="step-view"] .run-bar.is-floating { top: 83px; }
 .plan-run-running-summary > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .plan-run-result-readout { padding: 6px 6px 12px; color: var(--muted); font-family: var(--mono); font-size: 9px; line-height: 1.55; }
 .plan-run-result-readout-path { color: var(--text-2); overflow-wrap: anywhere; }
+.plan-run-result-readout-label { color: var(--muted-2); }
+.plan-run-result-readout-link { color: #7fb8ff; text-decoration: underline; text-underline-offset: 2px; }
+.plan-run-result-readout-link:hover { color: #a8d4ff; }
+.plan-run-result-readout-line-number { color: #7fb8ff; }
 .plan-run-result-readout-gap { height: 8px; }
 .plan-run-result-readout-step { display: flex; align-items: flex-start; gap: 6px; color: var(--text); }
-.plan-run-result-readout-step .icon { flex: none; margin-top: 1px; }
-.plan-run-result-readout-step.is-passed .icon { color: #63e3a2; }
-.plan-run-result-readout-step.is-failed .icon { color: #ff7f8f; }
-.plan-run-result-readout-step.is-idle .icon { color: var(--muted-2); }
 .plan-run-result-readout-step b { color: var(--text); font-weight: 600; }
 .plan-run-result-readout-status { display: flex; align-items: baseline; gap: 10px; font-weight: 600; letter-spacing: .02em; }
 .plan-run-result-readout-status.is-passed { color: #63e3a2; }
@@ -317,6 +317,12 @@ body[data-page="step-view"] .run-bar.is-floating { top: 83px; }
 .plan-run-result-readout-time { color: var(--muted-2); font-weight: 400; }
 .plan-run-result-readout-errors { margin-top: 4px; color: #ffbdc7; overflow-wrap: anywhere; }
 .plan-run-result-readout-errors > div + div { margin-top: 2px; }
+.plan-run-result-readout-error-link { display: block; color: inherit; text-decoration: none; }
+.plan-run-result-readout-error-location,
+.plan-run-result-readout-error-step { color: #7fb8ff; }
+.plan-run-result-readout-error-separator { color: var(--muted-2); }
+.plan-run-result-readout-error-line { color: inherit; }
+.plan-run-result-readout-error-link:hover .plan-run-result-readout-error-line { text-decoration: underline; text-underline-offset: 2px; }
 .plan-run-result-readout-attachments { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 6px; color: var(--muted-2); }
 .plan-run-result-readout-crash { margin-top: 6px; overflow-wrap: anywhere; color: #ffbdc7; white-space: pre-wrap; }
 .plan-run-result-readout-crash > div:first-child { margin-bottom: 2px; color: #ff7f8f; font-weight: 600; letter-spacing: .02em; }

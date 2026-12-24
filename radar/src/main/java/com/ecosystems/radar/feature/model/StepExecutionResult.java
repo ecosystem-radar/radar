@@ -43,4 +43,6 @@ public class StepExecutionResult {
     private List<Attachment> attachments = new ArrayList<>();
     @Nullable
     private String stepCrashException;
+    @Nullable
+    private Integer line;
 }

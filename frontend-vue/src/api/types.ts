@@ -38,7 +38,7 @@ export interface Feature {
   featureId: string
   name?: string
   description?: string
-  scenarios?: Array<{ name?: string; steps?: Array<{ keyword?: string; text?: string }>; onFailSteps?: Array<{ keyword?: string; text?: string }> }>
+  scenarios?: Array<{ name?: string; steps?: Array<{ keyword?: string; text?: string; line?: number }>; onFailSteps?: Array<{ keyword?: string; text?: string; line?: number }> }>
   imports?: Array<{ packageName?: string; version?: string }>
   runtime?: string
   aliases?: Record<string, string>
@@ -98,6 +98,7 @@ export interface StepExecutionResult {
   errorMessage?: string[] | null
   attachments?: Attachment[] | null
   stepCrashException?: string | null
+  line?: number | null
 }
 
 export interface ScenarioExecutionResult {
