@@ -21,7 +21,6 @@
 @import './runtimes.css';
 @import './scan-steps.css';
 @import './step-view.css';
-@import './faq.css';
 @import './resource-edit.css';
 @import './chat-console.css';
 @import './ui-theme.css';
@@ -73,10 +72,6 @@
 .editor-hint { color: var(--muted-2); font-size: 9px; }
 .editor-status { color: var(--muted); font-family: var(--mono); font-size: 9px; }
 .editor-save { height: 32px; font-size: 10px; }
-body[data-page="faq"] .main { margin-left: var(--sidebar-w); }
-body[data-page="faq"] .sidebar { display: flex; }
-.faq-doc .faq-page { display: block; }
-.faq-doc { max-width: 980px; }
 .add-project-dialog { width: min(440px, calc(100vw - 32px)); }
 .add-project-dialog select {
   appearance: none;

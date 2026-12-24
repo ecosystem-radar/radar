@@ -294,15 +294,6 @@ html[data-ui-theme="light"] .cicd-console-bar { color: #94a3b8; border-color: #1
 
 html[data-ui-theme="light"] .page-footer { color: var(--muted-2); }
 
-html[data-ui-theme="light"] .faq-content,
-html[data-ui-theme="light"] .faq-standalone { background: var(--bg); color: var(--text-2); }
-html[data-ui-theme="light"] .faq-tree,
-html[data-ui-theme="light"] .faq-doc { background: transparent; }
-html[data-ui-theme="light"] .faq-tree a { color: var(--text-2); }
-html[data-ui-theme="light"] .faq-tree a.active,
-html[data-ui-theme="light"] .faq-tree a:hover { color: var(--blue); }
-html[data-ui-theme="light"] .faq-back { background: var(--panel); border-color: var(--line); color: var(--text-2); }
-
 html[data-ui-theme="light"] .toast { background: var(--panel); border-color: var(--line); color: var(--text-2); box-shadow: var(--shadow); }
 
 /* Units and steps library cards. */
@@ -400,40 +391,3 @@ html[data-ui-theme="light"] .project-item strong {
 
 html[data-ui-theme="light"] .step-template code,
 html[data-ui-theme="light"] .flow-text { color: var(--text-2); }
-
-/* FAQ gets its own light palette instead of the fixed dark documentation palette. */
-html[data-ui-theme="light"] body[data-page="faq"] {
-  --bg: #f0f4f8;
-  --bg-soft: #f8fafc;
-  --panel: #ffffff;
-  --panel-2: #f8fafc;
-  --panel-3: #f1f5f9;
-  --line: #e4e8ef;
-  --line-soft: #eef1f5;
-  --text: #1e293b;
-  --text-2: #334155;
-  --muted: #64748b;
-  --muted-2: #94a3b8;
-  --blue: #2563eb;
-  --violet: #8b5cf6;
-  background: var(--bg);
-  color: var(--text-2);
-}
-html[data-ui-theme="light"] body[data-page="faq"] .topbar {
-  background: rgba(255, 255, 255, 0.94);
-  border-bottom-color: var(--line);
-}
-html[data-ui-theme="light"] body[data-page="faq"] .faq-code,
-html[data-ui-theme="light"] body[data-page="faq"] .faq-tree-view {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--text-2);
-}
-html[data-ui-theme="light"] body[data-page="faq"] .faq-hero .faq-lead,
-html[data-ui-theme="light"] body[data-page="faq"] .faq-page p,
-html[data-ui-theme="light"] body[data-page="faq"] .faq-page li { color: var(--text-2); }
-html[data-ui-theme="light"] body[data-page="faq"] .faq-page h2,
-html[data-ui-theme="light"] body[data-page="faq"] .faq-page h3,
-html[data-ui-theme="light"] body[data-page="faq"] .faq-page h4 { color: var(--text); }
-html[data-ui-theme="light"] body[data-page="faq"] .faq-tree-items a { color: var(--text-2); }
-html[data-ui-theme="light"] body[data-page="faq"] .faq-tree-items a.active { color: var(--blue); }

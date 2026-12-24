@@ -19,7 +19,10 @@
     <RouterLink class="brand" to="/projects" aria-label="Radar projects"><img class="brand-mark" src="/radar-icon.svg" alt=""><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
     <ProjectTree v-if="projectTree" :project="project" :project-label="projectName" />
     <nav v-else class="nav">
-      <RouterLink v-for="item in navigation" :key="item.to" class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
+      <template v-for="item in navigation" :key="item.to">
+        <a v-if="item.external" class="nav-item" :href="item.to" target="_blank" rel="noopener"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></a>
+        <RouterLink v-else class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
+      </template>
     </nav>
     <div class="sidebar-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize navigation" @pointerdown="startResize" @dblclick="resetWidth" @keydown="resizeKey"></div>
     <div class="sidebar-foot"><div class="sidebar-signature">RADAR / 2026</div></div>
@@ -65,13 +68,13 @@ function resizeKey(event: KeyboardEvent) {
 }
 onMounted(async () => { await loadLayout(); applyWidth(layout.value.sidebarWidth); try { projects.value = await getProjects() } catch { /* keep id */ } })
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
-const navigation = [
+const navigation: { to: string; label: string; icon: string; external?: boolean }[] = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },
   { to: '/eco-units', label: 'Units library', icon: 'cube' },
   { to: '/scan-steps', label: 'Steps library', icon: 'test-step' },
   { to: '/runtimes', label: 'Runtimes', icon: 'docker' },
   { to: '/chat-console', label: 'AI console', icon: 'chat' },
-  { to: '/faq', label: 'F.A.Q.', icon: 'article' },
+  { to: 'http://ecosystem-radar.com/', label: 'F.A.Q.', icon: 'article', external: true },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 function isActive(to: string) { return route.path === to || route.path.startsWith(`${to}/`) }

@@ -22,6 +22,7 @@ const routes = [
   { path: '/project', alias: '/project.html', name: 'project', component: () => import('../views/ProjectView.vue'), meta: { title: 'Project', crumbs: ['Projects'], page: 'project', projectTree: true } },
   { path: '/project-settings', alias: '/project-settings.html', name: 'project-settings', component: () => import('../views/ProjectSettingsView.vue'), meta: { title: 'Project settings', crumbs: ['Projects', 'Settings'], page: 'project', projectTree: true } },
   { path: '/project-cicd', alias: '/project-cicd.html', name: 'project-cicd', component: () => import('../views/ProjectCicdView.vue'), meta: { title: 'CI/CD', crumbs: ['Projects', 'CI/CD'], page: 'project', projectTree: true } },
+  { path: '/faq', alias: '/faq.html', name: 'faq', component: () => import('../views/FaqRedirectView.vue'), meta: { title: 'F.A.Q.', crumbs: ['F.A.Q.'], page: 'faq' } },
   { path: '/project-pipelines', alias: '/project-pipelines.html', name: 'project-pipelines', component: () => import('../views/ProjectPipelinesView.vue'), meta: { title: 'Pipelines', crumbs: ['Projects', 'CI/CD', 'Pipelines'], page: 'project', projectTree: true } },
   { path: '/feature-edit', alias: '/feature-edit.html', name: 'feature-edit', component: () => import('../views/FeatureEditorView.vue'), meta: { title: 'Feature', crumbs: ['Projects', 'Features', 'Edit'], page: 'feature-edit', projectTree: true } },
   { path: '/plan-edit', alias: '/plan-edit.html', name: 'plan-edit', component: () => import('../views/PlanEditorView.vue'), meta: { title: 'Plan', crumbs: ['Projects', 'Plans', 'Edit'], page: 'plan-edit', projectTree: true } },
@@ -33,14 +34,13 @@ const routes = [
   { path: '/step-view', alias: '/step-view.html', name: 'step-view', component: () => import('../views/StepView.vue'), meta: { title: 'Step', crumbs: ['Steps library', 'Definition'], page: 'step-view' } },
   { path: '/runtimes', alias: '/runtimes.html', name: 'runtimes', component: () => import('../views/RuntimesView.vue'), meta: { title: 'Runtimes', crumbs: ['Runtimes'], page: 'runtimes' } },
   { path: '/chat-console', alias: '/chat-console.html', name: 'chat-console', component: () => import('../views/ChatConsoleView.vue'), meta: { title: 'AI console', crumbs: ['AI console'], page: 'chat-console' } },
-  { path: '/faq', alias: '/faq.html', name: 'faq', component: () => import('../views/FaqView.vue'), meta: { title: 'F.A.Q.', crumbs: ['F.A.Q.'], page: 'faq', bare: true } },
   { path: '/settings', alias: '/settings.html', name: 'settings', component: () => import('../views/SettingsView.vue'), meta: { title: 'Settings', crumbs: ['Settings'], page: 'settings' } },
   { path: '/:pathMatch(.*)*', redirect: '/projects' },
 ]
 const router = createRouter({ history: createWebHistory(), routes })
 router.afterEach((to) => {
   document.title = `Radar · ${String(to.meta.title || 'Control room')}`
-  document.body.dataset.page = to.meta.bare ? 'faq' : 'vue'
+  document.body.dataset.page = 'vue'
   document.body.dataset.editor = ['feature-edit', 'plan-edit', 'ecosystem-edit', 'resource-edit'].includes(String(to.name)) ? 'true' : 'false'
 })
 export default router
