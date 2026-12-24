@@ -136,13 +136,13 @@
               <div v-for="(line, index) in selectedErrorLines" :key="index">{{ line }}</div>
             </template>
           </div>
-          <div v-if="selectedAttachments.length" class="plan-run-result-readout-attachments">
-            <span>attachments:</span>
-            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-link" @click="openAttachment(attachment.uuid)">{{ attachmentLabel(attachment) }}</button>
-          </div>
           <div v-if="selectedResult.step.stepCrashException" class="plan-run-result-readout-crash">
             <div>STEP CRASH</div>
             <div>{{ selectedResult.step.stepCrashException }}</div>
+          </div>
+          <div v-if="selectedAttachments.length" class="plan-run-result-readout-attachments">
+            <span>attachments:</span>
+            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-link" @click="openAttachment(attachment.uuid)">{{ attachmentLabel(attachment) }}</button>
           </div>
         </div>
       </template>

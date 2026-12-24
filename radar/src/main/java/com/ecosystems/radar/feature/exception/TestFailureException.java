@@ -21,4 +21,8 @@ public class TestFailureException extends RuntimeException {
     public TestFailureException(String message) {
         super(message);
     }
+
+    public TestFailureException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

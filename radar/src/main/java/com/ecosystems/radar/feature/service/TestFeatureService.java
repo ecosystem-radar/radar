@@ -35,6 +35,8 @@ import com.ecosystems.radar.feature.model.StepExecutionResultData;
 import com.ecosystems.radar.feature.model.StepImport;
 import com.ecosystems.radar.feature.model.TestStatus;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -106,6 +108,7 @@ public class TestFeatureService {
                     } catch (RuntimeException error) {
                         status = TestStatus.FAILED;
                         stepCrashException = crashMessage(error);
+                        attachments = crashAttachments(error);
                         failed = true;
                         anyFailed = true;
                     }
@@ -129,7 +132,8 @@ public class TestFeatureService {
                     } catch (RuntimeException error) {
                         onFailResults.add(new StepExecutionResult(
                                 verify.getKeyword(), verify.getText(), TestStatus.FAILED,
-                                elapsedMillis(verifyStart), List.of(), List.of(), crashMessage(error), verify.getLine()));
+                                elapsedMillis(verifyStart), List.of(), crashAttachments(error), crashMessage(error),
+                                verify.getLine()));
                     }
                 }
             }
@@ -155,6 +159,12 @@ public class TestFeatureService {
         String message = error.getMessage();
         if (message == null || message.isBlank()) return error.getClass().getSimpleName();
         return error.getClass().getSimpleName() + ": " + message;
+    }
+
+    private static List<Attachment> crashAttachments(RuntimeException error) {
+        StringWriter trace = new StringWriter();
+        error.printStackTrace(new PrintWriter(trace));
+        return List.of(Attachment.text("stacktrace", "txt", trace.toString()));
     }
 
     private Set<String> validateImports(Feature feature) {

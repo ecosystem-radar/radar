@@ -56,7 +56,7 @@ public class KafkaActions {
         } catch (Exception e) {
             Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
             if (!(cause instanceof TopicExistsException)) {
-                throw new TestFailureException("cannot create Kafka topic " + topic + ": " + cause(cause));
+                throw new TestFailureException("cannot create Kafka topic " + topic + ": " + cause(cause), cause);
             }
         }
     }
@@ -67,7 +67,7 @@ public class KafkaActions {
         try (AdminClient admin = AdminClient.create(support.adminProperties())) {
             admin.deleteTopics(List.of(topic)).all().get(30, TimeUnit.SECONDS);
         } catch (Exception e) {
-            throw new TestFailureException("cannot delete Kafka topic " + topic + ": " + cause(e));
+            throw new TestFailureException("cannot delete Kafka topic " + topic + ": " + cause(e), e);
         }
     }
 
@@ -76,7 +76,7 @@ public class KafkaActions {
             List<String> topics = List.copyOf(admin.listTopics().names().get(30, TimeUnit.SECONDS));
             context.headers().put("kafkaTopics", topics);
         } catch (Exception e) {
-            throw new TestFailureException("cannot list Kafka topics: " + cause(e));
+            throw new TestFailureException("cannot list Kafka topics: " + cause(e), e);
         }
     }
 
@@ -94,7 +94,7 @@ public class KafkaActions {
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(props)) {
             producer.send(new ProducerRecord<>(topic, key, message)).get(30, TimeUnit.SECONDS);
         } catch (Exception e) {
-            throw new TestFailureException("Kafka publish to " + topic + " failed: " + cause(e));
+            throw new TestFailureException("Kafka publish to " + topic + " failed: " + cause(e), e);
         }
         context.headers().put("kafkaKey", key);
         context.headers().put("kafkaMessage", message);
