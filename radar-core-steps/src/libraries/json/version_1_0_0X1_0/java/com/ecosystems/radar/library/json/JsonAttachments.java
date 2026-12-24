@@ -30,7 +30,7 @@ public final class JsonAttachments {
     public static List<Attachment> from(ScanContext context) {
         List<Attachment> attachments = new ArrayList<>();
         if (context.body() != null) {
-            attachments.add(Attachment.text("body", "txt", bodyText(context.body())));
+            attachments.add(Attachment.text("body", "json", bodyText(context.body())));
         }
         return attachments;
     }

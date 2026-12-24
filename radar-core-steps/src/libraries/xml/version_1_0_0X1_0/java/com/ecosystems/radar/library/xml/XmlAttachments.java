@@ -29,7 +29,7 @@ public final class XmlAttachments {
     public static List<Attachment> from(ScanContext context) {
         List<Attachment> attachments = new ArrayList<>();
         if (context.body() != null) {
-            attachments.add(Attachment.text("body", "txt", String.valueOf(context.body())));
+            attachments.add(Attachment.text("body", "xml", String.valueOf(context.body())));
         }
         return attachments;
     }

@@ -30,7 +30,7 @@ public final class ChromiumAttachments {
     public static List<Attachment> from(ScanContext context) {
         List<Attachment> attachments = new ArrayList<>();
         if (context.headers().get("chromiumUrl") != null && context.body() != null) {
-            attachments.add(Attachment.text("body", "txt", String.valueOf(context.body())));
+            attachments.add(Attachment.text("body", "html", String.valueOf(context.body())));
         }
         String headers = headerText(context.headers());
         if (!headers.isBlank()) {

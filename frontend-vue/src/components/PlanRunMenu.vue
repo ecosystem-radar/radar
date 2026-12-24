@@ -138,7 +138,7 @@
           </div>
           <div v-if="selectedAttachments.length" class="plan-run-result-readout-attachments">
             <span>attachments:</span>
-            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-link" @click="openAttachment(attachment.uuid)">{{ attachment.name }}</button>
+            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-link" @click="openAttachment(attachment.uuid)">{{ attachmentLabel(attachment) }}</button>
           </div>
           <div v-if="selectedResult.step.stepCrashException" class="plan-run-result-readout-crash">
             <div>STEP CRASH</div>
@@ -149,7 +149,7 @@
       <template v-else>
         <div v-if="selectedResult && selectedAttachments.length" class="plan-run-attachment-view">
           <div class="plan-run-attachment-tabs">
-            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-tab" :class="{ 'is-active': selectedAttachment?.uuid === attachment.uuid }" @click="selectedAttachmentUuid = attachment.uuid">{{ attachment.name }}</button>
+            <button v-for="attachment in selectedAttachments" :key="attachment.uuid" type="button" class="plan-run-attachment-tab" :class="{ 'is-active': selectedAttachment?.uuid === attachment.uuid }" @click="selectedAttachmentUuid = attachment.uuid">{{ attachmentLabel(attachment) }}</button>
           </div>
           <div v-if="selectedAttachment" class="plan-run-attachment-content">
             <img v-if="isImageAttachment(selectedAttachment)" :src="attachmentImageUrl(selectedAttachment)" :alt="selectedAttachment.name">
@@ -510,6 +510,10 @@ const selectedAttachment = computed<Attachment | null>(() => selectedAttachments
 function openAttachment(uuid: string) {
   selectedAttachmentUuid.value = uuid
   activeTab.value = 'attachments'
+}
+
+function attachmentLabel(attachment: Attachment) {
+  return attachment.type ? `${attachment.name}:${attachment.type}` : attachment.name
 }
 
 function attachmentBytes(attachment: Attachment) {

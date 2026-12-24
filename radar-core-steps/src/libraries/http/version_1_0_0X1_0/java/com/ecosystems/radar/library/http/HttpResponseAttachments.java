@@ -61,6 +61,7 @@ public final class HttpResponseAttachments {
         Object contentType = header(headers, "content-type");
         String value = contentType == null ? "" : String.valueOf(contentType).toLowerCase();
         if (value.contains("text/html")) return "html";
+        if (value.contains("json")) return "json";
         if (value.contains("xml")) return "xml";
         if (value.contains("image/png")) return "png";
         if (value.contains("image/jpeg")) return "jpeg";
