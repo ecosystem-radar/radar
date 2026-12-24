@@ -48,7 +48,7 @@ public class MongoInsertStepService extends AbstractMongoStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("mongodb insert into " + collection + " failed: " + error.getMessage());
+            throw new TestFailureException("mongodb insert into " + collection + " failed: " + error.getMessage(), error);
         }
         return StepExecutionResultData.success();
     }

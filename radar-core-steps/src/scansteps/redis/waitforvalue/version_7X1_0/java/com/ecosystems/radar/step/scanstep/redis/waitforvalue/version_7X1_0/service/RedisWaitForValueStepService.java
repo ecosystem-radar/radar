@@ -79,7 +79,7 @@ public class RedisWaitForValueStepService implements ScanStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("redis wait failed for key " + key + ": " + error.getMessage());
+            throw new TestFailureException("redis wait failed for key " + key + ": " + error.getMessage(), error);
         }
         return StepExecutionResultData.failure(
                 "redis key " + key + " did not equal " + expected + " within " + seconds + "s (last value: " + last + ")",
@@ -91,7 +91,7 @@ public class RedisWaitForValueStepService implements ScanStep {
             Thread.sleep(250);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("interrupted while waiting for redis");
+            throw new TestFailureException("interrupted while waiting for redis", error);
         }
     }
 }

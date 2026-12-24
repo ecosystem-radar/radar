@@ -78,7 +78,7 @@ public class RedisWaitForKeyStepService implements ScanStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("redis wait failed for key " + key + ": " + error.getMessage());
+            throw new TestFailureException("redis wait failed for key " + key + ": " + error.getMessage(), error);
         }
         if (!found) {
             return StepExecutionResultData.failure("redis key " + key + " did not appear within " + seconds + "s",
@@ -92,7 +92,7 @@ public class RedisWaitForKeyStepService implements ScanStep {
             Thread.sleep(250);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("interrupted while waiting for redis");
+            throw new TestFailureException("interrupted while waiting for redis", error);
         }
     }
 }

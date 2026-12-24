@@ -69,7 +69,7 @@ public class SqlDatabaseQueryStepService implements ScanStep {
                 rows.add(row);
             }
         } catch (SQLException e) {
-            throw new TestFailureException("SQL query failed for " + table + ": " + e.getMessage());
+            throw new TestFailureException("SQL query failed for " + table + ": " + e.getMessage(), e);
         }
         context.headers().put(SqlDatabaseQuerySupport.ROWS, List.copyOf(rows));
         context.setBody(mapper.valueToTree(rows));

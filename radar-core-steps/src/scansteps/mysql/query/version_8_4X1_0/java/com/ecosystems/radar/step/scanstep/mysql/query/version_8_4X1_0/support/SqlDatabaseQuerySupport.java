@@ -80,7 +80,7 @@ public class SqlDatabaseQuerySupport {
         } catch (TestFailureException e) {
             throw e;
         } catch (Exception e) {
-            throw new TestFailureException("cannot read expected rows " + resource + ": " + e.getMessage());
+            throw new TestFailureException("cannot read expected rows " + resource + ": " + e.getMessage(), e);
         }
     }
 

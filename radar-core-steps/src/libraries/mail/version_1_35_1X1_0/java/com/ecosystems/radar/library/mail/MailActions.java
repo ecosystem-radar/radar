@@ -176,7 +176,7 @@ public class MailActions {
         try {
             root = mapper.readTree(body);
         } catch (IOException error) {
-            throw new TestFailureException("cannot parse Mailpit messages response: " + error.getMessage());
+            throw new TestFailureException("cannot parse Mailpit messages response: " + error.getMessage(), error);
         }
         JsonNode messages = root.path("messages");
         if (!messages.isArray()) {
@@ -196,7 +196,7 @@ public class MailActions {
         try {
             detail = mapper.readTree(body);
         } catch (IOException error) {
-            throw new TestFailureException("cannot parse Mailpit message response: " + error.getMessage());
+            throw new TestFailureException("cannot parse Mailpit message response: " + error.getMessage(), error);
         }
         return new MailMessage(
                 id,
@@ -222,10 +222,10 @@ public class MailActions {
             }
             return response.body() == null ? "" : response.body();
         } catch (IOException error) {
-            throw new TestFailureException("Mailpit API request failed: " + error.getMessage());
+            throw new TestFailureException("Mailpit API request failed: " + error.getMessage(), error);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("Mailpit API request interrupted");
+            throw new TestFailureException("Mailpit API request interrupted", error);
         }
     }
 
@@ -291,7 +291,7 @@ public class MailActions {
             Thread.sleep(millis);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("email wait interrupted");
+            throw new TestFailureException("email wait interrupted", error);
         }
     }
 }

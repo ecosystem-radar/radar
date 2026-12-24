@@ -68,7 +68,7 @@ public class SqlDatabaseCleanStepService implements ScanStep {
                 statement.execute("SET FOREIGN_KEY_CHECKS=1");
             }
         } catch (SQLException e) {
-            throw new TestFailureException("database clean failed: " + e.getMessage());
+            throw new TestFailureException("database clean failed: " + e.getMessage(), e);
         }
         context.headers().put("database", database);
         return StepExecutionResultData.success();

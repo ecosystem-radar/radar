@@ -51,7 +51,7 @@ public class TestStepResourcesRepository {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new TestFailureException("cannot read test resource " + relative + ": " + e.getMessage());
+            throw new TestFailureException("cannot read test resource " + relative + ": " + e.getMessage(), e);
         }
     }
 
@@ -66,7 +66,7 @@ public class TestStepResourcesRepository {
             }
         } catch (IOException error) {
             throw new TestFailureException("cannot read test resource directory " + relative + ": "
-                    + error.getMessage());
+                    + error.getMessage(), error);
         }
         return files;
     }
@@ -88,7 +88,7 @@ public class TestStepResourcesRepository {
                 return mapper.readValue(text, new TypeReference<>() {
                 });
             } catch (IOException e) {
-                throw new TestFailureException("cannot parse variables " + relative + ": " + e.getMessage());
+                throw new TestFailureException("cannot parse variables " + relative + ": " + e.getMessage(), e);
             }
         }
         try {
@@ -98,7 +98,7 @@ public class TestStepResourcesRepository {
             }
             return (Map<String, Object>) map;
         } catch (YAMLException e) {
-            throw new TestFailureException("cannot parse variables " + relative + ": " + e.getMessage());
+            throw new TestFailureException("cannot parse variables " + relative + ": " + e.getMessage(), e);
         }
     }
 

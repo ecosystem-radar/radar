@@ -45,7 +45,7 @@ public class RedisStepSupport {
         try {
             return Integer.parseInt(require(context, name).trim());
         } catch (NumberFormatException error) {
-            throw new TestFailureException("step parameter " + name + " must be an integer");
+            throw new TestFailureException("step parameter " + name + " must be an integer", error);
         }
     }
 
@@ -65,7 +65,7 @@ public class RedisStepSupport {
             try {
                 port = Integer.parseInt(String.valueOf(portValue));
             } catch (NumberFormatException error) {
-                throw new TestFailureException("redis connection " + connection + " has invalid port: " + portValue);
+                throw new TestFailureException("redis connection " + connection + " has invalid port: " + portValue, error);
             }
         }
         TestFailureException last = null;
@@ -85,7 +85,7 @@ public class RedisStepSupport {
                     // best effort
                 }
                 last = new TestFailureException(
-                        "redis connection " + connection + " failed: " + error.getMessage());
+                        "redis connection " + connection + " failed: " + error.getMessage(), error);
                 if (attempt == 5) {
                     throw last;
                 }
@@ -93,7 +93,7 @@ public class RedisStepSupport {
                     Thread.sleep(300);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
-                    throw new TestFailureException("interrupted while connecting to redis");
+                    throw new TestFailureException("interrupted while connecting to redis", interrupted);
                 }
             }
         }

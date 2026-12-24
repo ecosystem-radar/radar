@@ -81,7 +81,7 @@ public class SqlDatabaseInsertStepService implements ScanStep {
             }
         } catch (SQLException e) {
             throw new TestFailureException("database insert failed for " + database + "." + table + ": "
-                    + e.getMessage());
+                    + e.getMessage(), e);
         }
         context.headers().put("database", database);
         context.headers().put("table", table);
@@ -107,7 +107,7 @@ public class SqlDatabaseInsertStepService implements ScanStep {
         } catch (TestFailureException e) {
             throw e;
         } catch (Exception e) {
-            throw new TestFailureException("cannot parse database resource " + resource + ": " + e.getMessage());
+            throw new TestFailureException("cannot parse database resource " + resource + ": " + e.getMessage(), e);
         }
     }
 
@@ -180,7 +180,7 @@ public class SqlDatabaseInsertStepService implements ScanStep {
         try {
             return Timestamp.valueOf(LocalDateTime.parse(text));
         } catch (DateTimeParseException e) {
-            throw new TestFailureException("cannot parse timestamp column \"" + column + "\": " + text);
+            throw new TestFailureException("cannot parse timestamp column \"" + column + "\": " + text, e);
         }
     }
 

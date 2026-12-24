@@ -92,7 +92,7 @@ public class RuntimePythonStepService implements ScanStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (Exception error) {
-            throw new TestFailureException("runtime execution failed: " + error.getMessage());
+            throw new TestFailureException("runtime execution failed: " + error.getMessage(), error);
         }
         return StepExecutionResultData.success();
     }

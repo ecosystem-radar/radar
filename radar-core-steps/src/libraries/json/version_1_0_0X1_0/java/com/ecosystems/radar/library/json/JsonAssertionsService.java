@@ -39,7 +39,7 @@ public class JsonAssertionsService {
         if (body instanceof JsonNode node) return node;
         if (body instanceof String text) {
             try { return mapper.readTree(text); } catch (IOException e) {
-                throw new TestFailureException("Response body is not valid JSON: " + e.getMessage());
+                throw new TestFailureException("Response body is not valid JSON: " + e.getMessage(), e);
             }
         }
         if (body == null) throw new TestFailureException("no response body recorded for JSON assertion");

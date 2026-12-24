@@ -79,9 +79,9 @@ public class ChromiumClientService {
             return new ChromiumPage(url, title, html);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("Chromium request interrupted");
+            throw new TestFailureException("Chromium request interrupted", error);
         } catch (ExecutionException | TimeoutException error) {
-            throw new TestFailureException("Chromium CDP connection failed: " + error.getMessage());
+            throw new TestFailureException("Chromium CDP connection failed: " + error.getMessage(), error);
         } finally {
             if (socket != null) {
                 try { socket.sendClose(WebSocket.NORMAL_CLOSURE, "done").get(2, TimeUnit.SECONDS); }
@@ -105,7 +105,7 @@ public class ChromiumClientService {
                     Thread.sleep(300);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
-                    throw new TestFailureException("Chromium request interrupted");
+                    throw new TestFailureException("Chromium request interrupted", interrupted);
                 }
             }
         }
@@ -126,7 +126,7 @@ public class ChromiumClientService {
             return mapper.readTree(response.body());
         } catch (Exception error) {
             if (error instanceof TestFailureException failure) throw failure;
-            throw new TestFailureException("Chromium target creation failed: " + error.getMessage());
+            throw new TestFailureException("Chromium target creation failed: " + error.getMessage(), error);
         }
     }
 
@@ -153,7 +153,7 @@ public class ChromiumClientService {
                 Thread.sleep(200);
             } catch (InterruptedException error) {
                 Thread.currentThread().interrupt();
-                throw new TestFailureException("Chromium load interrupted");
+                throw new TestFailureException("Chromium load interrupted", error);
             }
         }
         throw new TestFailureException("Chromium page did not finish loading: " + session.url);
@@ -171,7 +171,7 @@ public class ChromiumClientService {
                     browser.getHost(), browser.getPort(),
                     websocket.getPath(), websocket.getQuery(), websocket.getFragment());
         } catch (Exception error) {
-            throw new TestFailureException("invalid Chromium debugger URL: " + websocketUrl);
+            throw new TestFailureException("invalid Chromium debugger URL: " + websocketUrl, error);
         }
     }
 
@@ -212,11 +212,11 @@ public class ChromiumClientService {
                 return response.get(REQUEST_TIMEOUT.toSeconds(), TimeUnit.SECONDS);
             } catch (InterruptedException error) {
                 Thread.currentThread().interrupt();
-                throw new TestFailureException("Chromium command interrupted");
+                throw new TestFailureException("Chromium command interrupted", error);
             } catch (ExecutionException | TimeoutException error) {
-                throw new TestFailureException("Chromium command failed: " + method);
+                throw new TestFailureException("Chromium command failed: " + method, error);
             } catch (Exception error) {
-                throw new TestFailureException("Chromium command failed: " + method);
+                throw new TestFailureException("Chromium command failed: " + method, error);
             }
         }
 

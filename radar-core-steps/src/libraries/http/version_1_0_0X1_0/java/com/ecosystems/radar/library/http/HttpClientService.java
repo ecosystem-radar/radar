@@ -84,10 +84,10 @@ public class HttpClientService {
                     name.toLowerCase(), values.isEmpty() ? "" : values.get(0)));
             context.headers().put("httpResponseHeaders", responseHeaders);
         } catch (IOException e) {
-            throw new TestFailureException("HTTP request failed: " + e.getMessage());
+            throw new TestFailureException("HTTP request failed: " + e.getMessage(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("HTTP request interrupted");
+            throw new TestFailureException("HTTP request interrupted", e);
         }
     }
 

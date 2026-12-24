@@ -52,7 +52,7 @@ public class HttpPostStepService implements ScanStep {
         try {
             body = mapper.readTree(resources.readFile(bodyPath));
         } catch (JsonProcessingException e) {
-            throw new TestFailureException("invalid JSON body " + bodyPath + ": " + e.getMessage());
+            throw new TestFailureException("invalid JSON body " + bodyPath + ": " + e.getMessage(), e);
         }
         client.execute(context, "POST", url, Map.of(), body);
         return StepExecutionResultData.success();

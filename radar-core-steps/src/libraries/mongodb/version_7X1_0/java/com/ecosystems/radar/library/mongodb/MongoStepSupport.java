@@ -45,7 +45,7 @@ public class MongoStepSupport {
         try {
             return Integer.parseInt(require(context, name).trim());
         } catch (NumberFormatException error) {
-            throw new TestFailureException("step parameter " + name + " must be an integer");
+            throw new TestFailureException("step parameter " + name + " must be an integer", error);
         }
     }
 
@@ -56,7 +56,7 @@ public class MongoStepSupport {
             try {
                 return Document.parse(value);
             } catch (RuntimeException error) {
-                throw new TestFailureException("invalid MongoDB JSON: " + error.getMessage());
+                throw new TestFailureException("invalid MongoDB JSON: " + error.getMessage(), error);
             }
         }
     }
@@ -74,7 +74,7 @@ public class MongoStepSupport {
                 port = Integer.parseInt(String.valueOf(portValue));
             } catch (NumberFormatException error) {
                 throw new TestFailureException("mongodb connection " + connection
-                        + " has invalid port: " + portValue);
+                        + " has invalid port: " + portValue, error);
             }
         }
         String database = config.get("database") == null || String.valueOf(config.get("database")).isBlank()
@@ -93,13 +93,13 @@ public class MongoStepSupport {
                     try { client.close(); } catch (RuntimeException ignored) { }
                 }
                 last = new TestFailureException("mongodb connection " + connection + " failed: "
-                        + error.getMessage());
+                        + error.getMessage(), error);
                 if (attempt == 5) throw last;
                 try {
                     Thread.sleep(300);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
-                    throw new TestFailureException("interrupted while connecting to mongodb");
+                    throw new TestFailureException("interrupted while connecting to mongodb", interrupted);
                 }
             }
         }

@@ -70,7 +70,7 @@ public class GrpcHealthStepService implements ScanStep {
             context.setBody(actual);
         } catch (StatusRuntimeException error) {
             throw new TestFailureException("gRPC health check failed for " + target + ": "
-                    + error.getStatus().getCode() + " " + error.getStatus().getDescription());
+                    + error.getStatus().getCode() + " " + error.getStatus().getDescription(), error);
         } finally {
             channel.shutdownNow();
         }

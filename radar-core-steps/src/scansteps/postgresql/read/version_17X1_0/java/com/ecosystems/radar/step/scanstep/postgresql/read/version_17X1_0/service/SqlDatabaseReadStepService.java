@@ -69,7 +69,7 @@ public class SqlDatabaseReadStepService implements ScanStep {
             }
         } catch (SQLException e) {
             throw new TestFailureException("database read failed for " + table + "." + field + ": "
-                    + e.getMessage());
+                    + e.getMessage(), e);
         }
         context.headers().put("database", database);
         context.headers().put("table", table);

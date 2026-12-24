@@ -78,7 +78,7 @@ public class KafkaProduceStepService implements ScanStep {
             producer.send(new ProducerRecord<>(topic, message)).get(30, TimeUnit.SECONDS);
             producer.flush();
         } catch (Exception e) {
-            throw new TestFailureException("Kafka publish to " + topic + " failed: " + e.getMessage());
+            throw new TestFailureException("Kafka publish to " + topic + " failed: " + e.getMessage(), e);
         }
         context.headers().put("kafkaTopic", topic);
         context.headers().put("kafkaMessage", message);

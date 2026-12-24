@@ -56,7 +56,7 @@ public class XmlAssertionsService {
             factory.setNamespaceAware(true);
             return factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
-            throw new TestFailureException("body is not valid XML: " + e.getMessage());
+            throw new TestFailureException("body is not valid XML: " + e.getMessage(), e);
         }
     }
 
@@ -70,7 +70,7 @@ public class XmlAssertionsService {
         } catch (TestFailureException e) {
             throw e;
         } catch (Exception e) {
-            throw new TestFailureException("invalid XML path '" + xpath + "': " + e.getMessage());
+            throw new TestFailureException("invalid XML path '" + xpath + "': " + e.getMessage(), e);
         }
     }
 
@@ -123,7 +123,7 @@ public class XmlAssertionsService {
             factory.setNamespaceAware(true);
             return factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
-            throw new TestFailureException("cannot parse XML resource '" + source + "': " + e.getMessage());
+            throw new TestFailureException("cannot parse XML resource '" + source + "': " + e.getMessage(), e);
         }
     }
 
@@ -137,7 +137,7 @@ public class XmlAssertionsService {
             transformer.transform(new DOMSource(document), new StreamResult(writer));
             return writer.toString();
         } catch (Exception e) {
-            throw new TestFailureException("cannot normalize XML: " + e.getMessage());
+            throw new TestFailureException("cannot normalize XML: " + e.getMessage(), e);
         }
     }
 }

@@ -61,7 +61,7 @@ public class MongoWaitForDocumentStepService extends AbstractMongoStep {
                     Thread.sleep(250);
                 } catch (InterruptedException error) {
                     Thread.currentThread().interrupt();
-                    throw new TestFailureException("interrupted while waiting for mongodb");
+                    throw new TestFailureException("interrupted while waiting for mongodb", error);
                 }
             }
             return StepExecutionResultData.failure("timed out waiting for mongodb document in " + collection,
@@ -69,7 +69,7 @@ public class MongoWaitForDocumentStepService extends AbstractMongoStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("mongodb wait failed: " + error.getMessage());
+            throw new TestFailureException("mongodb wait failed: " + error.getMessage(), error);
         }
     }
 }

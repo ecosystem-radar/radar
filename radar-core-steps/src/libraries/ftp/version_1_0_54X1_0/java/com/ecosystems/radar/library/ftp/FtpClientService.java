@@ -325,7 +325,7 @@ public class FtpClientService {
         try {
             return Integer.parseInt(String.valueOf(value).trim());
         } catch (NumberFormatException error) {
-            throw new TestFailureException("invalid FTP connection value: " + value);
+            throw new TestFailureException("invalid FTP connection value: " + value, error);
         }
     }
 
@@ -383,12 +383,12 @@ public class FtpClientService {
             Thread.sleep(millis);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("interrupted while waiting for FTP file");
+            throw new TestFailureException("interrupted while waiting for FTP file", error);
         }
     }
 
     private static TestFailureException failure(String message, IOException error) {
-        return new TestFailureException(message + ": " + error.getMessage());
+        return new TestFailureException(message + ": " + error.getMessage(), error);
     }
 
     private static TestFailureException failure(String message, FTPClient client) {

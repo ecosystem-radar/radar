@@ -72,7 +72,7 @@ public class RedisGetEqualsFromFileStepService implements ScanStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("redis read failed for key " + key + ": " + error.getMessage());
+            throw new TestFailureException("redis read failed for key " + key + ": " + error.getMessage(), error);
         }
         return StepExecutionResultData.success();
     }
@@ -82,7 +82,7 @@ public class RedisGetEqualsFromFileStepService implements ScanStep {
             Thread.sleep(250);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("interrupted while waiting for redis");
+            throw new TestFailureException("interrupted while waiting for redis", error);
         }
     }
 }

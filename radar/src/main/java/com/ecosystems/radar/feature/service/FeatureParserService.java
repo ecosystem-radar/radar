@@ -59,7 +59,7 @@ public class FeatureParserService {
         try {
             rawLines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new TestFailureException("cannot read feature " + file + ": " + e.getMessage());
+            throw new TestFailureException("cannot read feature " + file + ": " + e.getMessage(), e);
         }
 
         Map<String, String> aliases = new LinkedHashMap<>();

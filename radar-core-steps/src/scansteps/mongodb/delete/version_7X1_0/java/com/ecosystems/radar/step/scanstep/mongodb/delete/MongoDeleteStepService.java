@@ -54,7 +54,7 @@ public class MongoDeleteStepService extends AbstractMongoStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("mongodb delete failed: " + error.getMessage());
+            throw new TestFailureException("mongodb delete failed: " + error.getMessage(), error);
         }
         return StepExecutionResultData.success();
     }

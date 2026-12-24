@@ -52,7 +52,7 @@ public class MongoExistsStepService extends AbstractMongoStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("mongodb exists check failed: " + error.getMessage());
+            throw new TestFailureException("mongodb exists check failed: " + error.getMessage(), error);
         }
         return StepExecutionResultData.success();
     }

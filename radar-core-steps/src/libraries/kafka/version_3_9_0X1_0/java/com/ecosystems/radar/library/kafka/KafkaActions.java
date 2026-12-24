@@ -228,12 +228,12 @@ public class KafkaActions {
 
     private static int integer(String value, String name) {
         try { return Integer.parseInt(value); }
-        catch (Exception e) { throw new TestFailureException("invalid Kafka " + name + ": " + value); }
+        catch (Exception e) { throw new TestFailureException("invalid Kafka " + name + ": " + value, e); }
     }
 
     private static long longValue(String value, String name) {
         try { return Long.parseLong(value); }
-        catch (Exception e) { throw new TestFailureException("invalid Kafka " + name + ": " + value); }
+        catch (Exception e) { throw new TestFailureException("invalid Kafka " + name + ": " + value, e); }
     }
 
     private static String cause(Exception e) {

@@ -65,7 +65,7 @@ public class SqlDatabaseCleanStepService implements ScanStep {
                 statement.execute("TRUNCATE TABLE " + target + " RESTART IDENTITY CASCADE");
             }
         } catch (SQLException e) {
-            throw new TestFailureException("database clean failed: " + e.getMessage());
+            throw new TestFailureException("database clean failed: " + e.getMessage(), e);
         }
         context.headers().put("database", database);
         return StepExecutionResultData.success();

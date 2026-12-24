@@ -212,7 +212,7 @@ public class TestFeatureService {
                             catalog.add(feature);
                         });
             } catch (IOException e) {
-                throw new TestFailureException("cannot list features: " + e.getMessage());
+                throw new TestFailureException("cannot list features: " + e.getMessage(), e);
             }
         }
         return List.copyOf(catalog);
@@ -224,7 +224,7 @@ public class TestFeatureService {
         try {
             return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
-            throw new TestFailureException("cannot read feature: " + e.getMessage());
+            throw new TestFailureException("cannot read feature: " + e.getMessage(), e);
         }
     }
 
@@ -235,7 +235,7 @@ public class TestFeatureService {
             Files.writeString(file, content, StandardCharsets.UTF_8);
             return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
-            throw new TestFailureException("cannot save feature: " + e.getMessage());
+            throw new TestFailureException("cannot save feature: " + e.getMessage(), e);
         }
     }
 
@@ -244,7 +244,7 @@ public class TestFeatureService {
         try {
             Files.delete(file);
         } catch (IOException e) {
-            throw new TestFailureException("cannot delete feature: " + e.getMessage());
+            throw new TestFailureException("cannot delete feature: " + e.getMessage(), e);
         }
     }
 
@@ -256,7 +256,7 @@ public class TestFeatureService {
             Files.writeString(file, content, StandardCharsets.UTF_8);
             return new FeatureSource(featurePath, Files.readString(file, StandardCharsets.UTF_8));
         } catch (IOException e) {
-            throw new TestFailureException("cannot create feature: " + e.getMessage());
+            throw new TestFailureException("cannot create feature: " + e.getMessage(), e);
         }
     }
 
@@ -289,7 +289,7 @@ public class TestFeatureService {
                         .sorted()
                         .forEach(file -> result.add("/" + projectId + "/tests/features/" + root.relativize(file).toString().replace('\\', '/')));
             } catch (IOException e) {
-                throw new TestFailureException("cannot list features: " + e.getMessage());
+                throw new TestFailureException("cannot list features: " + e.getMessage(), e);
             }
         }
         return List.copyOf(result);

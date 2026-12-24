@@ -33,7 +33,7 @@ public class PlanRepository {
         try {
             return parse(Files.readString(file), planId, projectId, relative);
         } catch (IOException e) {
-            throw new TestFailureException("cannot read plan " + planId + ": " + e.getMessage());
+            throw new TestFailureException("cannot read plan " + planId + ": " + e.getMessage(), e);
         }
     }
 
@@ -46,7 +46,7 @@ public class PlanRepository {
         try {
             return Files.readString(file);
         } catch (IOException e) {
-            throw new TestFailureException("cannot read plan " + planId + ": " + e.getMessage());
+            throw new TestFailureException("cannot read plan " + planId + ": " + e.getMessage(), e);
         }
     }
 
@@ -60,7 +60,7 @@ public class PlanRepository {
             Files.writeString(file, next);
             return next;
         } catch (IOException e) {
-            throw new TestFailureException("cannot save plan " + planId + ": " + e.getMessage());
+            throw new TestFailureException("cannot save plan " + planId + ": " + e.getMessage(), e);
         }
     }
 
@@ -69,7 +69,7 @@ public class PlanRepository {
         try {
             Files.delete(file);
         } catch (IOException e) {
-            throw new TestFailureException("cannot delete plan " + planId + ": " + e.getMessage());
+            throw new TestFailureException("cannot delete plan " + planId + ": " + e.getMessage(), e);
         }
     }
 
@@ -87,7 +87,7 @@ public class PlanRepository {
             Files.writeString(file, next);
             return next;
         } catch (IOException e) {
-            throw new TestFailureException("cannot create plan " + planId + ": " + e.getMessage());
+            throw new TestFailureException("cannot create plan " + planId + ": " + e.getMessage(), e);
         }
     }
 
@@ -161,7 +161,7 @@ public class PlanRepository {
                             plans.add(load(planId, branchId));
                         });
             } catch (IOException e) {
-                throw new TestFailureException("cannot list plans: " + e.getMessage());
+                throw new TestFailureException("cannot list plans: " + e.getMessage(), e);
             }
         }
         return List.copyOf(plans);

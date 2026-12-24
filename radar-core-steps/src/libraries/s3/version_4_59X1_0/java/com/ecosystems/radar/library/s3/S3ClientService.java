@@ -222,7 +222,7 @@ public class S3ClientService {
         try {
             uri = URI.create(endpoint);
         } catch (IllegalArgumentException error) {
-            throw new TestFailureException("invalid S3 endpoint in " + path + ": " + endpoint);
+            throw new TestFailureException("invalid S3 endpoint in " + path + ": " + endpoint, error);
         }
         if (uri.getScheme() == null || !(uri.getScheme().equalsIgnoreCase("http")
                 || uri.getScheme().equalsIgnoreCase("https")) || uri.getHost() == null) {
@@ -339,7 +339,7 @@ public class S3ClientService {
             Thread.sleep(millis);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new TestFailureException("interrupted while waiting for S3 object");
+            throw new TestFailureException("interrupted while waiting for S3 object", error);
         }
     }
 
@@ -357,17 +357,17 @@ public class S3ClientService {
         try {
             return Integer.parseInt(String.valueOf(value).trim());
         } catch (NumberFormatException error) {
-            throw new TestFailureException("invalid S3 connection value: " + value);
+            throw new TestFailureException("invalid S3 connection value: " + value, error);
         }
     }
 
     private static TestFailureException failure(String message, SdkException error) {
         String detail = error.getMessage();
-        return new TestFailureException(message + (detail == null || detail.isBlank() ? "" : ": " + detail));
+        return new TestFailureException(message + (detail == null || detail.isBlank() ? "" : ": " + detail), error);
     }
 
     private static TestFailureException failure(String message, IOException error) {
-        return new TestFailureException(message + ": " + error.getMessage());
+        return new TestFailureException(message + ": " + error.getMessage(), error);
     }
 
     private static final class S3Connection {

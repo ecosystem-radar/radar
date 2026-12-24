@@ -47,7 +47,7 @@ public class MongoClearStepService extends AbstractMongoStep {
         } catch (TestFailureException error) {
             throw error;
         } catch (RuntimeException error) {
-            throw new TestFailureException("mongodb clear failed: " + error.getMessage());
+            throw new TestFailureException("mongodb clear failed: " + error.getMessage(), error);
         }
         return StepExecutionResultData.success();
     }
