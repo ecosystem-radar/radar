@@ -19,8 +19,8 @@
     <RouterLink class="brand" to="/projects" aria-label="Radar projects"><img class="brand-mark" src="/radar-icon.svg" alt=""><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
     <ProjectTree v-if="projectTree" :project="project" :project-label="projectName" />
     <nav v-else class="nav">
-      <template v-for="item in navigation" :key="item.to">
-        <a v-if="item.external" class="nav-item" :href="item.to" target="_blank" rel="noopener"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></a>
+      <template v-for="item in navigation" :key="item.label">
+        <a v-if="item.external" class="nav-item" :class="{ 'is-empty': !item.to }" :href="item.to || undefined" :target="item.to ? '_blank' : undefined" :rel="item.to ? 'noopener' : undefined" :aria-disabled="item.to ? undefined : 'true'" @click="!item.to && $event.preventDefault()"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></a>
         <RouterLink v-else class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
       </template>
     </nav>
@@ -73,8 +73,8 @@ const navigation: { to: string; label: string; icon: string; external?: boolean 
   { to: '/eco-units', label: 'Units library', icon: 'cube' },
   { to: '/scan-steps', label: 'Steps library', icon: 'test-step' },
   { to: '/runtimes', label: 'Runtimes', icon: 'docker' },
-  { to: '/chat-console', label: 'AI console', icon: 'chat' },
-  { to: 'http://ecosystem-radar.com/', label: 'F.A.Q.', icon: 'article', external: true },
+  { to: '', label: 'AI console', icon: 'chat', external: true },
+  { to: '', label: 'F.A.Q.', icon: 'article', external: true },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 function isActive(to: string) { return route.path === to || route.path.startsWith(`${to}/`) }
