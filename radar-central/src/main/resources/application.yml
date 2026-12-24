@@ -51,4 +51,5 @@ radar:
   git-author-email: ${RADAR_GIT_AUTHOR_EMAIL:radar@localhost}
   ci:
     cleanup-schedule: "${RADAR_CI_CLEANUP_SCHEDULE:0 0/30 * * * ?}"
-    cleanup-age-hours: ${RADAR_CI_CLEANUP_AGE_HOURS:6}
+    cleanup-success-age-hours: ${RADAR_CI_CLEANUP_SUCCESS_AGE_HOURS:6}
+    cleanup-failure-age-hours: ${RADAR_CI_CLEANUP_FAILURE_AGE_HOURS:48}

@@ -8,6 +8,7 @@ import lombok.NonNull;
 import com.ecosystem.radar.tests.plan.history.entity.PlanExecutionHistoryEntity;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +20,8 @@ public interface PlanExecutionHistoryRepository extends JpaRepository<PlanExecut
                                                                                               @NonNull String branchId);
 
     List<PlanExecutionHistoryEntity> findByStatusIn(@NonNull Collection<String> statuses);
+
+    Optional<PlanExecutionHistoryEntity> findFirstByBranchIdOrderByStartedAtDesc(@NonNull String branchId);
 
     List<PlanExecutionHistoryEntity> findByPlanIdAndBranchIdAndStatusIn(@NonNull String planId, @NonNull String branchId,
                                                                          @NonNull Collection<String> statuses);

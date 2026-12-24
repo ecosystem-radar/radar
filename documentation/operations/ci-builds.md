@@ -66,17 +66,23 @@ ci:
   pollTimeoutSeconds: 600
 ```
 
-3. After a terminal result the client deletes the commit branch. Deleting it
-   also deletes its plan runs and worktree. If the client dies or loses the
-   terminal result, the leftover branch is removed by the cleanup route.
+3. After a successful result the client deletes the commit branch. Deleting it
+   also deletes its plan runs and worktree. Failed or stopped runs leave the
+   branch in place so it stays visible under **ci-builds** for inspection. A
+   later CI retry for the same commit reuses that branch; if it passes, the
+   branch is deleted. If the client dies or loses the terminal result, the
+   leftover branch is removed by the cleanup route.
 
 ## Cleanup route
 
 `CICleanupRoute` is an Apache Camel route that runs on a cron schedule every
-30 minutes. It removes leftover commit branches whose `createdAt` is older than
-6 hours, together with their worktrees and plan runs. It does not store cron
-state in the database. The defaults can be overridden with
-`RADAR_CI_CLEANUP_SCHEDULE` and `RADAR_CI_CLEANUP_AGE_HOURS`.
+30 minutes. It removes leftover commit branches together with their worktrees
+and plan runs. A branch whose latest run did not fail is removed after 6 hours;
+a branch whose latest run is `FAILED` or `STOPPED` is kept for 2 days (48 hours)
+before removal. It does not store cron state in the database. The defaults can
+be overridden with `RADAR_CI_CLEANUP_SCHEDULE`,
+`RADAR_CI_CLEANUP_SUCCESS_AGE_HOURS` and
+`RADAR_CI_CLEANUP_FAILURE_AGE_HOURS`.
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \

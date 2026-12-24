@@ -78,10 +78,12 @@ def run(args):
     status = history.get("status", "unknown")
     plan_command.print_state(history)
 
-    try:
-        CLIENT.delete(url(config.CORE_URL, f"/api/projects/{project_id}/branches/{branch_id}"))
-    except RadarError as error:
-        print(f"Warning: could not remove CI branch {branch_id}: {error}", file=sys.stderr)
-
+    if status == "PASSED":
+        try:
+            CLIENT.delete(url(config.CORE_URL, f"/api/projects/{project_id}/branches/{branch_id}"))
+        except RadarError as error:
+            print(f"Warning: could not remove CI branch {branch_id}: {error}", file=sys.stderr)
+    else:
+        print(f"CI branch retained after {status}: {branch_id}", file=sys.stderr)
     if status != "PASSED":
         raise RadarError(f"CI run {run_id} finished with {status}")
