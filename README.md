@@ -20,6 +20,8 @@
 
 <p align="center"><strong>Platform to run E2E tests that verify cross-service communication in isolated environments.</strong></p>
 
+**Official website:** [ecosystem-radar.com](https://ecosystem-radar.com)
+
 Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
 finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
 result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
