@@ -82,7 +82,7 @@ radar branch ls [--project P]       list branches (id, name, kind)
 radar branch create <name> [--project P]
 radar branch delete <name> [--project P]
 radar branch merge <name> [--project P]
-radar project ls                   list projects (prompts for email if needed)
+radar project ls                   list projects
 radar gitlab-init [path]           create radar-config.yaml and a starter project for Git import
 
 radar feature ls [--project P] [--branch B]  list feature files
@@ -94,28 +94,29 @@ radar plan ls [--project P] [--branch B]  list feature plans
 radar plan start <plan> [--project P] [--branch B] [--var NAME=VALUE]...  start a plan
 radar plan status <run-id>         show plan progress and feature results
 radar plan run <plan> [--project P] [--branch B] [--var NAME=VALUE]...  run a plan
-radar ci run <plan> [--project P] [--branch B] [--commit SHA] [--var NAME=VALUE]...  run CI commit branch
+radar ci run <plan> [--project P] [--project-config PATH] [--branch B] [--commit SHA] [--var NAME=VALUE]...  run CI commit branch
 
 radar config                       show endpoints, folders and workspace
 ```
 
 Every command is also available through `python3 cli/radar.py <group> <command>`;
-`radar --help` and `radar <group> --help` print the details. Commands default to the managed radar-project and its main branch; use `--project` and `--branch` to select another context. Branch arguments accept either a branch id or a human branch name.
+`radar --help` and `radar <group> --help` print the details. Commands default to the managed radar-project and its main branch; use `--project` or `--project-config radar-config.yaml`, plus `--branch`, to select another context. Branch arguments accept either a branch id or a human branch name.
 
 ## Run variables
 
 `feature run`, `plan start`, `plan run` and `ci run` accept repeatable
-`--var NAME=VALUE` options. For CI, pass the current commit and branch
-explicitly to `ci run` with `--commit` and `--branch`; CI scripts should not
-depend on the CLI reading the values from the environment. The values are passed to the Radar run and are
-available as `{{NAME}}` placeholders (with optional `{{NAME|default}}`
-fallback) in every ecosystem definition.
+`--var NAME=VALUE` options. For CI, pass the project ID, current commit and
+branch explicitly to `ci run` with `--project`, `--commit` and `--branch`; CI
+scripts should not depend on the CLI looking up a project by name or reading
+commit and branch from the environment. The values are passed to the Radar run
+and are available as `{{NAME}}` placeholders (with optional
+`{{NAME|default}}` fallback) in every ecosystem definition.
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
-  --project reference-project --branch test \
+  --project <project-id> --branch test --commit <commit-sha> \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>
+  --var RADAR_IMAGE_TAG=radar-prod-snapshot-<commit-sha>
 ```
 
 ## Create a project
@@ -124,7 +125,7 @@ radar ci run tests/plans/payments/payment-email.yaml \
 radar gitlab-init
 ```
 
-It asks for the project name, account email and Git branch, then creates:
+It asks for the project name, then creates:
 
 ```text
 radar-config.yaml
@@ -139,8 +140,8 @@ radar-config.yaml
 Commit and push these files. Radar files live under the fixed `radar/` folder in
 the repository; application source can live next to it at the repository root.
 Radar IDs and UI paths omit that folder (`/tests/...`, `/ecosystems/...`). The Radar
-Git import reads the project name and branch from `radar-config.yaml`; only the
-repository URL and access token are entered in the UI. The token needs the
+Git import reads the project name and Radar project ID from `radar-config.yaml`;
+only the repository URL, access token and branch are entered in the UI. The token needs the
 `read_repository`, `write_repository` and `api` scopes; see
 [GitLab integration](../documentation/operations/gitlab-integration.md). Pass a
 path to initialize another checkout:
@@ -156,7 +157,7 @@ radar plan ls --branch feature/test
 radar plan start prod/radar-full-regression.yaml --branch feature/test
 radar plan status <run-id>
 radar branch merge feature/test
-radar ci run tests/plans/payments/payment-email.yaml --project reference-project --email user@gmail.com --branch main
+radar ci run tests/plans/payments/payment-email.yaml --project-config radar-config.yaml --branch main --commit <commit-sha>
 ```
 
 ## Configuration
@@ -169,7 +170,6 @@ RADAR_ECOSYSTEM_URL                 default http://localhost:8092/launcher-api
 RADAR_CORE_URL                      default http://localhost:8090
 RADAR_PROJECT_ID                    default managed radar-project id
 RADAR_WORKSPACE                     default current folder (gitlab-init)
-RADAR_USER_EMAIL                    optional account email
 RADAR_CI_POLL_TIMEOUT_SECONDS       optional CI polling timeout override
 ```
 

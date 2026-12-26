@@ -1,23 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Read the same project name and Radar account email that are used when the
-# repository is imported into Radar. A CI/CD variable can override either one.
-project="$(awk '/^  name:/ {print $2; exit}' radar-config.yaml)"
-email="$(awk '/^  email:/ {print $2; exit}' radar-config.yaml)"
-gitlab_branch="$(awk '/^  branch:/ {print $2; exit}' radar-config.yaml)"
-
-project="${RADAR_PROJECT:-$project}"
-email="${RADAR_USER_EMAIL:-$email}"
+# The CI branch is explicit. RADAR_BRANCH overrides the GitLab value.
 
 # Resolve the current GitLab commit and branch explicitly. The script passes
 # both values to Radar with --commit and --branch; it does not rely on the CLI
 # to read them from the environment.
 commit="${RADAR_COMMIT:-${CI_COMMIT_SHA:-$(git rev-parse HEAD)}}"
-branch="${RADAR_BRANCH:-${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_BRANCH:-${gitlab_branch:-main}}}}"
+branch="${RADAR_BRANCH:-${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_BRANCH:-}}}"
 
 stable_tag="${IMAGE_TAG_STABLE_ENV:-prod-latest}"
-snapshot_tag="${IMAGE_TAG_RADAR_SNAPSHOT_ENV:-prod-latest}"
+snapshot_tag="${RADAR_IMAGE_TAG:-prod-latest}"
 notifications_image="notifications-service:${snapshot_tag}"
 plan="tests/plans/payments/payment-email.yaml"
 radar_bin="${RADAR_CLI:-radar}"
@@ -35,8 +28,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if [ -z "$project" ] || [ -z "$email" ]; then
-  echo "project name and account email are required in radar-config.yaml" >&2
+if [ -z "$branch" ]; then
+  echo "Could not resolve the CI branch." >&2
+  echo "Run inside GitLab CI or set RADAR_BRANCH." >&2
   exit 1
 fi
 
@@ -58,7 +52,8 @@ if ! docker image inspect "billing-service:${stable_tag}" >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "Running Radar plan '$plan' for project '$project'"
+echo "Running Radar plan '$plan'"
+echo "Config: radar-config.yaml"
 echo "Commit: $commit"
 echo "Branch: $branch"
 echo "Stable images: billing-service:${stable_tag}"
@@ -69,12 +64,11 @@ echo "Test image: ${notifications_image}"
 # 2 days and cleaned up by central. It exits non-zero when the plan fails or
 # polling times out.
 "$radar_bin" ci run "$plan" \
-  --project "$project" \
-  --email "$email" \
+  --project-config radar-config.yaml \
   --commit "$commit" \
   --branch "$branch" \
   --var "IMAGE_TAG_STABLE_ENV=${stable_tag}" \
-  --var "IMAGE_TAG_RADAR_SNAPSHOT_ENV=${snapshot_tag}" | tee radar-plan.log
+  --var "RADAR_IMAGE_TAG=${snapshot_tag}" | tee radar-plan.log
 
 if [ -n "$promote_image_tag" ]; then
   docker tag "$notifications_image" "notifications-service:${promote_image_tag}"

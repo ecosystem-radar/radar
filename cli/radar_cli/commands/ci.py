@@ -43,7 +43,7 @@ def _merge_request(args):
 
 def run(args):
     _project, plan_id = context.resolve_entity(
-        args.plan, getattr(args, "project", None), getattr(args, "email", None), "plan")
+        args.plan, getattr(args, "project", None), getattr(args, "project_config", None), "plan")
     commit = _commit(args)
     branch = _branch(args)
     if not commit:

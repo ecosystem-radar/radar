@@ -22,17 +22,7 @@ from radar_cli.output import table
 from radar_cli.scaffold import create_project
 
 
-def login_if_needed(email):
-    if CLIENT.cookie:
-        return
-    address = (email or config.EMAIL or input("Email: ")).strip()
-    if not address:
-        raise RadarError("email is required")
-    CLIENT.login(address)
-
-
 def ls(args):
-    login_if_needed(args.email)
     rows = [[item.get("name", ""), item.get("integrationType", "") or "-", item.get("ecosystems", 0),
              item.get("plans", 0), item.get("features", 0)]
             for item in CLIENT.get(url(config.CORE_URL, "/api/projects"))]
@@ -57,11 +47,7 @@ def gitlab_init(args):
     if not PROJECT_NAME.fullmatch(name):
         raise RadarError(
             f"invalid project name: {name!r}. Use lowercase Latin letters, digits and hyphens, e.g. billing-service")
-    email = (args.email or ask("Email for authorization", config.EMAIL)).strip()
-    branch = (args.branch or ask("Git branch", "main")).strip() or "main"
-
-    target, created, skipped = create_project(
-        args.path, name, email, branch)
+    target, created, skipped = create_project(args.path, name)
     print(f"Project root: {target}")
     print(f"Config:       {target / 'radar-config.yaml'}")
     if created:
@@ -74,7 +60,5 @@ def gitlab_init(args):
             print(f"  {item}")
     print("\nImport values (stored in radar-config.yaml):")
     print(f"  Name:       {name}")
-    print(f"  Email:      {email}")
-    print(f"  Branch:     {branch}")
     print("\nNext: commit and push the generated files, then import the repository in Radar")
     print("      using only its repository URL and access token.")

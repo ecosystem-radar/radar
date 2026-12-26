@@ -12,7 +12,7 @@ from radar_cli.variables import parse as parse_variables
 
 
 def ls(args):
-    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "project_config", None))
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.TESTS_URL, "/api/feature/plan/plans?" + context.query({"branchId": branch}))
     rows = []
@@ -28,7 +28,7 @@ def ls(args):
 
 def start(args):
     project, plan_id = context.resolve_entity(
-        args.plan, getattr(args, "project", None), getattr(args, "email", None), "plan")
+        args.plan, getattr(args, "project", None), getattr(args, "project_config", None), "plan")
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.TESTS_URL, "/api/feature/plan/start?" + context.query({
         "planId": plan_id, "branchId": branch}))
@@ -69,7 +69,7 @@ def status(args):
 
 def run(args):
     project, plan_id = context.resolve_entity(
-        args.plan, getattr(args, "project", None), getattr(args, "email", None), "plan")
+        args.plan, getattr(args, "project", None), getattr(args, "project_config", None), "plan")
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.TESTS_URL, "/api/feature/plan/start?" + context.query({
         "planId": plan_id, "branchId": branch}))

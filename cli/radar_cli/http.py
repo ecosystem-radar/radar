@@ -59,11 +59,6 @@ class Client:
     def delete(self, target):
         return self.request("DELETE", target)
 
-    def login(self, email):
-        self.post(url(config.CORE_URL, "/api/auth/login"), {"email": email})
-        if not self.cookie:
-            raise RadarError("login did not return a radar_user cookie")
-
     def _cookie(self, response):
         for header in response.headers.get_all("Set-Cookie") or []:
             for part in header.split(";"):

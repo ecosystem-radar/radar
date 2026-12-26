@@ -9,7 +9,7 @@ from radar_cli.output import table
 
 
 def _project(args):
-    return context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    return context.resolve_project(getattr(args, "project", None), getattr(args, "project_config", None))
 
 
 def _branches(project_id):

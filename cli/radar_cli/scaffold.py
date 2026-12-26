@@ -42,7 +42,7 @@ def personalize_content(content, name):
     return content
 
 
-def create_project(path, name, email, branch):
+def create_project(path, name):
     target = resolve_workspace(path)
     config_file = target / "radar-config.yaml"
     if config_file.exists():
@@ -71,9 +71,7 @@ def create_project(path, name, email, branch):
         "project:\n"
         f"  name: {name}\n"
         f"  id: {uuid.uuid4()}\n"
-        "  integration: git\n"
-        f"  email: {email}\n"
-        f"  branch: {branch}\n",
+        "  integration: git\n",
         encoding="utf-8",
     )
     created.insert(0, "radar-config.yaml")

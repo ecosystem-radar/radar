@@ -42,7 +42,7 @@ When GitLab runs in Docker and Radar runs outside that container, use
 
 The repository contains everything GitLab needs:
 
-- `radar-config.yaml` — project name, account email and branch;
+- `radar-config.yaml` — project name and Radar project ID;
 - `radar/` — ecosystem, feature, plan and test resources;
 - `scripts/radar-test.sh` — the Radar CI command;
 - `.gitlab-ci.yml` — the two GitLab jobs.
@@ -94,7 +94,12 @@ Install the Radar CLI on the runner host, then import the repository in Radar:
 3. Paste the token from step 2.
 4. Choose the `main` branch.
 
-Project name, account email and default branch come from `radar-config.yaml`.
+Project name and Radar project ID come from `radar-config.yaml`; the repository
+URL, token and branch are entered in this dialog. The CI script receives the
+relative path to `radar-config.yaml` and the CLI reads `project.id` from it. The
+example ships with a project ID that Radar uses on import; change it if it is
+already used or if you want a different ID.
+
 The token owner must have at least Developer access to the project.
 
 ![Add GitLab project in Radar](docs/images/radar-add-project.webp)
@@ -125,18 +130,20 @@ and pushes the branch, then creates the GitLab merge request. The MR pipeline:
 2. runs Radar against that image;
 3. removes the per-commit image.
 
-The script resolves the commit and branch explicitly and passes them to Radar:
+The script passes the relative path to `radar-config.yaml` and the current
+commit and branch explicitly:
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
+  --project-config radar-config.yaml \
   --commit "$commit" --branch "$branch" ...
 ```
 
-`commit` comes from `CI_COMMIT_SHA` and `branch` from
-`CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` (or `CI_COMMIT_BRANCH` on main), with
-`git rev-parse HEAD` and `radar-config.yaml` as local fallbacks.
-`RADAR_COMMIT` and `RADAR_BRANCH` override the resolved values. The CI log
-prints both values before the run.
+The CLI reads `project.id` from the config. `commit` comes from `CI_COMMIT_SHA`
+and `branch` from `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` (or `CI_COMMIT_BRANCH`
+on main), with `git rev-parse HEAD` as the local commit fallback. `RADAR_COMMIT`
+and `RADAR_BRANCH` override the resolved values. The CI log prints the commit
+and branch before the run.
 
 The MR can merge only after the pipeline succeeds. With the auto-merge checkbox
 enabled, GitLab merges it as soon as the pipeline turns green.
@@ -163,13 +170,13 @@ can run safely without overwriting one shared `radar-prod-snapshot` tag.
 Radar receives the image tag through the run variable:
 
 ```text
-notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}
+notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}
 ```
 
 The default is used by manual Radar runs. CI sets the variable in the job:
 
-- MR job — `IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>`;
-- main job — `IMAGE_TAG_RADAR_SNAPSHOT_ENV=prod-<commit-sha>`.
+- MR job — `RADAR_IMAGE_TAG=radar-prod-snapshot-<commit-sha>`;
+- main job — `RADAR_IMAGE_TAG=prod-<commit-sha>`.
 
 You do not need to create GitLab CI/CD variables for this. The values are
 computed inside `.gitlab-ci.yml`. The cleanup is in the `EXIT` trap in
@@ -190,8 +197,8 @@ scripts/radar-test.sh
 Then:
 
 1. Replace the image build command with your own service build.
-2. Keep the image tag in `IMAGE_TAG_RADAR_SNAPSHOT_ENV`.
-3. Pass it to Radar with `--var IMAGE_TAG_RADAR_SNAPSHOT_ENV=...`.
+2. Keep the image tag in `RADAR_IMAGE_TAG`.
+3. Pass it to Radar with `--var RADAR_IMAGE_TAG=...`.
 4. Build and clean per-commit images in the job that runs Radar.
 5. Set the runner, GitLab token and **Pipelines must succeed** in GitLab.
 6. Add the repository to Radar once, then work through Radar branches and MRs.
@@ -208,8 +215,7 @@ Build the notification image and run the plan from the Radar CLI:
 docker build -t notifications-service:prod-latest notification-service
 
 radar plan run tests/plans/payments/payment-email.yaml \
-  --project gitlab-java-example \
-  --email user@gmail.com \
+  --project 3a61e2eb-35bc-4d07-bc74-b8535535c12d \
   --branch main
 ```
 

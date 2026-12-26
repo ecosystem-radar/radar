@@ -54,6 +54,9 @@ public class ProjectController {
 
     @GetMapping
     public List<ProjectDto> findAll(@CookieValue(value = "radar_user", required = false) @Nullable String userId) {
+        if (userId == null) {
+            return service.findAll().stream().map(mapper::fromModelToDto).toList();
+        }
         String organizationId = authService.organizationId(userId);
         return service.findAllForOrganization(organizationId).stream().map(mapper::fromModelToDto).toList();
     }

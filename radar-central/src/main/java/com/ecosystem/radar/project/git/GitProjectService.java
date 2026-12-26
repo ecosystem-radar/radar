@@ -93,7 +93,7 @@ public class GitProjectService {
 
     /** Clones a GitLab repository into the main worktree and returns its branch inventory. */
     public GitLabImport cloneGitLab(@NonNull String projectId, @NonNull String baseBranchId, @Nullable String requestedBranch,
-                                    @NonNull String url, @Nullable String token, @Nullable String email) {
+                                    @NonNull String url, @Nullable String token) {
         if (url.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
@@ -108,7 +108,7 @@ public class GitProjectService {
             }
             git(repo, "remote", "set-url", "origin", targetUrl);
             Map<String, Object> config = readConfig(repo);
-            String branch = first(requestedBranch, string(config, "branch"), currentBranch(repo));
+            String branch = first(requestedBranch, currentBranch(repo));
             if (branch == null || branch.isBlank()) branch = "main";
             if (!branch.equals(currentBranch(repo))) {
                 git(repo, "checkout", branch);

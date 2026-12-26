@@ -14,7 +14,7 @@ from radar_cli.variables import parse as parse_variables
 
 
 def ls(args):
-    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "project_config", None))
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.TESTS_URL, "/api/feature/catalog" + "?" + context.query({"branchId": branch}))
     rows = [[item.get("featureId", "")] for item in CLIENT.get(target)]
@@ -26,7 +26,7 @@ def ls(args):
 
 def run(args):
     project, feature_id = context.resolve_entity(
-        args.feature, getattr(args, "project", None), getattr(args, "email", None), "feature")
+        args.feature, getattr(args, "project", None), getattr(args, "project_config", None), "feature")
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     ecosystem_id = getattr(args, "ecosystem", None)
     if ecosystem_id:

@@ -10,7 +10,7 @@ from radar_cli.output import table
 
 
 def ecosystems(args):
-    project = context.resolve_project(getattr(args, "project", None), getattr(args, "email", None))
+    project = context.resolve_project(getattr(args, "project", None), getattr(args, "project_config", None))
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.ECOSYSTEM_URL, "/api/ecosystems?" + context.query({"branchId": branch}))
     return CLIENT.get(target)

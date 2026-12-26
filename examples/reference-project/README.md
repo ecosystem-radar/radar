@@ -38,7 +38,7 @@ The ecosystem uses run variables with defaults:
 
 ```text
 billing-service:{{IMAGE_TAG_STABLE_ENV|prod-latest}}
-notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}
+notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}
 ```
 
 [`.gitlab-ci.yml`](.gitlab-ci.yml) has two self-contained jobs:
@@ -57,17 +57,19 @@ GitLab must have **Pipelines must succeed** enabled so an MR cannot merge while
 its pipeline is red. A branch created in Radar can enable auto-merge; when Radar
 creates the merge request, GitLab merges it after a successful pipeline.
 
-The script [`scripts/radar-test.sh`](scripts/radar-test.sh) resolves the current
-commit and branch and passes both explicitly:
+The script [`scripts/radar-test.sh`](scripts/radar-test.sh) passes the relative
+path to `radar-config.yaml` and the current commit and branch explicitly:
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
+  --project-config radar-config.yaml \
   --commit "$commit" --branch "$branch" ...
 ```
 
-`commit` comes from `CI_COMMIT_SHA` (or `git rev-parse HEAD` locally); `branch`
-comes from the MR source branch, `CI_COMMIT_BRANCH` or `radar-config.yaml`.
-`RADAR_COMMIT` and `RADAR_BRANCH` override the resolved values.
+The CLI reads `project.id` from the config. `commit` comes from
+`CI_COMMIT_SHA` (or `git rev-parse HEAD` locally); `branch` comes from the MR
+source branch or `CI_COMMIT_BRANCH`. `RADAR_COMMIT` and `RADAR_BRANCH` override
+the resolved values.
 
 The full run-variable and CI explanation is in
 [CI builds](../../documentation/operations/ci-builds.md).
@@ -77,7 +79,8 @@ The full run-variable and CI explanation is in
 1. Import this GitLab repository in Radar. The token needs `read_repository`,
    `write_repository` and `api` scopes; see
    [GitLab integration](../../documentation/operations/gitlab-integration.md).
-   `radar-config.yaml` supplies the project name, branch and account email.
+   `radar-config.yaml` supplies the project name and Radar project ID. The CI
+   script passes that file to the CLI instead of parsing it itself.
 
 2. Build the stable demo dependency once on the Docker host:
 
@@ -128,7 +131,7 @@ radar/
       mailpit.yaml
       redis.yaml
       payment-event.json
-radar-config.yaml                   # project name, id, email and branch for GitLab import
+radar-config.yaml                   # project name, Radar project ID and integration
 billing-service/                    # Java service source and its Dockerfile
 notification-service/               # Java service source and its Dockerfile
 ```
@@ -159,11 +162,10 @@ bash scripts/build-billing-prod.sh
 docker build -t notifications-service:radar-prod-snapshot-local notification-service
 
 radar plan run tests/plans/payments/payment-email.yaml \
-  --project reference-project \
-  --email user@gmail.com \
+  --project 4add919a-e306-48b7-a6c1-64f40ffec1ed \
   --branch test \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-local
+  --var RADAR_IMAGE_TAG=radar-prod-snapshot-local
 ```
 
 The project must already be imported into Radar and its checkout must be current.

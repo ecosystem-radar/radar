@@ -1,7 +1,6 @@
 # Radar reads this file when the GitLab repository is imported.
+# project.id is the Radar project ID used by the GitLab CI script.
 project:
   name: gitlab-java-example
-  id: 32676e28-4971-42de-8051-cf2a7255dc15
+  id: 3a61e2eb-35bc-4d07-bc74-b8535535c12d
   integration: git
-  email: user@gmail.com
-  branch: main

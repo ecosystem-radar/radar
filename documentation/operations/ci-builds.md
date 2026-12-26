@@ -123,18 +123,20 @@ starts a ground.
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
-  --project reference-project \
-  --email user@gmail.com \
+  --project <project-id> \
   --branch test \
+  --commit <commit-sha> \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>
+  --var RADAR_IMAGE_TAG=radar-prod-snapshot-<commit-sha>
 ```
 
 The same option works for `radar plan run`, `radar plan start` and
 `radar feature run`. Values supplied on the command line take precedence over
 defaults. In a GitLab MR pipeline, `--branch` should identify the MR source
 branch. Pass the current commit with `--commit` as well; the example scripts
-resolve both values and pass them explicitly.
+resolve both values and pass them explicitly. They also pass `--project-config
+radar-config.yaml`; the CLI reads `project.id` from that file, so CI does not
+need to resolve a project by name.
 
 Ecosystem definitions can use placeholders in their string values:
 
@@ -142,7 +144,7 @@ Ecosystem definitions can use placeholders in their string values:
 {
   "docker-services": [
     { "name": "billing-service", "image": "billing-service:{{IMAGE_TAG_STABLE_ENV|prod-latest}}" },
-    { "name": "notifications-service", "image": "notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}" }
+    { "name": "notifications-service", "image": "notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}" }
   ]
 }
 ```
@@ -171,12 +173,12 @@ defaults can be overridden with `RADAR_CI_CLEANUP_SCHEDULE`,
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
-  --project reference-project \
-  --email user@gmail.com \
-  --branch main
+  --project <project-id> \
+  --branch main \
+  --commit <commit-sha>
 ```
 
-The example scripts pass `--commit` and `--branch` explicitly. When they are
-omitted, `radar ci run` can fall back to `CI_COMMIT_SHA` and
+The example scripts pass `--project`, `--commit` and `--branch` explicitly.
+When they are omitted, `radar ci run` can fall back to `CI_COMMIT_SHA` and
 `CI_COMMIT_REF_NAME` in GitLab CI; explicit options override those fallbacks.
 It exits non-zero when the plan fails or polling times out.

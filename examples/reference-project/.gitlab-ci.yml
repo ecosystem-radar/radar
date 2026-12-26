@@ -11,8 +11,8 @@ radar-mr:
   variables:
     RADAR_CLEANUP_TEST_IMAGE: "1"
   script:
-    - export IMAGE_TAG_RADAR_SNAPSHOT_ENV="radar-prod-snapshot-${CI_COMMIT_SHA}"
-    - docker build --tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notification-service
+    - export RADAR_IMAGE_TAG="radar-prod-snapshot-${CI_COMMIT_SHA}"
+    - docker build --tag "notifications-service:${RADAR_IMAGE_TAG}" notification-service
     - bash scripts/radar-test.sh
   artifacts:
     when: always
@@ -28,8 +28,8 @@ radar-main:
   variables:
     RADAR_CLEANUP_TEST_IMAGE: "1"
   script:
-    - export IMAGE_TAG_RADAR_SNAPSHOT_ENV="prod-${CI_COMMIT_SHA}"
-    - docker build --tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notification-service
+    - export RADAR_IMAGE_TAG="prod-${CI_COMMIT_SHA}"
+    - docker build --tag "notifications-service:${RADAR_IMAGE_TAG}" notification-service
     - RADAR_PROMOTE_IMAGE_TAG=prod-latest bash scripts/radar-test.sh
   artifacts:
     when: always

@@ -5,6 +5,7 @@
 
 import re
 import urllib.parse
+from pathlib import Path
 
 from radar_cli import config
 from radar_cli.errors import RadarError
@@ -13,27 +14,44 @@ from radar_cli.http import CLIENT, url
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
-def login_if_needed(email=None):
-    if CLIENT.cookie:
-        return
-    address = (email or config.EMAIL or input("Email: ")).strip()
-    if not address:
-        raise RadarError("email is required to resolve a project by name")
-    CLIENT.login(address)
+def project_id_from_config(value):
+    path = Path(value).expanduser()
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as error:
+        raise RadarError(f"could not read project config: {path}") from error
+    in_project = False
+    for raw in lines:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not raw[0].isspace():
+            in_project = stripped == "project:"
+            continue
+        if not in_project:
+            continue
+        key, separator, value = stripped.partition(":")
+        if not separator or key.strip() != "id":
+            continue
+        candidate = value.split("#", 1)[0].strip().strip("'\"")
+        if candidate:
+            if not UUID.fullmatch(candidate):
+                raise RadarError(f"project.id is not a UUID in {path}")
+            return candidate
+    raise RadarError(f"project.id is missing in {path}")
 
 
-def resolve_project(value=None, email=None):
-    candidate = (value or config.PROJECT_ID).strip()
+def resolve_project(value=None, project_config=None):
+    candidate = (value or "").strip()
+    if not candidate and project_config:
+        candidate = project_id_from_config(project_config)
+    if not candidate:
+        candidate = (config.PROJECT_ID or "").strip()
     if not candidate:
         raise RadarError("project is required")
-    if UUID.fullmatch(candidate):
-        return candidate
-    login_if_needed(email)
-    projects = CLIENT.get(url(config.CORE_URL, "/api/projects"))
-    for project in projects:
-        if candidate in {project.get("id"), project.get("name")}:
-            return str(project.get("id"))
-    raise RadarError(f"project not found: {candidate}")
+    if not UUID.fullmatch(candidate):
+        raise RadarError("project must be a project id; use --project-config radar-config.yaml")
+    return candidate
 
 
 def project_from_entity(entity_id):
@@ -90,11 +108,11 @@ def ecosystem_id(reference, project_id):
     return f"/{project_id}/ecosystems/definitions/{value}.json"
 
 
-def resolve_entity(reference, project=None, email=None, kind="entity"):
+def resolve_entity(reference, project=None, project_config=None, kind="entity"):
     existing_project = project_from_entity(reference)
     if existing_project:
         return existing_project, reference
-    resolved = resolve_project(project, email)
+    resolved = resolve_project(project, project_config)
     if kind == "feature":
         return resolved, feature_id(reference, resolved)
     if kind == "plan":

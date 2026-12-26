@@ -117,15 +117,35 @@ public class ProjectService {
         if (request.getUrl().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Git repository URL is required");
         }
-        String projectId = UUID.randomUUID().toString();
+        String temporaryProjectId = UUID.randomUUID().toString();
         String initialBranchId = UUID.randomUUID().toString();
         GitProjectService.GitLabImport imported;
         try {
-            imported = gitProjectService.cloneGitLab(projectId, initialBranchId, request.getBranch(), request.getUrl(),
-                    request.getToken(), null);
+            imported = gitProjectService.cloneGitLab(temporaryProjectId, initialBranchId, request.getBranch(),
+                    request.getUrl(), request.getToken());
         } catch (RuntimeException error) {
-            removeProjectFiles(projectId);
+            removeProjectFiles(temporaryProjectId);
             throw error;
+        }
+        String projectId;
+        try {
+            projectId = UUID.fromString(imported.externalId()).toString();
+        } catch (IllegalArgumentException error) {
+            removeProjectFiles(temporaryProjectId);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "project.id must be a UUID", error);
+        }
+        if (!projectId.equals(temporaryProjectId)) {
+            if (repository.existsById(projectId) || Files.exists(projectFiles.root().resolve(projectId))) {
+                removeProjectFiles(temporaryProjectId);
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Project id is already attached");
+            }
+            try {
+                Files.move(projectFiles.projectDirectory(temporaryProjectId), projectFiles.root().resolve(projectId).normalize());
+            } catch (IOException error) {
+                removeProjectFiles(temporaryProjectId);
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Could not prepare project workspace: " + error.getMessage(), error);
+            }
         }
         try {
             String name = imported.name();
@@ -162,7 +182,7 @@ public class ProjectService {
             integration.setName(name);
             integration.setType("gitlab");
             integration.setIntegrationParameters(JsonNodeFactory.instance.objectNode()
-                    .put("id", imported.externalId())
+                    .put("id", projectId)
                     .put("name", name)
                     .put("url", request.getUrl())
                     .put("baseUrl", gitProjectService.gitlabBaseUrl(request.getUrl()))

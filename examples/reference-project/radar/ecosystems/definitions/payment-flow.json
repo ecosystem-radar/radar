@@ -49,7 +49,7 @@
       "name": "notifications-service",
       "type": "docker-service",
       "version": "1.0.0X1.0",
-      "image": "notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}",
+      "image": "notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}",
       "mounts": [
         {
           "resource": "/ecosystems/resources/config/notifications-service/application.yaml",

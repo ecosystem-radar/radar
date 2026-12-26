@@ -54,21 +54,18 @@ radar config
 ## Attach from radar-config.yaml
 
 `radar attach [path]` reads `radar-config.yaml` (also accepts the `radar-condig`
-spelling) from the project root. It uses the configured email for login and
-requires `project.name`, `project.id` and `project.integration`:
+spelling) from the project root. It requires `project.name`, `project.id` and
+`project.integration`; `project.id` is the Radar project ID:
 
 ```yaml
 project:
   name: billing-service
   id: 88ad5fe3-146e-453f-9785-b59b4372176b
   integration: git
-  email: user@example.com
-  branch: main
   url: http://host.docker.internal:8929/group/project.git
 ```
 
-`integration: git` calls `POST /api/projects/attachRemoteGitProject` with the name,
-id, type and email; projects are imported from Git, not mounted from the host.
+`integration: git` imports the project from Git, not from a host mount.
 
 ## Configuration
 
@@ -76,10 +73,10 @@ Environment variables (all optional):
 
 ```text
 RADAR_TESTS_URL, RADAR_ECOSYSTEM_URL, RADAR_CORE_URL
-RADAR_PROJECT_ID, RADAR_WORKSPACE, RADAR_USER_EMAIL
+RADAR_PROJECT_ID, RADAR_WORKSPACE
 ```
 
-Feature, plan and ecosystem commands default to `RADAR_PROJECT_ID` (the managed radar-project) and its main branch; use `--project` and `--branch` to select another context. `radar branch` manages branches by project id or name. `radar config` prints the active values.
+Feature, plan and ecosystem commands default to `RADAR_PROJECT_ID`; use `--project`, `--project-config` and `--branch` to select another context. `radar branch` manages branches by project id or name. `radar config` prints the active values.
 
 ## Run
 

@@ -26,12 +26,11 @@ def add_variables(command):
                         help="run variable (repeatable)")
 
 
-def add_context(command, branch=True, email=True):
-    command.add_argument("--project", help="project id or name (default RADAR_PROJECT_ID)")
+def add_context(command, branch=True):
+    command.add_argument("--project", help="project id (default: project.id from --project-config or RADAR_PROJECT_ID)")
+    command.add_argument("--project-config", metavar="PATH", help="path to radar-config.yaml")
     if branch:
         command.add_argument("--branch", help="branch name or id (default main)")
-    if email:
-        command.add_argument("--email", help="account email when resolving a project by name")
 
 
 def build_parser():
@@ -48,8 +47,6 @@ def build_parser():
     gitlab_init = groups.add_parser("gitlab-init", help="create radar-config.yaml and a GitLab starter project")
     gitlab_init.add_argument("path", nargs="?", default=".")
     gitlab_init.add_argument("--name")
-    gitlab_init.add_argument("--email")
-    gitlab_init.add_argument("--branch")
     gitlab_init.set_defaults(func=project.gitlab_init)
 
     runner_parser = groups.add_parser("runner", help="runner management")
@@ -62,7 +59,6 @@ def build_parser():
     projects = groups.add_parser("project", help="projects")
     project_commands = projects.add_subparsers(dest="command", required=True)
     ls = project_commands.add_parser("ls", help="list projects")
-    ls.add_argument("--email")
     ls.set_defaults(func=project.ls)
     features = groups.add_parser("feature", help="feature files")
     feature_commands = features.add_subparsers(dest="command", required=True)
