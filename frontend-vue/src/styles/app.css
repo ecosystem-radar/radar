@@ -282,7 +282,7 @@ select:not([multiple]) {
 .plan-run-resizer::after { content: ""; position: absolute; top: 3px; left: 50%; width: 42px; height: 2px; border-radius: 2px; background: rgba(125, 145, 175, .28); transform: translateX(-50%); }
 .plan-run-resizer:hover::after, .plan-run-resizer:focus-visible::after, body.is-resizing .plan-run-resizer::after { background: rgba(76, 158, 255, .7); }
 
-.run-bar.is-floating { position: sticky; top: 64px; z-index: 12; padding-bottom: 16px; background: rgba(10, 22, 37, .94); backdrop-filter: blur(12px); box-shadow: 0 12px 30px -24px rgba(0, 0, 0, .95); }
+.run-bar.is-floating { position: sticky; top: 64px; z-index: 12; background: rgba(10, 22, 37, .94); backdrop-filter: blur(12px); box-shadow: 0 12px 30px -24px rgba(0, 0, 0, .95); }
 .run-bar.has-notice { z-index: 20; }
 .run-bar.has-menu { z-index: 100; }
 .run-bar-head { gap: 10px; }
