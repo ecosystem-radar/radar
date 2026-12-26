@@ -6,6 +6,11 @@
 - [macOS](install/macos.md)
 - [Python CLI](install/python-cli.md)
 
+## Examples
+
+- [GitLab CI single-service example](../examples/gitlab-java-example/README.md)
+- [GitLab CI reference project](../examples/reference-project/README.md)
+
 ## Operations
 
 - [Container images](operations/container-images.md)

@@ -16,6 +16,10 @@
 
 # CI builds
 
+For complete working examples, see the
+[GitLab Java CI example](../../examples/gitlab-java-example/README.md) and the
+[reference project](../../examples/reference-project/README.md).
+
 Radar can run a plan against one Git commit without changing a main branch.
 It creates a read-only **commit branch**: a local branch pinned to the commit,
 based on the branch named by the caller. Commit branches are not pushed to GitLab.

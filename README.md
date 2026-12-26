@@ -242,6 +242,8 @@ interface — or trigger the same runs from CI.
 - [Release and development switching (macOS)](documentation/operations/release-and-development.md)
 - [GitLab integration and token scopes](documentation/operations/gitlab-integration.md)
 - [CI builds](documentation/operations/ci-builds.md)
+- [GitLab CI example project](examples/gitlab-java-example/README.md)
+- [GitLab CI reference project](examples/reference-project/README.md)
 - [Extension hub](documentation/operations/extension-hub.md)
 
 ## Roadmap
