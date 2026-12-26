@@ -2,7 +2,8 @@
 #   MR pipeline: build the notifications-service snapshot and run Radar against
 #                the stable billing-service:prod-latest image.
 #   main pipeline: build notifications-service:prod-<commit>, run Radar against
-#                  it, then promote it to notifications-service:prod-latest.
+#                  it, promote it to notifications-service:prod-latest, then
+#                  remove the per-commit tag.
 #
 # The runner is a shell runner on the same Docker host as Radar; it therefore
 # sees images built in this pipeline without a registry. Install the Radar CLI
@@ -14,7 +15,6 @@
 stages:
   - build
   - radar-e2e
-  - promote
 
 workflow:
   rules:
@@ -49,6 +49,7 @@ radar-e2e-mr:
   resource_group: radar-reference-project
   variables:
     IMAGE_TAG_RADAR_SNAPSHOT_ENV: "radar-prod-snapshot-${CI_COMMIT_SHA}"
+    RADAR_CLEANUP_TEST_IMAGE: "1"
   script:
     - bash scripts/radar-test.sh
   artifacts:
@@ -67,6 +68,8 @@ radar-e2e-main:
   resource_group: radar-reference-project
   variables:
     IMAGE_TAG_RADAR_SNAPSHOT_ENV: "prod-${CI_COMMIT_SHA}"
+    RADAR_CLEANUP_TEST_IMAGE: "1"
+    RADAR_PROMOTE_IMAGE_TAG: "prod-latest"
   script:
     - bash scripts/radar-test.sh
   artifacts:
@@ -75,17 +78,5 @@ radar-e2e-main:
       - radar-plan.log
     expire_in: 1 week
   timeout: 30 minutes
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-promote-notifications-prod:
-  stage: promote
-  needs:
-    - radar-e2e-main
-  resource_group: radar-reference-project
-  variables:
-    IMAGE_TAG_RADAR_SNAPSHOT_ENV: "prod-${CI_COMMIT_SHA}"
-  script:
-    - docker tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notifications-service:prod-latest
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

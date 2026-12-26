@@ -100,7 +100,9 @@ This is a GitLab workflow, not a Radar-only switch. In GitLab:
 - give each merge request a unique image tag (for example, derived from
   `CI_COMMIT_SHA`) so parallel MR pipelines cannot overwrite each other's images;
 - promote a main-branch image to a mutable deployment tag such as `prod-latest`
-  only after its tests pass.
+  only after its tests pass, then remove the per-commit image tag;
+- remove merge-request per-commit images after their tests so they do not
+  accumulate on the Docker host.
 
 A branch can carry an auto-merge flag. When Radar creates a GitLab merge request
 for such a branch, it enables GitLab auto-merge, so the MR merges once its

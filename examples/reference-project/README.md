@@ -47,9 +47,10 @@ notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}
 
 In an MR pipeline Radar receives `IMAGE_TAG_STABLE_ENV=prod-latest` and
 `IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>`. On main,
-notifications is tested as `prod-<commit-sha>` and only promoted to
-`prod-latest` after a successful pipeline. The fallback values keep local runs
-usable without explicit variables when production images already exist.
+notifications is tested as `prod-<commit-sha>`, promoted to `prod-latest` after
+success, and the per-commit tag is removed. CI removes per-commit images after
+use; `prod-latest` and the billing image remain. The fallback values keep local
+runs usable without explicit variables when production images already exist.
 
 ## Radar project structure
 
@@ -86,7 +87,7 @@ The ecosystem creates this ground:
 - `redis` — Redis 7 unit;
 - `mailpit` — Mailpit SMTP capture unit;
 - `billing-service` — stable demo dependency, built once before the first pipeline;
-- `notifications-service` — the image built by CI: `radar-prod-snapshot-<commit-sha>` for an MR, `prod-<commit-sha>` for main, promoted to `prod-latest` after success.
+- `notifications-service` — the image built by CI: `radar-prod-snapshot-<commit-sha>` for an MR or `prod-<commit-sha>` for main; CI removes the per-commit image after use and keeps `prod-latest` after a successful main run.
 
 ## Configuration override
 
@@ -205,14 +206,16 @@ account, update that file before importing and running the pipeline.
 
 1. Create a branch in Radar.
 2. Change code on that branch and create a merge request from Radar.
-3. The MR pipeline builds unique `notifications-service:radar-prod-snapshot-<commit-sha>`
-   and runs Radar with the stable `billing-service:prod-latest`.
+3. The MR pipeline builds unique `notifications-service:radar-prod-snapshot-<commit-sha>`,
+   runs Radar with the stable `billing-service:prod-latest`, and removes the
+   snapshot image after the test.
 4. Merge is allowed only after the pipeline succeeds; enable **Auto-merge** on a
    branch in Radar to let GitLab merge the MR automatically when the pipeline is
    green.
 5. Merging to main triggers the main pipeline: it builds unique
-   `notifications-service:prod-<commit-sha>`, runs Radar with it, and promotes it
-   to `notifications-service:prod-latest` only after the tests pass.
+   `notifications-service:prod-<commit-sha>`, runs Radar with it, promotes it to
+   `notifications-service:prod-latest` after the tests pass, and removes the
+   per-commit tag.
 
 Auto-merge is stored as a branch property. The create-branch dialog takes its
 initial value from **Settings → General → Auto-merge merge requests** in Radar;
@@ -223,10 +226,9 @@ The pipeline is defined by [`.gitlab-ci.yml`](.gitlab-ci.yml):
 | Pipeline | Job | Work |
 | --- | --- | --- |
 | MR | `build-notifications-snapshot` | Builds `notifications-service:radar-prod-snapshot-<commit-sha>`. |
-| MR | `radar-e2e-mr` | Runs the payment plan with stable billing and the MR notifications snapshot. |
+| MR | `radar-e2e-mr` | Runs the payment plan with stable billing and the MR snapshot, then removes the snapshot image. |
 | main | `build-notifications-prod` | Builds `notifications-service:prod-<commit-sha>`. |
-| main | `radar-e2e-main` | Runs the payment plan with both production images. |
-| main | `promote-notifications-prod` | Tags the tested production image as `prod-latest`. |
+| main | `radar-e2e-main` | Runs the payment plan, promotes the tested image to `prod-latest`, then removes the per-commit tag. |
 
 The rule is:
 
@@ -243,7 +245,7 @@ missing, the job prints the command to build it.
 
 ## GitLab CI
 
-[`.gitlab-ci.yml`](.gitlab-ci.yml) has three stages and runs for merge requests
+[`.gitlab-ci.yml`](.gitlab-ci.yml) has two stages and runs for merge requests
 and for the default branch; other branch pushes do not create duplicate
 pipelines.
 
@@ -260,7 +262,7 @@ radar ci run tests/plans/payments/payment-email.yaml \
 ```
 
 On main it uses `IMAGE_TAG_RADAR_SNAPSHOT_ENV=prod-<commit-sha>`, then promotes
-the tested image to `prod-latest`. The script derives
+the tested image to `prod-latest` and removes the per-commit tag. The script derives
 the branch from `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME`, `CI_COMMIT_BRANCH` or
 `radar-config.yaml`; `RADAR_BRANCH` still overrides it.
 
@@ -277,6 +279,8 @@ Useful CI/CD variables:
 | --- | --- |
 | `IMAGE_TAG_STABLE_ENV` | Billing-service image tag, default `prod-latest`. |
 | `IMAGE_TAG_RADAR_SNAPSHOT_ENV` | Notifications-service image tag; MR uses `radar-prod-snapshot-<commit-sha>`, main uses `prod-<commit-sha>`. |
+| `RADAR_CLEANUP_TEST_IMAGE` | Set by CI jobs to `1`; removes the per-commit notifications image after the test. |
+| `RADAR_PROMOTE_IMAGE_TAG` | Set by the main job to `prod-latest`; the image is promoted after the test succeeds. |
 | `RADAR_CLI` | Path or name of the Radar CLI executable (default: `radar`). |
 | `RADAR_PROJECT` | Override the project name from `radar-config.yaml`. |
 | `RADAR_USER_EMAIL` | Override the Radar account email. |
@@ -284,6 +288,22 @@ Useful CI/CD variables:
 | `RADAR_CORE_URL` | Radar central URL (default: `http://localhost:8090`). |
 | `RADAR_TESTS_URL` | Tests API URL (default: `http://localhost:8092/tests-api`). |
 | `RADAR_ECOSYSTEM_URL` | Ecosystem API URL (default: `http://localhost:8092/launcher-api`). |
+
+### Image cleanup
+
+The script removes the per-commit notifications image in an exit trap when
+`RADAR_CLEANUP_TEST_IMAGE=1` is set by a CI job:
+
+- an MR removes `notifications-service:radar-prod-snapshot-<commit-sha>` after
+  its test;
+- main promotes the tested `prod-<commit-sha>` to `prod-latest` after a
+  successful test, then removes the per-commit tag.
+
+Manual runs keep the image by default. After a successful pipeline, CI has
+removed the per-commit image and leaves `notifications-service:prod-latest` and
+`billing-service:prod-latest`; older tags created outside CI are not touched. If
+a job is interrupted before it can clean up, remove the leftover per-commit tag
+manually.
 
 For manual local testing, build `notifications-service:radar-prod-snapshot-local` and
 pass the same variables to `radar plan run`:
