@@ -33,6 +33,7 @@ export interface ProjectBranch {
   kind: 'normal' | 'main' | 'commit'
   writable: boolean
   commitId?: string | null
+  commitMessage?: string | null
   sourceBranch?: string | null
   mergeRequest?: string | null
   mergeRequestUrl?: string | null

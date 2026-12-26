@@ -277,8 +277,13 @@ public class ProjectBranchService {
         String buildStatus = latest == null ? null : latest.getStatus();
         String mergeRequestUrl = git.mergeRequestUrl(entity.getProjectId(), mergeRequest);
         String pipelineUrl = git.pipelineUrl(entity.getProjectId(), entity.getCommitId(), mergeRequestUrl);
+        String commitMessage = null;
+        if (entity.isCommit() && entity.getCommitId() != null) {
+            ProjectBranchEntity base = baseBranch(entity.getProject());
+            commitMessage = git.commitMessage(entity.getProjectId(), base.getId(), entity.getCommitId());
+        }
         return new ProjectBranchDto(entity.getId(), entity.getName(), entity.getKind(), writable(entity),
-                entity.getCommitId(), entity.getSourceBranch(), mergeRequest, mergeRequestUrl, buildStatus,
+                entity.getCommitId(), commitMessage, entity.getSourceBranch(), mergeRequest, mergeRequestUrl, buildStatus,
                 entity.getCreatedAt(), latest == null ? null : latest.getStartedAt(),
                 latest == null ? null : latest.getFinishedAt(), pipelineUrl);
     }

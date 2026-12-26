@@ -27,32 +27,39 @@
     <div v-if="!ciBranches.length" class="project-ci-builds-empty">No retained CI builds.</div>
     <div v-else class="project-ci-builds-table" role="table" aria-label="CI builds">
       <div class="project-ci-builds-row project-ci-builds-cols" role="row">
+        <span role="columnheader">Branch</span>
         <span role="columnheader">Commit</span>
-        <span role="columnheader">MR</span>
+        <span role="columnheader">Message</span>
         <span role="columnheader">Status</span>
+        <span role="columnheader" class="project-ci-builds-mr-head">MR</span>
         <span role="columnheader">Last run</span>
         <span role="columnheader">Age</span>
-        <span role="columnheader" class="project-ci-builds-actions-head">Actions</span>
+        <span role="columnheader">Duration</span>
+        <span role="columnheader" class="project-ci-builds-delete-head" aria-label="Delete"></span>
       </div>
-      <div v-for="branch in ciBranches" :key="branch.id" class="project-ci-builds-row" role="row">
-        <span class="project-ci-builds-commit" role="cell" :title="branch.name">
+      <div v-for="branch in ciBranches" :key="branch.id" class="project-ci-builds-row" role="row" tabindex="0" @click="$emit('open', branch)" @keydown.enter.self="$emit('open', branch)" @keydown.space.self.prevent="$emit('open', branch)">
+        <span class="project-ci-builds-branch" role="cell" :title="branch.sourceBranch || branch.name">
+          <strong>{{ branch.sourceBranch || branch.name || '—' }}</strong>
+        </span>
+        <span class="project-ci-builds-commit" role="cell" :title="branch.commitId || ''">
           <strong>{{ shortCommit(branch.commitId) || '—' }}</strong>
-          <small>from {{ branch.sourceBranch || '—' }}</small>
         </span>
-        <span role="cell">
-          <a v-if="branch.mergeRequestUrl" class="project-ci-builds-mr" :href="branch.mergeRequestUrl" target="_blank" rel="noopener">{{ mergeRequestLabel(branch) || 'MR' }}</a>
-          <span v-else>{{ mergeRequestLabel(branch) || '—' }}</span>
+        <span class="project-ci-builds-message" role="cell" :title="branch.commitMessage || ''">
+          {{ branch.commitMessage || '—' }}
         </span>
-        <span role="cell">
+        <span class="project-ci-builds-status" role="cell">
           <span v-if="branch.buildStatus" class="ci-build-status" :class="'is-' + branch.buildStatus.toLowerCase()">{{ branch.buildStatus }}</span>
           <span v-else>—</span>
         </span>
-        <span role="cell">{{ formatRunTime(branch.buildStartedAt) }}</span>
-        <span role="cell">{{ formatAge(branch.createdAt) }}</span>
-        <span class="project-ci-builds-actions" role="cell">
-          <button class="btn btn-ghost project-ci-build-action" type="button" @click="$emit('open', branch)">Open</button>
-          <a v-if="branch.pipelineUrl" class="btn btn-ghost project-ci-build-action" :href="branch.pipelineUrl" target="_blank" rel="noopener" title="Open GitLab pipelines to rerun">Rerun</a>
-          <button class="btn btn-ghost project-ci-build-action is-danger" type="button" @click="askDelete(branch)">Delete</button>
+        <span class="project-ci-builds-mr-cell" role="cell">
+          <a v-if="branch.mergeRequestUrl" class="project-ci-builds-mr" :href="branch.mergeRequestUrl" target="_blank" rel="noopener" @click.stop @keydown.stop>{{ mergeRequestLabel(branch) || 'MR' }}</a>
+          <span v-else>{{ mergeRequestLabel(branch) || '—' }}</span>
+        </span>
+        <span class="project-ci-builds-run" role="cell">{{ formatRunTime(branch.buildStartedAt) }}</span>
+        <span class="project-ci-builds-age" role="cell">{{ formatAge(branch.createdAt) }}</span>
+        <span class="project-ci-builds-duration" role="cell">{{ formatDuration(branch.buildStartedAt, branch.buildFinishedAt) }}</span>
+        <span class="project-ci-builds-delete" role="cell">
+          <button class="icon-button project-ci-build-delete" type="button" title="Delete CI build" aria-label="Delete CI build" @click.stop="askDelete(branch)" @keydown.stop><AppIcon name="x" :size="12" /></button>
         </span>
       </div>
     </div>
@@ -107,6 +114,17 @@ function formatAge(value?: string | null) {
   const hours = Math.floor(minutes / 60)
   if (hours < 48) return `${hours}h`
   return `${Math.floor(hours / 24)}d`
+}
+
+function formatDuration(start?: string | null, finish?: string | null) {
+  if (!start || !finish) return '—'
+  const seconds = Math.max(0, Math.round((new Date(finish).getTime() - new Date(start).getTime()) / 1000))
+  if (seconds < 60) return `${seconds}s`
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}m ${seconds % 60}s`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ${minutes % 60}m`
+  return `${Math.floor(hours / 24)}d ${hours % 24}h`
 }
 
 function askDelete(branch: ProjectBranch) {

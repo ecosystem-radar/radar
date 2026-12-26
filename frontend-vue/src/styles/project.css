@@ -266,24 +266,35 @@
 }
 
 /* CI builds */
-.project-ci-builds-panel { margin: 0 0 16px; padding: 0; overflow: hidden; border-radius: 0; }
+.project-ci-builds-panel { margin: 0 0 16px; padding: 0; overflow: hidden; border-radius: 0; container-type: inline-size; container-name: ci-builds; }
 .project-ci-builds-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; }
 .project-ci-builds-head h2 { margin: 3px 0 0; color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
 .project-ci-builds-copy { margin: 0; padding: 0 16px 12px; color: var(--muted); font-size: 10px; }
 .project-ci-builds-empty { padding: 16px; border-top: 1px solid var(--line-soft); color: var(--muted-2); font-size: 11px; }
 .project-ci-builds-table { overflow-x: auto; border-top: 1px solid var(--line-soft); }
-.project-ci-builds-row { display: grid; grid-template-columns: 110px 80px 92px 170px 72px minmax(150px, 1fr); align-items: center; gap: 10px; min-width: 760px; padding: 10px 16px; border-bottom: 1px solid var(--line-soft); color: var(--text-2); font-size: 11px; }
+.project-ci-builds-row { display: grid; grid-template-columns: 120px 56px minmax(130px, 1fr) 66px 32px 136px 40px 50px 26px; align-items: center; gap: 8px; min-width: 760px; padding: 10px 16px; border-bottom: 1px solid var(--line-soft); color: var(--text-2); font-size: 11px; }
 .project-ci-builds-row:last-child { border-bottom: 0; }
+.project-ci-builds-row:not(.project-ci-builds-cols) { cursor: pointer; transition: background .15s ease; }
+.project-ci-builds-row:not(.project-ci-builds-cols):hover { background: rgba(76, 158, 255, .045); }
+.project-ci-builds-row:not(.project-ci-builds-cols):focus-visible { outline: 1px solid rgba(76, 158, 255, .55); outline-offset: -1px; }
 .project-ci-builds-cols { padding-top: 8px; padding-bottom: 8px; color: var(--muted-2); background: rgba(255, 255, 255, .012); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
+.project-ci-builds-branch, .project-ci-builds-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-ci-builds-branch strong { color: var(--text); font-size: 11px; font-weight: 600; }
 .project-ci-builds-commit { display: grid; gap: 2px; }
 .project-ci-builds-commit strong { color: var(--text); font-family: var(--mono); font-size: 10px; font-weight: 600; }
-.project-ci-builds-commit small { color: var(--muted-2); font-size: 9px; }
+.project-ci-builds-message { color: var(--text-2); }
 .project-ci-builds-mr { color: var(--blue); font-family: var(--mono); text-decoration: none; }
 .project-ci-builds-mr:hover { text-decoration: underline; }
-.project-ci-builds-actions { display: flex; justify-content: flex-end; gap: 6px; }
-.project-ci-build-action { height: 24px; padding: 0 8px; font-size: 8.5px; }
-.project-ci-build-action.is-danger { color: #ff8da1; }
-.project-ci-builds-actions-head { text-align: right; }
+.project-ci-builds-delete { display: flex; justify-content: flex-end; align-items: center; }
+.project-ci-builds-delete-head { text-align: right; }
+.project-ci-build-delete { width: 24px; height: 24px; border-radius: 7px; color: #ff8da1; }
+.project-ci-build-delete:hover { color: #ffb0be; border-color: rgba(255, 141, 161, .45); background: rgba(255, 107, 129, .1); }
+
+@container ci-builds (max-width: 800px) {
+  .project-ci-builds-row { grid-template-columns: 104px 48px minmax(110px, 1fr) 58px 124px 34px 44px 24px; gap: 6px; min-width: 0; padding: 10px 16px; }
+  .project-ci-builds-mr-head, .project-ci-builds-mr-cell { display: none; }
+}
+
 .ci-build-status { display: inline-flex; padding: 3px 5px; border: 1px solid #33475f; border-radius: 3px; color: #93a4ba; font-family: var(--mono); font-size: 7.5px; letter-spacing: .03em; line-height: 1.2; }
 .ci-build-status.is-passed { border-color: rgba(118, 227, 174, .3); color: #76e3ae; }
 .ci-build-status.is-failed { border-color: rgba(255, 126, 145, .32); color: #ff8da1; }

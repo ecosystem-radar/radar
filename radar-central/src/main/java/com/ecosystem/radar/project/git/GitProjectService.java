@@ -178,6 +178,18 @@ public class GitProjectService {
         }
     }
 
+    /** Reads the subject line of a commit for display in branch listings. */
+    public @Nullable String commitMessage(@NonNull String projectId, @NonNull String baseBranchId,
+                                          @Nullable String commitId) {
+        if (commitId == null || commitId.isBlank()) return null;
+        try {
+            return git(baseRepo(projectId, baseBranchId), "show", "-s", "--format=%s", commitId);
+        } catch (RuntimeException error) {
+            log.warn("Could not read commit message for {}: {}", commitId, error.getMessage());
+            return null;
+        }
+    }
+
     public String resolveCommit(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String sourceBranch,
                                 @NonNull String commitId) {
         if (!commitId.matches("[0-9a-fA-F]{7,64}")) {
