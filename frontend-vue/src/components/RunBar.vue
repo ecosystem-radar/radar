@@ -120,14 +120,15 @@
             <div v-if="branchContextBranch" class="branch-context-menu" :style="{ top: branchContextTop + 'px' }" role="menu" :aria-label="'Actions for ' + branchContextBranch.name">
               <button class="branch-context-item" type="button" role="menuitem" :disabled="branchContextBranch.id === branchId || busy || merging || pushing || pulling" @click.stop="chooseBranch(branchContextBranch)"><span>select</span></button>
               <div v-if="branchContextBranch.kind === 'normal'" class="branch-context-separator"></div>
-              <label v-if="branchContextBranch.kind === 'normal'" class="branch-context-item branch-context-check" @click.stop>
-                <input type="checkbox" :checked="branchContextBranch.autoMerge === true" :disabled="busy || merging || pushing || pulling || autoMergeSaving" @change="toggleBranchAutoMerge(branchContextBranch, ($event.target as HTMLInputElement).checked)">
-                <span>auto-merge MR</span>
-              </label>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestMerge(branchContextBranch)"><AppIcon name="merge-request" :size="12" class="branch-context-icon branch-context-merge" /><span>merge</span></button>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPull(branchContextBranch)"><AppIcon name="arrow-down" :size="12" class="branch-context-icon branch-context-pull" /><span>pull</span></button>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPush(branchContextBranch)"><AppIcon name="arrow-up" :size="12" class="branch-context-icon branch-context-push" /><span>push</span></button>
               <button v-if="branchContextBranch.kind !== 'main'" class="branch-context-item is-danger" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="askDeleteBranch(branchContextBranch)"><AppIcon name="trash" :size="12" class="branch-context-icon branch-context-delete" /><span>delete</span></button>
+              <div v-if="branchContextBranch.kind === 'normal'" class="branch-context-separator"></div>
+              <label v-if="branchContextBranch.kind === 'normal'" class="branch-context-item branch-context-check" @click.stop>
+                <input type="checkbox" :checked="branchContextBranch.autoMerge === true" :disabled="busy || merging || pushing || pulling || autoMergeSaving" @change="toggleBranchAutoMerge(branchContextBranch, ($event.target as HTMLInputElement).checked)">
+                <span>auto-merge MR</span>
+              </label>
             </div>
             <div class="branch-menu-separator"></div>
             <button class="branch-menu-create" type="button" :disabled="busy || merging || pushing || pulling" @click="openNewBranch"><AppIcon name="plus" :size="11" /><span>create new branch</span></button>
