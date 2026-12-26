@@ -2,8 +2,8 @@
 
 A complete, single-service example of connecting a Java project to Radar with
 GitLab CI. It is intentionally smaller than
-[`../reference-project`](../reference-project): one service, one image and one
-pipeline.
+[`../reference-project`](../reference-project): one service, one image and two
+GitLab jobs.
 
 ```text
 Kafka payment event
@@ -16,12 +16,15 @@ The service consumes a payment event from Kafka and sends the purchase email
 through SMTP. Radar creates a fresh Kafka and Mailpit ground for every run and
 checks that the email arrived.
 
-The point of this example is the GitLab flow:
+The example runs the same Radar plan in two GitLab jobs. The difference is the
+image tag and what happens to the image after the test:
 
 ```text
-main push:   build prod-<sha> → Radar test → promote prod-latest → delete prod-<sha>
-MR pipeline: build radar-prod-snapshot-<sha> → Radar test → delete snapshot
+MR pipeline:   build snapshot → Radar test → delete snapshot
+main pipeline: build prod-<sha> → Radar test → promote prod-latest → delete prod-<sha>
 ```
+
+Section 7 walks through both flows with a concrete commit SHA.
 
 ## 1. Put the project in GitLab
 
@@ -45,8 +48,6 @@ The repository contains everything GitLab needs:
 - `radar-config.yaml` — project name and Radar project ID;
 - `radar/` — ecosystem, feature, plan and test resources;
 - `.gitlab-ci.yml` — the two GitLab jobs.
-
-![GitLab project](docs/images/gitlab-project.webp)
 
 ## 2. Create a token for Radar
 
@@ -95,9 +96,9 @@ Install the Radar CLI on the runner host, then import the repository in Radar:
 
 Project name and Radar project ID come from `radar-config.yaml`; the repository
 URL, token and branch are entered in this dialog. The CI job passes the relative
-path to `radar-config.yaml`; the CLI reads `project.id` from it. The
-example ships with a project ID that Radar uses on import; change it if it is
-already used or if you want a different ID.
+path to `radar-config.yaml`; the CLI reads `project.id` from it. The example
+ships with a project ID that Radar uses on import; change it if it is already
+used or if you want a different ID.
 
 The token owner must have at least Developer access to the project.
 
@@ -126,14 +127,95 @@ The same **auto-merge MR** checkbox is available in the branch's context menu,
 so the saved preference can be changed after the branch is created.
 
 Make a change on the branch and use the branch's **merge** action. Radar commits
-and pushes the branch, then creates the GitLab merge request. The MR pipeline:
+and pushes the branch, then creates the GitLab merge request. The MR pipeline
+builds a temporary snapshot image, runs Radar against it, and deletes it
+afterwards. The MR can merge only when the pipeline succeeds; with auto-merge
+enabled, GitLab merges it as soon as the pipeline turns green.
 
-1. builds `notifications-service:radar-prod-snapshot-<commit-sha>`;
-2. runs Radar against that image;
-3. removes the per-commit image.
+Section 7 shows the exact image tags, the main-pipeline promotion step and what
+remains on the Docker host.
 
-The CI job passes the relative path to `radar-config.yaml`, the commit and the
-branch directly:
+![Merge request with a passed pipeline](docs/images/gitlab-merge-request.webp)
+
+After merge, GitLab runs the main pipeline. The pipelines page shows the MR
+pipeline and the main pipeline that follows it.
+
+![GitLab pipelines](docs/images/gitlab-pipelines.webp)
+
+## 7. How the two pipelines handle images
+
+The jobs `radar-mr` and `radar-main` run the same plan:
+`tests/plans/payments/payment-email.yaml`. Only the image tag and the action
+after the test differ.
+
+| | MR pipeline | Main pipeline (push after merge) |
+| --- | --- | --- |
+| Trigger | MR created or updated | commit pushed to `main` |
+| Image built | `notifications-service:radar-prod-snapshot-<sha>` | `notifications-service:prod-<sha>` |
+| Radar runs against | the snapshot image | the `prod-<sha>` image |
+| After Radar passes | MR can merge; snapshot is deleted | tested image is tagged `prod-latest`; `prod-<sha>` is deleted |
+| After Radar fails | snapshot is deleted; MR stays blocked | `prod-<sha>` is deleted; `prod-latest` stays on the previous image |
+
+`<sha>` is the full `CI_COMMIT_SHA` of that pipeline. The MR pipeline and the
+main pipeline can have different SHAs because they run on different commits.
+
+### Example: MR pipeline
+
+Suppose the MR source commit is `a1b2c3d4e5f6`:
+
+1. `radar-mr` builds `notifications-service:radar-prod-snapshot-a1b2c3d4e5f6`.
+2. It runs Radar with
+   `--var "RADAR_IMAGE_TAG=radar-prod-snapshot-a1b2c3d4e5f6"`.
+3. Radar starts a fresh ground and tests that exact image. If the plan passes,
+   GitLab allows the MR to merge.
+4. The job's `after_script` deletes the snapshot image. It does this whether
+   Radar passed or failed.
+5. `notifications-service:prod-latest` is not changed.
+
+### Example: main pipeline
+
+After the MR is merged, suppose the new commit on `main` is `b2c3d4e5f6a7`:
+
+1. `radar-main` builds `notifications-service:prod-b2c3d4e5f6a7`.
+2. It runs Radar with `--var "RADAR_IMAGE_TAG=prod-b2c3d4e5f6a7"`.
+3. If Radar passes, the job tags that tested image:
+   `notifications-service:prod-b2c3d4e5f6a7` → `notifications-service:prod-latest`.
+4. `after_script` deletes the per-commit tag. `prod-latest` remains.
+5. If Radar fails, step 3 does not run. `after_script` still deletes the
+   per-commit image, and `prod-latest` remains on the previous tested image.
+
+### What remains on the Docker host
+
+| Point | `prod-latest` | Temporary per-commit tag |
+| --- | --- | --- |
+| Before the MR | previous tested image | none for this MR |
+| After the MR pipeline | unchanged | snapshot deleted |
+| After a successful main pipeline | new tested image | `prod-<sha>` deleted |
+| After a failed main pipeline | unchanged | `prod-<sha>` deleted |
+
+Why it is done this way:
+
+- every MR and main pipeline builds its own commit tag, so parallel pipelines do
+  not overwrite each other;
+- `prod-latest` is promoted only after the main test passes;
+- promotion reuses the exact image that passed the test; it is not rebuilt;
+- temporary tags are deleted so unused images do not accumulate;
+- a manual Radar run without a variable uses `prod-latest`.
+
+Radar gets the image from the ecosystem definition:
+
+```text
+notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}
+```
+
+The CI jobs set the variable from the commit:
+
+- MR job — `RADAR_IMAGE_TAG=radar-prod-snapshot-${CI_COMMIT_SHA}`;
+- main job — `RADAR_IMAGE_TAG=prod-${CI_COMMIT_SHA}`.
+
+You do not need to create GitLab CI/CD variables. The values are computed inside
+`.gitlab-ci.yml`. The CI job passes the relative path to `radar-config.yaml`, the
+commit and the branch directly:
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
@@ -143,45 +225,8 @@ radar ci run tests/plans/payments/payment-email.yaml \
   --var "RADAR_IMAGE_TAG=${RADAR_IMAGE_TAG}"
 ```
 
-The CLI reads `project.id` from the config. The MR job uses the MR source
-branch; the main job uses `CI_COMMIT_BRANCH`.
-
-The MR can merge only after the pipeline succeeds. With the auto-merge checkbox
-enabled, GitLab merges it as soon as the pipeline turns green.
-
-![Merge request with a passed pipeline](docs/images/gitlab-merge-request.webp)
-
-After merge, GitLab runs the main pipeline. The pipelines page shows the MR
-pipeline and the main pipeline that follows it.
-
-![GitLab pipelines](docs/images/gitlab-pipelines.webp)
-
-## 7. What the main pipeline releases
-
-The main job runs the same Radar test against
-`notifications-service:prod-<commit-sha>`. When the test passes it:
-
-1. tags that tested image as `notifications-service:prod-latest`;
-2. removes the per-commit `prod-<commit-sha>` tag.
-
-Only `notifications-service:prod-latest` remains after a successful main
-pipeline. MR snapshot images are removed after their own tests, so multiple MRs
-can run safely without overwriting one shared `radar-prod-snapshot` tag.
-
-Radar receives the image tag through the run variable:
-
-```text
-notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}
-```
-
-The default is used by manual Radar runs. CI sets the variable in the job:
-
-- MR job — `RADAR_IMAGE_TAG=radar-prod-snapshot-<commit-sha>`;
-- main job — `RADAR_IMAGE_TAG=prod-<commit-sha>`.
-
-You do not need to create GitLab CI/CD variables for this. The values are
-computed inside `.gitlab-ci.yml`. Its `after_script` removes the per-commit
-image; the main job promotes the tested image first.
+The main job uses `CI_COMMIT_BRANCH` instead of
+`CI_MERGE_REQUEST_SOURCE_BRANCH_NAME`.
 
 ## 8. Use the same pattern in your project
 
@@ -196,11 +241,12 @@ radar/
 Then:
 
 1. Replace the image build command with your own service build.
-2. Keep the image tag in `RADAR_IMAGE_TAG`.
+2. Keep the per-commit image tag in `RADAR_IMAGE_TAG`.
 3. Pass it to Radar with `--var RADAR_IMAGE_TAG=...`.
-4. Build and clean per-commit images in the job that runs Radar.
-5. Set the runner, GitLab token and **Pipelines must succeed** in GitLab.
-6. Add the repository to Radar once, then work through Radar branches and MRs.
+4. On main, tag the tested image as `prod-latest` only after Radar succeeds.
+5. Remove per-commit images in `after_script`.
+6. Set the runner, GitLab token and **Pipelines must succeed** in GitLab.
+7. Add the repository to Radar once, then work through Radar branches and MRs.
 
 For a two-service flow with a stable dependency image and the same CI rules, see
 [`../reference-project`](../reference-project). For the CI command and run
@@ -214,7 +260,7 @@ Build the notification image and run the plan from the Radar CLI:
 docker build -t notifications-service:prod-latest notification-service
 
 radar plan run tests/plans/payments/payment-email.yaml \
-  --project 3a61e2eb-35bc-4d07-bc74-b8535535c12d \
+  --project-config radar-config.yaml \
   --branch main
 ```
 

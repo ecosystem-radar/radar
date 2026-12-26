@@ -4,7 +4,7 @@
 
 ### Added
 
-- New single-service GitLab Java example with a screenshot-driven tutorial covering the repository, token, runner, merge checks, Radar import, merge request pipeline and the production `prod-latest` release flow.
+- New single-service GitLab Java example with a screenshot-driven tutorial covering the repository, token, runner, merge checks, Radar import, and step-by-step MR and main-pipeline image-tag flows.
 - Plan and CI runs can receive string variables with `--var`; ecosystem definitions expand `{{NAME}}` placeholders, including optional `{{NAME|default}}` fallbacks, before a ground is rendered.
 - Branches can store an auto-merge preference for GitLab merge requests. The create-branch dialog inherits a global user setting, the branch context menu has an auto-merge checkbox for changing the saved preference, and merge requests created from Radar are set to auto-merge when their pipeline succeeds.
 
