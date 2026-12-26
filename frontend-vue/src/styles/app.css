@@ -187,7 +187,7 @@
 .run-bar.is-toolbar .run-bar-field > span { display: none; }
 .run-bar.is-toolbar .run-bar-plan { flex: 0 1 280px; min-width: 170px; }
 .run-bar.is-toolbar .run-bar-branch { flex: 0 1 140px; min-width: 100px; margin-left: 0; }
-.run-bar.is-toolbar .branch-trigger { height: 28px; padding: 0 7px; border: 1px solid rgba(125, 145, 175, .16); border-radius: 5px; background: rgba(255, 255, 255, .025); color: var(--text-2); transition: color .14s ease, background .14s ease, border-color .14s ease; }
+.run-bar.is-toolbar .branch-trigger { height: 28px; padding: 0 7px; border: 1px solid rgba(125, 145, 175, .16); border-radius: 0; background: rgba(255, 255, 255, .025); color: var(--text-2); transition: color .14s ease, background .14s ease, border-color .14s ease; }
 .run-bar.is-toolbar .branch-trigger:hover:not(:disabled), .run-bar.is-toolbar .branch-trigger[aria-expanded="true"] { border-color: rgba(125, 145, 175, .3); background: rgba(255, 255, 255, .055); color: var(--text); }
 .run-bar.is-toolbar .branch-chevron { color: var(--muted-2); }
 .run-bar.is-toolbar .run-toolbar-icon { flex: none; color: var(--muted); }
