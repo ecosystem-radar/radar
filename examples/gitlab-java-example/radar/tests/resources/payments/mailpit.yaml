@@ -1,0 +1,3 @@
+# Mailpit captures SMTP mail sent by notifications-service. Its API is on port
+# 8025 inside the Radar ground.
+url: http://mailpit:8025

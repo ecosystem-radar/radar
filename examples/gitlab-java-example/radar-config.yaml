@@ -1,0 +1,7 @@
+# Radar reads this file when the GitLab repository is imported.
+project:
+  name: gitlab-java-example
+  id: 32676e28-4971-42de-8051-cf2a7255dc15
+  integration: git
+  email: user@gmail.com
+  branch: main

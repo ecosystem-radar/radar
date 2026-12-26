@@ -1,0 +1,41 @@
+# The image is compiled with deliberately dev-suffixed defaults so a missing
+# Radar configuration mount is immediately visible: kafka.dev and mailpit.dev.
+#
+# The Radar ground mounts the real configuration from
+# radar/ecosystems/resources/config/notifications-service/application.yaml at
+# /app/config/application.yaml. That file overrides these defaults with the
+# actual unit names from the payment-email ecosystem.
+spring:
+  application:
+    name: notifications-service
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka.dev:9092}
+    consumer:
+      group-id: ${KAFKA_GROUP_ID:notifications-service}
+      # A new ground starts with an empty Kafka, so read the first event as well.
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      # The feature creates the topic before publishing. Do not fail startup
+      # while the topic is still absent.
+      missing-topics-fatal: false
+  mail:
+    host: ${SPRING_MAIL_HOST:mailpit.dev}
+    port: ${SPRING_MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          # Mailpit intentionally accepts unauthenticated local SMTP.
+          auth: false
+
+app:
+  kafka:
+    payment-topic: ${PAYMENT_TOPIC:payment-events}
+
+notification:
+  from: ${NOTIFICATION_FROM:notifications@example.test}
+  users:
+    user-1:
+      name: Alice
+      email: customer@example.test

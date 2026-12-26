@@ -64,7 +64,9 @@ http://host.docker.internal:8929/lab/reference-project.git
 
 ## CI builds
 
-For the CI API, commit branches, and cleanup route see [CI builds](ci-builds.md).
+For a step-by-step single-service setup, see
+[gitlab-java-example](../../examples/gitlab-java-example/README.md). For the CI
+API, commit branches, and cleanup route see [CI builds](ci-builds.md).
 
 ## Checkout errors
 

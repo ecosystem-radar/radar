@@ -1,0 +1,12 @@
+# Maven output
+target/
+notification-service/target/
+
+# Local tools and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Files created by the CI job
+radar-plan.log

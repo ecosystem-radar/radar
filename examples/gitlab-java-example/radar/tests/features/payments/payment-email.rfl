@@ -1,0 +1,36 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import radar.core.kafka.create-topic@3.9.0X1.0
+import radar.core.kafka.produce-with-key@3.9.0X1.0
+import radar.core.mail.body-contains@1.35.1X1.0
+import radar.core.mail.count-equals@1.35.1X1.0
+import radar.core.mail.wait-for-email@1.35.1X1.0
+
+Feature: Payment purchase sends an email
+  A payment event enters through Kafka and finishes as an email in Mailpit.
+
+  Aliases:
+    mail: '/tests/resources/payments/mailpit.yaml'
+    event: '/tests/resources/payments/payment-event.json'
+
+  Scenario: The buyer receives an email
+    Given Create Kafka topic 'payment-events' with '1' partitions
+    Given Publish message to Kafka topic 'payment-events' with key 'user-1' from resource '$event'
+
+    Then Wait for email to 'customer@example.test' with subject 'Payment received'
+        using '$mail'
+    Then Email body contains 'Hi Alice,'
+    Then Email body contains 'Your payment of $20 was successful.'
+    Then Mailbox contains '1' email to 'customer@example.test' using '$mail'

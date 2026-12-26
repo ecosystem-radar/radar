@@ -1,0 +1,36 @@
+# Radar mounts this file into notifications-service at /app/config/application.yaml.
+#
+# The image was built with deliberately dev-suffixed defaults (kafka.dev and
+# mailpit.dev). This file supplies the real names of the units in the
+# payment-email ecosystem, so the test also proves that the mount reaches the
+# compiled image.
+spring:
+  application:
+    name: notifications-service
+  kafka:
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: notifications-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      missing-topics-fatal: false
+  mail:
+    host: mailpit
+    port: 1025
+    properties:
+      mail:
+        smtp:
+          auth: false
+
+app:
+  kafka:
+    payment-topic: payment-events
+
+notification:
+  from: notifications@example.test
+  users:
+    user-1:
+      name: Alice
+      email: customer@example.test

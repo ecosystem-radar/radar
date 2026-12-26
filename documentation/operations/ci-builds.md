@@ -111,7 +111,9 @@ setting **Settings → General → Auto-merge merge requests**.
 
 See the reference project's
 [CI workflow](../../examples/reference-project/README.md#ci-workflow)
-for a complete two-service example with stable and candidate image tags.
+for a complete two-service example with stable and candidate image tags. For a
+step-by-step single-service setup, see
+[gitlab-java-example](../../examples/gitlab-java-example/README.md).
 
 ## Run variables
 
