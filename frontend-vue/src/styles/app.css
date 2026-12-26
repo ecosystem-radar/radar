@@ -185,9 +185,9 @@
 .run-bar.is-toolbar .run-bar-fields { align-items: center; gap: 6px; margin-left: 0; flex-wrap: wrap; }
 .run-bar.is-toolbar .run-bar-field { flex: 0 1 auto; min-width: 0; gap: 0; }
 .run-bar.is-toolbar .run-bar-field > span { display: none; }
-.run-bar.is-toolbar .run-bar-plan { flex: 0 1 280px; min-width: 170px; }
+.run-bar.is-toolbar .run-bar-plan { flex: 0 1 280px; min-width: 170px; margin-left: 0; }
 .run-bar.is-toolbar .run-bar-branch { flex: 0 1 140px; min-width: 100px; margin-left: 0; }
-.run-bar.is-toolbar .run-bar-file-name { height: 28px; line-height: 28px; }
+.run-bar.is-toolbar .run-bar-file-name { flex: 0 0 180px; width: 180px; max-width: 180px; height: 28px; line-height: 28px; font-size: 11px; }
 .run-bar.is-toolbar .run-file-logo { width: 16px; height: 16px; flex: none; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
 .run-bar.is-toolbar .run-bar-save { width: 28px; height: 28px; border: 0; border-radius: 6px; background: linear-gradient(180deg, #263a52, #17283a); color: #76e3ae; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 2px 0 #0b1622, 0 4px 9px rgba(0, 0, 0, .38); transition: background .1s ease, color .1s ease, box-shadow .1s ease; }
 .run-bar.is-toolbar .run-bar-save:hover:not(:disabled) { background: linear-gradient(180deg, #2e4966, #1c3044); color: #b2f6d5; }
