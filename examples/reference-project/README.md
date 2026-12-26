@@ -46,9 +46,10 @@ notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}
 ```
 
 In an MR pipeline Radar receives `IMAGE_TAG_STABLE_ENV=prod-latest` and
-`IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot`. On main, notifications is
-resolved to `prod-latest`. The fallback values keep local runs usable without
-explicit variables when production images already exist.
+`IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>`. On main,
+notifications is tested as `prod-<commit-sha>` and only promoted to
+`prod-latest` after a successful pipeline. The fallback values keep local runs
+usable without explicit variables when production images already exist.
 
 ## Radar project structure
 
@@ -85,7 +86,7 @@ The ecosystem creates this ground:
 - `redis` — Redis 7 unit;
 - `mailpit` — Mailpit SMTP capture unit;
 - `billing-service` — stable demo dependency, built once before the first pipeline;
-- `notifications-service` — the image built by CI: `radar-prod-snapshot` for an MR or `prod-latest` on main.
+- `notifications-service` — the image built by CI: `radar-prod-snapshot-<commit-sha>` for an MR, `prod-<commit-sha>` for main, promoted to `prod-latest` after success.
 
 ## Configuration override
 
@@ -137,7 +138,7 @@ failed scenario result.
   ```
 
 - A GitLab runner using the **shell** executor with access to the host Docker
-  daemon. The two CI stages share the local Docker images, so this example
+  daemon. The CI stages share the local Docker images, so this example
   deliberately does not push them to a registry. The jobs are untagged: allow
   untagged jobs on the runner, or add `tags:` to both jobs that match your
   runner.
@@ -187,8 +188,9 @@ account, update that file before importing and running the pipeline.
 
    The runner's Docker host must be the same host as Radar's runner, because
    the jobs build and use local Docker tags:
-   `notifications-service:radar-prod-snapshot`, `notifications-service:prod-latest`
-   and `billing-service:prod-latest`.
+   `notifications-service:radar-prod-snapshot-<commit-sha>`,
+   `notifications-service:prod-<commit-sha>`,
+   `notifications-service:prod-latest` and `billing-service:prod-latest`.
 
 4. Build the stable demo dependency once on the Docker host:
 
@@ -203,14 +205,14 @@ account, update that file before importing and running the pipeline.
 
 1. Create a branch in Radar.
 2. Change code on that branch and create a merge request from Radar.
-3. The MR pipeline builds `notifications-service:radar-prod-snapshot` and runs
-   Radar with the stable `billing-service:prod-latest`.
+3. The MR pipeline builds unique `notifications-service:radar-prod-snapshot-<commit-sha>`
+   and runs Radar with the stable `billing-service:prod-latest`.
 4. Merge is allowed only after the pipeline succeeds; enable **Auto-merge** on a
    branch in Radar to let GitLab merge the MR automatically when the pipeline is
    green.
-5. Merging to main triggers the main pipeline: it builds
-   `notifications-service:prod-latest` and runs Radar with production images for
-   both services.
+5. Merging to main triggers the main pipeline: it builds unique
+   `notifications-service:prod-<commit-sha>`, runs Radar with it, and promotes it
+   to `notifications-service:prod-latest` only after the tests pass.
 
 Auto-merge is stored as a branch property. The create-branch dialog takes its
 initial value from **Settings → General → Auto-merge merge requests** in Radar;
@@ -220,17 +222,18 @@ The pipeline is defined by [`.gitlab-ci.yml`](.gitlab-ci.yml):
 
 | Pipeline | Job | Work |
 | --- | --- | --- |
-| MR | `build-notifications-snapshot` | Builds `notifications-service:radar-prod-snapshot`. |
+| MR | `build-notifications-snapshot` | Builds `notifications-service:radar-prod-snapshot-<commit-sha>`. |
 | MR | `radar-e2e-mr` | Runs the payment plan with stable billing and the MR notifications snapshot. |
-| main | `build-notifications-prod` | Builds `notifications-service:prod-latest`. |
+| main | `build-notifications-prod` | Builds `notifications-service:prod-<commit-sha>`. |
 | main | `radar-e2e-main` | Runs the payment plan with both production images. |
+| main | `promote-notifications-prod` | Tags the tested production image as `prod-latest`. |
 
 The rule is:
 
 ```text
-billing-service    prod-latest              prod-latest
-notifications-service  radar-prod-snapshot  prod-latest
-                    MR                       main
+billing-service         prod-latest                         prod-latest
+notifications-service   radar-prod-snapshot-<commit-sha>    prod-<commit-sha>
+                        MR                                  main
 ```
 
 `radar-e2e-mr` and `radar-e2e-main` share the `radar-reference-project`
@@ -240,7 +243,7 @@ missing, the job prints the command to build it.
 
 ## GitLab CI
 
-[`.gitlab-ci.yml`](.gitlab-ci.yml) has two stages and runs for merge requests
+[`.gitlab-ci.yml`](.gitlab-ci.yml) has three stages and runs for merge requests
 and for the default branch; other branch pushes do not create duplicate
 pipelines.
 
@@ -253,10 +256,11 @@ radar ci run tests/plans/payments/payment-email.yaml \
   --email user@gmail.com \
   --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>
 ```
 
-On main it uses `IMAGE_TAG_RADAR_SNAPSHOT_ENV=prod-latest`. The script derives
+On main it uses `IMAGE_TAG_RADAR_SNAPSHOT_ENV=prod-<commit-sha>`, then promotes
+the tested image to `prod-latest`. The script derives
 the branch from `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME`, `CI_COMMIT_BRANCH` or
 `radar-config.yaml`; `RADAR_BRANCH` still overrides it.
 
@@ -272,7 +276,7 @@ Useful CI/CD variables:
 | Variable | Purpose |
 | --- | --- |
 | `IMAGE_TAG_STABLE_ENV` | Billing-service image tag, default `prod-latest`. |
-| `IMAGE_TAG_RADAR_SNAPSHOT_ENV` | Notifications-service image tag; MR pipelines set `radar-prod-snapshot`, main uses `prod-latest`. |
+| `IMAGE_TAG_RADAR_SNAPSHOT_ENV` | Notifications-service image tag; MR uses `radar-prod-snapshot-<commit-sha>`, main uses `prod-<commit-sha>`. |
 | `RADAR_CLI` | Path or name of the Radar CLI executable (default: `radar`). |
 | `RADAR_PROJECT` | Override the project name from `radar-config.yaml`. |
 | `RADAR_USER_EMAIL` | Override the Radar account email. |
@@ -281,19 +285,19 @@ Useful CI/CD variables:
 | `RADAR_TESTS_URL` | Tests API URL (default: `http://localhost:8092/tests-api`). |
 | `RADAR_ECOSYSTEM_URL` | Ecosystem API URL (default: `http://localhost:8092/launcher-api`). |
 
-For manual local testing, build `notifications-service:radar-prod-snapshot` and
+For manual local testing, build `notifications-service:radar-prod-snapshot-local` and
 pass the same variables to `radar plan run`:
 
 ```bash
 bash scripts/build-billing-prod.sh
-docker build -t notifications-service:radar-prod-snapshot notification-service
+docker build -t notifications-service:radar-prod-snapshot-local notification-service
 
 radar plan run tests/plans/payments/payment-email.yaml \
   --project reference-project \
   --email user@gmail.com \
   --branch test \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-local
 ```
 
 ## Run the Radar test without GitLab CI
@@ -303,14 +307,14 @@ the plan with the same variables as CI:
 
 ```bash
 bash scripts/build-billing-prod.sh
-docker build -t notifications-service:radar-prod-snapshot notification-service
+docker build -t notifications-service:radar-prod-snapshot-local notification-service
 
 radar plan run tests/plans/payments/payment-email.yaml \
   --project reference-project \
   --email user@gmail.com \
   --branch test \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-local
 ```
 
 The project must already be imported into Radar and its checkout must be current.

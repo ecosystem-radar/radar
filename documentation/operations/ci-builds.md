@@ -96,7 +96,11 @@ This is a GitLab workflow, not a Radar-only switch. In GitLab:
 - enable the **Pipelines must succeed** merge check so an MR cannot merge while
   its pipeline is red;
 - define the image-tag contract in the project's `.gitlab-ci.yml` and pass the
-  tags to `radar ci run` with `--var` as shown below.
+  tags to `radar ci run` with `--var` as shown below;
+- give each merge request a unique image tag (for example, derived from
+  `CI_COMMIT_SHA`) so parallel MR pipelines cannot overwrite each other's images;
+- promote a main-branch image to a mutable deployment tag such as `prod-latest`
+  only after its tests pass.
 
 A branch can carry an auto-merge flag. When Radar creates a GitLab merge request
 for such a branch, it enables GitLab auto-merge, so the MR merges once its
@@ -119,7 +123,7 @@ radar ci run tests/plans/payments/payment-email.yaml \
   --email user@gmail.com \
   --branch test \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>
 ```
 
 The same option works for `radar plan run`, `radar plan start` and

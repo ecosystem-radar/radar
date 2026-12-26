@@ -113,7 +113,7 @@ fallback) in every ecosystem definition.
 radar ci run tests/plans/payments/payment-email.yaml \
   --project reference-project --branch test \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
-  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot-<commit-sha>
 ```
 
 ## Create a project
