@@ -106,9 +106,9 @@ Every command is also available through `python3 cli/radar.py <group> <command>`
 
 `feature run`, `plan start`, `plan run` and `ci run` accept repeatable
 `--var NAME=VALUE` options. For CI, pass the project ID, current commit and
-branch explicitly to `ci run` with `--project`, `--commit` and `--branch`; CI
-scripts should not depend on the CLI looking up a project by name or reading
-commit and branch from the environment. The values are passed to the Radar run
+branch explicitly to `ci run` with `--project` or `--project-config`, `--commit`
+and `--branch`. CI jobs should not depend on the CLI looking up a project by
+name or reading commit and branch from the environment. The values are passed to the Radar run
 and are available as `{{NAME}}` placeholders (with optional
 `{{NAME|default}}` fallback) in every ecosystem definition.
 

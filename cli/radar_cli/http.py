@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Minimal JSON HTTP client with the radar_user cookie."""
+"""Minimal JSON HTTP client."""
 
 import json
 import urllib.error
@@ -27,21 +27,15 @@ def url(base: str, path: str) -> str:
 
 
 class Client:
-    def __init__(self):
-        self.cookie = None
-
     def request(self, method, target, body=None, timeout=60):
         data = None
         headers = {"Accept": "application/json"}
         if body is not None:
             data = json.dumps(body).encode()
             headers["Content-Type"] = "application/json"
-        if self.cookie:
-            headers["Cookie"] = f"radar_user={self.cookie}"
         request = urllib.request.Request(target, data=data, method=method, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
-                self._cookie(response)
                 raw = response.read().decode()
         except urllib.error.HTTPError as error:
             detail = error.read().decode()[:300]
@@ -58,13 +52,6 @@ class Client:
 
     def delete(self, target):
         return self.request("DELETE", target)
-
-    def _cookie(self, response):
-        for header in response.headers.get_all("Set-Cookie") or []:
-            for part in header.split(";"):
-                if part.strip().startswith("radar_user="):
-                    self.cookie = part.strip()[len("radar_user="):]
-
 
 
 CLIENT = Client()

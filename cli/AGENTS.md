@@ -61,11 +61,11 @@ spelling) from the project root. It requires `project.name`, `project.id` and
 project:
   name: billing-service
   id: 88ad5fe3-146e-453f-9785-b59b4372176b
-  integration: git
+  integration: gitlab
   url: http://host.docker.internal:8929/group/project.git
 ```
 
-`integration: git` imports the project from Git, not from a host mount.
+`integration: gitlab` imports the project from Git, not from a host mount.
 
 ## Configuration
 

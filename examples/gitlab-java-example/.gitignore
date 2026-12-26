@@ -7,6 +7,3 @@ notification-service/target/
 *.iml
 .vscode/
 .DS_Store
-
-# Files created by the CI job
-radar-plan.log

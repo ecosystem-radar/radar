@@ -71,7 +71,7 @@ def create_project(path, name):
         "project:\n"
         f"  name: {name}\n"
         f"  id: {uuid.uuid4()}\n"
-        "  integration: git\n",
+        "  integration: gitlab\n",
         encoding="utf-8",
     )
     created.insert(0, "radar-config.yaml")

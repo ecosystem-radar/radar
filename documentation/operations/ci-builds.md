@@ -133,10 +133,10 @@ radar ci run tests/plans/payments/payment-email.yaml \
 The same option works for `radar plan run`, `radar plan start` and
 `radar feature run`. Values supplied on the command line take precedence over
 defaults. In a GitLab MR pipeline, `--branch` should identify the MR source
-branch. Pass the current commit with `--commit` as well; the example scripts
-resolve both values and pass them explicitly. They also pass `--project-config
-radar-config.yaml`; the CLI reads `project.id` from that file, so CI does not
-need to resolve a project by name.
+branch. Pass the current commit with `--commit` as well; the example jobs pass
+both values explicitly. They also pass `--project-config radar-config.yaml`; the
+CLI reads `project.id` from that file, so CI does not need to resolve a project
+by name.
 
 Ecosystem definitions can use placeholders in their string values:
 
@@ -178,7 +178,7 @@ radar ci run tests/plans/payments/payment-email.yaml \
   --commit <commit-sha>
 ```
 
-The example scripts pass `--project`, `--commit` and `--branch` explicitly.
-When they are omitted, `radar ci run` can fall back to `CI_COMMIT_SHA` and
-`CI_COMMIT_REF_NAME` in GitLab CI; explicit options override those fallbacks.
-It exits non-zero when the plan fails or polling times out.
+The example CI jobs pass `--project-config`, `--commit` and `--branch`
+explicitly. When they are omitted, `radar ci run` can fall back to
+`CI_COMMIT_SHA` and `CI_COMMIT_REF_NAME` in GitLab CI; explicit options override
+those fallbacks. It exits non-zero when the plan fails or polling times out.

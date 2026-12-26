@@ -3,4 +3,4 @@
 project:
   name: reference-project
   id: 4add919a-e306-48b7-a6c1-64f40ffec1ed
-  integration: git
+  integration: gitlab

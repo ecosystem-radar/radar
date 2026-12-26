@@ -11,7 +11,7 @@
 ### Changed
 
 - CLI project context now uses a project ID; `--project-config radar-config.yaml` lets the CLI read `project.id` from the repository config. GitLab imports use that ID as the Radar project ID, and CLI commands no longer ask for an account email.
-- Example CI scripts now pass `--project-config radar-config.yaml`, the resolved commit and the resolved branch explicitly to `radar ci run`, instead of parsing the config or relying on project-name lookup and CLI environment fallbacks. The notification image variable is now `RADAR_IMAGE_TAG`.
+- Example CI jobs now build, run Radar and clean up the per-commit image directly in `.gitlab-ci.yml`; the separate test scripts are gone. They pass `--project-config radar-config.yaml`, the commit and the branch explicitly, and the notification image variable is now `RADAR_IMAGE_TAG`.
 - Pipelines now shows branch, commit, commit message, status, merge request, last run, age and execution time. Rows open on click, deletion is separate, and the compact layout keeps all remaining columns aligned while dropping the merge request column.
 - Project overview now puts the GitLab connection, current branch state and project facts up front, with a clearer README empty state. Project overview and editor pages share the same compact IDE-style Run toolbar, with an original code-file marker and matching Save control. Feature editor toolbars show one temporary-plan selector instead of separate feature and ecosystem inputs.
 - Branch rows now open a submenu with select, merge request, pull, push and delete actions, each with its own icon. Pull and push are available directly from the branch picker.

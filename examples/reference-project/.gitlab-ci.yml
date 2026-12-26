@@ -1,6 +1,3 @@
-# Two self-contained jobs: each builds notifications-service, runs Radar, then
-# cleans up its per-commit image. billing-service is a stable demo dependency;
-# build it once with scripts/build-billing-prod.sh.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -9,33 +6,26 @@ workflow:
 radar-mr:
   resource_group: radar-reference-project
   variables:
-    RADAR_CLEANUP_TEST_IMAGE: "1"
+    RADAR_IMAGE_TAG: "radar-prod-snapshot-${CI_COMMIT_SHA}"
   script:
-    - export RADAR_IMAGE_TAG="radar-prod-snapshot-${CI_COMMIT_SHA}"
+    - docker image inspect billing-service:prod-latest >/dev/null
     - docker build --tag "notifications-service:${RADAR_IMAGE_TAG}" notification-service
-    - bash scripts/radar-test.sh
-  artifacts:
-    when: always
-    paths:
-      - radar-plan.log
-    expire_in: 1 week
-  timeout: 30 minutes
+    - radar ci run tests/plans/payments/payment-email.yaml --project-config radar-config.yaml --commit "$CI_COMMIT_SHA" --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" --var IMAGE_TAG_STABLE_ENV=prod-latest --var "RADAR_IMAGE_TAG=${RADAR_IMAGE_TAG}"
+  after_script:
+    - docker image rm "notifications-service:${RADAR_IMAGE_TAG}" || true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 radar-main:
   resource_group: radar-reference-project
   variables:
-    RADAR_CLEANUP_TEST_IMAGE: "1"
+    RADAR_IMAGE_TAG: "prod-${CI_COMMIT_SHA}"
   script:
-    - export RADAR_IMAGE_TAG="prod-${CI_COMMIT_SHA}"
+    - docker image inspect billing-service:prod-latest >/dev/null
     - docker build --tag "notifications-service:${RADAR_IMAGE_TAG}" notification-service
-    - RADAR_PROMOTE_IMAGE_TAG=prod-latest bash scripts/radar-test.sh
-  artifacts:
-    when: always
-    paths:
-      - radar-plan.log
-    expire_in: 1 week
-  timeout: 30 minutes
+    - radar ci run tests/plans/payments/payment-email.yaml --project-config radar-config.yaml --commit "$CI_COMMIT_SHA" --branch "$CI_COMMIT_BRANCH" --var IMAGE_TAG_STABLE_ENV=prod-latest --var "RADAR_IMAGE_TAG=${RADAR_IMAGE_TAG}"
+    - docker tag "notifications-service:${RADAR_IMAGE_TAG}" notifications-service:prod-latest
+  after_script:
+    - docker image rm "notifications-service:${RADAR_IMAGE_TAG}" || true
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

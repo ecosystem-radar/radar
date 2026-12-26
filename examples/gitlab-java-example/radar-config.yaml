@@ -3,4 +3,4 @@
 project:
   name: gitlab-java-example
   id: 3a61e2eb-35bc-4d07-bc74-b8535535c12d
-  integration: git
+  integration: gitlab

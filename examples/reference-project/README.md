@@ -48,28 +48,27 @@ notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}
 | MR | Builds `notifications-service:radar-prod-snapshot-<commit-sha>`, runs Radar with billing `prod-latest`, then removes the snapshot image. |
 | main | Builds `notifications-service:prod-<commit-sha>`, runs Radar, tags the tested image as `prod-latest`, then removes the per-commit tag. |
 
-`billing-service:prod-latest` is built once and never rebuilt by CI. The test
-script checks that it exists before starting Radar. Per-commit images are removed
-after use; `notifications-service:prod-latest` and `billing-service:prod-latest`
-remain.
+`billing-service:prod-latest` is built once and never rebuilt by CI. The job
+checks that it exists before starting Radar. Per-commit images are removed in
+`after_script`; `notifications-service:prod-latest` and
+`billing-service:prod-latest` remain.
 
 GitLab must have **Pipelines must succeed** enabled so an MR cannot merge while
 its pipeline is red. A branch created in Radar can enable auto-merge; when Radar
 creates the merge request, GitLab merges it after a successful pipeline.
 
-The script [`scripts/radar-test.sh`](scripts/radar-test.sh) passes the relative
-path to `radar-config.yaml` and the current commit and branch explicitly:
+The CI job passes the relative path to `radar-config.yaml`, the commit and the
+branch directly:
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
   --project-config radar-config.yaml \
-  --commit "$commit" --branch "$branch" ...
+  --commit "$CI_COMMIT_SHA" \
+  --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
 ```
 
-The CLI reads `project.id` from the config. `commit` comes from
-`CI_COMMIT_SHA` (or `git rev-parse HEAD` locally); `branch` comes from the MR
-source branch or `CI_COMMIT_BRANCH`. `RADAR_COMMIT` and `RADAR_BRANCH` override
-the resolved values.
+The CLI reads `project.id` from the config. The MR job uses the MR source
+branch; the main job uses `CI_COMMIT_BRANCH`.
 
 The full run-variable and CI explanation is in
 [CI builds](../../documentation/operations/ci-builds.md).
@@ -80,7 +79,7 @@ The full run-variable and CI explanation is in
    `write_repository` and `api` scopes; see
    [GitLab integration](../../documentation/operations/gitlab-integration.md).
    `radar-config.yaml` supplies the project name and Radar project ID. The CI
-   script passes that file to the CLI instead of parsing it itself.
+   job passes that file to the CLI instead of parsing it itself.
 
 2. Build the stable demo dependency once on the Docker host:
 

@@ -44,7 +44,6 @@ The repository contains everything GitLab needs:
 
 - `radar-config.yaml` — project name and Radar project ID;
 - `radar/` — ecosystem, feature, plan and test resources;
-- `scripts/radar-test.sh` — the Radar CI command;
 - `.gitlab-ci.yml` — the two GitLab jobs.
 
 ![GitLab project](docs/images/gitlab-project.webp)
@@ -95,8 +94,8 @@ Install the Radar CLI on the runner host, then import the repository in Radar:
 4. Choose the `main` branch.
 
 Project name and Radar project ID come from `radar-config.yaml`; the repository
-URL, token and branch are entered in this dialog. The CI script receives the
-relative path to `radar-config.yaml` and the CLI reads `project.id` from it. The
+URL, token and branch are entered in this dialog. The CI job passes the relative
+path to `radar-config.yaml`; the CLI reads `project.id` from it. The
 example ships with a project ID that Radar uses on import; change it if it is
 already used or if you want a different ID.
 
@@ -130,20 +129,19 @@ and pushes the branch, then creates the GitLab merge request. The MR pipeline:
 2. runs Radar against that image;
 3. removes the per-commit image.
 
-The script passes the relative path to `radar-config.yaml` and the current
-commit and branch explicitly:
+The CI job passes the relative path to `radar-config.yaml`, the commit and the
+branch directly:
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
   --project-config radar-config.yaml \
-  --commit "$commit" --branch "$branch" ...
+  --commit "$CI_COMMIT_SHA" \
+  --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" \
+  --var "RADAR_IMAGE_TAG=${RADAR_IMAGE_TAG}"
 ```
 
-The CLI reads `project.id` from the config. `commit` comes from `CI_COMMIT_SHA`
-and `branch` from `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` (or `CI_COMMIT_BRANCH`
-on main), with `git rev-parse HEAD` as the local commit fallback. `RADAR_COMMIT`
-and `RADAR_BRANCH` override the resolved values. The CI log prints the commit
-and branch before the run.
+The CLI reads `project.id` from the config. The MR job uses the MR source
+branch; the main job uses `CI_COMMIT_BRANCH`.
 
 The MR can merge only after the pipeline succeeds. With the auto-merge checkbox
 enabled, GitLab merges it as soon as the pipeline turns green.
@@ -179,9 +177,8 @@ The default is used by manual Radar runs. CI sets the variable in the job:
 - main job — `RADAR_IMAGE_TAG=prod-<commit-sha>`.
 
 You do not need to create GitLab CI/CD variables for this. The values are
-computed inside `.gitlab-ci.yml`. The cleanup is in the `EXIT` trap in
-`scripts/radar-test.sh`; it runs only when the CI job sets
-`RADAR_CLEANUP_TEST_IMAGE=1`.
+computed inside `.gitlab-ci.yml`. Its `after_script` removes the per-commit
+image; the main job promotes the tested image first.
 
 ## 8. Use the same pattern in your project
 
@@ -190,7 +187,6 @@ Copy these pieces into your repository:
 ```text
 radar-config.yaml
 radar/
-scripts/radar-test.sh
 .gitlab-ci.yml
 ```
 
@@ -237,7 +233,6 @@ radar/
     resources/payments/
       mailpit.yaml
       payment-event.json
-scripts/radar-test.sh
 .gitlab-ci.yml
 ```
 
