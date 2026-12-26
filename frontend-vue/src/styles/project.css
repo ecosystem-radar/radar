@@ -275,9 +275,11 @@
 .project-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; min-width: 0; }
 .project-title-row h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-context-pill { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .04em; line-height: 1.3; white-space: nowrap; }
-.project-context-pill.is-gitlab { color: var(--text-2); border-color: rgba(76, 158, 255, .18); background: rgba(76, 158, 255, .05); }
-.project-context-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 7px rgba(53, 211, 155, .65); }
+.project-context-pill.is-gitlab { color: var(--text-2); border-color: rgba(76, 158, 255, .18); background: transparent; }
 .project-context-pill.is-readonly { color: var(--muted); }
+.project-context-pill--branch { color: #fff; border-color: rgba(76, 158, 255, .28); background: rgba(76, 158, 255, .14); }
+.project-context-pill--branch.is-readonly { color: #fff; }
+.project-context-pill--branch .project-context-muted { color: rgba(255, 255, 255, .65); }
 .project-context-muted { margin-left: 5px; color: var(--muted-2); font-size: 7px; letter-spacing: .06em; text-transform: uppercase; }
 .project-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 0 0 16px; padding: 10px 2px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
 .project-fact { display: flex; align-items: baseline; gap: 7px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .05em; text-transform: uppercase; }

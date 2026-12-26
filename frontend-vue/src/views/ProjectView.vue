@@ -23,10 +23,10 @@
         <div class="project-heading-copy">
           <div class="project-title-row">
             <h1>{{ projectTitle }}</h1>
-            <span v-if="project?.integrationType === 'gitlab'" class="project-context-pill is-gitlab"><span class="project-context-dot"></span>GitLab</span>
-            <span v-if="current" class="project-context-pill" :class="{ 'is-readonly': !writable }">
+            <span v-if="current" class="project-context-pill project-context-pill--branch" :class="{ 'is-readonly': !writable }">
               {{ current.name }}<span v-if="!writable" class="project-context-muted">read-only</span>
             </span>
+            <span v-if="project?.integrationType === 'gitlab'" class="project-context-pill is-gitlab">GitLab</span>
           </div>
           <p>{{ projectSubtitle }}</p>
         </div>
