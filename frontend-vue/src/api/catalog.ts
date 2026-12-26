@@ -11,6 +11,8 @@ export const getBranches = (projectId: string) =>
   api<ProjectBranch[]>(`/api/projects/${encodeURIComponent(projectId)}/branches`)
 export const createBranch = (projectId: string, name: string, autoMerge?: boolean) =>
   api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest({ name, autoMerge }))
+export const updateBranchAutoMerge = (projectId: string, branchId: string, autoMerge: boolean) =>
+  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}`, jsonRequest({ autoMerge }, 'PATCH'))
 export const deleteBranch = (projectId: string, branchId: string) =>
   api(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}`, { method: 'DELETE' })
 export const mergeBranch = (projectId: string, branchId: string, targetBranchId?: string) => {

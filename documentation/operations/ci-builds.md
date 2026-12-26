@@ -107,7 +107,8 @@ This is a GitLab workflow, not a Radar-only switch. In GitLab:
 A branch can carry an auto-merge flag. When Radar creates a GitLab merge request
 for such a branch, it enables GitLab auto-merge, so the MR merges once its
 pipeline succeeds. The create-branch dialog takes its default from the user
-setting **Settings → General → Auto-merge merge requests**.
+setting **Settings → General → Auto-merge merge requests**. The checkbox in a
+normal branch's context menu changes the saved flag for that branch.
 
 See the reference project's
 [CI workflow](../../examples/reference-project/README.md#ci-workflow)

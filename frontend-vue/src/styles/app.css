@@ -115,6 +115,8 @@
 .branch-context-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--text-2); font-family: var(--mono); font-size: 9px; text-align: left; cursor: pointer; }
 .branch-context-item:hover:not(:disabled) { color: #fff; background: rgba(76, 158, 255, .08); }
 .branch-context-item:disabled { opacity: .45; cursor: default; }
+.branch-context-check { cursor: pointer; }
+.branch-context-check input { flex: none; margin: 0; accent-color: var(--accent); }
 .branch-context-icon { flex: none; color: #fff; }
 .branch-menu-branch.is-current { color: #fff; }
 .branch-menu-status { flex: none; margin-left: auto; padding: 2px 4px; border: 1px solid #33475f; border-radius: 3px; color: #93a4ba; font-family: var(--mono); font-size: 7px; letter-spacing: .03em; line-height: 1.2; text-transform: uppercase; }

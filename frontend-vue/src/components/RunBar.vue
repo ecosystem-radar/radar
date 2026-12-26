@@ -120,6 +120,10 @@
             <div v-if="branchContextBranch" class="branch-context-menu" :style="{ top: branchContextTop + 'px' }" role="menu" :aria-label="'Actions for ' + branchContextBranch.name">
               <button class="branch-context-item" type="button" role="menuitem" :disabled="branchContextBranch.id === branchId || busy || merging || pushing || pulling" @click.stop="chooseBranch(branchContextBranch)"><span>select</span></button>
               <div v-if="branchContextBranch.kind === 'normal'" class="branch-context-separator"></div>
+              <label v-if="branchContextBranch.kind === 'normal'" class="branch-context-item branch-context-check" @click.stop>
+                <input type="checkbox" :checked="branchContextBranch.autoMerge === true" :disabled="busy || merging || pushing || pulling || autoMergeSaving" @change="toggleBranchAutoMerge(branchContextBranch, ($event.target as HTMLInputElement).checked)">
+                <span>auto-merge MR</span>
+              </label>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestMerge(branchContextBranch)"><AppIcon name="merge-request" :size="12" class="branch-context-icon branch-context-merge" /><span>merge</span></button>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPull(branchContextBranch)"><AppIcon name="arrow-down" :size="12" class="branch-context-icon branch-context-pull" /><span>pull</span></button>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPush(branchContextBranch)"><AppIcon name="arrow-up" :size="12" class="branch-context-icon branch-context-push" /><span>push</span></button>
@@ -173,7 +177,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import SaveBranchHint from './SaveBranchHint.vue'
-import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, getUserSettings, startFeature, startPlan, createBranch, deleteBranch, mergeBranch, pushBranch, pullBranch } from '../api/catalog'
+import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, getUserSettings, startFeature, startPlan, createBranch, deleteBranch, mergeBranch, pushBranch, pullBranch, updateBranchAutoMerge } from '../api/catalog'
 import type { EcosystemSummary, Feature, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
@@ -230,6 +234,7 @@ const newBranchName = ref('')
 const newBranchAutoMerge = ref(false)
 const newBranchError = ref('')
 const newBranchBusy = ref(false)
+const autoMergeSaving = ref(false)
 const mergeDialog = ref<HTMLDialogElement | null>(null)
 const mergeTargets = ref<ProjectBranch[]>([])
 const mergeTargetId = ref('')
@@ -549,6 +554,20 @@ function submitMergeTarget() {
   if (!source || !target) return
   mergeDialog.value?.close()
   void performMerge(source, target)
+}
+
+async function toggleBranchAutoMerge(branch: ProjectBranch, autoMerge: boolean) {
+  autoMergeSaving.value = true
+  error.value = ''
+  try {
+    await updateBranchAutoMerge(props.project || '', branch.id, autoMerge)
+    await reloadBranches()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+    await reloadBranches().catch(() => undefined)
+  } finally {
+    autoMergeSaving.value = false
+  }
 }
 
 async function openNewBranch() {

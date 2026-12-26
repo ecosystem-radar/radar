@@ -122,6 +122,9 @@ pipeline succeeds**.
 
 ![Create a branch in Radar](docs/images/radar-create-branch.webp)
 
+The same **auto-merge MR** checkbox is available in the branch's context menu,
+so the saved preference can be changed after the branch is created.
+
 Make a change on the branch and use the branch's **merge** action. Radar commits
 and pushes the branch, then creates the GitLab merge request. The MR pipeline:
 

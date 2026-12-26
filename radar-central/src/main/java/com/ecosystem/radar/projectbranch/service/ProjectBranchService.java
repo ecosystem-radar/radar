@@ -222,15 +222,10 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId) {
-        return merge(projectId, branchId, null, null);
+        return merge(projectId, branchId, null);
     }
 
     public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId, @Nullable String targetBranchId) {
-        return merge(projectId, branchId, targetBranchId, null);
-    }
-
-    public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId,
-                                  @Nullable String targetBranchId, @Nullable String userId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (branch.isMain()) {
@@ -269,10 +264,21 @@ public class ProjectBranchService {
             git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
             git.pushBranch(projectId, branch.getId(), branch.getName(), url, token);
             git.createMergeRequest(projectId, branch.getName(), target.getName(),
-                    resolveBranchAutoMerge(branch, userId));
+                    Boolean.TRUE.equals(branch.getAutoMerge()));
             return toDto(target);
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported project integration type");
+    }
+
+    public ProjectBranchDto updateAutoMerge(@NonNull String projectId, @NonNull String branchId, boolean autoMerge) {
+        ProjectEntity project = requireProject(projectId);
+        ProjectBranchEntity branch = requireBranch(project, branchId);
+        if (!ProjectBranchKind.NORMAL.equals(branch.getKind())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only normal branches can use auto-merge");
+        }
+        branch.setAutoMerge(autoMerge);
+        branches.saveAndFlush(branch);
+        return toDto(branch);
     }
 
     public ProjectBranchEntity createMainBranch(@NonNull ProjectEntity project, @NonNull String branchId, @NonNull String name) {
@@ -360,11 +366,6 @@ public class ProjectBranchService {
         } catch (RuntimeException ignored) {
             return false;
         }
-    }
-
-    private boolean resolveBranchAutoMerge(ProjectBranchEntity branch, @Nullable String userId) {
-        if (branch.getAutoMerge() != null) return branch.getAutoMerge();
-        return resolveAutoMerge(null, userId);
     }
 
     private boolean writable(ProjectBranchEntity branch) {
