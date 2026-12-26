@@ -194,7 +194,7 @@
 .run-bar.is-toolbar .run-bar-save .icon { transition: none; }
 .run-bar.is-toolbar .run-bar-save:hover:not(:disabled) .icon, .run-bar.is-toolbar .run-bar-save:active:not(:disabled) .icon { transform: none; filter: none; }
 .run-bar.is-toolbar .run-bar-save:active:not(:disabled) { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .32), 0 0 0 #0b1622, 0 2px 5px rgba(0, 0, 0, .3); }
-.run-bar.is-toolbar .run-bar-save:disabled, .run-bar.is-toolbar .run-bar-save[aria-disabled="true"] { background: rgba(23, 40, 58, .65); color: rgba(118, 227, 174, .38); box-shadow: none; }
+.run-bar.is-toolbar .run-bar-save:disabled { background: rgba(23, 40, 58, .65); color: rgba(118, 227, 174, .38); box-shadow: none; }
 .run-bar.is-toolbar .run-bar-readonly { display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 7px; overflow: hidden; border: 1px solid rgba(125, 145, 175, .16); border-radius: 0; background: rgba(255, 255, 255, .025); font-size: 10px; line-height: 1; white-space: normal; direction: ltr; }
 .run-bar.is-toolbar .run-bar-readonly span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .run-bar.is-toolbar .branch-trigger { height: 28px; padding: 0 7px; border: 1px solid rgba(125, 145, 175, .16); border-radius: 0; background: rgba(255, 255, 255, .025); color: var(--text-2); transition: color .14s ease, background .14s ease, border-color .14s ease; }
