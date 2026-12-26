@@ -116,7 +116,6 @@
 .branch-context-item:hover:not(:disabled) { color: #fff; background: rgba(76, 158, 255, .08); }
 .branch-context-item:disabled { opacity: .45; cursor: default; }
 .branch-context-icon { flex: none; color: #fff; }
-.branch-context-icon-spacer { flex: none; width: 12px; height: 12px; }
 .branch-menu-branch.is-current { color: #fff; }
 .branch-menu-status { flex: none; margin-left: auto; padding: 2px 4px; border: 1px solid #33475f; border-radius: 3px; color: #93a4ba; font-family: var(--mono); font-size: 7px; letter-spacing: .03em; line-height: 1.2; text-transform: uppercase; }
 .branch-menu-status.is-passed { border-color: rgba(118, 227, 174, .3); color: #76e3ae; }

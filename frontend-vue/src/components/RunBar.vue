@@ -118,7 +118,7 @@
               </div>
             </div>
             <div v-if="branchContextBranch" class="branch-context-menu" :style="{ top: branchContextTop + 'px' }" role="menu" :aria-label="'Actions for ' + branchContextBranch.name">
-              <button class="branch-context-item" type="button" role="menuitem" :disabled="branchContextBranch.id === branchId || busy || merging || pushing || pulling" @click.stop="chooseBranch(branchContextBranch)"><span class="branch-context-icon-spacer" aria-hidden="true"></span><span>select</span></button>
+              <button class="branch-context-item" type="button" role="menuitem" :disabled="branchContextBranch.id === branchId || busy || merging || pushing || pulling" @click.stop="chooseBranch(branchContextBranch)"><span>select</span></button>
               <div v-if="branchContextBranch.kind === 'normal'" class="branch-context-separator"></div>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestMerge(branchContextBranch)"><AppIcon name="merge-request" :size="12" class="branch-context-icon branch-context-merge" /><span>merge</span></button>
               <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPull(branchContextBranch)"><AppIcon name="arrow-down" :size="12" class="branch-context-icon branch-context-pull" /><span>pull</span></button>
