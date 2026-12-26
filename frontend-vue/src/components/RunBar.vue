@@ -19,11 +19,11 @@
       <div v-if="fileDisplayPath" class="run-bar-field run-bar-file-field">
         <span>File</span>
         <div class="run-bar-file-row">
-          <AppIcon v-if="variant === 'toolbar'" name="file" :size="12" class="run-toolbar-icon" />
+          <img v-if="variant === 'toolbar'" class="run-file-logo" src="/code-mark.svg" alt="" aria-hidden="true" width="16" height="16">
           <span class="run-bar-file-name" :title="fileDisplayPath">{{ fileDisplayPath }}</span>
           <span class="run-bar-save-wrap">
             <button class="btn btn-ghost run-bar-save" type="button" :disabled="saving || saveDisabled" :aria-disabled="saving || saveDisabled || saveReadonly" :title="saveTitle" aria-label="Save" @click="requestSave">
-              <AppIcon name="save-floppy" :size="12" />
+              <AppIcon name="save-floppy" :size="14" />
             </button>
             <SaveBranchHint :open="showSaveHint" :message="readonlyMessage" @close="showSaveHint = false" />
             <span v-if="savedNotice" class="run-bar-saved-hint" role="status">Saved</span>
