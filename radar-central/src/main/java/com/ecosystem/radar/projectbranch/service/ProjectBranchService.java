@@ -133,6 +133,32 @@ public class ProjectBranchService {
         return new CommitBranchResult(toDto(branch), true);
     }
 
+    /** Pulls remote changes into the branch worktree on demand. */
+    public ProjectBranchDto pull(@NonNull String projectId, @NonNull String branchId) {
+        ProjectEntity project = requireProject(projectId);
+        ProjectBranchEntity branch = requireBranch(project, branchId);
+        if (branch.isMain()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "The main branch is pulled automatically; pull a feature branch instead");
+        }
+        if (branch.isCommit()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A commit branch is read-only");
+        }
+        ProjectIntegrationEntity integration = integration(projectId);
+        if (!"gitlab".equals(integration.getType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Pulling branches requires a GitLab project");
+        }
+        String url = text(integration, "url");
+        String token = text(integration, "token");
+        if (url.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "GitLab repository URL is required to pull a branch");
+        }
+        git.pullBranch(projectId, branch.getId(), branch.getName(), url, token);
+        return toDto(branch);
+    }
+
     /** Pushes the branch worktree to GitLab on demand. */
     public ProjectBranchDto push(@NonNull String projectId, @NonNull String branchId) {
         ProjectEntity project = requireProject(projectId);

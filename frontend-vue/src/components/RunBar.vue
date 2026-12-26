@@ -99,11 +99,11 @@
       <div v-if="props.project && showBranchControl" class="run-bar-field run-bar-branch">
         <span>Branch</span>
         <div ref="branchPicker" class="branch-picker">
-          <button class="branch-trigger" type="button" :title="'Branch: ' + (currentBranch?.name || '')" :disabled="busy || merging || pushing || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
+          <button class="branch-trigger" type="button" :title="'Branch: ' + (currentBranch?.name || '')" :disabled="busy || merging || pushing || pulling || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
             <AppIcon v-if="variant === 'toolbar'" name="branch" :size="12" class="run-toolbar-icon" />
             <span class="branch-name">{{ currentBranch?.name || 'Loading branches…' }}</span>
             <span v-if="currentBranch?.buildStatus" class="branch-menu-status" :class="'is-' + currentBranch.buildStatus.toLowerCase()">{{ currentBranch.buildStatus }}</span>
-            <span v-if="merging || pushing" class="branch-spinner" aria-hidden="true"></span>
+            <span v-if="merging || pushing || pulling" class="branch-spinner" aria-hidden="true"></span>
             <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': branchMenuOpen }" />
           </button>
           <div v-if="branchMenuOpen" ref="branchMenuRef" class="branch-menu" :class="{ 'has-context': branchContextBranch }" role="menu">
@@ -118,14 +118,15 @@
               </div>
             </div>
             <div v-if="branchContextBranch" class="branch-context-menu" :style="{ top: branchContextTop + 'px' }" role="menu" :aria-label="'Actions for ' + branchContextBranch.name">
-              <button class="branch-context-item" type="button" role="menuitem" :disabled="branchContextBranch.id === branchId || busy || merging || pushing" @click.stop="chooseBranch(branchContextBranch)"><AppIcon name="check" :size="12" class="branch-context-icon branch-context-select" /><span>select</span></button>
+              <button class="branch-context-item" type="button" role="menuitem" :disabled="branchContextBranch.id === branchId || busy || merging || pushing || pulling" @click.stop="chooseBranch(branchContextBranch)"><span class="branch-context-icon-spacer" aria-hidden="true"></span><span>select</span></button>
               <div v-if="branchContextBranch.kind === 'normal'" class="branch-context-separator"></div>
-              <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing" @click.stop="requestMerge(branchContextBranch)"><AppIcon name="arrow-up" :size="12" class="branch-context-icon branch-context-merge" /><span>merge</span></button>
-              <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing" @click.stop="requestPush(branchContextBranch)"><AppIcon name="arrow-down" :size="12" class="branch-context-icon branch-context-push" /><span>push</span></button>
-              <button v-if="branchContextBranch.kind !== 'main'" class="branch-context-item is-danger" type="button" role="menuitem" :disabled="busy || merging || pushing" @click.stop="askDeleteBranch(branchContextBranch)"><AppIcon name="trash" :size="12" class="branch-context-icon branch-context-delete" /><span>delete</span></button>
+              <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestMerge(branchContextBranch)"><AppIcon name="merge-request" :size="12" class="branch-context-icon branch-context-merge" /><span>merge</span></button>
+              <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPull(branchContextBranch)"><AppIcon name="arrow-down" :size="12" class="branch-context-icon branch-context-pull" /><span>pull</span></button>
+              <button v-if="branchContextBranch.kind === 'normal'" class="branch-context-item" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="requestPush(branchContextBranch)"><AppIcon name="arrow-up" :size="12" class="branch-context-icon branch-context-push" /><span>push</span></button>
+              <button v-if="branchContextBranch.kind !== 'main'" class="branch-context-item is-danger" type="button" role="menuitem" :disabled="busy || merging || pushing || pulling" @click.stop="askDeleteBranch(branchContextBranch)"><AppIcon name="trash" :size="12" class="branch-context-icon branch-context-delete" /><span>delete</span></button>
             </div>
             <div class="branch-menu-separator"></div>
-            <button class="branch-menu-create" type="button" :disabled="busy || merging" @click="openNewBranch"><AppIcon name="plus" :size="11" /><span>create new branch</span></button>
+            <button class="branch-menu-create" type="button" :disabled="busy || merging || pushing || pulling" @click="openNewBranch"><AppIcon name="plus" :size="11" /><span>create new branch</span></button>
           </div>
           <div v-if="mergeNotice" class="branch-notice" role="status">
             <span>{{ mergeNotice }}</span>
@@ -171,7 +172,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import SaveBranchHint from './SaveBranchHint.vue'
-import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch, pushBranch } from '../api/catalog'
+import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch, pushBranch, pullBranch } from '../api/catalog'
 import type { EcosystemSummary, Feature, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
@@ -221,6 +222,7 @@ const temporaryTarget = ref<{ feature: Feature; ecosystem: EcosystemSummary } | 
 const featureMenuTop = ref(0)
 const merging = ref(false)
 const pushing = ref(false)
+const pulling = ref(false)
 const mergeNotice = ref('')
 const newBranchDialog = ref<HTMLDialogElement | null>(null)
 const newBranchName = ref('')
@@ -356,7 +358,7 @@ function closeBranchMenu() {
 }
 
 function toggleBranchMenu() {
-  if (busy.value || merging.value || pushing.value || !branches.value.length) return
+  if (busy.value || merging.value || pushing.value || pulling.value || !branches.value.length) return
   closePlanMenu()
   ecosystemMenuOpen.value = false
   branchMenuOpen.value = !branchMenuOpen.value
@@ -364,7 +366,7 @@ function toggleBranchMenu() {
 }
 
 function toggleBranchActions(branch: ProjectBranch, event: MouseEvent) {
-  if (busy.value || merging.value || pushing.value) return
+  if (busy.value || merging.value || pushing.value || pulling.value) return
   if (branchContextId.value === branch.id) {
     branchContextId.value = null
     return
@@ -484,7 +486,7 @@ async function performMerge(source: ProjectBranch, target: ProjectBranch) {
 }
 
 function requestMerge(branch: ProjectBranch) {
-  if (busy.value || merging.value || pushing.value || branch.kind !== 'normal') return
+  if (busy.value || merging.value || pushing.value || pulling.value || branch.kind !== 'normal') return
   closeBranchMenu()
   const mains = branches.value.filter((item) => item.kind === 'main')
   if (!mains.length) {
@@ -501,8 +503,29 @@ function requestMerge(branch: ProjectBranch) {
   void nextTick(() => mergeDialog.value?.showModal())
 }
 
+async function requestPull(branch: ProjectBranch) {
+  if (busy.value || merging.value || pushing.value || pulling.value || branch.kind !== 'normal') return
+  closeBranchMenu()
+  error.value = ''
+  mergeNotice.value = ''
+  pulling.value = true
+  try {
+    await pullBranch(props.project || '', branch.id)
+    await reloadBranches()
+    if (branch.id === branchId.value) {
+      window.location.reload()
+      return
+    }
+    mergeNotice.value = `pulled: ${branch.name}`
+  } catch (cause) {
+    error.value = errorText(cause)
+  } finally {
+    pulling.value = false
+  }
+}
+
 async function requestPush(branch: ProjectBranch) {
-  if (busy.value || merging.value || pushing.value || branch.kind !== 'normal') return
+  if (busy.value || merging.value || pushing.value || pulling.value || branch.kind !== 'normal') return
   closeBranchMenu()
   error.value = ''
   mergeNotice.value = ''

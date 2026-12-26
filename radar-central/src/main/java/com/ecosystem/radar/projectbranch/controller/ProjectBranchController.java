@@ -49,6 +49,11 @@ public class ProjectBranchController {
         service.delete(projectId, branchId);
     }
 
+    @PostMapping("/{branchId}/pull")
+    public ProjectBranchDto pull(@NonNull @PathVariable String projectId, @NonNull @PathVariable String branchId) {
+        return service.pull(projectId, branchId);
+    }
+
     @PostMapping("/{branchId}/push")
     public ProjectBranchDto push(@NonNull @PathVariable String projectId, @NonNull @PathVariable String branchId) {
         return service.push(projectId, branchId);

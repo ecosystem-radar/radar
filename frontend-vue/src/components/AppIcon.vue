@@ -18,6 +18,7 @@ const icons: Record<string, { paths: string[]; fill?: boolean; viewBox?: string 
   arrow: { paths: ['M19 12H5M11 18l-6-6 6-6'] },
   'arrow-up': { paths: ['M12 19V5M5 12l7-7 7 7'] },
   'arrow-down': { paths: ['M12 5v14M5 12l7 7 7-7'] },
+  'merge-request': { paths: ['M5 4v16', 'M19 4v3a8 8 0 0 1-8 8H5', 'M8 12l-3 3 3 3'] },
   trash: { paths: ['M4 7h16M9 7V5h6v2M6 7l1 12h10l1-12M10 11v5M14 11v5'] },
   branch: { paths: ['M6 3v15', 'M18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', 'M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', 'M18 9a9 9 0 0 1-9 9'] },
   'chevrons-up': { paths: ['M6 4l6 6 6-6', 'M6 20l6-6 6 6'] },

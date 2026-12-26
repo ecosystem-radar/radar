@@ -369,6 +369,19 @@ public class GitProjectService {
         git(worktree, "push", "--quiet", authenticatedUrl(url, token), "HEAD:refs/heads/" + branchName);
     }
 
+    public void pullBranch(@NonNull String projectId, @NonNull String branchId, @NonNull String branchName, @NonNull String url, @NonNull String token) {
+        Path worktree = projectFiles.projectDirectory(projectId).resolve(branchId.toString());
+        git(worktree, "fetch", "--quiet", authenticatedUrl(url, token), "refs/heads/" + branchName);
+        try {
+            git(worktree, "-c", "user.name=" + gitAuthorName, "-c", "user.email=" + gitAuthorEmail,
+                    "merge", "--no-edit", "FETCH_HEAD");
+        } catch (RuntimeException error) {
+            try { git(worktree, "merge", "--abort"); } catch (RuntimeException ignored) { }
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Could not pull " + branchName + ": " + error.getMessage(), error);
+        }
+    }
+
     public void mergeIntoMain(@NonNull String projectId, @NonNull String baseBranchId, @NonNull String branchName, @NonNull String message) {
         Path main = baseRepo(projectId, baseBranchId);
         try {
