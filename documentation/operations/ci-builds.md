@@ -133,7 +133,8 @@ radar ci run tests/plans/payments/payment-email.yaml \
 The same option works for `radar plan run`, `radar plan start` and
 `radar feature run`. Values supplied on the command line take precedence over
 defaults. In a GitLab MR pipeline, `--branch` should identify the MR source
-branch; the commit still comes from `CI_COMMIT_SHA`.
+branch. Pass the current commit with `--commit` as well; the example scripts
+resolve both values and pass them explicitly.
 
 Ecosystem definitions can use placeholders in their string values:
 
@@ -175,6 +176,7 @@ radar ci run tests/plans/payments/payment-email.yaml \
   --branch main
 ```
 
-`radar ci run` uses `CI_COMMIT_SHA` and `CI_COMMIT_REF_NAME` when running in
-GitLab CI; `--commit` and `--branch` override them. It exits non-zero when the
-plan fails or polling times out.
+The example scripts pass `--commit` and `--branch` explicitly. When they are
+omitted, `radar ci run` can fall back to `CI_COMMIT_SHA` and
+`CI_COMMIT_REF_NAME` in GitLab CI; explicit options override those fallbacks.
+It exits non-zero when the plan fails or polling times out.

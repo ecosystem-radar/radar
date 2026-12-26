@@ -105,7 +105,9 @@ Every command is also available through `python3 cli/radar.py <group> <command>`
 ## Run variables
 
 `feature run`, `plan start`, `plan run` and `ci run` accept repeatable
-`--var NAME=VALUE` options. The values are passed to the Radar run and are
+`--var NAME=VALUE` options. For CI, pass the current commit and branch
+explicitly to `ci run` with `--commit` and `--branch`; CI scripts should not
+depend on the CLI reading the values from the environment. The values are passed to the Radar run and are
 available as `{{NAME}}` placeholders (with optional `{{NAME|default}}`
 fallback) in every ecosystem definition.
 

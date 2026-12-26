@@ -9,6 +9,11 @@ gitlab_branch="$(awk '/^  branch:/ {print $2; exit}' radar-config.yaml)"
 
 project="${RADAR_PROJECT:-$project}"
 email="${RADAR_USER_EMAIL:-$email}"
+
+# Resolve the current GitLab commit and branch explicitly. The script passes
+# both values to Radar with --commit and --branch; it does not rely on the CLI
+# to read them from the environment.
+commit="${RADAR_COMMIT:-${CI_COMMIT_SHA:-$(git rev-parse HEAD)}}"
 branch="${RADAR_BRANCH:-${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_BRANCH:-${gitlab_branch:-main}}}}"
 
 stable_tag="${IMAGE_TAG_STABLE_ENV:-prod-latest}"
@@ -35,6 +40,12 @@ if [ -z "$project" ] || [ -z "$email" ]; then
   exit 1
 fi
 
+if [ -z "$commit" ]; then
+  echo "Could not resolve the current commit." >&2
+  echo "Run inside GitLab CI, set RADAR_COMMIT, or run from a Git checkout." >&2
+  exit 1
+fi
+
 if ! command -v "$radar_bin" >/dev/null 2>&1; then
   echo "radar CLI '$radar_bin' was not found on this runner." >&2
   echo "Install it with 'pipx install radar-cli' or set RADAR_CLI to its path." >&2
@@ -47,7 +58,9 @@ if ! docker image inspect "billing-service:${stable_tag}" >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "Running Radar plan '$plan' for project '$project' (branch '$branch')"
+echo "Running Radar plan '$plan' for project '$project'"
+echo "Commit: $commit"
+echo "Branch: $branch"
 echo "Stable images: billing-service:${stable_tag}"
 echo "Test image: ${notifications_image}"
 
@@ -58,6 +71,7 @@ echo "Test image: ${notifications_image}"
 "$radar_bin" ci run "$plan" \
   --project "$project" \
   --email "$email" \
+  --commit "$commit" \
   --branch "$branch" \
   --var "IMAGE_TAG_STABLE_ENV=${stable_tag}" \
   --var "IMAGE_TAG_RADAR_SNAPSHOT_ENV=${snapshot_tag}" | tee radar-plan.log

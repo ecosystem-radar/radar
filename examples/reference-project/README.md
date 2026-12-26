@@ -57,12 +57,17 @@ GitLab must have **Pipelines must succeed** enabled so an MR cannot merge while
 its pipeline is red. A branch created in Radar can enable auto-merge; when Radar
 creates the merge request, GitLab merges it after a successful pipeline.
 
-The script [`scripts/radar-test.sh`](scripts/radar-test.sh) derives the branch from
-the CI environment and runs:
+The script [`scripts/radar-test.sh`](scripts/radar-test.sh) resolves the current
+commit and branch and passes both explicitly:
 
 ```bash
-radar ci run tests/plans/payments/payment-email.yaml ...
+radar ci run tests/plans/payments/payment-email.yaml \
+  --commit "$commit" --branch "$branch" ...
 ```
+
+`commit` comes from `CI_COMMIT_SHA` (or `git rev-parse HEAD` locally); `branch`
+comes from the MR source branch, `CI_COMMIT_BRANCH` or `radar-config.yaml`.
+`RADAR_COMMIT` and `RADAR_BRANCH` override the resolved values.
 
 The full run-variable and CI explanation is in
 [CI builds](../../documentation/operations/ci-builds.md).

@@ -125,6 +125,19 @@ and pushes the branch, then creates the GitLab merge request. The MR pipeline:
 2. runs Radar against that image;
 3. removes the per-commit image.
 
+The script resolves the commit and branch explicitly and passes them to Radar:
+
+```bash
+radar ci run tests/plans/payments/payment-email.yaml \
+  --commit "$commit" --branch "$branch" ...
+```
+
+`commit` comes from `CI_COMMIT_SHA` and `branch` from
+`CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` (or `CI_COMMIT_BRANCH` on main), with
+`git rev-parse HEAD` and `radar-config.yaml` as local fallbacks.
+`RADAR_COMMIT` and `RADAR_BRANCH` override the resolved values. The CI log
+prints both values before the run.
+
 The MR can merge only after the pipeline succeeds. With the auto-merge checkbox
 enabled, GitLab merges it as soon as the pipeline turns green.
 
