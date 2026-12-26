@@ -28,8 +28,10 @@ Section 7 walks through both flows with a concrete commit SHA.
 
 ## 1. Put the project in GitLab
 
-Create a blank GitLab project named `gitlab-java-example` and push this
-checkout to it.
+In GitLab open the `lab` group and create a blank project named
+`gitlab-java-example`. Do **not** enable **Initialize repository with a
+README**: the repository must be empty, otherwise the first push will be
+rejected because remote `main` already has a commit. Push this checkout to it.
 
 ```bash
 git init -b main
