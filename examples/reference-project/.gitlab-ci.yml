@@ -1,56 +1,18 @@
-# Pipeline contract:
-#   MR pipeline: build the notifications-service snapshot and run Radar against
-#                the stable billing-service:prod-latest image.
-#   main pipeline: build notifications-service:prod-<commit>, run Radar against
-#                  it, promote it to notifications-service:prod-latest, then
-#                  remove the per-commit tag.
-#
-# The runner is a shell runner on the same Docker host as Radar; it therefore
-# sees images built in this pipeline without a registry. Install the Radar CLI
-# on the runner host (`pipx install radar-cli`) and import this project into
-# Radar once before the first pipeline.
-#
-# billing-service is only a stable demo dependency. It is not built by any
-# pipeline; build it once with scripts/build-billing-prod.sh.
-stages:
-  - build
-  - radar-e2e
-
+# Two self-contained jobs: each builds notifications-service, runs Radar, then
+# cleans up its per-commit image. billing-service is a stable demo dependency;
+# build it once with scripts/build-billing-prod.sh.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
-variables:
-  IMAGE_TAG_STABLE_ENV: prod-latest
-
-build-notifications-snapshot:
-  stage: build
-  variables:
-    IMAGE_TAG_RADAR_SNAPSHOT_ENV: "radar-prod-snapshot-${CI_COMMIT_SHA}"
-  script:
-    - docker build --tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notification-service
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-
-build-notifications-prod:
-  stage: build
-  variables:
-    IMAGE_TAG_RADAR_SNAPSHOT_ENV: "prod-${CI_COMMIT_SHA}"
-  script:
-    - docker build --tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notification-service
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-radar-e2e-mr:
-  stage: radar-e2e
-  needs:
-    - build-notifications-snapshot
+radar-mr:
   resource_group: radar-reference-project
   variables:
-    IMAGE_TAG_RADAR_SNAPSHOT_ENV: "radar-prod-snapshot-${CI_COMMIT_SHA}"
     RADAR_CLEANUP_TEST_IMAGE: "1"
   script:
+    - export IMAGE_TAG_RADAR_SNAPSHOT_ENV="radar-prod-snapshot-${CI_COMMIT_SHA}"
+    - docker build --tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notification-service
     - bash scripts/radar-test.sh
   artifacts:
     when: always
@@ -61,17 +23,14 @@ radar-e2e-mr:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
-radar-e2e-main:
-  stage: radar-e2e
-  needs:
-    - build-notifications-prod
+radar-main:
   resource_group: radar-reference-project
   variables:
-    IMAGE_TAG_RADAR_SNAPSHOT_ENV: "prod-${CI_COMMIT_SHA}"
     RADAR_CLEANUP_TEST_IMAGE: "1"
-    RADAR_PROMOTE_IMAGE_TAG: "prod-latest"
   script:
-    - bash scripts/radar-test.sh
+    - export IMAGE_TAG_RADAR_SNAPSHOT_ENV="prod-${CI_COMMIT_SHA}"
+    - docker build --tag "notifications-service:${IMAGE_TAG_RADAR_SNAPSHOT_ENV}" notification-service
+    - RADAR_PROMOTE_IMAGE_TAG=prod-latest bash scripts/radar-test.sh
   artifacts:
     when: always
     paths:

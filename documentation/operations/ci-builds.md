@@ -110,7 +110,7 @@ pipeline succeeds. The create-branch dialog takes its default from the user
 setting **Settings → General → Auto-merge merge requests**.
 
 See the reference project's
-[merge request workflow](../../examples/reference-project/README.md#merge-request-workflow)
+[CI workflow](../../examples/reference-project/README.md#ci-workflow)
 for a complete two-service example with stable and candidate image tags.
 
 ## Run variables
