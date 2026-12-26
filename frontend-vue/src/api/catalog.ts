@@ -17,6 +17,8 @@ export const mergeBranch = (projectId: string, branchId: string, targetBranchId?
   const query = targetBranchId ? `?targetBranchId=${encodeURIComponent(targetBranchId)}` : ''
   return api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}/merge${query}`, { method: 'POST' })
 }
+export const pushBranch = (projectId: string, branchId: string) =>
+  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}/push`, { method: 'POST' })
 
 export const getFeatures = (branchId: string) =>
   api<Feature[]>(`/tests-api/api/feature/catalog?branchId=${encodeURIComponent(branchId)}`)

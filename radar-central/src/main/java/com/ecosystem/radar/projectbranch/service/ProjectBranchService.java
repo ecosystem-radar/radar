@@ -133,6 +133,32 @@ public class ProjectBranchService {
         return new CommitBranchResult(toDto(branch), true);
     }
 
+    /** Pushes the branch worktree to GitLab on demand. */
+    public ProjectBranchDto push(@NonNull String projectId, @NonNull String branchId) {
+        ProjectEntity project = requireProject(projectId);
+        ProjectBranchEntity branch = requireBranch(project, branchId);
+        if (branch.isMain()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "The main branch is read-only; create a branch and push it instead");
+        }
+        if (branch.isCommit()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A commit branch is read-only");
+        }
+        ProjectIntegrationEntity integration = integration(projectId);
+        if (!"gitlab".equals(integration.getType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Pushing branches requires a GitLab project");
+        }
+        String url = text(integration, "url");
+        String token = text(integration, "token");
+        if (url.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "GitLab repository URL is required to push a branch");
+        }
+        git.pushBranch(projectId, branch.getId(), branch.getName(), url, token);
+        return toDto(branch);
+    }
+
     public void delete(@NonNull String projectId, @NonNull String branchId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
