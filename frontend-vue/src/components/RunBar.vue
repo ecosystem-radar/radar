@@ -19,6 +19,7 @@
       <div v-if="fileDisplayPath" class="run-bar-field run-bar-file-field">
         <span>File</span>
         <div class="run-bar-file-row">
+          <AppIcon v-if="variant === 'toolbar'" name="file" :size="12" class="run-toolbar-icon" />
           <span class="run-bar-file-name" :title="fileDisplayPath">{{ fileDisplayPath }}</span>
           <span class="run-bar-save-wrap">
             <button class="btn btn-ghost run-bar-save" type="button" :disabled="saving || saveDisabled" :aria-disabled="saving || saveDisabled || saveReadonly" :title="saveTitle" aria-label="Save" @click="requestSave">
@@ -32,12 +33,16 @@
       <span v-if="fileDisplayPath" class="run-bar-separator run-bar-file-separator" aria-hidden="true"></span>
       <label v-if="mode === 'feature'" class="run-bar-field run-bar-feature-field">
         <span>Feature</span>
-        <div class="run-bar-readonly" :title="currentFeaturePath">{{ featureName }}</div>
+        <div class="run-bar-readonly" :title="currentFeaturePath">
+          <AppIcon v-if="variant === 'toolbar'" name="feature" :size="12" class="run-toolbar-icon" />
+          <span>{{ featureName }}</span>
+        </div>
       </label>
       <div v-if="mode === 'feature'" class="run-bar-field run-bar-ecosystem-field">
         <span>Ecosystem</span>
         <div ref="ecosystemPicker" class="branch-picker">
           <button class="branch-trigger" type="button" :disabled="busy || !ecosystems.length" :aria-expanded="ecosystemMenuOpen" aria-haspopup="menu" @click="toggleEcosystemMenu">
+            <AppIcon v-if="variant === 'toolbar'" name="ecosystem" :size="12" class="run-toolbar-icon" />
             <span class="branch-name">{{ currentEcosystem?.name || 'Loading ecosystems…' }}</span>
             <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': ecosystemMenuOpen }" />
           </button>
@@ -186,7 +191,7 @@ const props = withDefaults(defineProps<{
   saveDisabled?: boolean
   savedToken?: number
   variant?: 'default' | 'toolbar'
-}>(), { variant: 'default' })
+}>(), { variant: 'toolbar' })
 const emit = defineEmits<{ 'update:ecosystem': [value: string]; save: [] }>()
 const ecosystems = ref<EcosystemSummary[]>([])
 const features = ref<Feature[]>([])
