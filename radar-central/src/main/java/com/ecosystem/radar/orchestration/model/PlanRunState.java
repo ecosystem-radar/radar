@@ -10,7 +10,9 @@ import lombok.NonNull;
 import com.ecosystems.radar.plan.model.PlanExecutionResult;
 import com.ecosystems.radar.plan.model.PlanItemExecutionResult;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.Data;
 
 /** Persisted progress state, serialized into the plan execution history row. */
@@ -40,6 +42,7 @@ public class PlanRunState {
     private String currentGroundId;
     private List<PlanItemExecutionResult> features = new ArrayList<>();
     private List<PlanItemExecutionResult> featureStatuses = new ArrayList<>();
+    private Map<String, String> variables = new LinkedHashMap<>();
     @Nullable
     private PlanExecutionResult result;
     @Nullable

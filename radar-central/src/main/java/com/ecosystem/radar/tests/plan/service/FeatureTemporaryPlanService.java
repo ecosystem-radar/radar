@@ -12,6 +12,7 @@ import com.ecosystems.radar.plan.model.PlanItem;
 import com.ecosystems.radar.project.ProjectRepository;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,13 @@ public class FeatureTemporaryPlanService {
     private final ProjectRepository projects;
     private final PlanExecutionFacade executions;
 
-    public PlanExecutionHistoryDto start(@NonNull String featureId, @NonNull String ecosystemId, @NonNull String branchId) {
+    public PlanExecutionHistoryDto start(@NonNull String featureId, @NonNull String ecosystemId,
+                                         @NonNull String branchId) {
+        return start(featureId, ecosystemId, branchId, Map.of());
+    }
+
+    public PlanExecutionHistoryDto start(@NonNull String featureId, @NonNull String ecosystemId,
+                                         @NonNull String branchId, @NonNull Map<String, String> variables) {
         String projectId = projects.projectId(featureId);
         String relativeFeature = projects.relativePath(featureId);
         String relativeEcosystem = projects.relativePath(ecosystemId);
@@ -51,6 +58,6 @@ public class FeatureTemporaryPlanService {
         String planName = featureName + " | " + ecosystemName;
         Plan plan = new Plan(planId, projectId, planName, planName,
                 "Temporary plan for " + featureId, List.of(new PlanItem(featureId, ecosystemId)));
-        return executions.start(plan, branchId);
+        return executions.start(plan, branchId, variables);
     }
 }

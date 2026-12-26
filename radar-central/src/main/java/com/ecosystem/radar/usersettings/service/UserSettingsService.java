@@ -72,6 +72,9 @@ public class UserSettingsService {
         entity.setSelectedFiles(normalize(request.getSelectedFiles()));
         applyLayout(entity, request.getBranchPinned(), request.getSidebarWidth(), request.getPlanPanelHeight(),
                 request.getPlanPanelOpen());
+        if (request.getAutoMergeMergeRequests() != null) {
+            entity.setAutoMergeMergeRequests(request.getAutoMergeMergeRequests());
+        }
         entity.setUpdatedAt(now);
         return mapper.fromEntityToModel(repository.save(entity));
     }
@@ -109,6 +112,7 @@ public class UserSettingsService {
         entity.setSidebarWidth(236);
         entity.setPlanPanelHeight(340);
         entity.setPlanPanelOpen(false);
+        entity.setAutoMergeMergeRequests(false);
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
         return repository.save(entity);

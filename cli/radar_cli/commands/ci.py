@@ -12,6 +12,7 @@ from radar_cli import config, context
 from radar_cli.commands import plan as plan_command
 from radar_cli.errors import RadarError
 from radar_cli.http import CLIENT, url
+from radar_cli.variables import parse as parse_variables
 
 
 def _git(*arguments):
@@ -51,11 +52,13 @@ def run(args):
         raise RadarError("source branch is required; pass --branch or run inside GitLab CI")
 
     CLIENT.post(url(config.CORE_URL, "/api/ci/refresh-main-branches"), {"planId": plan_id})
+    variables = parse_variables(getattr(args, "var", None))
     started = CLIENT.post(url(config.CORE_URL, "/api/ci/commit-branches"), {
         "planId": plan_id,
         "commitId": commit,
         "sourceBranch": branch,
         "mergeRequest": _merge_request(args),
+        "variables": variables,
     })
     branch_id = (started.get("branch") or {}).get("id")
     run_id = (started.get("run") or {}).get("id")

@@ -13,6 +13,7 @@ import com.ecosystem.radar.projectbranch.model.ProjectBranchKind;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
 import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.NonNull;
@@ -51,7 +52,8 @@ public class CiService {
             return new CiCommitBranchResponse(result.branch(), active.get());
         }
         try {
-            PlanExecutionHistoryDto run = executions.start(request.getPlanId(), branchId);
+            PlanExecutionHistoryDto run = executions.start(request.getPlanId(), branchId,
+                    request.getVariables() == null ? Map.of() : request.getVariables());
             return new CiCommitBranchResponse(result.branch(), run);
         } catch (RuntimeException error) {
             if (result.created()) {

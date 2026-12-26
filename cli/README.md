@@ -86,21 +86,35 @@ radar project ls                   list projects (prompts for email if needed)
 radar gitlab-init [path]           create radar-config.yaml and a starter project for Git import
 
 radar feature ls [--project P] [--branch B]  list feature files
-radar feature run <feature> [--ecosystem E] [--project P] [--branch B]  run one feature
+radar feature run <feature> [--ecosystem E] [--project P] [--branch B] [--var NAME=VALUE]...  run one feature
 
 radar step ls                      list scan-step definitions
 
 radar plan ls [--project P] [--branch B]  list feature plans
-radar plan start <plan> [--project P] [--branch B]  start a plan
+radar plan start <plan> [--project P] [--branch B] [--var NAME=VALUE]...  start a plan
 radar plan status <run-id>         show plan progress and feature results
-radar plan run <plan> [--project P] [--branch B]  run a plan
-radar ci run <plan> [--project P] [--branch B] [--commit SHA]  run CI commit branch
+radar plan run <plan> [--project P] [--branch B] [--var NAME=VALUE]...  run a plan
+radar ci run <plan> [--project P] [--branch B] [--commit SHA] [--var NAME=VALUE]...  run CI commit branch
 
 radar config                       show endpoints, folders and workspace
 ```
 
 Every command is also available through `python3 cli/radar.py <group> <command>`;
 `radar --help` and `radar <group> --help` print the details. Commands default to the managed radar-project and its main branch; use `--project` and `--branch` to select another context. Branch arguments accept either a branch id or a human branch name.
+
+## Run variables
+
+`feature run`, `plan start`, `plan run` and `ci run` accept repeatable
+`--var NAME=VALUE` options. The values are passed to the Radar run and are
+available as `{{NAME}}` placeholders (with optional `{{NAME|default}}`
+fallback) in every ecosystem definition.
+
+```bash
+radar ci run tests/plans/payments/payment-email.yaml \
+  --project reference-project --branch test \
+  --var IMAGE_TAG_STABLE_ENV=prod-latest \
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+```
 
 ## Create a project
 

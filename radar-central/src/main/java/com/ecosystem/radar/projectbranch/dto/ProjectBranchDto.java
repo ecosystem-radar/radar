@@ -8,6 +8,6 @@ import java.time.Instant;
 
 public record ProjectBranchDto(String id, String name, String kind, boolean writable,
                                String commitId, String commitMessage, String sourceBranch, String mergeRequest,
-                               String mergeRequestUrl, String buildStatus, Instant createdAt,
+                               String mergeRequestUrl, String buildStatus, Boolean autoMerge, Instant createdAt,
                                Instant buildStartedAt, Instant buildFinishedAt, String pipelineUrl) {
 }

@@ -2,8 +2,14 @@
 
 ## [0.0.1]
 
+### Added
+
+- Plan and CI runs can receive string variables with `--var`; ecosystem definitions expand `{{NAME}}` placeholders, including optional `{{NAME|default}}` fallbacks, before a ground is rendered.
+- Branches can store an auto-merge preference for GitLab merge requests. The create-branch dialog inherits a global user setting, and merge requests created from Radar are set to auto-merge when their pipeline succeeds.
+
 ### Changed
 
 - Pipelines now shows branch, commit, commit message, status, merge request, last run, age and execution time. Rows open on click, deletion is separate, and the compact layout keeps all remaining columns aligned while dropping the merge request column.
 - Project overview now puts the GitLab connection, current branch state and project facts up front, with a clearer README empty state. Project overview and editor pages share the same compact IDE-style Run toolbar, with an original code-file marker and matching Save control. Feature editor toolbars show one temporary-plan selector instead of separate feature and ecosystem inputs.
 - Branch rows now open a submenu with select, merge request, pull, push and delete actions, each with its own icon. Pull and push are available directly from the branch picker.
+- The reference GitLab project now demonstrates MR/main pipelines with a stable `billing-service:prod-latest` dependency and `notifications-service:radar-prod-snapshot` / `prod-latest` image tags.

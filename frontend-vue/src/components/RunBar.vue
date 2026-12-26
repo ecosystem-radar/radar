@@ -143,6 +143,7 @@
     <form class="create-dialog-body" @submit.prevent="submitNewBranch">
       <div class="create-dialog-head"><div><div class="eyebrow">branch</div><h2>create new branch</h2></div><button class="icon-button" type="button" @click="newBranchDialog?.close()"><AppIcon name="x" /></button></div>
       <div class="create-field"><label>branch name</label><input v-model="newBranchName" autocomplete="off" autofocus></div>
+      <label class="branch-auto-merge"><input v-model="newBranchAutoMerge" type="checkbox"><span>auto-merge MR when pipeline succeeds</span></label>
       <p class="add-local-copy">Main branches are read-only and change only by merging into them.</p>
       <div v-if="newBranchError" class="page-error">{{ newBranchError }}</div>
       <div class="create-actions"><button class="btn btn-ghost" type="button" @click="newBranchDialog?.close()">cancel</button><button class="btn btn-primary" type="submit" :disabled="newBranchBusy">{{ newBranchBusy ? 'creating…' : 'create' }}</button></div>
@@ -172,7 +173,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import SaveBranchHint from './SaveBranchHint.vue'
-import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, startFeature, startPlan, createBranch, deleteBranch, mergeBranch, pushBranch, pullBranch } from '../api/catalog'
+import { getEcosystems, getFeatures, getPlanHistory, getPlans, getProjects, getUserSettings, startFeature, startPlan, createBranch, deleteBranch, mergeBranch, pushBranch, pullBranch } from '../api/catalog'
 import type { EcosystemSummary, Feature, Plan, ProjectBranch } from '../api/types'
 import { useProjectBranch } from '../composables/useProjectBranch'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
@@ -226,6 +227,7 @@ const pulling = ref(false)
 const mergeNotice = ref('')
 const newBranchDialog = ref<HTMLDialogElement | null>(null)
 const newBranchName = ref('')
+const newBranchAutoMerge = ref(false)
 const newBranchError = ref('')
 const newBranchBusy = ref(false)
 const mergeDialog = ref<HTMLDialogElement | null>(null)
@@ -549,10 +551,15 @@ function submitMergeTarget() {
   void performMerge(source, target)
 }
 
-function openNewBranch() {
+async function openNewBranch() {
   closeBranchMenu()
   newBranchName.value = ''
+  newBranchAutoMerge.value = false
   newBranchError.value = ''
+  try {
+    const settings = await getUserSettings()
+    newBranchAutoMerge.value = Boolean(settings.autoMergeMergeRequests)
+  } catch { /* Use the unchecked default. */ }
   void nextTick(() => newBranchDialog.value?.showModal())
 }
 
@@ -565,7 +572,7 @@ async function submitNewBranch() {
   newBranchBusy.value = true
   newBranchError.value = ''
   try {
-    const created = await createBranch(props.project || '', name)
+    const created = await createBranch(props.project || '', name, newBranchAutoMerge.value)
     newBranchDialog.value?.close()
     mergeNotice.value = ''
     await reloadBranches()

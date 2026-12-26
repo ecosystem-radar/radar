@@ -8,6 +8,7 @@ import org.springframework.lang.Nullable;
 
 import lombok.NonNull;
 
+import com.ecosystem.radar.auth.service.AuthService;
 import com.ecosystem.radar.projectbranch.dto.ProjectBranchDto;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
 import java.util.List;
@@ -17,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProjectBranchController {
 
     private final ProjectBranchService service;
+    private final AuthService authService;
 
     @GetMapping
     public List<ProjectBranchDto> list(@NonNull @PathVariable String projectId) {
@@ -38,9 +41,11 @@ public class ProjectBranchController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectBranchDto create(@NonNull @PathVariable String projectId, @NonNull @RequestBody Map<String, Object> body) {
+    public ProjectBranchDto create(@NonNull @PathVariable String projectId, @NonNull @RequestBody Map<String, Object> body,
+                                   @CookieValue(value = "radar_user", required = false) @Nullable String cookie) {
         String name = body.get("name") == null ? null : String.valueOf(body.get("name"));
-        return service.create(projectId, name);
+        Boolean autoMerge = body.get("autoMerge") instanceof Boolean value ? value : null;
+        return service.create(projectId, name, autoMerge, authService.optionalUserId(cookie));
     }
 
     @DeleteMapping("/{branchId}")
@@ -61,8 +66,9 @@ public class ProjectBranchController {
 
     @PostMapping("/{branchId}/merge")
     public ProjectBranchDto merge(@NonNull @PathVariable String projectId, @NonNull @PathVariable String branchId,
-                                  @RequestParam(required = false) @Nullable String targetBranchId) {
-        return service.merge(projectId, branchId, targetBranchId);
+                                  @RequestParam(required = false) @Nullable String targetBranchId,
+                                  @CookieValue(value = "radar_user", required = false) @Nullable String cookie) {
+        return service.merge(projectId, branchId, targetBranchId, authService.optionalUserId(cookie));
     }
 
 }

@@ -67,6 +67,9 @@ public class UserSettingsEntity {
     @Column(name = "plan_panel_open", nullable = false)
     private boolean planPanelOpen;
 
+    @Column(name = "auto_merge_merge_requests", nullable = false)
+    private boolean autoMergeMergeRequests;
+
     @Column(name = "created_at", nullable = false)
     @NonNull
     private OffsetDateTime createdAt;

@@ -5,15 +5,24 @@
 package com.ecosystem.radar.orchestration.api;
 
 import com.ecosystem.radar.tests.plan.history.dto.PlanExecutionHistoryDto;
+import java.util.Map;
 import com.ecosystems.radar.plan.model.Plan;
 import java.util.List;
 
 /** Public orchestration contract; all plan starts and stops go through this facade. */
 public interface PlanExecutionFacade {
 
-    PlanExecutionHistoryDto start(String planId, String branchId);
+    default PlanExecutionHistoryDto start(String planId, String branchId) {
+        return start(planId, branchId, Map.of());
+    }
 
-    PlanExecutionHistoryDto start(Plan plan, String branchId);
+    PlanExecutionHistoryDto start(String planId, String branchId, Map<String, String> variables);
+
+    default PlanExecutionHistoryDto start(Plan plan, String branchId) {
+        return start(plan, branchId, Map.of());
+    }
+
+    PlanExecutionHistoryDto start(Plan plan, String branchId, Map<String, String> variables);
 
     PlanExecutionHistoryDto stop(String id);
 

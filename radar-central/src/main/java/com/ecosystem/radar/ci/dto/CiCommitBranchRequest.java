@@ -5,6 +5,8 @@
 package com.ecosystem.radar.ci.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -23,4 +25,6 @@ public class CiCommitBranchRequest {
     private String sourceBranch;
     @Nullable
     private String mergeRequest;
+    @NonNull
+    private Map<String, String> variables = new LinkedHashMap<>();
 }

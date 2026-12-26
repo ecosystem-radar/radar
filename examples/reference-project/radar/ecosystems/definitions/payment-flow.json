@@ -37,7 +37,7 @@
       "name": "billing-service",
       "type": "docker-service",
       "version": "1.0.0X1.0",
-      "image": "billing-service:radar-latest",
+      "image": "billing-service:{{IMAGE_TAG_STABLE_ENV|prod-latest}}",
       "mounts": [
         {
           "resource": "/ecosystems/resources/config/billing-service/application.yaml",
@@ -49,7 +49,7 @@
       "name": "notifications-service",
       "type": "docker-service",
       "version": "1.0.0X1.0",
-      "image": "notifications-service:radar-latest",
+      "image": "notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}",
       "mounts": [
         {
           "resource": "/ecosystems/resources/config/notifications-service/application.yaml",

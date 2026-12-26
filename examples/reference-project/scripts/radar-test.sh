@@ -5,12 +5,14 @@ set -euo pipefail
 # repository is imported into Radar. A CI/CD variable can override either one.
 project="$(awk '/^  name:/ {print $2; exit}' radar-config.yaml)"
 email="$(awk '/^  email:/ {print $2; exit}' radar-config.yaml)"
-branch="$(awk '/^  branch:/ {print $2; exit}' radar-config.yaml)"
+gitlab_branch="$(awk '/^  branch:/ {print $2; exit}' radar-config.yaml)"
 
 project="${RADAR_PROJECT:-$project}"
 email="${RADAR_USER_EMAIL:-$email}"
-branch="${RADAR_BRANCH:-${branch:-main}}"
+branch="${RADAR_BRANCH:-${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_BRANCH:-${gitlab_branch:-main}}}}"
 
+stable_tag="${IMAGE_TAG_STABLE_ENV:-prod-latest}"
+snapshot_tag="${IMAGE_TAG_RADAR_SNAPSHOT_ENV:-prod-latest}"
 plan="tests/plans/payments/payment-email.yaml"
 radar_bin="${RADAR_CLI:-radar}"
 
@@ -25,7 +27,15 @@ if ! command -v "$radar_bin" >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! docker image inspect "billing-service:${stable_tag}" >/dev/null 2>&1; then
+  echo "Missing billing-service:${stable_tag}." >&2
+  echo "billing-service is a one-time stable dependency; run scripts/build-billing-prod.sh once on this Docker host." >&2
+  exit 1
+fi
+
 echo "Running Radar plan '$plan' for project '$project' (branch '$branch')"
+echo "Stable images: billing-service:${stable_tag}"
+echo "Test image: notifications-service:${snapshot_tag}"
 
 # The CI command refreshes main branches, creates (or reuses) a commit branch
 # pinned to the current commit and runs the plan. Commit branches are kept for
@@ -34,4 +44,6 @@ echo "Running Radar plan '$plan' for project '$project' (branch '$branch')"
 "$radar_bin" ci run "$plan" \
   --project "$project" \
   --email "$email" \
-  --branch "$branch" | tee radar-plan.log
+  --branch "$branch" \
+  --var "IMAGE_TAG_STABLE_ENV=${stable_tag}" \
+  --var "IMAGE_TAG_RADAR_SNAPSHOT_ENV=${snapshot_tag}" | tee radar-plan.log

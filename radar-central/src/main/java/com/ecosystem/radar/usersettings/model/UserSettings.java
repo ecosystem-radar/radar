@@ -27,6 +27,7 @@ public class UserSettings {
     private int sidebarWidth = 236;
     private int planPanelHeight = 340;
     private boolean planPanelOpen;
+    private boolean autoMergeMergeRequests;
     @NonNull
     private OffsetDateTime updatedAt;
 }

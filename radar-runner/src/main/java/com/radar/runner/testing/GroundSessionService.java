@@ -22,6 +22,7 @@ import com.ecosystems.ground.model.Ground;
 import com.radar.runner.render.GroundRenderer;
 import com.radar.runner.testing.model.GroundSession;
 import java.time.Instant;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,12 +43,17 @@ public class GroundSessionService {
     private volatile GroundSession active;
 
     public GroundSession start(@NonNull String branchId, @NonNull String ecosystemId) {
+        return start(branchId, ecosystemId, Map.of());
+    }
+
+    public GroundSession start(@NonNull String branchId, @NonNull String ecosystemId,
+                               @NonNull Map<String, String> variables) {
         synchronized (lock) {
             stopActive();
             testContainer.abortAll();
             String groundId = groundId(branchId, ecosystemId);
             log.info("starting ground {} for branch {}", ecosystemId, branchId);
-            Ground ground = renderer.render(ecosystemId, branchId);
+            Ground ground = renderer.render(ecosystemId, branchId, variables);
             var result = compose.start(ground);
             if (result.getExitCode() != 0) {
                 throw new IllegalStateException("ground " + ecosystemId + " failed to start: "

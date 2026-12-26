@@ -27,4 +27,6 @@ public class SaveUserSettingsRequest {
     private Integer planPanelHeight;
     @Nullable
     private Boolean planPanelOpen;
+    @Nullable
+    private Boolean autoMergeMergeRequests;
 }

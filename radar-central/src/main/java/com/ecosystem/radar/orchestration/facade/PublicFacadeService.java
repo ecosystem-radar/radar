@@ -13,6 +13,7 @@ import com.ecosystem.radar.tests.plan.history.service.PlanExecutionHistoryServic
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.repository.PlanRepository;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -29,15 +30,17 @@ public class PublicFacadeService implements PlanExecutionFacade {
     private final PlanExecutionService executions;
 
     @Override
-    public PlanExecutionHistoryDto start(@NonNull String planId, @NonNull String branchId) {
-        return start(plans.load(planId, branchId), branchId);
+    public PlanExecutionHistoryDto start(@NonNull String planId, @NonNull String branchId,
+                                        @NonNull Map<String, String> variables) {
+        return start(plans.load(planId, branchId), branchId, variables);
     }
 
     @Override
-    public PlanExecutionHistoryDto start(@NonNull Plan plan, @NonNull String branchId) {
-        PlanRunState state = history.create(plan, branchId);
+    public PlanExecutionHistoryDto start(@NonNull Plan plan, @NonNull String branchId,
+                                        @NonNull Map<String, String> variables) {
+        PlanRunState state = history.create(plan, branchId, variables);
         String id = UUID.fromString(state.getId()).toString();
-        executions.submit(id, plan, branchId);
+        executions.submit(id, plan, branchId, variables);
         return history.get(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "plan execution not found: " + id));
     }

@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import lombok.RequiredArgsConstructor;
@@ -38,14 +39,19 @@ public class PlanExecutionService {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     public void submit(@NonNull String historyId, @NonNull Plan plan, @NonNull String branchId) {
-        executor.submit(() -> execute(historyId, plan, branchId));
+        submit(historyId, plan, branchId, Map.of());
+    }
+
+    public void submit(@NonNull String historyId, @NonNull Plan plan, @NonNull String branchId,
+                       @NonNull Map<String, String> variables) {
+        executor.submit(() -> execute(historyId, plan, branchId, variables));
     }
 
     public void submitStop(@NonNull String historyId) {
         executor.submit(() -> history.finishStopped(historyId));
     }
 
-    private void execute(String historyId, Plan plan, String branchId) {
+    private void execute(String historyId, Plan plan, String branchId, Map<String, String> variables) {
         PlanRunState state = history.markRunning(historyId);
         if (state == null) {
             history.finishStopped(historyId);
@@ -73,7 +79,7 @@ public class PlanExecutionService {
                 String status;
                 String error = null;
                 try {
-                    groundId = runners.startGround(branchId, item.getEcosystemId());
+                    groundId = runners.startGround(branchId, item.getEcosystemId(), variables);
                     state.setCurrentGroundId(groundId);
                     history.saveProgress(historyId, state);
                     if (history.isStopping(historyId)) {

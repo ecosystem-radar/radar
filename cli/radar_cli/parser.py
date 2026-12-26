@@ -21,6 +21,11 @@ from radar_cli.commands import branch, ci, ecosystem, feature, install, plan, pr
 from radar_cli.version import __version__
 
 
+def add_variables(command):
+    command.add_argument("--var", action="append", default=[], metavar="NAME=VALUE",
+                        help="run variable (repeatable)")
+
+
 def add_context(command, branch=True, email=True):
     command.add_argument("--project", help="project id or name (default RADAR_PROJECT_ID)")
     if branch:
@@ -67,6 +72,7 @@ def build_parser():
     run = feature_commands.add_parser("run", help="run one feature")
     run.add_argument("feature")
     run.add_argument("--ecosystem", help="ecosystem name or id; defaults to the plan's ecosystem")
+    add_variables(run)
     add_context(run)
     run.set_defaults(func=feature.run)
 
@@ -81,6 +87,7 @@ def build_parser():
     plan_ls.set_defaults(func=plan.ls)
     start = plan_commands.add_parser("start", help="start a plan asynchronously")
     start.add_argument("plan")
+    add_variables(start)
     add_context(start)
     start.set_defaults(func=plan.start)
     status = plan_commands.add_parser("status", help="plan run progress")
@@ -88,6 +95,7 @@ def build_parser():
     status.set_defaults(func=plan.status)
     run = plan_commands.add_parser("run", help="run a plan synchronously")
     run.add_argument("plan")
+    add_variables(run)
     add_context(run)
     run.set_defaults(func=plan.run)
 
@@ -116,6 +124,7 @@ def build_parser():
     ci_run.add_argument("plan")
     ci_run.add_argument("--commit", help="commit SHA (default CI_COMMIT_SHA or git HEAD)")
     ci_run.add_argument("--merge-request", help="relative GitLab merge request path")
+    add_variables(ci_run)
     add_context(ci_run)
     ci_run.set_defaults(func=ci.run)
 

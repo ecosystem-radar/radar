@@ -17,7 +17,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +42,11 @@ public class PlanExecutionHistoryService {
     private final ObjectMapper json;
 
     public synchronized PlanRunState create(@NonNull Plan plan, @NonNull String branchId) {
+        return create(plan, branchId, Map.of());
+    }
+
+    public synchronized PlanRunState create(@NonNull Plan plan, @NonNull String branchId,
+                                             @NonNull Map<String, String> variables) {
         String branch = UUID.fromString(branchId).toString();
         if (!repository.findByPlanIdAndBranchIdAndStatusIn(plan.getPlanId(), branch,
                 List.of("QUEUED", "RUNNING", "STOPPING")).isEmpty()) {
@@ -64,6 +71,7 @@ public class PlanExecutionHistoryService {
                 .map(item -> new PlanItemExecutionResult(item.getFeatureId(), item.getEcosystemId(),
                         "NOT_RUN", 0, null, null))
                 .toList()));
+        state.setVariables(new LinkedHashMap<>(variables));
 
         PlanExecutionHistoryEntity entity = new PlanExecutionHistoryEntity();
         entity.setId(id);

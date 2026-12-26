@@ -10,6 +10,7 @@ from radar_cli import config, context
 from radar_cli.errors import RadarError
 from radar_cli.http import CLIENT, url
 from radar_cli.output import table
+from radar_cli.variables import parse as parse_variables
 
 
 def ls(args):
@@ -43,7 +44,8 @@ def run(args):
         raise RadarError(
             "feature is not referenced by a plan in this branch; pass --ecosystem <name-or-id>")
     started = CLIENT.post(url(config.TESTS_URL, "/api/feature/plan/start-feature?" + context.query({
-        "featureId": feature_id, "ecosystemId": ecosystem_id, "branchId": branch})))
+        "featureId": feature_id, "ecosystemId": ecosystem_id, "branchId": branch})),
+        parse_variables(getattr(args, "var", None)))
     run_id = started.get("id")
     if not run_id:
         raise RadarError("feature run did not return a run id")

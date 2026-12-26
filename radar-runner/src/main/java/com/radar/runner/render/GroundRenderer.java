@@ -32,6 +32,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -56,22 +57,29 @@ public class GroundRenderer {
     private final EcosystemRestClient downloads;
 
     public Ground render(@NonNull String ecosystemId, @NonNull String branchId) {
+        return render(ecosystemId, branchId, Map.of());
+    }
+
+    public Ground render(@NonNull String ecosystemId, @NonNull String branchId,
+                         @NonNull Map<String, String> variables) {
         ProjectRepository groundProjects = new ProjectRepository(paths.getGroundDirectory());
         String projectId = groundProjects.projectId(ecosystemId);
         String name = groundProjects.name(ecosystemId);
         groundProjects.createBranchRoot(projectId, branchId);
         Path directory = groundProjects.projectRoot(projectId, branchId).resolve("rendered_ground");
-        return renderInternal(ecosystemId, name, branchId, directory);
+        return renderInternal(ecosystemId, name, branchId, directory, variables);
     }
 
-    private Ground renderInternal(String ecosystemId, String name, String branchId, Path directory) {
+    private Ground renderInternal(String ecosystemId, String name, String branchId, Path directory,
+                                  Map<String, String> variables) {
         long started = System.nanoTime();
         EcosystemRestClient.Downloaded downloaded = downloads.download(ecosystemId, branchId);
+        String source = RunVariableTemplate.resolve(downloaded.source(), variables);
         AnnotationConfigApplicationContext child = null;
         URLClassLoader loader = null;
         ClassLoader previous = Thread.currentThread().getContextClassLoader();
         try {
-            List<SelectedUnit> selected = selectedUnits(downloaded.source());
+            List<SelectedUnit> selected = selectedUnits(source);
             URL[] urls = selected.stream().map(unit -> {
                 try { return unit.jar().toUri().toURL(); }
                 catch (Exception error) { throw new IllegalStateException(error); }
@@ -92,7 +100,7 @@ public class GroundRenderer {
                     name, selected.size(), services.size(), elapsed(started));
 
             Ground ground = grounds.render(ecosystemService.fromSource(
-                    downloaded.projectId(), name, downloaded.source(), services),
+                    downloaded.projectId(), name, source, services),
                     downloaded.resources(), directory);
             log.info("ground {}: rendered {} units at {}; classloader ready to close after {} ms",
                     name, services.size(), ground.getDirectory(), elapsed(started));

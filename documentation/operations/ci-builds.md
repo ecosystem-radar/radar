@@ -81,6 +81,75 @@ ci:
    same commit reuses that branch. Central cleanup removes the branch and its
    plan runs after 2 days.
 
+## Merge request and main pipelines
+
+A GitLab project can run two related pipelines:
+
+- a merge request pipeline builds a candidate image and runs Radar against that
+  candidate plus stable dependencies;
+- a main pipeline runs after merge, builds the production tag and runs Radar
+  again against production images.
+
+This is a GitLab workflow, not a Radar-only switch. In GitLab:
+
+- enable merge request pipelines for the project;
+- enable the **Pipelines must succeed** merge check so an MR cannot merge while
+  its pipeline is red;
+- define the image-tag contract in the project's `.gitlab-ci.yml` and pass the
+  tags to `radar ci run` with `--var` as shown below.
+
+A branch can carry an auto-merge flag. When Radar creates a GitLab merge request
+for such a branch, it enables GitLab auto-merge, so the MR merges once its
+pipeline succeeds. The create-branch dialog takes its default from the user
+setting **Settings → General → Auto-merge merge requests**.
+
+See the reference project's
+[merge request workflow](../../examples/reference-project/README.md#merge-request-workflow)
+for a complete two-service example with stable and candidate image tags.
+
+## Run variables
+
+A CLI run command accepts repeatable `--var NAME=VALUE` options. Values are
+strings and stay attached to the plan run; the runner receives them when it
+starts a ground.
+
+```bash
+radar ci run tests/plans/payments/payment-email.yaml \
+  --project reference-project \
+  --email user@gmail.com \
+  --branch test \
+  --var IMAGE_TAG_STABLE_ENV=prod-latest \
+  --var IMAGE_TAG_RADAR_SNAPSHOT_ENV=radar-prod-snapshot
+```
+
+The same option works for `radar plan run`, `radar plan start` and
+`radar feature run`. Values supplied on the command line take precedence over
+defaults. In a GitLab MR pipeline, `--branch` should identify the MR source
+branch; the commit still comes from `CI_COMMIT_SHA`.
+
+Ecosystem definitions can use placeholders in their string values:
+
+```json
+{
+  "docker-services": [
+    { "name": "billing-service", "image": "billing-service:{{IMAGE_TAG_STABLE_ENV|prod-latest}}" },
+    { "name": "notifications-service", "image": "notifications-service:{{IMAGE_TAG_RADAR_SNAPSHOT_ENV|prod-latest}}" }
+  ]
+}
+```
+
+- `{{NAME}}` is replaced with the matching run variable.
+- `{{NAME|default}}` uses the default when `NAME` is not supplied.
+- Placeholders are expanded in every ecosystem definition, before the ground is
+  rendered.
+- A placeholder without a value or default fails the ground start with the
+  missing variable name.
+- Placeholders in mounted ecosystem resource files are not expanded by this
+  feature.
+
+The variables are stored in the plan run state so a run shows which image tags
+it used.
+
 ## Cleanup route
 
 `CICleanupRoute` is an Apache Camel route that runs on a cron schedule every

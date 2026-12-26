@@ -9,8 +9,8 @@ import type { EcosystemSummary, Feature, Plan, Project, ProjectBranch, ProjectRe
 export const getProjects = () => api<Project[]>('/api/projects')
 export const getBranches = (projectId: string) =>
   api<ProjectBranch[]>(`/api/projects/${encodeURIComponent(projectId)}/branches`)
-export const createBranch = (projectId: string, name: string) =>
-  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest({ name }))
+export const createBranch = (projectId: string, name: string, autoMerge?: boolean) =>
+  api<ProjectBranch>(`/api/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest({ name, autoMerge }))
 export const deleteBranch = (projectId: string, branchId: string) =>
   api(`/api/projects/${encodeURIComponent(projectId)}/branches/${encodeURIComponent(branchId)}`, { method: 'DELETE' })
 export const mergeBranch = (projectId: string, branchId: string, targetBranchId?: string) => {

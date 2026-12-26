@@ -12,6 +12,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,8 +30,15 @@ public class RunnerClient {
     private String runnerUrl;
 
     public String startGround(String branchId, String ecosystemId) {
-        JsonNode started = post("/internal/runner/grounds/start",
-                Map.of("branchId", branchId, "ecosystemId", ecosystemId));
+        return startGround(branchId, ecosystemId, Map.of());
+    }
+
+    public String startGround(String branchId, String ecosystemId, Map<String, String> variables) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("branchId", branchId);
+        body.put("ecosystemId", ecosystemId);
+        body.put("variables", variables == null ? Map.of() : variables);
+        JsonNode started = post("/internal/runner/grounds/start", body);
         String groundId = started.path("groundId").asText(null);
         if (groundId == null || groundId.isBlank()) {
             throw new IllegalStateException("runner did not return a ground id");

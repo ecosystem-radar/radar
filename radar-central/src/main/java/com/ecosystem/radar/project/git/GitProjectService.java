@@ -395,7 +395,7 @@ public class GitProjectService {
     }
 
     public void createMergeRequest(@NonNull String projectId, @NonNull String sourceBranch,
-                                   @NonNull String targetBranch) {
+                                   @NonNull String targetBranch, boolean autoMerge) {
         ProjectIntegrationEntity integration = integrationRepository.findByProject_Id(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project integration not found"));
         if (!"gitlab".equals(integration.getType())) {
@@ -426,19 +426,39 @@ public class GitProjectService {
         String body = "source_branch=" + encodeForm(sourceBranch)
                 + "&target_branch=" + encodeForm(targetBranch)
                 + "&title=" + encodeForm(title);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/api/v4/projects/" + project + "/merge_requests"))
-                .timeout(Duration.ofSeconds(30))
-                .header("PRIVATE-TOKEN", token)
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
+        String mergeRequestPath = "/api/v4/projects/" + project + "/merge_requests";
         try {
-            HttpResponse<String> response = HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(10)).build()
-                    .send(request, HttpResponse.BodyHandlers.ofString());
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10)).build();
+            HttpRequest request = HttpRequest.newBuilder(URI.create(base + mergeRequestPath))
+                    .timeout(Duration.ofSeconds(30))
+                    .header("PRIVATE-TOKEN", token)
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                         "GitLab merge request failed (" + response.statusCode() + "): " + response.body());
+            }
+            if (!autoMerge) return;
+            int iid = objectMapper.readTree(response.body()).path("iid").asInt(-1);
+            if (iid <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "GitLab did not return a merge request id for auto-merge");
+            }
+            HttpRequest autoMergeRequest = HttpRequest.newBuilder(
+                            URI.create(base + mergeRequestPath + "/" + iid + "/merge"))
+                    .timeout(Duration.ofSeconds(30))
+                    .header("PRIVATE-TOKEN", token)
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .PUT(HttpRequest.BodyPublishers.ofString("auto_merge=true"))
+                    .build();
+            HttpResponse<String> autoMergeResponse = client.send(autoMergeRequest, HttpResponse.BodyHandlers.ofString());
+            if (autoMergeResponse.statusCode() < 200 || autoMergeResponse.statusCode() >= 300) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "GitLab auto-merge failed (" + autoMergeResponse.statusCode() + "): "
+                                + autoMergeResponse.body());
             }
         } catch (java.io.IOException error) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,

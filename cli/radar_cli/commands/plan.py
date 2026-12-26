@@ -8,6 +8,7 @@ import time
 from radar_cli import config, context
 from radar_cli.http import CLIENT, url
 from radar_cli.output import table
+from radar_cli.variables import parse as parse_variables
 
 
 def ls(args):
@@ -31,7 +32,7 @@ def start(args):
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.TESTS_URL, "/api/feature/plan/start?" + context.query({
         "planId": plan_id, "branchId": branch}))
-    state = CLIENT.post(target)
+    state = CLIENT.post(target, parse_variables(getattr(args, "var", None)))
     print("Plan run started.")
     print(f"Run id:  {state.get('id', '')}")
     print(f"Plan:    {state.get('planId', '')}")
@@ -72,7 +73,7 @@ def run(args):
     branch = context.resolve_branch(project, getattr(args, "branch", None))
     target = url(config.TESTS_URL, "/api/feature/plan/start?" + context.query({
         "planId": plan_id, "branchId": branch}))
-    started = CLIENT.post(target)
+    started = CLIENT.post(target, parse_variables(getattr(args, "var", None)))
     deadline = time.monotonic() + 3600
     while time.monotonic() < deadline:
         current = history(started["id"])

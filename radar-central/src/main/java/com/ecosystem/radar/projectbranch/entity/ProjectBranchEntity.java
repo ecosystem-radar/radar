@@ -56,6 +56,10 @@ public class ProjectBranchEntity {
     @Nullable
     private String mergeRequest;
 
+    @Column(name = "auto_merge")
+    @Nullable
+    private Boolean autoMerge;
+
     @Column(name = "created_at", nullable = false)
     @NonNull
     private Instant createdAt;

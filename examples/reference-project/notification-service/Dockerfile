@@ -1,6 +1,7 @@
 # Build the Spring Boot application with Maven, then copy only the runnable jar
 # into a small Java runtime image. The image is built by GitLab CI and consumed
-# by Radar through the tag notifications-service:radar-latest.
+# by Radar through the notifications-service image tag selected for the run
+# (radar-prod-snapshot for an MR or prod-latest on main).
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 

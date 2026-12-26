@@ -38,6 +38,7 @@ export interface ProjectBranch {
   mergeRequest?: string | null
   mergeRequestUrl?: string | null
   buildStatus?: string | null
+  autoMerge?: boolean | null
   createdAt?: string | null
   buildStartedAt?: string | null
   buildFinishedAt?: string | null
@@ -185,4 +186,5 @@ export interface UserSettings {
   sidebarWidth?: number
   planPanelHeight?: number
   planPanelOpen?: boolean
+  autoMergeMergeRequests?: boolean
 }

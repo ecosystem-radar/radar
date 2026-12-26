@@ -15,6 +15,7 @@ import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.radar.plan.model.Plan;
 import com.ecosystems.radar.plan.repository.PlanRepository;
 import java.util.List;
+import java.util.Map;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -76,14 +77,17 @@ public class PlanController {
     @PostMapping("/start-feature")
     public ResponseEntity<PlanExecutionHistoryDto> startFeature(@NonNull @RequestParam String featureId,
                                                                  @NonNull @RequestParam String ecosystemId,
-                                                                 @NonNull @RequestParam String branchId) {
-        return ResponseEntity.ok(temporaryPlans.start(featureId, ecosystemId, branchId));
+                                                                 @NonNull @RequestParam String branchId,
+                                                                 @RequestBody(required = false) Map<String, String> variables) {
+        return ResponseEntity.ok(temporaryPlans.start(featureId, ecosystemId, branchId,
+                variables == null ? Map.of() : variables));
     }
 
     @PostMapping("/start")
     public ResponseEntity<PlanExecutionHistoryDto> start(@NonNull @RequestParam String planId,
-                                                          @NonNull @RequestParam String branchId) {
-        return ResponseEntity.ok(executions.start(planId, branchId));
+                                                          @NonNull @RequestParam String branchId,
+                                                          @RequestBody(required = false) Map<String, String> variables) {
+        return ResponseEntity.ok(executions.start(planId, branchId, variables == null ? Map.of() : variables));
     }
 
     @PostMapping("/stop")

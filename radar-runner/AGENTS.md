@@ -39,7 +39,7 @@ radar-central calls it directly for plan and feature execution.
 ## Internal API
 
 ```text
-POST /internal/runner/grounds/start      {branchId, ecosystemId}
+POST /internal/runner/grounds/start      {branchId, ecosystemId, variables}
 POST /internal/runner/features/run       {groundId, branchId, featureId}
 POST /internal/runner/grounds/stop       {groundId}
 ```

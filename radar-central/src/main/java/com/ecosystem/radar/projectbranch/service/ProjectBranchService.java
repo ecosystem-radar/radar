@@ -51,6 +51,11 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto create(@NonNull String projectId, @NonNull String name) {
+        return create(projectId, name, null, null);
+    }
+
+    public ProjectBranchDto create(@NonNull String projectId, @NonNull String name,
+                                   @Nullable Boolean autoMerge, @Nullable String userId) {
         ProjectEntity project = requireProject(projectId);
         ProjectIntegrationEntity integration = integration(projectId);
         if (!"local".equals(integration.getType()) && !"gitlab".equals(integration.getType())) {
@@ -67,6 +72,7 @@ public class ProjectBranchService {
         }
         ProjectBranchEntity base = baseBranch(project);
         ProjectBranchEntity branch = newBranch(project, branchName, ProjectBranchKind.NORMAL);
+        branch.setAutoMerge(resolveAutoMerge(autoMerge, userId));
         branches.saveAndFlush(branch);
         try {
             git.createWorktree(projectId, base.getId(), branch.getId(), branchName, false);
@@ -216,10 +222,15 @@ public class ProjectBranchService {
     }
 
     public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId) {
-        return merge(projectId, branchId, null);
+        return merge(projectId, branchId, null, null);
     }
 
     public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId, @Nullable String targetBranchId) {
+        return merge(projectId, branchId, targetBranchId, null);
+    }
+
+    public ProjectBranchDto merge(@NonNull String projectId, @NonNull String branchId,
+                                  @Nullable String targetBranchId, @Nullable String userId) {
         ProjectEntity project = requireProject(projectId);
         ProjectBranchEntity branch = requireBranch(project, branchId);
         if (branch.isMain()) {
@@ -257,7 +268,8 @@ public class ProjectBranchService {
             }
             git.commitBranch(projectId, branch.getId(), "Save changes in " + branch.getName());
             git.pushBranch(projectId, branch.getId(), branch.getName(), url, token);
-            git.createMergeRequest(projectId, branch.getName(), target.getName());
+            git.createMergeRequest(projectId, branch.getName(), target.getName(),
+                    resolveBranchAutoMerge(branch, userId));
             return toDto(target);
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported project integration type");
@@ -336,8 +348,23 @@ public class ProjectBranchService {
         }
         return new ProjectBranchDto(entity.getId(), entity.getName(), entity.getKind(), writable(entity),
                 entity.getCommitId(), commitMessage, entity.getSourceBranch(), mergeRequest, mergeRequestUrl, buildStatus,
-                entity.getCreatedAt(), latest == null ? null : latest.getStartedAt(),
+                entity.getAutoMerge(), entity.getCreatedAt(), latest == null ? null : latest.getStartedAt(),
                 latest == null ? null : latest.getFinishedAt(), pipelineUrl);
+    }
+
+    private boolean resolveAutoMerge(@Nullable Boolean explicit, @Nullable String userId) {
+        if (explicit != null) return explicit;
+        if (userId == null) return false;
+        try {
+            return userSettings.find(userId).isAutoMergeMergeRequests();
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    private boolean resolveBranchAutoMerge(ProjectBranchEntity branch, @Nullable String userId) {
+        if (branch.getAutoMerge() != null) return branch.getAutoMerge();
+        return resolveAutoMerge(null, userId);
     }
 
     private boolean writable(ProjectBranchEntity branch) {
