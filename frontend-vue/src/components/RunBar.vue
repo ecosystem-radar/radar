@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 <template>
-  <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice), 'has-menu': branchMenuOpen || planMenuOpen || ecosystemMenuOpen }">
+  <section class="run-bar" :class="{ 'is-floating': !pinned, 'has-notice': Boolean(mergeNotice), 'has-menu': branchMenuOpen || planMenuOpen || ecosystemMenuOpen, 'is-toolbar': variant === 'toolbar' }">
     <div class="run-bar-fields">
       <div v-if="fileDisplayPath" class="run-bar-field run-bar-file-field">
         <span>File</span>
@@ -56,6 +56,7 @@
         <span>Plan</span>
         <div ref="planPicker" class="plan-picker">
           <button class="branch-trigger" type="button" :title="currentPlanTitle || currentPlanLabel" :disabled="busy || (!plans.length && !features.length)" :aria-expanded="planMenuOpen" aria-haspopup="menu" @click="togglePlanMenu">
+            <AppIcon v-if="variant === 'toolbar'" name="file-play" :size="12" class="run-toolbar-icon" />
             <span class="branch-name">{{ currentPlanLabel }}</span>
             <AppIcon name="chevron" :size="11" class="branch-chevron" :class="{ 'is-open': planMenuOpen }" />
           </button>
@@ -100,7 +101,8 @@
       <div v-if="props.project && showBranchControl" class="run-bar-field run-bar-branch">
         <span>Branch</span>
         <div ref="branchPicker" class="branch-picker">
-          <button class="branch-trigger" type="button" :disabled="busy || merging || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
+          <button class="branch-trigger" type="button" :title="'Branch: ' + (currentBranch?.name || '')" :disabled="busy || merging || !branches.length" :aria-expanded="branchMenuOpen" aria-haspopup="menu" @click="toggleBranchMenu">
+            <AppIcon v-if="variant === 'toolbar'" name="branch" :size="12" class="run-toolbar-icon" />
             <span class="branch-name">{{ currentBranch?.name || 'Loading branches…' }}</span>
             <span v-if="currentBranch?.buildStatus" class="branch-menu-status" :class="'is-' + currentBranch.buildStatus.toLowerCase()">{{ currentBranch.buildStatus }}</span>
             <span v-if="merging" class="branch-spinner" aria-hidden="true"></span>
@@ -183,7 +185,8 @@ const props = withDefaults(defineProps<{
   saveReadonly?: boolean
   saveDisabled?: boolean
   savedToken?: number
-}>(), {})
+  variant?: 'default' | 'toolbar'
+}>(), { variant: 'default' })
 const emit = defineEmits<{ 'update:ecosystem': [value: string]; save: [] }>()
 const ecosystems = ref<EcosystemSummary[]>([])
 const features = ref<Feature[]>([])

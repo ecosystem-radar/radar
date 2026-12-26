@@ -5,4 +5,4 @@
 ### Changed
 
 - Pipelines now shows branch, commit, commit message, status, merge request, last run, age and execution time. Rows open on click, deletion is separate, and the compact layout keeps all remaining columns aligned while dropping the merge request column.
-- Project overview now puts the GitLab connection, current branch state and project facts up front, with a clearer README empty state and a labeled Run plan action.
+- Project overview now puts the GitLab connection, current branch state and project facts up front, with a clearer README empty state and an IDE-style compact Run toolbar.

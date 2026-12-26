@@ -16,7 +16,7 @@
 
 <template>
   <div class="content project-page project-page--workbench">
-    <RunBar mode="plan" :project="projectName" />
+    <RunBar mode="plan" :project="projectName" variant="toolbar" />
     <section class="project-heading project-heading--workbench">
       <div class="project-heading-main">
         <span class="project-heading-icon"><AppIcon name="boxes" :size="22" /></span>
