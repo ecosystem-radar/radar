@@ -139,20 +139,28 @@ remains on the Docker host.
 
 ![Merge request with a passed pipeline](docs/images/gitlab-merge-request.webp)
 
-After merge, GitLab runs the main pipeline. The pipelines page shows the MR
-pipeline and the main pipeline that follows it.
+After merge, GitLab runs the main pipeline. The GitLab pipelines page shows the
+MR pipeline and the main pipeline that follows it.
 
 ![GitLab pipelines](docs/images/gitlab-pipelines.webp)
 
-## 7. How the two pipelines handle images
+## 7. Done — the main scenario is complete
 
-**Done — the main scenario is complete.** You now have the full working path:
-Radar branch → GitLab merge request → MR pipeline → merge → main pipeline.
+The main scenario is complete. You can now create new branches, make and push
+changes, and merge them from Radar. The MR pipeline and the main pipeline run
+automatically, and Radar keeps their CI builds on the Pipelines page.
 
-The sections below are a detailed technical explanation, from a DevOps
+Open the **Pipelines** page in Radar to see the retained CI builds for the
+project.
+
+![Radar Pipelines page](docs/images/radar-pipelines.webp)
+
+The rest of this document is a detailed technical explanation, from a DevOps
 perspective, of how the CI setup is wired and why the images are handled this
-way. They are not required to operate the example; use them when adapting the
-pattern to your own services.
+way. It is not required to operate the example; use it when adapting the pattern
+to your own services.
+
+## How the two pipelines handle images
 
 The jobs `radar-mr` and `radar-main` run the same plan:
 `tests/plans/payments/payment-email.yaml`. Only the image tag and the action
@@ -238,7 +246,9 @@ radar ci run tests/plans/payments/payment-email.yaml \
 The main job uses `CI_COMMIT_BRANCH` instead of
 `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME`.
 
-## 8. Use the same pattern in your project
+## Reference
+
+### 1. Use the same pattern in your project
 
 Copy these pieces into your repository:
 
@@ -262,7 +272,7 @@ For a two-service flow with a stable dependency image and the same CI rules, see
 [`../reference-project`](../reference-project). For the CI command and run
 variables, see [`../../documentation/operations/ci-builds.md`](../../documentation/operations/ci-builds.md).
 
-## Run locally
+### 2. Run locally
 
 Build the notification image and run the plan from the Radar CLI:
 
@@ -277,7 +287,7 @@ radar plan run tests/plans/payments/payment-email.yaml \
 The project must already be imported into Radar. The plan uses the same `main`
 checkout and the `prod-latest` image, exactly as a manual Radar run does.
 
-## Project layout
+### 3. Project layout
 
 ```text
 radar-config.yaml
