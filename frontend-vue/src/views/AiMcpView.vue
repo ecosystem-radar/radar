@@ -7,7 +7,7 @@
     <section class="mcp-hero">
       <div class="mcp-hero-copy">
         <div class="mcp-kicker"><span class="mcp-kicker-dot"></span> AI / MCP Radar</div>
-        <h1>Build Radar<br><span>with your AI.</span></h1>
+        <h1>Connect Radar<br><span>to your AI.</span></h1>
         <p>Connect Claude Code, Cursor, Codex, DeepSeek Harness or any streamable HTTP MCP client. Your model stays in your harness; Radar gives it typed tools to create local projects, design ecosystems, write E2E tests, and run them.</p>
         <div class="mcp-hero-actions">
           <button class="btn btn-primary mcp-primary" type="button" @click="copy(endpoint)"><AppIcon name="mcp" :size="14" /><span>{{ copied === endpoint ? 'Endpoint copied' : 'Copy MCP endpoint' }}</span></button>
