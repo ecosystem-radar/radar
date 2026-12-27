@@ -1,26 +1,27 @@
 <!--
   Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
+  Licensed under the Apache License, Version 2.0
 -->
-
 <template>
   <aside class="sidebar">
     <RouterLink class="brand" to="/projects" aria-label="Radar projects"><img class="brand-mark" src="/radar-icon.svg" alt=""><span class="brand-copy"><strong>Radar</strong><small>control room</small></span></RouterLink>
     <ProjectTree v-if="projectTree" :project="project" :project-label="projectName" />
     <nav v-else class="nav">
       <template v-for="item in navigation" :key="item.label">
-        <a v-if="item.external" class="nav-item" :class="{ 'is-empty': !item.to }" :href="item.to || undefined" :target="item.to ? '_blank' : undefined" :rel="item.to ? 'noopener' : undefined" :aria-disabled="item.to ? undefined : 'true'" @click="!item.to && $event.preventDefault()"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></a>
+        <div v-if="item.children" class="nav-group" :class="{ 'is-open': openGroups[item.label] }">
+          <button class="nav-item nav-group-trigger" :class="{ active: groupActive(item) }" type="button" :aria-expanded="Boolean(openGroups[item.label])" @click="toggleGroup(item.label)">
+            <AppIcon :name="item.icon" />
+            <span>{{ item.label }}</span>
+            <AppIcon name="chevron" :size="11" class="nav-group-chevron" />
+          </button>
+          <div v-if="openGroups[item.label]" class="nav-submenu">
+            <RouterLink v-for="child in item.children" :key="child.to" class="nav-item nav-subitem" :class="{ active: isActive(child.to) }" :to="child.to">
+              <AppIcon :name="child.icon" />
+              <span>{{ child.label }}</span>
+            </RouterLink>
+          </div>
+        </div>
+        <a v-else-if="item.external" class="nav-item" :class="{ 'is-empty': !item.to }" :href="item.to || undefined" :target="item.to ? '_blank' : undefined" :rel="item.to ? 'noopener' : undefined" :aria-disabled="item.to ? undefined : 'true'" @click="!item.to && $event.preventDefault()"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></a>
         <RouterLink v-else class="nav-item" :class="{ active: isActive(item.to) }" :to="item.to"><AppIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink>
       </template>
     </nav>
@@ -37,9 +38,12 @@ import { getProjects } from '../api/catalog'
 import { projectIdFromQuery } from '../api/display'
 import { useLayoutSettings } from '../composables/useLayoutSettings'
 import type { Project } from '../api/types'
+interface NavChild { to: string; label: string; icon: string }
+interface NavItem { to: string; label: string; icon: string; external?: boolean; children?: NavChild[] }
 const route = useRoute()
 const project = computed(() => projectIdFromQuery(route.query))
 const projects = ref<Project[]>([])
+const openGroups = ref<Record<string, boolean>>({ AI: route.path.startsWith('/ai') })
 const projectName = computed(() => projects.value.find((item) => item.id === project.value)?.name || project.value)
 const { layout, load: loadLayout, update: updateLayout } = useLayoutSettings()
 
@@ -68,14 +72,16 @@ function resizeKey(event: KeyboardEvent) {
 }
 onMounted(async () => { await loadLayout(); applyWidth(layout.value.sidebarWidth); try { projects.value = await getProjects() } catch { /* keep id */ } })
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
-const navigation: { to: string; label: string; icon: string; external?: boolean }[] = [
+const navigation: NavItem[] = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },
   { to: '/eco-units', label: 'Units library', icon: 'cube' },
   { to: '/scan-steps', label: 'Steps library', icon: 'test-step' },
   { to: '/runtimes', label: 'Runtimes', icon: 'docker' },
-  { to: '', label: 'AI console', icon: 'chat', external: true },
+  { to: '', label: 'AI', icon: 'ai', children: [{ to: '/ai/mcp', label: 'MCP Radar', icon: 'mcp' }] },
   { to: '', label: 'F.A.Q.', icon: 'article', external: true },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 function isActive(to: string) { return route.path === to || route.path.startsWith(`${to}/`) }
+function groupActive(item: NavItem) { return Boolean(item.children?.some((child) => isActive(child.to))) }
+function toggleGroup(label: string) { openGroups.value[label] = !openGroups.value[label] }
 </script>

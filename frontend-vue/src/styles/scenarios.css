@@ -120,6 +120,12 @@ button { font-family: inherit; }
 .nav-item:hover { color: var(--text-2); background: rgba(255, 255, 255, 0.035); }
 .nav-item.is-empty { opacity: .45; pointer-events: none; }
 .nav-item.active { color: #dceaff; background: linear-gradient(90deg, rgba(76, 158, 255, 0.17), rgba(76, 158, 255, 0.04)); border-color: rgba(76, 158, 255, 0.16); box-shadow: inset 2px 0 0 var(--blue); }
+.nav-group { display: flex; flex-direction: column; gap: 3px; }
+.nav-group-trigger { width: 100%; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.nav-group-chevron { margin-left: auto; color: var(--muted-2) !important; transition: transform 0.16s ease; }
+.nav-group.is-open .nav-group-chevron { transform: rotate(90deg); }
+.nav-submenu { display: flex; flex-direction: column; gap: 3px; margin: 0 0 3px 14px; padding-left: 10px; border-left: 1px solid var(--line); }
+.nav-subitem { padding: 8px 10px; font-size: 11.5px; }
 .nav-live { margin-left: auto; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px rgba(76, 158, 255, 0.1); }
 
 .env-list { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }

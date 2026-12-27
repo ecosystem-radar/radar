@@ -30,7 +30,7 @@ verifies it with human-readable scenarios (see [RFL](documentation/standard/rada
 
 **Available now:** Docker **grounds**, RFL **features**, plans, GitLab CI, runner, web UI, CLI.
 
-**Beta:** AI console, MCP API.
+**Beta:** MCP API.
 
 **In progress:** Kubernetes execution engine.
 
@@ -249,8 +249,7 @@ interface — or trigger the same runs from CI.
 ## Roadmap
 
 - Kubernetes execution engine — core runtime for running **grounds** on Kubernetes in addition to Docker.
-- AI assistant — deeper UI integration and automatic creation of **steps**, **ecosystem** units and
-  projects.
+- AI harnesses — connect an external model over MCP to create local projects, ecosystems and E2E tests.
 - MCP API — deeper coverage of **ecosystems**, **features**, **steps**, plans and runs for external
   agents.
 - Async runner — finer-grained control over **step** execution.

@@ -37,6 +37,7 @@ public interface ProjectMapper {
     @Mapping(target = "id", ignore = true)
     Project fromUpdateRequestToModel(UpdateRequest request);
 
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "organization", ignore = true)
     ProjectEntity fromModelToEntity(Project project);
 

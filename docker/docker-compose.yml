@@ -38,53 +38,22 @@ services:
       timeout: 5s
       retries: 10
 
-  radar_agent_server:
-    # Live multi-agent server for ecosystem creation and editing (SSE).
-    build: ../ai
-    image: radar_ai:local
-    container_name: radar_agent_server
-    restart: unless-stopped
-    working_dir: /app
-    volumes:
-      - ../ai/agent_server.py:/app/agent_server.py:ro
-      - ../ai/integrations:/app/integrations:ro
-      - ../ai/factory:/app/factory:ro
-      - ../ai/mcpserver:/app/mcpserver:ro
-    environment:
-      AGENT_SERVER_PORT: "8096"
-      # LangGraph checkpoints (per chat session) live in the shared Postgres.
-      POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
-      ECOSYSTEM_API_URL: http://radar-central:8080
-      RADAR_PROJECT_ID: 00000000-0000-0000-0000-000000000001
-    depends_on:
-      radar_db:
-        condition: service_healthy
-    networks:
-      default:
-        aliases:
-          - radar-agent-server
-    command: python agent_server.py
-
   radar_mcp_server:
-    # MCP server exposing the factory over streamable HTTP (/mcp).
+    # MCP tool server for local Radar projects. It has no LLM or user session.
     build: ../ai
     image: radar_ai:local
     container_name: radar_mcp_server
     restart: unless-stopped
     working_dir: /app
     volumes:
-      - ../ai/integrations:/app/integrations:ro
-      - ../ai/factory:/app/factory:ro
       - ../ai/mcpserver:/app/mcpserver:ro
     environment:
-      POSTGRES_URL: postgresql://radar:radar@radar_db:5432/radar
-      ECOSYSTEM_API_URL: http://radar-central:8080
-      RADAR_PROJECT_ID: 00000000-0000-0000-0000-000000000001
+      RADAR_CORE_URL: http://radar-central:8080
+      RADAR_HUB_URL: http://radar-hub:80
     ports:
-      - "8097:8097"
+      - "127.0.0.1:8097:8097"
     depends_on:
-      radar_db:
-        condition: service_healthy
+      - radar_central
     networks:
       default:
         aliases:

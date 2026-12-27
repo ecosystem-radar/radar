@@ -12,156 +12,378 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""MCP (Model Context Protocol) server for the radar factory.
+"""MCP tool server for local Radar projects.
 
-An MCP client (Claude Desktop, an IDE agent, another agent runtime) calls these
-tools directly. The LLM provider is taken from the first available row of the
-`openapi_tokens` table (saved through the AI console settings), so a client
-never passes a token and no provider environment variables are needed.
+This server is a thin, deterministic bridge to radar-central. The external
+harness owns the model: it reads catalogs, writes project files and runs plans
+through these tools. No LLM provider, token, database session or user session is
+used here.
 
-The server runs over streamable HTTP on 0.0.0.0:8097 at `/mcp` by default:
+Run over streamable HTTP (default) or stdio:
 
     python -m mcpserver.server
-
-Use stdio when the client spawns the process itself:
-
     python -m mcpserver.server --stdio
 
-Infrastructure comes from the environment: `POSTGRES_URL`, `ECOSYSTEM_API_URL`,
-`ORCHESTRATOR_API_URL`, `RADAR_PROJECT_ID`.
+radar-central URL comes from RADAR_CORE_URL, default http://localhost:8090.
 """
 
 import argparse
-import asyncio
+import json
 import os
-import uuid
+import re
+from pathlib import PurePosixPath
+from typing import Any, Literal
+from urllib.parse import quote
 
-import psycopg
+import httpx
 from mcp.server.fastmcp import FastMCP
-from psycopg.rows import dict_row
 
-from factory.ecosystem.graph import run_graph
-from factory.ecosystem.tools import EcosystemTools
-from integrations.config import load_provider
-
-PROJECT_ID = os.getenv("RADAR_PROJECT_ID", "00000000-0000-0000-0000-000000000001")
-POSTGRES_URL = os.getenv(
-    "POSTGRES_URL", "postgresql://radar:radar@localhost:5434/radar")
+CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090").rstrip("/")
+HUB_URL = os.getenv("RADAR_HUB_URL", "http://localhost:8098").rstrip("/")
 MCP_PORT = 8097
+NAME = r"[A-Za-z0-9][A-Za-z0-9_-]*"
 
-mcp = FastMCP("radar-factory", host="0.0.0.0", port=MCP_PORT)
+mcp = FastMCP("radar", host="0.0.0.0", port=MCP_PORT)
 
 
-def _provider() -> dict:
-    """Take the first available provider row; no user or token input needed."""
-    query = (
-        "SELECT token, base_url, provider_type, model, temperature "
-        "FROM openapi_tokens ORDER BY updated_at DESC LIMIT 1"
+async def _request_url(method: str, url: str, *, params: dict | None = None, json_body: Any = None) -> Any:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=10.0)) as client:
+        try:
+            response = await client.request(method, url, params=params, json=json_body)
+        except httpx.HTTPError as error:
+            raise RuntimeError(f"Cannot reach {url}: {error}") from error
+    if response.status_code >= 400:
+        detail = response.text.strip()
+        try:
+            payload = response.json()
+            if isinstance(payload, dict):
+                detail = str(payload.get("message") or payload.get("error") or detail)
+        except ValueError:
+            pass
+        raise RuntimeError(f"{method} {url} failed (HTTP {response.status_code}): {detail[:1000]}")
+    if not response.content:
+        return None
+    try:
+        return response.json()
+    except ValueError:
+        return response.text
+
+
+async def _request(method: str, path: str, *, params: dict | None = None, json_body: Any = None) -> Any:
+    return await _request_url(method, f"{CORE_URL}{path}", params=params, json_body=json_body)
+
+
+def _relative(path: str) -> str:
+    value = path.strip().replace("\\", "/").lstrip("/")
+    pure = PurePosixPath(value)
+    if not value or pure.is_absolute() or any(part in (".", "..") for part in pure.parts):
+        raise ValueError(f"invalid project-relative path: {path!r}")
+    return str(pure)
+
+
+def _feature_path(path: str) -> str:
+    value = _relative(path)
+    if not value.startswith("tests/features/"):
+        value = f"tests/features/{value}"
+    if not value.endswith(".rfl"):
+        raise ValueError("feature path must end with .rfl")
+    return value
+
+
+def _plan_path(path: str) -> str:
+    value = _relative(path)
+    if not value.startswith("tests/plans/"):
+        value = f"tests/plans/{value}"
+    if not value.endswith((".yaml", ".yml")):
+        raise ValueError("plan path must end with .yaml or .yml")
+    return value
+
+
+def _resource_path(root: Literal["tests", "ecosystems"], path: str) -> str:
+    if root not in ("tests", "ecosystems"):
+        raise ValueError("resource root must be 'tests' or 'ecosystems'")
+    value = _relative(path)
+    return f"{root}/resources/{value}"
+
+
+def _ecosystem_id(project_id: str, name: str) -> str:
+    value = name.strip()
+    if not value or not re.fullmatch(NAME, value):
+        raise ValueError(f"invalid ecosystem name: {name!r}")
+    return f"/{project_id}/ecosystems/definitions/{value}.json"
+
+
+def _project_entity(project_id: str, relative: str) -> str:
+    _relative(project_id)
+    return f"/{project_id}/{relative}"
+
+
+async def _main_branch(project_id: str) -> str:
+    branches = await _request("GET", f"/api/projects/{quote(project_id, safe='')}/branches")
+    for branch in branches:
+        if branch.get("kind") == "main":
+            return str(branch["id"])
+    raise RuntimeError(f"project {project_id} has no main branch")
+
+
+async def _exists(path: str, branch_id: str, key: str, value: str) -> bool:
+    items = await _request("GET", path, params={"branchId": branch_id})
+    return any(str(item.get(key)) == value for item in items)
+
+
+@mcp.tool()
+async def radar_list_projects() -> dict:
+    """List every local project visible to this Radar instance."""
+    return {"projects": await _request("GET", "/api/projects")}
+
+
+@mcp.tool()
+async def radar_get_project(project_id: str) -> dict:
+    """Return one project by id."""
+    return await _request("GET", f"/api/projects/{quote(project_id, safe='')}")
+
+
+@mcp.tool()
+async def radar_create_project(name: str, description: str = "") -> dict:
+    """Create a local Radar project with its own main branch and starter files."""
+    body = {"name": name.strip(), "description": description}
+    project = await _request("POST", "/api/projects", json_body=body)
+    branch_id = await _main_branch(str(project["id"]))
+    return {**project, "branchId": branch_id}
+
+
+@mcp.tool()
+async def radar_update_project(project_id: str, name: str, description: str = "") -> dict:
+    """Rename or update the description of a project."""
+    current = await _request("GET", f"/api/projects/{quote(project_id, safe='')}")
+    body = {
+        "name": name.strip(),
+        "description": description,
+        "organizationId": current["organizationId"],
+    }
+    return await _request("PUT", f"/api/projects/{quote(project_id, safe='')}", json_body=body)
+
+
+@mcp.tool()
+async def radar_delete_project(project_id: str) -> dict:
+    """Delete a local project and its files. The built-in radar-project is protected."""
+    await _request("DELETE", f"/api/projects/{quote(project_id, safe='')}")
+    return {"deleted": project_id}
+
+
+@mcp.tool()
+async def radar_list_units() -> dict:
+    """List ecosystem units, their versions and examples."""
+    return {"units": await _request("GET", "/api/units")}
+
+
+@mcp.tool()
+async def radar_read_unit(unit: str) -> dict:
+    """Read one unit definition. Use the unit name from radar_list_units."""
+    return await _request("GET", f"/api/units/{quote(unit, safe='')}/source")
+
+
+@mcp.tool()
+async def radar_list_steps() -> dict:
+    """List radar steps with their group, name, parameters and step definitions."""
+    catalog = await _request_url("GET", f"{HUB_URL}/extensions/steps/catalog.json")
+    return {"steps": list(catalog.get("steps") or [])}
+
+
+@mcp.tool()
+async def radar_read_step(group: str, name: str) -> dict:
+    """Read one step definition by the group and name returned by radar_list_steps."""
+    return await _request_url(
+        "GET",
+        f"{HUB_URL}/extensions/steps/{quote(group, safe='')}/{quote(name, safe='')}/source",
     )
-    try:
-        with psycopg.connect(POSTGRES_URL, row_factory=dict_row) as conn:
-            with conn.cursor() as cur:
-                cur.execute(query)
-                row = cur.fetchone()
-    except psycopg.errors.UndefinedTable as exc:
-        raise RuntimeError(
-            "No provider settings table; save the LLM token in the AI console first") from exc
-    if row is None:
-        raise RuntimeError(
-            "No LLM provider configured; save the provider URL and token in Settings -> Tokens")
-    return load_provider({
-        "type": row["provider_type"],
-        "base_url": row["base_url"],
-        "api_key": row["token"],
-        "model": row["model"],
-        "temperature": row["temperature"],
-    })
-
-
-def _tools() -> EcosystemTools:
-    return EcosystemTools(project_id=PROJECT_ID)
-
-
-async def _run(request: str, ecosystem: str, thread_id: str) -> dict:
-    events: list[dict] = []
-    provider = await asyncio.to_thread(_provider)
-    report = await run_graph(
-        request, PROJECT_ID, ecosystem, provider,
-        thread_id or str(uuid.uuid4()), events.append)
-    report["events"] = events
-    return report
 
 
 @mcp.tool()
-async def create_ecosystem(request: str, thread_id: str = "") -> dict:
-    """Design, verify and deploy a new ecosystem from a natural-language request.
-
-    Returns the engineer report: ecosystem name, source, ground status and checks.
-    """
-    return await _run(request, "", thread_id)
+async def radar_list_ecosystems(project_id: str) -> dict:
+    """List the ecosystems of a local project."""
+    branch_id = await _main_branch(project_id)
+    return {"ecosystems": await _request("GET", "/api/ecosystems", params={"branchId": branch_id})}
 
 
 @mcp.tool()
-async def edit_ecosystem(ecosystem: str, request: str, thread_id: str = "") -> dict:
-    """Change an existing ecosystem (add/remove units, resources or tests) and redeploy it."""
-    return await _run(request, ecosystem, thread_id)
+async def radar_read_ecosystem(project_id: str, name: str) -> dict:
+    """Read the source of one ecosystem."""
+    branch_id = await _main_branch(project_id)
+    return await _request(
+        "GET",
+        "/api/ecosystems/source",
+        params={"ecosystemId": _ecosystem_id(project_id, name), "branchId": branch_id},
+    )
 
 
 @mcp.tool()
-async def list_ecosystems() -> list[str]:
-    """List the ecosystems of the active project."""
-    tools = _tools()
-    try:
-        return await asyncio.to_thread(tools.list_ecosystems)
-    finally:
-        tools.close()
+async def radar_save_ecosystem(project_id: str, name: str, content: dict[str, Any]) -> dict:
+    """Create or update an ecosystem JSON document. content is the ecosystem object."""
+    branch_id = await _main_branch(project_id)
+    ecosystem_id = _ecosystem_id(project_id, name)
+    if content.get("name") and content["name"] != name:
+        raise ValueError(f"ecosystem content.name must match {name!r}")
+    content["name"] = name
+    serialized = json.dumps(content, ensure_ascii=False, indent=2) + "\n"
+    exists = await _exists("/api/ecosystems", branch_id, "name", name)
+    method = "PUT" if exists else "POST"
+    return await _request(
+        method,
+        "/api/ecosystems/source",
+        params={"branchId": branch_id},
+        json_body={"ecosystemId": ecosystem_id, "content": serialized},
+    )
 
 
 @mcp.tool()
-async def read_ecosystem(ecosystem: str) -> str:
-    """Return the stored JSON source of one ecosystem."""
-    tools = _tools()
-    try:
-        source = await asyncio.to_thread(tools.read_ecosystem, ecosystem)
-        return (source or {}).get("content", "")
-    finally:
-        tools.close()
+async def radar_list_features(project_id: str) -> dict:
+    """List the features of a local project."""
+    branch_id = await _main_branch(project_id)
+    return {"features": await _request("GET", "/api/feature/catalog", params={"branchId": branch_id})}
 
 
 @mcp.tool()
-async def ground_status(ecosystem: str) -> dict:
-    """Return the execution-orchestrator status of the ecosystem ground."""
-    tools = _tools()
-    try:
-        return await asyncio.to_thread(tools.ground_status, ecosystem)
-    finally:
-        tools.close()
+async def radar_read_feature(project_id: str, path: str) -> dict:
+    """Read one feature source. path is relative to tests/features (with .rfl)."""
+    branch_id = await _main_branch(project_id)
+    feature_id = _project_entity(project_id, _feature_path(path))
+    return await _request(
+        "GET",
+        "/api/feature/source",
+        params={"featureId": feature_id, "branchId": branch_id},
+    )
 
 
 @mcp.tool()
-async def start_ground(ecosystem: str) -> dict:
-    """Create and start the ground, waiting until it reports UP."""
-    tools = _tools()
-    try:
-        return await asyncio.to_thread(tools.launch_ecosystem, ecosystem)
-    finally:
-        tools.close()
+async def radar_save_feature(project_id: str, path: str, content: str) -> dict:
+    """Create or update a feature. path is relative to tests/features (with .rfl)."""
+    branch_id = await _main_branch(project_id)
+    relative = _feature_path(path)
+    feature_id = _project_entity(project_id, relative)
+    exists = await _exists("/api/feature/catalog", branch_id, "featureId", feature_id)
+    method = "PUT" if exists else "POST"
+    return await _request(
+        method,
+        "/api/feature/source",
+        params={"branchId": branch_id},
+        json_body={"featureId": feature_id, "content": content},
+    )
 
 
 @mcp.tool()
-async def stop_ground(ecosystem: str) -> dict:
-    """Stop the ecosystem ground."""
-    tools = _tools()
-    try:
-        return await asyncio.to_thread(tools.stop_ground, ecosystem)
-    finally:
-        tools.close()
+async def radar_list_plans(project_id: str) -> dict:
+    """List the plans of a local project."""
+    branch_id = await _main_branch(project_id)
+    return {"plans": await _request("GET", "/api/feature/plan/plans", params={"branchId": branch_id})}
+
+
+@mcp.tool()
+async def radar_read_plan(project_id: str, path: str) -> dict:
+    """Read one plan source. path is relative to tests/plans (with .yaml)."""
+    branch_id = await _main_branch(project_id)
+    plan_id = _project_entity(project_id, _plan_path(path))
+    return await _request(
+        "GET",
+        "/api/feature/plan/source",
+        params={"planId": plan_id, "branchId": branch_id},
+    )
+
+
+@mcp.tool()
+async def radar_save_plan(project_id: str, path: str, content: str) -> dict:
+    """Create or update a plan. path is relative to tests/plans (with .yaml)."""
+    branch_id = await _main_branch(project_id)
+    plan_id = _project_entity(project_id, _plan_path(path))
+    exists = await _exists("/api/feature/plan/plans", branch_id, "planId", plan_id)
+    method = "PUT" if exists else "POST"
+    return await _request(
+        method,
+        "/api/feature/plan/source",
+        params={"branchId": branch_id},
+        json_body={"planId": plan_id, "content": content},
+    )
+
+
+@mcp.tool()
+async def radar_list_resources(project_id: str, root: Literal["tests", "ecosystems"]) -> dict:
+    """List resource files under tests/resources or ecosystems/resources."""
+    branch_id = await _main_branch(project_id)
+    resource_id = f"/{project_id}/{root}/resources"
+    return {"resources": await _request(
+        "GET",
+        "/api/project-resources",
+        params={"resourceId": resource_id, "branchId": branch_id},
+    )}
+
+
+@mcp.tool()
+async def radar_read_resource(project_id: str, root: Literal["tests", "ecosystems"], path: str) -> dict:
+    """Read one resource. path is relative to the selected resources root."""
+    branch_id = await _main_branch(project_id)
+    relative = _resource_path(root, path)
+    resource_id = _project_entity(project_id, relative)
+    file = await _request(
+        "GET",
+        "/api/project-resources/file",
+        params={"resourceId": resource_id, "branchId": branch_id},
+    )
+    return {**file, "path": relative}
+
+
+@mcp.tool()
+async def radar_save_resource(project_id: str, root: Literal["tests", "ecosystems"], path: str, content: str) -> dict:
+    """Create or update a resource under tests/resources or ecosystems/resources."""
+    branch_id = await _main_branch(project_id)
+    relative = _resource_path(root, path)
+    resource_id = _project_entity(project_id, relative)
+    return await _request(
+        "PUT",
+        "/api/project-resources/file",
+        params={"branchId": branch_id},
+        json_body={"resourceId": resource_id, "content": content},
+    )
+
+
+@mcp.tool()
+async def radar_run_plan(project_id: str, path: str, variables: dict[str, str] | None = None) -> dict:
+    """Start a plan run and return the run record. Poll radar_get_run for the final status."""
+    branch_id = await _main_branch(project_id)
+    plan_id = _project_entity(project_id, _plan_path(path))
+    return await _request(
+        "POST",
+        "/api/feature/plan/start",
+        params={"planId": plan_id, "branchId": branch_id},
+        json_body=variables or {},
+    )
+
+
+@mcp.tool()
+async def radar_list_runs(project_id: str) -> dict:
+    """List recent plan runs for a project."""
+    branch_id = await _main_branch(project_id)
+    return {"runs": await _request(
+        "GET",
+        "/api/feature/plan/history",
+        params={"projectId": project_id, "branchId": branch_id},
+    )}
+
+
+@mcp.tool()
+async def radar_get_run(run_id: str) -> dict:
+    """Return the current status and result tree of a plan run."""
+    return await _request("GET", f"/api/feature/plan/history/{quote(run_id, safe='')}")
+
+
+@mcp.tool()
+async def radar_stop_run(run_id: str) -> dict:
+    """Stop a queued or running plan run."""
+    return await _request("POST", "/api/feature/plan/stop", params={"id": run_id})
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="radar factory MCP server")
-    parser.add_argument("--stdio", action="store_true",
-                        help="serve over stdio instead of streamable HTTP")
+    parser = argparse.ArgumentParser(description="radar MCP server")
+    parser.add_argument("--stdio", action="store_true", help="serve over stdio instead of streamable HTTP")
     args = parser.parse_args()
     mcp.run(transport="stdio" if args.stdio else "streamable-http")
 

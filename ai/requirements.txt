@@ -12,14 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Python 3.12 - agent server only (no Celery, no RAG, no Elasticsearch)
-fastapi==0.115.12
+# Python 3.12 - MCP server only.
 httpx==0.28.1
-langchain==1.4.7
-langchain-core==1.7.0
-langchain-openai==1.7.3
-langgraph==1.2.18
 mcp==1.30.0
-langgraph-checkpoint-postgres==3.2.0
-psycopg[binary]==3.3.6
 uvicorn==0.34.2

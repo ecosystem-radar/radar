@@ -10,6 +10,7 @@
 
 ### Changed
 
+- AI navigation now has an expandable AI group with an MCP Radar page that provides setup instructions for Claude Code, Cursor, Codex, VS Code and other harnesses. The MCP server is now a deterministic local tool bridge with typed operations for projects, ecosystems, features, plans, resources, catalogs and plan runs; MCP project creation and listing no longer use user sessions or provider tokens.
 - CLI project context now uses a project ID; `--project-config radar-config.yaml` lets the CLI read `project.id` from the repository config. GitLab imports use that ID as the Radar project ID, and CLI commands no longer ask for an account email.
 - Example CI jobs now build, run Radar and clean up the per-commit image directly in `.gitlab-ci.yml`; the separate test scripts are gone. They pass `--project-config radar-config.yaml`, the commit and the branch explicitly, and the notification image variable is now `RADAR_IMAGE_TAG`.
 - Pipelines now shows branch, commit, commit message, status, merge request, last run, age and execution time. Rows open on click, deletion is separate, and the compact layout keeps all remaining columns aligned while dropping the merge request column.
@@ -20,3 +21,7 @@
 ### Fixed
 
 - The Run toolbar keeps the same height when unpinned; the floating state no longer adds extra bottom padding around the controls.
+
+### Removed
+
+- Removed the old in-app AI console, the LangGraph agent server and the provider-token settings. MCP is now the only AI-facing surface.

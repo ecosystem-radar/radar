@@ -18,7 +18,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   { path: '/', redirect: '/projects' },
-  { path: '/chat-console', alias: '/chat-console.html', name: 'chat-console', component: () => import('../views/ChatConsoleView.vue'), meta: { title: 'AI console', crumbs: ['AI console'], page: 'chat-console' } },
+  { path: '/ai/mcp', alias: '/ai/mcp.html', name: 'ai-mcp', component: () => import('../views/AiMcpView.vue'), meta: { title: 'MCP Radar', crumbs: ['AI', 'MCP Radar'], page: 'ai-mcp' } },
   { path: '/projects', alias: '/projects.html', name: 'projects', component: () => import('../views/ProjectsView.vue'), meta: { title: 'Projects', crumbs: ['Projects'], page: 'projects' } },
   { path: '/project', alias: '/project.html', name: 'project', component: () => import('../views/ProjectView.vue'), meta: { title: 'Project', crumbs: ['Projects'], page: 'project', projectTree: true } },
   { path: '/project-settings', alias: '/project-settings.html', name: 'project-settings', component: () => import('../views/ProjectSettingsView.vue'), meta: { title: 'Project settings', crumbs: ['Projects', 'Settings'], page: 'project', projectTree: true } },

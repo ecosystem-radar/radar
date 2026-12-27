@@ -331,44 +331,6 @@ html[data-ui-theme="light"] .copy-btn:hover { background: #eff6ff; border-color:
 html[data-ui-theme="light"] .type-icon { background: #eff6ff; border-color: #dbeafe; color: var(--blue); }
 html[data-ui-theme="light"] .type-pill { background: var(--panel-3); border-color: var(--line); color: var(--muted); }
 
-/* Chat and composer surfaces. */
-html[data-ui-theme="light"] .chat-composer {
-  background: var(--panel);
-  border-top-color: var(--line);
-}
-html[data-ui-theme="light"] .composer-form textarea {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--text);
-}
-html[data-ui-theme="light"] .composer-form textarea:focus { border-color: var(--blue); }
-html[data-ui-theme="light"] .chat-welcome h2 { color: var(--text); }
-html[data-ui-theme="light"] .suggestion {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--text-2);
-}
-html[data-ui-theme="light"] .suggestion:hover { background: var(--panel-2); border-color: #bfdbfe; color: var(--blue); }
-html[data-ui-theme="light"] .msg-bubble {
-  background: var(--panel-2);
-  border-color: var(--line);
-  color: var(--text-2);
-}
-html[data-ui-theme="light"] .chat-msg.user .msg-bubble {
-  background: #eff6ff;
-  border-color: #dbeafe;
-  color: var(--text);
-}
-html[data-ui-theme="light"] .session-line,
-html[data-ui-theme="light"] .side-select {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--text-2);
-}
-html[data-ui-theme="light"] .work-type { background: var(--panel); border-color: var(--line); color: var(--muted); }
-html[data-ui-theme="light"] .work-type.active { background: #eff6ff; border-color: #bfdbfe; color: var(--blue); }
-html[data-ui-theme="light"] .side-links a:hover { background: var(--panel-2); }
-
 /* Other translucent dark panels. */
 html[data-ui-theme="light"] .meta-item,
 html[data-ui-theme="light"] .scenario-result,

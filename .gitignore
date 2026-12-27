@@ -30,10 +30,6 @@ projects/*
 !projects/.gitkeep
 !projects/00000000-0000-0000-0000-000000000001/
 !projects/00000000-0000-0000-0000-000000000001/**
-# Removed per-user file config; provider settings live in openapi_tokens.
-/ai/config.toml
-/docker/config.toml
-
 # Python cache (CLI)
 __pycache__/
 *.pyc

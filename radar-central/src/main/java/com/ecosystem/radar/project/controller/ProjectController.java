@@ -53,12 +53,8 @@ public class ProjectController {
     private final AuthService authService;
 
     @GetMapping
-    public List<ProjectDto> findAll(@CookieValue(value = "radar_user", required = false) @Nullable String userId) {
-        if (userId == null) {
-            return service.findAll().stream().map(mapper::fromModelToDto).toList();
-        }
-        String organizationId = authService.organizationId(userId);
-        return service.findAllForOrganization(organizationId).stream().map(mapper::fromModelToDto).toList();
+    public List<ProjectDto> findAll() {
+        return service.findAll().stream().map(mapper::fromModelToDto).toList();
     }
 
     @GetMapping("/{id}")
@@ -68,10 +64,9 @@ public class ProjectController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDto create(@Valid @NonNull @RequestBody CreateRequest request,
-                             @CookieValue(value = "radar_user", required = false) @Nullable String userId) {
+    public ProjectDto create(@Valid @NonNull @RequestBody CreateRequest request) {
         if (request.getOrganizationId() == null) {
-            request.setOrganizationId(authService.organizationId(userId));
+            request.setOrganizationId(service.defaultOrganizationId());
         }
         return mapper.fromModelToDto(service.create(request));
     }

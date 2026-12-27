@@ -30,9 +30,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -65,23 +63,15 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public List<Project> findAllForOrganization(@NonNull String organizationId) {
-        List<Project> projects = new ArrayList<>();
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        repository.findById(RadarProject.ID).map(this::withStats).ifPresent(project -> {
-            projects.add(project);
-            seen.add(project.getId());
-        });
-        repository.findByOrganization_Id(organizationId).stream()
-                .filter(entity -> !seen.contains(entity.getId()))
-                .map(this::withStats)
-                .forEach(projects::add);
-        return projects;
+    public Project findById(@NonNull String id) {
+        return withStats(findEntity(id));
     }
 
     @Transactional(readOnly = true)
-    public Project findById(@NonNull String id) {
-        return withStats(findEntity(id));
+    public String defaultOrganizationId() {
+        return organizationRepository.findFirstByOrderByIdAsc()
+                .map(OrganizationEntity::getId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "No organization configured"));
     }
 
     /** Creates a local project: local integration, main branch and a real Git repository. */

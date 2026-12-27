@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Plain Python base image - LangChain is installed here, nothing prebuilt.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -21,15 +20,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install dependencies first so this layer is cached when only app code changes.
 COPY requirements.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Keep the image self-contained for registry publication. Docker Compose
-# still bind-mounts the source directories during local development.
-COPY agent_server.py ./
-COPY integrations ./integrations
-COPY factory ./factory
 COPY mcpserver ./mcpserver
 
-CMD ["python", "agent_server.py"]
+CMD ["python", "-m", "mcpserver.server"]

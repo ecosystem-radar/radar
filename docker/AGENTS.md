@@ -25,7 +25,6 @@ Compose project: `radar`; default network: `radar_default`.
 | Service | Build | Host port |
 | --- | --- | --- |
 | `radar_db` | postgres:17 | 5434 |
-| `radar_agent_server` | `../ai` | internal 8096 |
 | `radar_mcp_server` | `../ai` | 8097 (MCP over HTTP) |
 | `radar_central` | `..` (`radar-central/Dockerfile`) | 8090 |
 | `radar_hub` | `..` (`radar-hub/Dockerfile`) | 8098 |

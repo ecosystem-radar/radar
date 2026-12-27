@@ -26,7 +26,7 @@ The stack is called **radar**. Use `radar` / `radar_*` names consistently.
 | Directory | What it is | Runtime |
 | --- | --- | --- |
 | `radar-central/` | Main REST API; owns the Postgres schema and Flyway | Spring Boot 3.5, Java 21, JPA, Flyway, `radar_central:local` |
-| `ai/` | FastAPI agent server (SSE), factory workflow and MCP server | Python, FastAPI, LangChain, LangGraph, MCP, `radar_ai` |
+| `ai/` | MCP tool server for local Radar projects | Python, MCP, `radar_ai` |
 | `ecosystem/` | Ecosystem models/services and rendering library used by radar-central and radar-runner | Java 21 library, no HTTP service |
 | `ecosystem-core-units/` | Unit implementations and unit resources packaged as extension jars | Java 21 library |
 | `radar-runner/` | Execution plane: ground sessions, Docker Compose and feature containers | Spring Boot 3.5 MVC, `radar-runner:local` |
@@ -81,7 +81,6 @@ Human branch names are labels only. Plan execution history is keyed by
 
 ```text
 radar-central ──> radar_db
-ai ──> radar_db (LangGraph checkpoints), ecosystem REST, the user's LLM provider
 
 ecosystem ──> projects/<project>/<branch>/radar/ecosystems/definitions + radar/ecosystems/resources + unit resources
              renders ~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground (default)
@@ -92,7 +91,8 @@ radar-runner ──> :ecosystem (unit rendering)
                                  host Docker socket
 
 radar ──> project feature/plan/testing core
-frontend ──> nginx proxy to radar-central, agent server and hub
+frontend ──> nginx proxy to radar-central and hub
+ai ──> radar-central (projects, files, runs) and radar-hub (catalogs)
 ```
 
 Important: **ecosystem renders; radar-runner executes.** radar-central delegates
@@ -104,13 +104,12 @@ the runner.
 
 | Task | Go to |
 | --- | --- |
-| Chat sessions/transcripts, provider settings | `radar-central/AGENTS.md` |
-| Agent server, factory workflow, MCP tools, LLM provider, LangGraph | `ai/AGENTS.md` |
+| MCP tools, local project operations, harness setup | `ai/AGENTS.md` |
 | Ecosystem JSON, units, facilities, generated compose | `ecosystem/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Docker Compose execution, container inspection/logs, test-runner network link | `radar-runner/AGENTS.md` |
 | Feature files, feature language parser, step library, database/Kafka steps | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
 | Feature plans / sequential ground + feature execution | `radar/AGENTS.md` + `projects/00000000-0000-0000-0000-000000000001/AGENTS.md` |
-| Projects, units/steps libraries, plans/features, AI console, settings, frontend routing | `frontend-vue` source |
+| Projects, units/steps libraries, plans/features, AI/MCP page, settings, frontend routing | `frontend-vue` source |
 | CLI commands, project scaffolding, `start-cli.sh` | `cli/README.md` |
 | Compose services, ports, volumes, startup order | `docker/AGENTS.md` |
 
@@ -173,15 +172,15 @@ minimum stack. Every product unit and runtime must have a self-test feature, and
 self-test feature must be listed in `radar-full-regression.yaml`; see
 `documentation/standard/extension_versioning.md`.
 
-### Chat / indexing
+### MCP harnesses
 
 ```text
-browser -> frontend /agent-api -> radar_agent_server (SSE)
-radar-central stores the session, transcript and the user's provider settings
-radar_agent_server -> ecosystem REST + the user's LLM provider
+external AI harness -> radar_mcp_server -> radar-central REST / radar-hub REST
 ```
 
-There is no Celery, Redis, Elasticsearch or RAG pipeline in the stack.
+The MCP server has no LLM, provider token, database connection or user session.
+It exposes typed tools for local projects, files, catalogs and plan runs. There
+is no Celery, Redis, Elasticsearch or RAG pipeline in the stack.
 
 ## Common commands
 
@@ -238,8 +237,8 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Only `radar-central` runs Flyway. Never add Flyway/migrations to other Java services.
 - `radar-central` owns JPA schema; other JPA entities must match it.
 - No Celery, Redis, Elasticsearch or document indexing in the radar stack itself; Redis exists
-  only as a test unit. The only AI runtime is
-  the agent server (`radar_agent_server`).
+  only as a test unit. The only AI-facing runtime is the MCP server (`radar_mcp_server`);
+  it stays deterministic and never calls an LLM.
 - Do not commit generated artifacts or large binaries. In particular:
   - `radar-hub/extensions/**` (extension jars and catalogs) is generated inside the
     `radar-hub` image and is git-ignored; the only allowed tracked JARs are the
@@ -296,12 +295,11 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 
 ## Current state
 
-- Projects: `/projects` inside the `radar_projects` Docker volume; imported from Git and never mounted from the host. `radar-project` is seeded from the image and is built in.
+- Projects: `/projects` inside the `radar_projects` Docker volume; imported from Git and never mounted from the host. `radar-project` is seeded from the image and is built in. Local project listing and creation do not require a user session; MCP sees all local projects.
 - Project catalogs: features, plans and ecosystems carry a `projectId`; tables
   support project filtering and show the owning project.
-- Settings: `/settings`; General, Account, Tokens, Editor themes and Appearance tabs. The Tokens tab
-  stores the user's provider URL + OpenAPI token. The top-right profile name
-  opens Account settings.
+- Settings: `/settings`; General, Account, Editor themes and Appearance tabs. The
+  top-right profile name opens Account settings.
 - Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
   `radar-mailpit`, `radar-docker-service`, `radar-ftp`, `radar-s3`, plus the combined `radar-selftesting`.
@@ -311,4 +309,4 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   it runs every self-testing feature. `prod/radar-minmal-regression.yaml` is the Kafka, MySQL
   and Chromium subset; the remaining focused plans live under `tests/plans/dev/`.
 - CLI: `./start-cli.sh <group> <command>`; docs at `cli/README.md` and the F.A.Q. tab (`/faq#cli`).
-- AI: `/chat-console` streams the factory over SSE; the same factory is available to external agents over MCP at `http://localhost:8097/mcp`.
+- AI: `/ai/mcp` connects an external harness to the local MCP server at `http://localhost:8097/mcp`.

@@ -23,43 +23,17 @@ Main REST API and database owner of the radar stack.
 - Spring Boot 3.5, Java 21, Spring MVC, JPA, Flyway.
 - Owns the only Flyway migration set in the repository.
 - Talks to Postgres; never talks to Docker.
-- Stores chat sessions, transcripts, the per-user LLM provider settings and the per-user typed personalization settings.
+- Stores the per-user typed personalization settings.
 
 ## Endpoints
 
 All are under `/api`:
 
 ```text
-GET    /api/chat/session            latest stored session + transcript for the cookie user
-POST   /api/chat/session?sessionId=&ecosystem= register a session and its ecosystem
-POST   /api/chat/message            append {sessionId, role, text} to the transcript
-DELETE /api/chat/session            forget it (New chat)
-GET    /api/openapi-token           the user's provider URL + token (204 when unset)
-PUT    /api/openapi-token           save {providerType, baseUrl, model, temperature, token}
-DELETE /api/openapi-token           remove the stored credential
 GET    /api/user-settings           load the cookie user's typed settings
 PUT    /api/user-settings           replace {foldingSettings: {...}, selectedFiles: {...}} for the cookie user
 PATCH  /api/user-settings/layout    update {branchPinned, sidebarWidth, planPanelHeight, planPanelOpen} for the cookie user
 ```
-
-The AI console is ecosystem-only: `radar_agent_server` runs the workflow and
-streams it over SSE. radar-central only stores the session and transcript. The
-console registers a session through `POST /api/chat/session`, appends each
-agent comment through `POST /api/chat/message`, restores both on load and
-deletes them on New chat. The `ecosystem` column keeps the ecosystem the
-session is working on.
-
-The agent server checkpoints the workflow per chat session id. `New chat` and a
-session replacement also delete that LangGraph thread (`checkpoints`,
-`checkpoint_blobs`, `checkpoint_writes`) through `ChatCheckpointCleanup`, guarded
-by `to_regclass('public.checkpoints')` because the agent server creates those
-tables at runtime.
-
-The caller's own `openapi_tokens` row holds the provider settings
-(`providerType`, `baseUrl`, `model`, `temperature`, `token`) that the console
-sends to the agent server. The row is one-to-one with the user and is deleted
-with the user (`ON DELETE CASCADE`); nothing about the LLM provider is read
-from properties.
 
 `UserSettings` is the single per-user personalization object, also one-to-one
 with the user (`user_settings.user_id`, `ON DELETE CASCADE`). Each concern is
@@ -117,7 +91,7 @@ services do not depend on DTOs.
 - Never edit an applied migration; add `V14__...sql` onward.
 - Hibernate uses `ddl-auto=validate`; only Flyway changes the schema.
 - Tables include `organizations`, `users`, `projects`, `project_integrations`,
-  `chat_sessions`, `chat_messages`, `openapi_tokens` and `user_settings`.
+  `project_branches`, `project_runners` and `user_settings`.
 
 ## Config
 
@@ -142,8 +116,6 @@ docker build -t radar_central:local radar-central
 ## Key files
 
 ```text
-src/main/java/com/ecosystem/radar/chat/controller/ChatController.java
-src/main/java/com/ecosystem/radar/openapitoken/OpenApiTokenController.java
 src/main/resources/application.yml
 src/main/resources/db/migration/*.sql
 ```

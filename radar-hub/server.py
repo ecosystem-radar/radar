@@ -129,7 +129,11 @@ class Handler(SimpleHTTPRequestHandler):
                 file = file[len("steps/"):]
             jar = ROOT / "steps" / file
             with zipfile.ZipFile(jar) as archive:
-                content = archive.read(entry.get("source")).decode("utf-8")
+                source = str(entry.get("source") or "").rstrip("/")
+                try:
+                    content = archive.read(source).decode("utf-8")
+                except KeyError:
+                    content = archive.read(f"{source}/definition.yaml").decode("utf-8")
             self.respond(200, {
                 "name": entry.get("name"),
                 "group": group,
