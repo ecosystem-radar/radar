@@ -146,6 +146,14 @@ pipeline and the main pipeline that follows it.
 
 ## 7. How the two pipelines handle images
 
+**Done — the main scenario is complete.** You now have the full working path:
+Radar branch → GitLab merge request → MR pipeline → merge → main pipeline.
+
+The sections below are a detailed technical explanation, from a DevOps
+perspective, of how the CI setup is wired and why the images are handled this
+way. They are not required to operate the example; use them when adapting the
+pattern to your own services.
+
 The jobs `radar-mr` and `radar-main` run the same plan:
 `tests/plans/payments/payment-email.yaml`. Only the image tag and the action
 after the test differ.
