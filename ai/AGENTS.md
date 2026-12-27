@@ -38,6 +38,7 @@ The tools are deterministic and typed:
 ```text
 radar_list_projects, radar_get_project, radar_create_project,
 radar_update_project, radar_delete_project
+radar_get_project_readme, radar_save_project_readme
 radar_list_units, radar_read_unit, radar_list_steps, radar_read_step
 radar_list_ecosystems, radar_read_ecosystem, radar_save_ecosystem
 radar_list_features, radar_read_feature, radar_save_feature
@@ -49,6 +50,13 @@ radar_run_plan, radar_list_runs, radar_get_run, radar_stop_run
 All tools operate on local projects. Project ids are explicit; the server
 resolves each local project's main branch automatically. The typed save tools
 use the current branch-aware REST APIs and never call a model.
+
+The server also exposes workflow instructions and a `build_tested_microservice`
+prompt. A harness can build a microservice image in its own workspace, reference
+that image from a `docker-service` ecosystem unit, and test it with Radar. The
+documented loop uses one stable image tag, rebuilding the same tag after fixes.
+Use `radar_save_project_readme` for the Radar project description shown in the
+UI.
 
 ## Layout
 

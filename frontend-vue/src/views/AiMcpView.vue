@@ -8,12 +8,12 @@
       <div class="mcp-hero-copy">
         <div class="mcp-kicker"><span class="mcp-kicker-dot"></span> AI / MCP Radar</div>
         <h1>Connect Radar<br><span>to your AI.</span></h1>
-        <p>Connect Claude Code, Cursor, Codex, DeepSeek Harness or any streamable HTTP MCP client. Your model stays in your harness; Radar gives it typed tools to create local projects, design ecosystems, write E2E tests, and run them.</p>
+        <p>Connect Claude Code, Cursor, Codex, DeepSeek Harness or any streamable HTTP MCP client. Your model stays in your harness; Radar gives it typed tools to create local projects, design ecosystems, wire in service images, write E2E tests, and run them.</p>
         <div class="mcp-hero-actions">
           <button class="btn btn-primary mcp-primary" type="button" @click="copy(endpoint)"><AppIcon name="mcp" :size="14" /><span>{{ copied === endpoint ? 'Endpoint copied' : 'Copy MCP endpoint' }}</span></button>
           <a class="btn btn-ghost mcp-secondary" href="#harnesses"><AppIcon name="arrow-down" :size="14" /><span>Connect</span></a>
         </div>
-        <div class="mcp-hero-meta"><span><b>25</b> typed tools</span><i></i><span>Local only</span><i></i><span>No LLM token</span></div>
+        <div class="mcp-hero-meta"><span><b>27</b> typed tools</span><i></i><span>Local only</span><i></i><span>No LLM token</span></div>
         <div class="mcp-hero-compatible"><span>Works with</span><HarnessIcon v-for="name in heroHarnesses" :key="name" :name="name" :size="26" /></div>
       </div>
       <div class="mcp-hero-window">
@@ -25,7 +25,7 @@
     }
   }
 }</code></pre>
-        <div class="mcp-window-footer"><span class="mcp-pulse"></span><span>Radar control room</span><span class="mcp-window-arrow">→</span><span>25 tools</span></div>
+        <div class="mcp-window-footer"><span class="mcp-pulse"></span><span>Radar control room</span><span class="mcp-window-arrow">→</span><span>27 tools</span></div>
       </div>
     </section>
 
@@ -62,7 +62,7 @@
 
     <section class="mcp-section mcp-prompt-section">
       <div class="mcp-prompt-card">
-        <div class="mcp-prompt-head"><div><div class="eyebrow accent">TRY IT</div><h2>One prompt to see the loop</h2></div><button class="btn btn-ghost mcp-copy-button" type="button" @click="copy(examplePrompt)">{{ copied === examplePrompt ? 'Copied' : 'Copy prompt' }}</button></div>
+        <div class="mcp-prompt-head"><div><div class="eyebrow accent">FIRST PROMPT</div><h2>Build and test a real microservice</h2></div><button class="btn btn-ghost mcp-copy-button" type="button" @click="copy(examplePrompt)">{{ copied === examplePrompt ? 'Copied' : 'Copy prompt' }}</button></div>
         <pre><code>{{ examplePrompt }}</code></pre>
       </div>
     </section>
@@ -110,6 +110,7 @@ const toolGroups = [
   { label: 'Features', icon: 'feature', tools: ['radar_list_features', 'radar_read_feature', 'radar_save_feature'] },
   { label: 'Plans', icon: 'plan', tools: ['radar_list_plans', 'radar_read_plan', 'radar_save_plan'] },
   { label: 'Resources', icon: 'file', tools: ['radar_list_resources', 'radar_read_resource', 'radar_save_resource'] },
+  { label: 'Project docs', icon: 'article', tools: ['radar_get_project_readme', 'radar_save_project_readme'] },
   { label: 'Runs', icon: 'play', tools: ['radar_run_plan', 'radar_list_runs', 'radar_get_run', 'radar_stop_run'] },
 ]
 const harnesses = computed<Harness[]>(() => [
@@ -209,7 +210,13 @@ url = "${endpoint.value}"` }],
 ])
 const selectedHarness = computed(() => harnesses.value.find((harness) => harness.id === selectedId.value) || harnesses.value[0])
 const currentFile = computed(() => selectedHarness.value.files[activeFile.value] || selectedHarness.value.files[0])
-const examplePrompt = 'Use Radar MCP. Create a local project named checkout-demo, design a simple HTTP ecosystem, add a feature and plan that prove the endpoint works, and run the plan. Inspect the result and fix any failures.'
+const examplePrompt = `Build a simple Python microservice in the current workspace that lets clients create, read, update and delete users stored in PostgreSQL and returns JSON. Add a Dockerfile and a docker-compose.yml that builds the service image with one stable local tag (use the same tag on every rebuild, for example radar-users:dev) and runs the service with PostgreSQL.
+
+Use Radar MCP to create a local Radar project, add an ecosystem that runs PostgreSQL and the service image you built, and write an end-to-end feature, plan and resources that exercise the JSON API and verify users are persisted.
+
+Run the plan. If the service, image or tests fail, fix the code, rebuild the same image tag and rerun the same plan until it passes. Do not create a new image tag for each attempt.
+
+Finish by writing the project README/description: use radar_save_project_readme to explain the architecture, API, Docker Compose build, image tag, PostgreSQL wiring and how to rerun the Radar plan; add a README in the Python workspace as well.`
 async function copy(value: string) {
   try {
     await navigator.clipboard.writeText(value)

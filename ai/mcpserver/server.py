@@ -43,7 +43,31 @@ HUB_URL = os.getenv("RADAR_HUB_URL", "http://localhost:8098").rstrip("/")
 MCP_PORT = 8097
 NAME = r"[A-Za-z0-9][A-Za-z0-9_-]*"
 
-mcp = FastMCP("radar", host="0.0.0.0", port=MCP_PORT)
+WORKFLOW_INSTRUCTIONS = """Radar MCP manages local Radar projects: ecosystems, features, plans, resources and plan runs.
+A coding harness can also build a microservice image in the user's workspace and reference that image from a
+docker-service unit, so Radar can test the service with real PostgreSQL and other units.
+
+Recommended loop:
+1. Inspect Radar catalogs with radar_list_units and radar_list_steps, and read the definitions you need.
+2. Build the service in the workspace with a Dockerfile and a docker-compose.yml that builds its image.
+3. Reuse ONE stable image tag for the whole iteration (for example users-service:dev). Rebuild that same tag after
+   every fix; do not create a new tag per attempt.
+4. Use Radar MCP to create a local project, write the ecosystem with the image, write features, plans and resources,
+   run the plan, inspect the result and fix failures.
+5. Document the architecture, API, image build and Radar test wiring with radar_save_project_readme.
+
+Radar MCP does not run Docker builds itself; the harness builds the image with its own shell/tools. The project
+description is the Radar README, not just the local source README."""
+
+MICROSERVICE_PROMPT = """Build a simple Python microservice in the current workspace that lets clients create, read, update and delete users stored in PostgreSQL and returns JSON. Add a Dockerfile and a docker-compose.yml that builds the service image with one stable local tag (use the same tag on every rebuild, for example radar-users:dev) and runs the service with PostgreSQL.
+
+Use Radar MCP to create a local Radar project, add an ecosystem that runs PostgreSQL and the service image you built, and write an end-to-end feature, plan and resources that exercise the JSON API and verify users are persisted.
+
+Run the plan. If the service, image or tests fail, fix the code, rebuild the same image tag and rerun the same plan until it passes. Do not create a new image tag for each attempt.
+
+Finish by writing the project README/description: use radar_save_project_readme to explain the architecture, API, Docker Compose build, image tag, PostgreSQL wiring and how to rerun the Radar plan; add a README in the Python workspace as well."""
+
+mcp = FastMCP("radar", instructions=WORKFLOW_INSTRUCTIONS, host="0.0.0.0", port=MCP_PORT)
 
 
 async def _request_url(method: str, url: str, *, params: dict | None = None, json_body: Any = None) -> Any:
@@ -162,6 +186,29 @@ async def radar_update_project(project_id: str, name: str, description: str = ""
         "organizationId": current["organizationId"],
     }
     return await _request("PUT", f"/api/projects/{quote(project_id, safe='')}", json_body=body)
+
+
+@mcp.tool()
+async def radar_get_project_readme(project_id: str) -> dict:
+    """Read the Radar project description README."""
+    branch_id = await _main_branch(project_id)
+    return await _request(
+        "GET",
+        "/api/project-resources/file",
+        params={"resourceId": _project_entity(project_id, "README.md"), "branchId": branch_id},
+    )
+
+
+@mcp.tool()
+async def radar_save_project_readme(project_id: str, content: str) -> dict:
+    """Create or update the Radar project description README."""
+    branch_id = await _main_branch(project_id)
+    return await _request(
+        "PUT",
+        "/api/project-resources/file",
+        params={"branchId": branch_id},
+        json_body={"resourceId": _project_entity(project_id, "README.md"), "content": content},
+    )
 
 
 @mcp.tool()
@@ -379,6 +426,11 @@ async def radar_get_run(run_id: str) -> dict:
 async def radar_stop_run(run_id: str) -> dict:
     """Stop a queued or running plan run."""
     return await _request("POST", "/api/feature/plan/stop", params={"id": run_id})
+
+
+@mcp.prompt(name="build_tested_microservice", description="Build a Python/PostgreSQL microservice and test it end to end with Radar MCP.")
+def build_tested_microservice() -> str:
+    return MICROSERVICE_PROMPT
 
 
 def main() -> None:

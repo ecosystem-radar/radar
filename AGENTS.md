@@ -179,8 +179,9 @@ external AI harness -> radar_mcp_server -> radar-central REST / radar-hub REST
 ```
 
 The MCP server has no LLM, provider token, database connection or user session.
-It exposes typed tools for local projects, files, catalogs and plan runs. There
-is no Celery, Redis, Elasticsearch or RAG pipeline in the stack.
+It exposes typed tools for local projects, files, catalogs, plan runs and project READMEs,
+plus workflow instructions and a prompt for building a microservice image and testing it
+through Radar. There is no Celery, Redis, Elasticsearch or RAG pipeline in the stack.
 
 ## Common commands
 
@@ -298,7 +299,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Projects: `/projects` inside the `radar_projects` Docker volume; imported from Git and never mounted from the host. `radar-project` is seeded from the image and is built in. Local project listing and creation do not require a user session; MCP sees all local projects.
 - Project catalogs: features, plans and ecosystems carry a `projectId`; tables
   support project filtering and show the owning project.
-- Settings: `/settings`; General, Account, Editor themes and Appearance tabs. The
+- Settings: `/settings`; General, Runners, Account, Editor themes and Appearance tabs. The
   top-right profile name opens Account settings.
 - Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
