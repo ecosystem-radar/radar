@@ -62,9 +62,9 @@ Here is how a **feature** looks:
 ![Radar feature verifying the payment flow](documentation/images/payment-feature.webp)
 
 For each run Radar starts all of these components in a fresh **ground** — an isolated environment in
-Docker — and tears it down afterwards. Full example with GitLab CI:
+Docker — and tears it down afterwards. Full example see here:
 [examples/reference-project](examples/reference-project/README.md). For a
-step-by-step single-service GitLab tutorial, see
+step-by-step GitLab integration tutorial, check
 [examples/gitlab-java-example](examples/gitlab-java-example/README.md).
 
 ## Install
