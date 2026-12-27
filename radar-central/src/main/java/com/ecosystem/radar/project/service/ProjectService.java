@@ -21,6 +21,8 @@ import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
 import com.ecosystem.radar.projectintegration.entity.ProjectIntegrationEntity;
 import com.ecosystem.radar.projectintegration.repository.ProjectIntegrationRepository;
+import com.ecosystem.radar.user.entity.UserEntity;
+import com.ecosystem.radar.user.repository.UserRepository;
 import com.ecosystem.radar.usersettings.service.UserSettingsService;
 import com.ecosystems.radar.RadarProject;
 import com.ecosystems.radar.project.ProjectRepository;
@@ -56,6 +58,7 @@ public class ProjectService {
     private final ProjectMapper mapper;
     private final GitProjectService gitProjectService;
     private final UserSettingsService userSettings;
+    private final UserRepository users;
 
     @Transactional(readOnly = true)
     public List<Project> findAll() {
@@ -69,8 +72,9 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public String defaultOrganizationId() {
-        return organizationRepository.findFirstByOrderByIdAsc()
-                .map(OrganizationEntity::getId)
+        return users.findFirstByOrderByIdAsc()
+                .map(UserEntity::getOrganizationId)
+                .or(() -> organizationRepository.findFirstByOrderByIdAsc().map(OrganizationEntity::getId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "No organization configured"));
     }
 
