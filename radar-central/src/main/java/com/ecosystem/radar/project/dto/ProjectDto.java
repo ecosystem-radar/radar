@@ -38,6 +38,8 @@ public class ProjectDto {
     private String integrationType;
     @Nullable
     private String folderPath;
+    @Nullable
+    private String runnerId;
     private long ecosystems;
     private long plans;
     private long features;

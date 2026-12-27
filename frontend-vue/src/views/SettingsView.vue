@@ -4,8 +4,9 @@
 -->
 <template>
   <div class="content settings-content">
-    <div class="settings-tabs" role="tablist"><button class="settings-tab" :class="{ active: tab === 'general' }" type="button" @click="tab = 'general'">General</button><button class="settings-tab" :class="{ active: tab === 'account' }" type="button" @click="tab = 'account'">Account</button><button class="settings-tab" :class="{ active: tab === 'editor' }" type="button" @click="tab = 'editor'">Editor themes</button><button class="settings-tab" :class="{ active: tab === 'appearance' }" type="button" @click="tab = 'appearance'">Appearance</button></div>
+    <div class="settings-tabs" role="tablist"><button class="settings-tab" :class="{ active: tab === 'general' }" type="button" @click="tab = 'general'">General</button><button class="settings-tab" :class="{ active: tab === 'runners' }" type="button" @click="tab = 'runners'">Runners</button><button class="settings-tab" :class="{ active: tab === 'account' }" type="button" @click="tab = 'account'">Account</button><button class="settings-tab" :class="{ active: tab === 'editor' }" type="button" @click="tab = 'editor'">Editor themes</button><button class="settings-tab" :class="{ active: tab === 'appearance' }" type="button" @click="tab = 'appearance'">Appearance</button></div>
     <section v-show="tab === 'general'" class="settings-panel"><div class="eyebrow accent">GENERAL SETTINGS</div><h1>Radar workspace</h1><p class="settings-copy">Connection targets used by the control room and CLI.</p><div class="settings-grid"><div class="settings-card"><span>Core facade</span><code>http://localhost:8090</code></div><div class="settings-card"><span>Tests API</span><code>http://localhost:8092/tests-api</code></div><div class="settings-card"><span>Ecosystem API</span><code>http://localhost:8092/launcher-api</code></div><div class="settings-card wide"><span>Project storage</span><code>radar_projects Docker volume</code></div></div><label class="settings-preference"><input v-model="autoMerge" type="checkbox" :disabled="savingAutoMerge || !preferences" @change="saveAutoMerge"><span><strong>Auto-merge merge requests</strong><small>Default for new branches. A GitLab merge request merges automatically when the pipeline succeeds.</small></span></label><div v-if="autoMergeError" class="page-error">{{ autoMergeError }}</div><p class="settings-note">Import projects from GitLab on the Projects page.</p></section>
+    <section v-show="tab === 'runners'"><RunnersPanel /></section>
     <section v-show="tab === 'account'" class="settings-panel"><div class="eyebrow accent">ACCOUNT SETTINGS</div><h1>Profile</h1><p class="settings-copy">Organization and user information for the active session.</p><div class="settings-grid"><div class="settings-card"><span>User</span><strong>{{ session?.userName || '—' }}</strong></div><div class="settings-card"><span>Email</span><code>{{ session?.email || '—' }}</code></div><div class="settings-card"><span>Organization</span><strong>{{ session?.organizationName || '—' }}</strong></div><div class="settings-card"><span>Organization ID</span><code>{{ session?.organizationId || '—' }}</code></div></div><div class="settings-account-actions"><button v-if="session?.authenticated" class="btn btn-ghost" type="button" @click="logout">Log out</button></div></section>
     <section v-show="tab === 'appearance'" class="settings-panel">
       <div class="eyebrow accent">INTERFACE THEME</div>
@@ -30,11 +31,12 @@ import { loadAuth, logout as signOut } from '../api/auth'
 import { getUserSettings, saveUserSettings } from '../api/catalog'
 import type { UserSettings } from '../api/types'
 import EditorThemesPanel from '../components/EditorThemesPanel.vue'
+import RunnersPanel from '../components/RunnersPanel.vue'
 import { setUiTheme, uiTheme } from '../ui/theme'
 interface Session { userName?: string; email?: string; organizationName?: string; organizationId?: string; authenticated?: boolean }
 const route = useRoute()
 const initialTab = String(route.query.tab || '')
-const tab = ref<'general' | 'account' | 'editor' | 'appearance'>(initialTab === 'editor' || initialTab === 'account' || initialTab === 'appearance' ? initialTab : 'general')
+const tab = ref<'general' | 'runners' | 'account' | 'editor' | 'appearance'>(initialTab === 'editor' || initialTab === 'runners' || initialTab === 'account' || initialTab === 'appearance' ? initialTab : 'general')
 const session = ref<Session | null>(null)
 const error = ref('')
 const preferences = ref<UserSettings | null>(null)

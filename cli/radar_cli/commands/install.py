@@ -291,7 +291,7 @@ def _register_runner():
         })
     except RadarError as error:
         raise RadarError(f"cannot register runner with central: {error}") from error
-    if not result.get("id") or not result.get("projectId"):
+    if not result.get("id"):
         raise RadarError("central returned an invalid runner registration")
     return result
 
@@ -409,9 +409,9 @@ def _start_runner(info, target):
     return process, log_path
 
 
-def _wait_for_runner(project_id, runner_id, process, log_path, timeout=120):
+def _wait_for_runner(runner_id, process, log_path, timeout=120):
     deadline = time.monotonic() + timeout
-    print("Waiting for runner to connect to radar-project ...")
+    print("Waiting for runner to connect ...")
     while time.monotonic() < deadline:
         if process is not None and process.poll() is not None:
             tail = ""
@@ -419,8 +419,7 @@ def _wait_for_runner(project_id, runner_id, process, log_path, timeout=120):
                 tail = "\n".join(log_path.read_text(errors="replace").splitlines()[-12:])
             raise RadarError(f"runner exited before connecting (see {log_path})\n{tail}")
         try:
-            runners = CLIENT.get(api_url(
-                config.CORE_URL, f"/api/projects/{project_id}/runners"))
+            runners = CLIENT.get(api_url(config.CORE_URL, "/api/runners"))
             for item in runners:
                 if item.get("id") == runner_id and item.get("status") == "ATTACHED":
                     return
@@ -439,8 +438,8 @@ def _connect_runner(info, target):
     runner = _register_runner()
     _write_runner_config(runner)
     process, log_path = _start_runner(info, target)
-    _wait_for_runner(runner["projectId"], runner["id"], process, log_path)
-    print(f"Runner {runner['id']} connected to {runner['projectName']}.")
+    _wait_for_runner(runner["id"], process, log_path)
+    print(f"Runner {runner['id']} connected.")
     print("Installation complete. Open http://localhost:8092")
 
 
@@ -471,6 +470,6 @@ def run(args):
             _install_macos_autostart(info, target)
     if {"runner", "central"}.issubset(set(components)):
         if args.dry_run:
-            print("Would register a runner in radar-project and start it.")
+            print("Would register a runner and start it.")
         else:
             _connect_runner(info, target)

@@ -19,6 +19,7 @@ package com.ecosystem.radar.project.entity;
 import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import com.ecosystem.radar.organization.entity.OrganizationEntity;
+import com.ecosystem.radar.runner.entity.RunnerEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -54,7 +55,17 @@ public class ProjectEntity {
     @NonNull
     private OrganizationEntity organization;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "runner_id")
+    @Nullable
+    private RunnerEntity runner;
+
     public String getOrganizationId() {
         return organization.getId();
+    }
+
+    @Nullable
+    public String getRunnerId() {
+        return runner == null ? null : runner.getId();
     }
 }

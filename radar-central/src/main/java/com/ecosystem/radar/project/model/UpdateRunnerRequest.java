@@ -14,16 +14,15 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.runner.repository;
+package com.ecosystem.radar.project.model;
 
-import lombok.NonNull;
-import com.ecosystem.radar.runner.entity.ProjectRunnerEntity;
-import java.util.List;
-import java.util.Optional;
-import org.springframework.data.jpa.repository.JpaRepository;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.lang.Nullable;
 
-public interface ProjectRunnerRepository extends JpaRepository<ProjectRunnerEntity, String> {
-    List<ProjectRunnerEntity> findByProject_IdOrderByCreatedAtAsc(@NonNull String projectId);
-
-    Optional<ProjectRunnerEntity> findByIdAndProject_Id(@NonNull String id, @NonNull String projectId);
+@NoArgsConstructor
+@Data
+public class UpdateRunnerRequest {
+    @Nullable
+    private String runnerId;
 }

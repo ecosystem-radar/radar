@@ -80,8 +80,7 @@ public class RunnerAttachService {
                 if (response.statusCode() == 200) {
                     attached = true;
                     lastHeartbeat = Instant.now();
-                    log.info("runner {} attached to radar-central project {}", config.getRunnerId(),
-                            json.readTree(response.body()).path("projectName").asText());
+                    log.info("runner {} attached to radar-central", config.getRunnerId());
                     cache.sync();
                 } else {
                     log.warn("runner attach rejected by radar-central: HTTP {} {}", response.statusCode(),

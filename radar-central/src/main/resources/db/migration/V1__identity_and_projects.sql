@@ -32,14 +32,29 @@ CREATE TABLE users (
         FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE
 );
 
+CREATE TABLE runners (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(64) NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    default_runner BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL,
+    attached_at TIMESTAMPTZ,
+    last_seen_at TIMESTAMPTZ
+);
+
 CREATE TABLE projects (
     id VARCHAR(36) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     description TEXT,
     organization_id VARCHAR(36) NOT NULL,
+    runner_id VARCHAR(36),
     CONSTRAINT fk_projects_organization
-        FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE
+        FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_projects_runner
+        FOREIGN KEY (runner_id) REFERENCES runners (id) ON DELETE SET NULL
 );
+CREATE INDEX idx_projects_runner ON projects (runner_id);
 
 INSERT INTO projects (id, name, description, organization_id) VALUES
     ('00000000-0000-0000-0000-000000000001', 'radar-project', 'Local radar project',
@@ -60,17 +75,3 @@ INSERT INTO project_integrations (id, name, type, integration_parameters, projec
     ('00000000-0000-0000-0000-000000000003', 'radar-project', 'local',
      '{"path": "00000000-0000-0000-0000-000000000001"}'::jsonb,
      '00000000-0000-0000-0000-000000000001');
-
-CREATE TABLE project_runners (
-    id VARCHAR(36) PRIMARY KEY,
-    project_id VARCHAR(36) NOT NULL,
-    name VARCHAR(255) NOT NULL,
-    type VARCHAR(64) NOT NULL,
-    status VARCHAR(32) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL,
-    attached_at TIMESTAMPTZ,
-    last_seen_at TIMESTAMPTZ,
-    CONSTRAINT fk_project_runners_project
-        FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
-);
-CREATE INDEX idx_project_runners_project ON project_runners (project_id);

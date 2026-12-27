@@ -14,35 +14,20 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.runner.dto;
+package com.ecosystem.radar.runner.model;
 
-import lombok.NoArgsConstructor;
-import org.springframework.lang.Nullable;
-import lombok.NonNull;
-import java.time.Instant;
-import lombok.AllArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import org.springframework.lang.Nullable;
 
 @NoArgsConstructor
 @Data
-@AllArgsConstructor
-public class ProjectRunnerDto {
+public class AttachRunnerRequest {
+    @NotBlank
     @NonNull
     private String id;
-    @NonNull
-    private String projectId;
-    @NonNull
-    private String projectName;
-    @NonNull
-    private String name;
-    @NonNull
+    @Nullable
     private String type;
-    @NonNull
-    private String status;
-    @NonNull
-    private Instant createdAt;
-    @Nullable
-    private Instant attachedAt;
-    @Nullable
-    private Instant lastSeenAt;
 }

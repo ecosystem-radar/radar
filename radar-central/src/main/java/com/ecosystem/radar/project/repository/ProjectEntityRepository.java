@@ -24,4 +24,5 @@ public interface ProjectEntityRepository extends JpaRepository<ProjectEntity, St
     java.util.List<ProjectEntity> findByOrganization_Id(@NonNull String organizationId);
     java.util.Optional<ProjectEntity> findByName(@NonNull String name);
     java.util.Optional<ProjectEntity> findByOrganization_IdAndName(@NonNull String organizationId, @NonNull String name);
+    java.util.List<ProjectEntity> findByRunner_IdOrderByNameAsc(@NonNull String runnerId);
 }

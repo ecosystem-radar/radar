@@ -158,8 +158,7 @@ from the `radar-hub` image and are not stored in a volume.
 
 ## 7. Start the runner
 
-In the UI open **Projects → radar-project → CI/CD**, add a runner and copy its
-id. Configure:
+In the UI open **Settings → Runners**, add a runner and copy its id. Configure:
 
 ```bash
 sudo nano /etc/radar-runner/radar-runner.env

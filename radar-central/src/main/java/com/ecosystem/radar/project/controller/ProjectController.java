@@ -27,6 +27,7 @@ import com.ecosystem.radar.project.model.AttachRemoteGitProjectRequest;
 import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
 import com.ecosystem.radar.project.model.UpdateRequest;
+import com.ecosystem.radar.project.model.UpdateRunnerRequest;
 import com.ecosystem.radar.project.service.ProjectService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -82,6 +83,12 @@ public class ProjectController {
     @PutMapping("/{id}")
     public ProjectDto update(@NonNull @PathVariable String id, @Valid @NonNull @RequestBody UpdateRequest request) {
         return mapper.fromModelToDto(service.update(id, request));
+    }
+
+    @PutMapping("/{id}/runner")
+    public ProjectDto setRunner(@NonNull @PathVariable String id,
+                                @NonNull @RequestBody UpdateRunnerRequest request) {
+        return mapper.fromModelToDto(service.setRunner(id, request.getRunnerId()));
     }
 
     @DeleteMapping("/{id}")

@@ -202,7 +202,7 @@ cd "radar-runner-${RADAR_VERSION}-macos-${ARCH}"
 ```
 
 The archive includes Java 21, so no `brew install openjdk` is needed. Start it
-with a runner id from **Projects → radar-project → CI/CD**:
+with a runner id from **Settings → Runners**:
 
 ```bash
 RADAR_RUNNER_ID="<id>" ./radar-runner

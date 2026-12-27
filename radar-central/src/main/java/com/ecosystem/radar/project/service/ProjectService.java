@@ -16,6 +16,7 @@ import com.ecosystem.radar.project.model.CreateRequest;
 import com.ecosystem.radar.project.model.Project;
 import com.ecosystem.radar.project.model.UpdateRequest;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
+import com.ecosystem.radar.runner.repository.RunnerRepository;
 import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchService;
@@ -38,6 +39,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -59,6 +61,7 @@ public class ProjectService {
     private final GitProjectService gitProjectService;
     private final UserSettingsService userSettings;
     private final UserRepository users;
+    private final RunnerRepository runners;
 
     @Transactional(readOnly = true)
     public List<Project> findAll() {
@@ -86,6 +89,7 @@ public class ProjectService {
         String initialBranchId = UUID.randomUUID().toString();
         entity.setId(projectId);
         entity.setOrganization(findOrganization(request.getOrganizationId()));
+        runners.findFirstByDefaultRunnerTrue().ifPresent(entity::setRunner);
         repository.saveAndFlush(entity);
         try {
             ProjectBranchEntity main = branchService.createMainBranch(entity, initialBranchId, "main");
@@ -165,7 +169,8 @@ public class ProjectService {
             entity.setId(projectId);
             entity.setName(name);
             entity.setOrganization(findOrganization(organizationId));
-                repository.saveAndFlush(entity);
+            runners.findFirstByDefaultRunnerTrue().ifPresent(entity::setRunner);
+            repository.saveAndFlush(entity);
 
             ProjectBranchEntity main = branchService.createMainBranch(entity, initialBranchId, imported.branch());
             branchRepository.saveAndFlush(main);
@@ -199,6 +204,17 @@ public class ProjectService {
         mapper.updateEntityFromModel(incoming, entity);
         entity.setOrganization(findOrganization(request.getOrganizationId()));
         return mapper.fromEntityToModel(repository.save(entity));
+    }
+
+    public Project setRunner(@NonNull String id, @Nullable String runnerId) {
+        ProjectEntity entity = findEntity(id);
+        if (runnerId == null || runnerId.isBlank()) {
+            entity.setRunner(null);
+        } else {
+            entity.setRunner(runners.findById(runnerId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Runner not found")));
+        }
+        return withStats(repository.save(entity));
     }
 
     public void delete(@NonNull String id) {

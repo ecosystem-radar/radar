@@ -14,60 +14,35 @@
  * limitations under the License.
  */
 
-package com.ecosystem.radar.runner.entity;
+package com.ecosystem.radar.runner.dto;
 
-import org.springframework.lang.Nullable;
-import lombok.NonNull;
-import com.ecosystem.radar.project.entity.ProjectEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import java.time.Instant;
-import lombok.Getter;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.NonNull;
+import org.springframework.lang.Nullable;
 
-@Entity
-@Table(name = "project_runners")
-@Getter
-@Setter
 @NoArgsConstructor
-public class ProjectRunnerEntity {
-
-    @Id
+@Data
+@AllArgsConstructor
+public class RunnerDto {
     @NonNull
     private String id;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "project_id", nullable = false)
-    @NonNull
-    private ProjectEntity project;
-
-    @Column(nullable = false)
     @NonNull
     private String name;
-
-    @Column(nullable = false)
     @NonNull
     private String type;
-
-    @Column(nullable = false)
     @NonNull
     private String status;
-
-    @Column(name = "created_at", nullable = false)
+    private boolean defaultRunner;
     @NonNull
     private Instant createdAt;
-
-    @Column(name = "attached_at")
     @Nullable
     private Instant attachedAt;
-
-    @Column(name = "last_seen_at")
     @Nullable
     private Instant lastSeenAt;
+    @NonNull
+    private List<RunnerProjectDto> projects;
 }

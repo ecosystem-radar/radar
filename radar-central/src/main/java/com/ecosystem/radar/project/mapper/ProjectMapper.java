@@ -39,11 +39,14 @@ public interface ProjectMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "organization", ignore = true)
+    @Mapping(target = "runner", ignore = true)
     ProjectEntity fromModelToEntity(Project project);
 
+    @Mapping(source = "runner.id", target = "runnerId")
     Project fromEntityToModel(ProjectEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "organization", ignore = true)
+    @Mapping(target = "runner", ignore = true)
     void updateEntityFromModel(Project project, @MappingTarget ProjectEntity entity);
 }

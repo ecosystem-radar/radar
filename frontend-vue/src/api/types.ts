@@ -20,11 +20,29 @@ export interface Project {
   description?: string | null
   integrationType?: string
   folderPath?: string
+  runnerId?: string | null
   ecosystems?: number
   plans?: number
   features?: number
   sizeBytes?: number
   canDelete?: boolean
+}
+
+export interface RunnerProject {
+  id: string
+  name: string
+}
+
+export interface Runner {
+  id: string
+  name: string
+  type: string
+  status: string
+  defaultRunner: boolean
+  createdAt?: string
+  attachedAt?: string | null
+  lastSeenAt?: string | null
+  projects: RunnerProject[]
 }
 
 export interface ProjectBranch {
