@@ -210,13 +210,10 @@ url = "${endpoint.value}"` }],
 ])
 const selectedHarness = computed(() => harnesses.value.find((harness) => harness.id === selectedId.value) || harnesses.value[0])
 const currentFile = computed(() => selectedHarness.value.files[activeFile.value] || selectedHarness.value.files[0])
-const examplePrompt = `Build a simple Python microservice in the current workspace that lets clients create, read, update and delete users stored in PostgreSQL and returns JSON. Add a Dockerfile and a docker-compose.yml that builds the service image with one stable local tag (use the same tag on every rebuild, for example radar-users:dev) and runs the service with PostgreSQL.
-
-Use Radar MCP to create a local Radar project, add an ecosystem that runs PostgreSQL and the service image you built, and write an end-to-end feature, plan and resources that exercise the JSON API and verify users are persisted.
-
-Run the plan. If the service, image or tests fail, fix the code, rebuild the same image tag and rerun the same plan until it passes. Do not create a new image tag for each attempt.
-
-Finish by writing the project README/description: use radar_save_project_readme to explain the architecture, API, Docker Compose build, image tag, PostgreSQL wiring and how to rerun the Radar plan; add a README in the Python workspace as well.`
+const examplePrompt = `Build a simple Python microservice in the current workspace for storing and reading users in PostgreSQL, returning JSON.
+Use Radar MCP (follow its workflow instructions) to create a local Radar project and end-to-end tests for it, then run the plan.
+Fix failures, rebuild the same image tag and rerun the same plan until it passes.
+Write the project README describing the service and how it works with Radar MCP.`
 async function copy(value: string) {
   try {
     await navigator.clipboard.writeText(value)
