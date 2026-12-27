@@ -11,7 +11,7 @@
         <p>Connect Claude Code, Cursor, Codex, DeepSeek Harness or any streamable HTTP MCP client. Your model stays in your harness; Radar gives it typed tools to create local projects, design ecosystems, write E2E tests, and run them.</p>
         <div class="mcp-hero-actions">
           <button class="btn btn-primary mcp-primary" type="button" @click="copy(endpoint)"><AppIcon name="mcp" :size="14" /><span>{{ copied === endpoint ? 'Endpoint copied' : 'Copy MCP endpoint' }}</span></button>
-          <a class="btn btn-ghost mcp-secondary" href="#harnesses"><AppIcon name="arrow-down" :size="14" /><span>Connect a harness</span></a>
+          <a class="btn btn-ghost mcp-secondary" href="#harnesses"><AppIcon name="arrow-down" :size="14" /><span>Connect</span></a>
         </div>
         <div class="mcp-hero-meta"><span><b>25</b> typed tools</span><i></i><span>Local only</span><i></i><span>No LLM token</span></div>
         <div class="mcp-hero-compatible"><span>Works with</span><HarnessIcon v-for="name in heroHarnesses" :key="name" :name="name" :size="26" /></div>
@@ -252,6 +252,7 @@ onBeforeUnmount(() => { if (copyTimer) window.clearTimeout(copyTimer) })
 .mcp-window-arrow { margin-left: auto; color: #6b85a5; }
 .mcp-pulse { width: 5px; height: 5px; border-radius: 50%; background: #58dbab; box-shadow: 0 0 0 3px rgba(88, 219, 171, .12); }
 .mcp-section { margin-bottom: 27px; }
+.mcp-connect { scroll-margin-top: 90px; }
 .mcp-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 16px; padding: 0 2px; }
 .mcp-section-head h2 { margin: 7px 0 0; color: #edf4ff; font-size: 25px; font-weight: 600; letter-spacing: -.045em; }
 .mcp-section-head > p { max-width: 430px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
