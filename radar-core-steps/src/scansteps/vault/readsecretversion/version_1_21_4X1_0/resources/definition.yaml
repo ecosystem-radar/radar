@@ -1,0 +1,20 @@
+name: "vault-read-secret-version"
+type: "vault"
+group: "vault"
+description: "Read a specific Vault KV v2 secret version into the response body."
+package: "radar.core.vault.read-secret-version"
+version: "1.21.4X1.0"
+stepDefinition:
+  - "Read Vault secret '{path}' version '{version}' using '{connection}'"
+parameters:
+  - name: "path"
+    description: "Secret path below the KV v2 mount"
+    required: true
+  - name: "version"
+    description: "Positive KV v2 version number"
+    required: true
+  - name: "connection"
+    description: "Vault connection YAML under tests/resources"
+    required: true
+libraries:
+  - "vault:1.21.4X1.0"

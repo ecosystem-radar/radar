@@ -1,0 +1,17 @@
+name: "vault-list-secrets"
+type: "vault"
+group: "vault"
+description: "List Vault KV v2 secret keys under a prefix into the response body."
+package: "radar.core.vault.list-secrets"
+version: "1.21.4X1.0"
+stepDefinition:
+  - "List Vault secrets under '{prefix}' using '{connection}'"
+parameters:
+  - name: "prefix"
+    description: "Secret path prefix below the KV v2 mount"
+    required: true
+  - name: "connection"
+    description: "Vault connection YAML under tests/resources"
+    required: true
+libraries:
+  - "vault:1.21.4X1.0"

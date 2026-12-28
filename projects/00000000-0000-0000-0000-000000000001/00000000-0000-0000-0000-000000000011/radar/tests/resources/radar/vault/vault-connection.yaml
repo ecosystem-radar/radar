@@ -1,0 +1,4 @@
+address: http://vault:8200
+token: radar-root
+mount: secret
+timeoutSeconds: 30

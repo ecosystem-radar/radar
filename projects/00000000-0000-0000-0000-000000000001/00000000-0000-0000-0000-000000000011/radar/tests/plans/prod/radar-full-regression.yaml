@@ -50,3 +50,7 @@ features:
     ecosystem: /ecosystems/definitions/radar-ftp.json
   - feature: /tests/features/s3.rfl
     ecosystem: /ecosystems/definitions/radar-s3.json
+  - feature: /tests/features/vault.rfl
+    ecosystem: /ecosystems/definitions/radar-vault.json
+  - feature: /tests/features/vault-service.rfl
+    ecosystem: /ecosystems/definitions/radar-vault-service.json

@@ -1,0 +1,5 @@
+name: "vault"
+version: "1.21.4X1.0"
+description: "Vault KV v2 HTTP client and secret helpers for HashiCorp Vault 1.21."
+dependencies:
+  - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

@@ -56,6 +56,15 @@ public class DockerServiceDockerComposeGroundService implements UnitDockerCompos
         if (!volumes.isEmpty()) {
             service.put("volumes", volumes);
         }
+        if (serviceUnit.getEnvironment() != null && !serviceUnit.getEnvironment().isEmpty()) {
+            service.put("environment", serviceUnit.getEnvironment());
+        }
+        if (serviceUnit.getCommand() != null && !serviceUnit.getCommand().isEmpty()) {
+            service.put("command", serviceUnit.getCommand());
+        }
+        if (serviceUnit.getHealthcheck() != null && !serviceUnit.getHealthcheck().isEmpty()) {
+            service.put("healthcheck", serviceUnit.getHealthcheck());
+        }
 
         List<String> databases = context.getUnits().stream()
                 .filter(candidate -> "postgresql-database".equals(candidate.getUnitDefinition().getType()))
@@ -63,10 +72,22 @@ public class DockerServiceDockerComposeGroundService implements UnitDockerCompos
         List<String> kafka = context.getUnits().stream()
                 .filter(candidate -> "kafka".equals(candidate.getUnitDefinition().getType()))
                 .map(EcosystemUnit::getName).toList();
-        if (!databases.isEmpty() || !kafka.isEmpty()) {
-            Map<String, Object> dependencies = new LinkedHashMap<>();
-            databases.forEach(name -> dependencies.put(name, Map.of("condition", "service_healthy")));
-            kafka.forEach(name -> dependencies.put(name, Map.of("condition", "service_healthy")));
+        Map<String, Object> dependencies = new LinkedHashMap<>();
+        databases.forEach(name -> dependencies.put(name, Map.of("condition", "service_healthy")));
+        kafka.forEach(name -> dependencies.put(name, Map.of("condition", "service_healthy")));
+        if (serviceUnit.getDependsOn() != null) {
+            for (String name : serviceUnit.getDependsOn()) {
+                EcosystemUnit target = context.getUnits().stream()
+                        .filter(candidate -> candidate.getName().equals(name))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException(
+                                "docker-service " + serviceUnit.getName()
+                                        + " depends on unknown unit " + name));
+                dependencies.put(name, Map.of("condition",
+                        target.getUnitDefinition().isHealthchecked() ? "service_healthy" : "service_started"));
+            }
+        }
+        if (!dependencies.isEmpty()) {
             service.put("depends_on", dependencies);
         }
 

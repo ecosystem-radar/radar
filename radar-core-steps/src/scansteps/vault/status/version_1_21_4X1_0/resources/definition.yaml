@@ -1,0 +1,14 @@
+name: "vault-status"
+type: "vault"
+group: "vault"
+description: "Assert that Vault is initialized and unsealed."
+package: "radar.core.vault.status"
+version: "1.21.4X1.0"
+stepDefinition:
+  - "Vault is initialized and unsealed in '{connection}'"
+parameters:
+  - name: "connection"
+    description: "Vault connection YAML under tests/resources"
+    required: true
+libraries:
+  - "vault:1.21.4X1.0"

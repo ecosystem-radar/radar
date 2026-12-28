@@ -1,0 +1,45 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import radar.core.http.get@1.0.0X1.0
+import radar.core.http.post@1.0.0X1.0
+import radar.core.http.status@1.0.0X1.0
+import radar.core.json.path-equals-number@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
+import radar.core.vault.read-secret@1.21.4X1.0
+import radar.core.vault.write-secret@1.21.4X1.0
+
+Feature: Vault-aware Docker service
+  Verify a real service in the ground reads and writes settings through Vault.
+
+  Aliases:
+    service: 'http://vault-client:8080'
+    params: '/tests/resources/radar/vault-service/parameters.json'
+    vault: '/tests/resources/radar/vault/vault-connection.yaml'
+    settings: '/tests/resources/radar/vault/settings.json'
+    settingsUpdated: '/tests/resources/radar/vault/settings-updated.json'
+
+  Scenario: The service reads settings from Vault
+    Given Write Vault secret 'app/service/config' from resource '$settings' using '$vault'
+    Given Send HTTP GET request to '$service/settings' with parameters '$params'
+    Then HTTP response status equals '200'
+    Then Response body is JSON and has field 'theme' equal to 'dark'
+    And Response body is JSON and has field 'pageSize' equal to number 50
+
+  Scenario: The service writes settings to Vault
+    Given Send HTTP POST request to '$service/settings' with body '$settingsUpdated'
+    Then HTTP response status equals '200'
+    When Read Vault secret 'app/service/config' using '$vault'
+    Then Response body is JSON and has field 'theme' equal to 'light'
+    And Response body is JSON and has field 'pageSize' equal to number 25

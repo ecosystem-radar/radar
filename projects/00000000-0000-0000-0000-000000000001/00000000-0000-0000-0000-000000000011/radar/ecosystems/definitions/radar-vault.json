@@ -1,0 +1,12 @@
+{
+  "name": "radar-vault",
+  "vault": [
+    {
+      "name": "vault",
+      "type": "vault",
+      "version": "1.21.4X1.0",
+      "port": 8200,
+      "rootToken": "radar-root"
+    }
+  ]
+}

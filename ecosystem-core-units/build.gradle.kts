@@ -90,6 +90,9 @@ val unitExtensions = listOf(
     UnitExtension("redis", "redis", "7X1.0",
         "com.ecosystems.units.unit.redis.version_7X1_0", "redis",
         "com.ecosystems.units.unit.redis.version_7X1_0.service.RedisUnitService"),
+    UnitExtension("vault", "vault", "1.21.4X1.0",
+        "com.ecosystems.units.unit.vault.version_1_21_4X1_0", "vault",
+        "com.ecosystems.units.unit.vault.version_1_21_4X1_0.service.VaultUnitService"),
 )
 
 val packageUnitExtensions by tasks.registering {

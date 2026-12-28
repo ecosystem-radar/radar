@@ -77,6 +77,7 @@ mongodb               7X1.0
 mysql-database        8.4X1.0
 postgresql-database   17X1.0
 redis                 7X1.0
+vault                 1.21.4X1.0
 ```
 
 Versions use the `<product-version>X<adapter-version>` contract in
@@ -97,6 +98,7 @@ included in `radar-full-regression.yaml`:
 | mysql-database | `radar-mysql` | `mysql.rfl` |
 | postgresql-database | `radar-database` | `database.rfl` |
 | redis | `radar-redis` | `redis.rfl` |
+| vault | `radar-vault` | `vault.rfl` |
 | python-executor runtime | `radar-database` | `runtime-python.rfl` |
 
 `radar-database` contains only PostgreSQL; `radar-http` contains only the fixture HTTP server;

@@ -58,6 +58,7 @@ grpc-server
 http-rest-server
 chromium-browser
 mailpit
+vault
 ```
 
 Every unit is versioned. A unit is identified by `type` + `version`, and each
@@ -103,6 +104,7 @@ ftp-server            1.0.54X1.0
 s3-server             4.59X1.0
 grpc-server           1.0.0X1.0
 mailpit               1.35.1X1.0
+vault                 1.21.4X1.0
 ```
 
 Ecosystem JSON must declare `version` for every unit; a missing or unknown
@@ -110,6 +112,22 @@ version fails the ecosystem load.
 
 `EcosystemUnitDefinition` exposes both `getDockerComposeRenderService()` and
 `getUnitDockerComposeDefinitionService()`.
+
+### Docker service unit
+
+`docker-service` runs an arbitrary image as a ground service. Besides `image`,
+`port` and `mounts`, it supports optional `environment` (KEY value object or
+KEY=value array), `command`, `dependsOn` unit names (healthchecked units use
+`service_healthy`) and a Docker `healthcheck` object. This lets a service wait
+for Vault or another unit and receive its connection settings.
+
+### Vault unit
+
+`type: vault` runs HashiCorp Vault 1.21.4 in dev mode with an in-memory KV v2
+mount at `secret/`, a configurable dev `rootToken` and a healthcheck. The
+self-test ground `radar-vault` verifies the Vault steps, while
+`radar-vault-service` starts a small Python service that reads and writes
+Vault-backed settings.
 
 ### Redis unit
 

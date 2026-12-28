@@ -1,0 +1,20 @@
+name: "vault-wait-for-secret"
+type: "vault"
+group: "vault"
+description: "Wait until a Vault KV v2 secret exists."
+package: "radar.core.vault.wait-for-secret"
+version: "1.21.4X1.0"
+stepDefinition:
+  - "Wait up to {seconds} seconds for Vault secret '{path}' using '{connection}'"
+parameters:
+  - name: "seconds"
+    description: "Timeout in seconds"
+    required: true
+  - name: "path"
+    description: "Secret path below the KV v2 mount"
+    required: true
+  - name: "connection"
+    description: "Vault connection YAML under tests/resources"
+    required: true
+libraries:
+  - "vault:1.21.4X1.0"

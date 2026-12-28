@@ -33,6 +33,18 @@ parameters:
   - name: mounts
     values: array<object>
     description: Resource files mounted into the service. Each item has resource and target.
+  - name: environment
+    values: object
+    description: Optional environment variables as a KEY/value object (or KEY=value array).
+  - name: command
+    values: array<string>
+    description: Optional container command arguments.
+  - name: dependsOn
+    values: array<string>
+    description: Optional unit names this service must start after. Healthchecked dependencies use service_healthy.
+  - name: healthcheck
+    values: object
+    description: Optional Docker healthcheck object with test, interval, timeout, retries and start_period.
 example: |
   {
     "name": "{name}",
@@ -44,5 +56,10 @@ example: |
         "resource": "{resource}",
         "target": "{target}"
       }
-    ]
+    ],
+    "environment": {
+      "VAULT_ADDR": "http://vault:8200"
+    },
+    "command": ["python", "/app/server.py"],
+    "dependsOn": ["vault"]
   }

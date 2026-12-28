@@ -1,0 +1,83 @@
+# Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import radar.core.json.equals-resource@1.0.0X1.0
+import radar.core.json.path-equals-number@1.0.0X1.0
+import radar.core.json.path-equals@1.0.0X1.0
+import radar.core.vault.delete-secret@1.21.4X1.0
+import radar.core.vault.list-secrets@1.21.4X1.0
+import radar.core.vault.read-secret-version@1.21.4X1.0
+import radar.core.vault.read-secret@1.21.4X1.0
+import radar.core.vault.secret-exists@1.21.4X1.0
+import radar.core.vault.secret-missing@1.21.4X1.0
+import radar.core.vault.status@1.21.4X1.0
+import radar.core.vault.wait-for-secret@1.21.4X1.0
+import radar.core.vault.write-secret@1.21.4X1.0
+
+Feature: Radar self-testing Vault
+  Verify the Vault unit and KV v2 secret and settings steps against the self-testing ground.
+
+  Aliases:
+    vault: '/tests/resources/radar/vault/vault-connection.yaml'
+    user: '/tests/resources/radar/vault/user.json'
+    userRotated: '/tests/resources/radar/vault/user-rotated.json'
+    settings: '/tests/resources/radar/vault/settings.json'
+    settingsUpdated: '/tests/resources/radar/vault/settings-updated.json'
+    listKeys: '/tests/resources/radar/vault/list-keys.json'
+
+  Scenario: Vault is initialized and unsealed
+    Then Vault is initialized and unsealed in '$vault'
+
+  Scenario: Write, read and check a user secret
+    Given Write Vault secret 'app/users/alice' from resource '$user' using '$vault'
+    When Read Vault secret 'app/users/alice' using '$vault'
+    Then Response body is JSON and has field 'username' equal to 'alice'
+    And Response body is JSON and has field 'password' equal to 'secret'
+    Then Vault secret 'app/users/alice' exists using '$vault'
+
+  Scenario: Rotate a user secret and read an older version
+    Given Write Vault secret 'app/users/alice' from resource '$user' using '$vault'
+    And Write Vault secret 'app/users/alice' from resource '$userRotated' using '$vault'
+    When Read Vault secret 'app/users/alice' using '$vault'
+    Then Response body is JSON and has field 'password' equal to 'rotated'
+    When Read Vault secret 'app/users/alice' version '1' using '$vault'
+    Then Response body is JSON and has field 'password' equal to 'secret'
+
+  Scenario: Store and update application settings
+    Given Write Vault secret 'app/config/ui' from resource '$settings' using '$vault'
+    When Read Vault secret 'app/config/ui' using '$vault'
+    Then Response body is JSON and has field 'theme' equal to 'dark'
+    And Response body is JSON and has field 'pageSize' equal to number 50
+    Given Write Vault secret 'app/config/ui' from resource '$settingsUpdated' using '$vault'
+    When Read Vault secret 'app/config/ui' using '$vault'
+    Then Response body is JSON and has field 'theme' equal to 'light'
+    And Response body is JSON and has field 'pageSize' equal to number 25
+
+  Scenario: List secrets under a prefix
+    Given Write Vault secret 'app/list/alpha' from resource '$user' using '$vault'
+    And Write Vault secret 'app/list/beta' from resource '$settings' using '$vault'
+    When List Vault secrets under 'app/list' using '$vault'
+    Then Response body is JSON and equals resource '$listKeys'
+
+  Scenario: Delete a secret
+    Given Write Vault secret 'app/users/delete-me' from resource '$user' using '$vault'
+    Then Vault secret 'app/users/delete-me' exists using '$vault'
+    Given Delete Vault secret 'app/users/delete-me' using '$vault'
+    Then Vault secret 'app/users/delete-me' is missing using '$vault'
+
+  Scenario: Wait for a secret
+    Given Write Vault secret 'app/users/wait' from resource '$user' using '$vault'
+    Then Wait up to 5 seconds for Vault secret 'app/users/wait' using '$vault'
+    When Read Vault secret 'app/users/wait' using '$vault'
+    Then Response body is JSON and has field 'username' equal to 'alice'

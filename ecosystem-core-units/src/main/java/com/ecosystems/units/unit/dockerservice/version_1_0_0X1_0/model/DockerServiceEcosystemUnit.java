@@ -20,6 +20,7 @@ import com.ecosystems.units.model.EcosystemUnit;
 import com.ecosystems.units.model.EcosystemUnitDefinition;
 import com.ecosystems.units.unit.ground.UnitEndpoint;
 import java.util.List;
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -31,6 +32,10 @@ public class DockerServiceEcosystemUnit implements EcosystemUnit {
     private String image;
     private Integer port;
     private List<Mount> mounts;
+    private Map<String, String> environment;
+    private List<String> command;
+    private List<String> dependsOn;
+    private Map<String, Object> healthcheck;
     private EcosystemUnitDefinition unitDefinition;
     private List<String> tags;
     private UnitEndpoint endpoint;

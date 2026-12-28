@@ -1,0 +1,41 @@
+{
+  "name": "radar-vault-service",
+  "vault": [
+    {
+      "name": "vault",
+      "type": "vault",
+      "version": "1.21.4X1.0",
+      "port": 8200,
+      "rootToken": "radar-root"
+    }
+  ],
+  "docker-services": [
+    {
+      "name": "vault-client",
+      "type": "docker-service",
+      "version": "1.0.0X1.0",
+      "image": "python:3.12-alpine",
+      "port": 8080,
+      "mounts": [
+        {
+          "resource": "/ecosystems/resources/vault-client/server.py",
+          "target": "/server.py"
+        }
+      ],
+      "environment": {
+        "VAULT_ADDR": "http://vault:8200",
+        "VAULT_TOKEN": "radar-root",
+        "VAULT_SECRET_PATH": "app/service/config"
+      },
+      "command": ["python", "/server.py"],
+      "dependsOn": ["vault"],
+      "healthcheck": {
+        "test": ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 20,
+        "start_period": "1s"
+      }
+    }
+  ]
+}

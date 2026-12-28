@@ -142,6 +142,7 @@ composite version.
 | mysql | mysql-database | 8.4X1.0 |
 | postgresql-database | postgresql-database | 17X1.0 |
 | redis | redis | 7X1.0 |
+| vault | vault | 1.21.4X1.0 |
 
 ### Libraries
 
@@ -159,6 +160,7 @@ composite version.
 | postgresql | 12X1.0, 17X1.0 |
 | redis | 7X1.0 |
 | s3 | 4.59X1.0 |
+| vault | 1.21.4X1.0 |
 | xml | 1.0.0X1.0 |
 
 ### Step families
@@ -175,6 +177,7 @@ composite version.
 | redis | 7X1.0 |
 | runtime | 3.12.16X1.0 |
 | s3 | 4.59X1.0 |
+| vault | 1.21.4X1.0 |
 
 ### Runtimes
 
@@ -217,6 +220,7 @@ Current coverage:
 | postgresql-database | `tests/features/database.rfl` | `radar-database.json` |
 | redis | `tests/features/redis.rfl` | `radar-redis.json` |
 | s3-server | `tests/features/s3.rfl` | `radar-s3.json` |
+| vault | `tests/features/vault.rfl` | `radar-vault.json` |
 | python-executor runtime | `tests/features/runtime-python.rfl` | `radar-database.json` |
 
 Additional PostgreSQL coverage is provided by `database-12.rfl`,
@@ -225,8 +229,9 @@ provided by `assertions.rfl`. `radar-selftesting.json` is the combined
 all-in-one ground and does not replace the per-product ecosystems.
 
 `radar-full-regression.yaml` must contain every feature in the list above plus
-`assertions.rfl`. It runs 17 features and starts the minimum ground for each
-entry.
+`assertions.rfl` and `vault-service.rfl`, which exercises a Docker service that
+reads and writes Vault settings. It runs 19 features and starts the minimum
+ground for each entry.
 
 ## 7. Repository asset policy
 

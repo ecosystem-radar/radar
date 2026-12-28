@@ -1,0 +1,17 @@
+name: "vault-secret-exists"
+type: "vault"
+group: "vault"
+description: "Assert that a Vault KV v2 secret exists."
+package: "radar.core.vault.secret-exists"
+version: "1.21.4X1.0"
+stepDefinition:
+  - "Vault secret '{path}' exists using '{connection}'"
+parameters:
+  - name: "path"
+    description: "Secret path below the KV v2 mount"
+    required: true
+  - name: "connection"
+    description: "Vault connection YAML under tests/resources"
+    required: true
+libraries:
+  - "vault:1.21.4X1.0"

@@ -166,7 +166,7 @@ GET  /api/scansteps/steps
 
 Feature-specific ecosystems are `radar-database`, `radar-http`, `radar-kafka`,
 `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
-`radar-mailpit`, `radar-docker-service`, `radar-ftp` and `radar-s3`; `radar-selftesting` remains as a combined
+`radar-mailpit`, `radar-docker-service`, `radar-ftp`, `radar-s3` and `vault`; `radar-selftesting` remains as a combined
 all-in-one ground. The plan uses the dedicated ecosystems so each feature starts the
 minimum stack. Every product unit and runtime must have a self-test feature, and every
 self-test feature must be listed in `radar-full-regression.yaml`; see
@@ -272,7 +272,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   `radar_frontend_vue`.
 - The runner intentionally keeps one active ground and runs one feature at a time; concurrent grounds are not supported yet.
 - Step names are prefixed with their family: `body-`, `chromium-`, `http-`, `json-`,
-  `kafka-`, `redis-`, `sql-database-`, `xml-`.
+  `kafka-`, `redis-`, `sql-database-`, `vault-`, `xml-`.
 - Shared step helpers (connections, clients, resource readers) live under
   `facility/<family>/`; step packages hold only model, repository and service.
 - Units are versioned: each version has its own classes under
@@ -303,7 +303,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   top-right profile name opens Account settings.
 - Ecosystems: `radar-database`, `radar-http`, `radar-kafka`,
   `radar-redis`, `radar-mongodb`, `radar-chromium`, `radar-grpc`, `radar-mysql`,
-  `radar-mailpit`, `radar-docker-service`, `radar-ftp`, `radar-s3`, plus the combined `radar-selftesting`.
+  `radar-mailpit`, `radar-docker-service`, `radar-ftp`, `radar-s3`, `vault`, plus the combined `radar-selftesting`.
 - Self-testing features live directly under `projects/00000000-0000-0000-0000-000000000001/radar/tests/features/*.rfl`.
 - No Gradle/JUnit test suites are checked in; use those features or the plan.
 - Full plan: `projects/00000000-0000-0000-0000-000000000001/radar/tests/plans/prod/radar-full-regression.yaml`;

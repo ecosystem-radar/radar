@@ -27,6 +27,7 @@ import com.ecosystems.units.unit.ground.UnitEndpoint;
 import com.ecosystems.units.utils.UnitJson;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import com.ecosystems.units.repository.EcosystemUnitDescriptionRepository;
@@ -60,13 +61,53 @@ public class DockerServiceUnitService implements EcosystemUnitService {
         List<DockerServiceEcosystemUnit.Mount> mounts = new ArrayList<>();
         node.path("mounts").forEach(mount -> mounts.add(new DockerServiceEcosystemUnit.Mount(
                 UnitJson.text(mount, "resource"), UnitJson.text(mount, "target"))));
+        Map<String, String> environment = new LinkedHashMap<>();
+        JsonNode environmentNode = node.path("environment");
+        if (environmentNode.isObject()) {
+            environmentNode.fields().forEachRemaining(entry ->
+                    environment.put(entry.getKey(), entry.getValue().asText()));
+        } else if (environmentNode.isArray()) {
+            for (JsonNode item : environmentNode) {
+                String value = item.asText();
+                int separator = value.indexOf('=');
+                if (separator > 0) {
+                    environment.put(value.substring(0, separator), value.substring(separator + 1));
+                }
+            }
+        }
+        List<String> command = new ArrayList<>();
+        if (node.path("command").isArray()) {
+            node.path("command").forEach(item -> command.add(item.asText()));
+        }
+        List<String> dependsOn = new ArrayList<>();
+        if (node.path("dependsOn").isArray()) {
+            node.path("dependsOn").forEach(item -> dependsOn.add(item.asText()));
+        }
+        Map<String, Object> healthcheck = new LinkedHashMap<>();
+        JsonNode healthcheckNode = node.path("healthcheck");
+        if (healthcheckNode.isObject()) {
+            JsonNode testNode = healthcheckNode.path("test");
+            if (testNode.isArray()) {
+                List<String> test = new ArrayList<>();
+                testNode.forEach(item -> test.add(item.asText()));
+                healthcheck.put("test", test);
+            } else if (testNode.isTextual()) {
+                healthcheck.put("test", testNode.asText());
+            }
+            for (String key : List.of("interval", "timeout", "start_period", "start_interval")) {
+                String value = UnitJson.text(healthcheckNode, key);
+                if (value != null) healthcheck.put(key, value);
+            }
+            Integer retries = UnitJson.integer(healthcheckNode, "retries");
+            if (retries != null) healthcheck.put("retries", retries);
+        }
         String name = UnitJson.text(node, "name");
         Integer port = UnitJson.integer(node, "port");
         int published = port == null ? 8080 : port;
         UnitEndpoint endpoint = new UnitEndpoint(name, name,
                 "http://" + name + ":" + published, true);
         return new DockerServiceEcosystemUnit(name, UnitJson.text(node, "image"),
-                port, mounts, definition, List.of(tag), endpoint);
+                port, mounts, environment, command, dependsOn, healthcheck, definition, List.of(tag), endpoint);
     }
 
     public String getVersion() {
