@@ -53,10 +53,13 @@ RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eux; \
 FROM python:3.12-alpine
 WORKDIR /app
 COPY radar-hub/server.py /app/server.py
-COPY --from=build /src/radar-hub/extensions /extensions
+COPY radar-hub/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+COPY --from=build /src/radar-hub/extensions /builtin-extensions
 ENV HUB_ROOT=/extensions \
+    HUB_BUILTIN_ROOT=/builtin-extensions \
     HUB_PORT=80 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 EXPOSE 80
-ENTRYPOINT ["python", "/app/server.py"]
+ENTRYPOINT ["/app/entrypoint.sh"]

@@ -38,12 +38,13 @@ Starting the frontend therefore starts those dependencies.
 ```text
 radar_dbdata             -> Postgres data (named volume)
 radar_projects           -> project working copies (named volume)
+radar_extensions         -> hub builtin/custom extension registry (named volume)
 ```
 
 The local runner runs on the host and uses the host Docker socket; generated grounds
 live under the runner ground directory, `~/.radar/runner/ground/<projectId>/<branchId>/radar/rendered_ground/` by default. Unit, step and library changes
 are published by rebuilding the radar-hub image, which generates the extension jars
-and catalogs from source; there is no extension volume.
+and catalogs and refreshes the `builtin` layer in the `radar_extensions` volume.
 
 ## Commands
 
@@ -77,12 +78,16 @@ All persistent runtime data is stored in named Docker volumes:
 ```text
 radar_projects    -> /projects
 radar_dbdata      -> /var/lib/postgresql/data
+radar_extensions  -> /extensions
 ```
 
 Docker seeds an empty named volume from the image on first mount. The projects
 volume receives the managed `radar-project`. Projects are then imported from Git;
 no project folder is mounted from the host.
 
-Built-in extension catalogs and jars are generated during the `radar-hub` image
-build and live inside that image. Do not mount generated files from the repository
-into these paths.
+The `radar-hub` image builds the standard extension catalogs and jars and keeps a
+pristine copy at `/builtin-extensions`. On startup its entrypoint seeds
+`/extensions/builtin` in the `radar_extensions` volume and refreshes it when the
+image's extension content changes. `/extensions/custom` is user-managed and is
+never replaced; the hub merges both catalogs. Do not mount generated files from the
+repository into these paths.

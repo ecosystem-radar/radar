@@ -96,7 +96,7 @@ services:
         condition: service_healthy
 
   radar_hub:
-    # Static extension registry: catalogs and packaged jars are built into the image.
+    # Extension registry: standard jars are built into the image and synced into the volume.
     build:
       context: ..
       dockerfile: radar-hub/Dockerfile
@@ -107,6 +107,8 @@ services:
       default:
         aliases:
           - radar-hub
+    volumes:
+      - radar_extensions:/extensions
     ports:
       - "8098:80"
 
@@ -127,3 +129,5 @@ volumes:
     name: radar_dbdata
   radar_projects:
     name: radar_projects
+  radar_extensions:
+    name: radar_extensions

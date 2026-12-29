@@ -242,8 +242,9 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
   it stays deterministic and never calls an LLM.
 - Do not commit generated artifacts or large binaries. In particular:
   - `radar-hub/extensions/**` (extension jars and catalogs) is generated inside the
-    `radar-hub` image and is git-ignored; the only allowed tracked JARs are the
-    Gradle wrapper JARs;
+    `radar-hub` image and synced into the `builtin` layer of the `radar_extensions`
+    volume; it is git-ignored; the only allowed tracked JARs are the Gradle wrapper
+    JARs;
   - no build output, archives, DB dumps, caches, virtual environments or
     `node_modules`;
   - any new image, binary or file larger than 1 MiB requires an explicit question

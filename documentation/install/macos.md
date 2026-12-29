@@ -142,6 +142,7 @@ directories:
 ```text
 radar_projects
 radar_dbdata
+radar_extensions
 ```
 
 If you install the runner archive manually, it is extracted into the downloaded
@@ -181,11 +182,14 @@ Projects and the database are stored in named Docker volumes:
 ```text
 radar_projects
 radar_dbdata
+radar_extensions
 ```
 
-Do not use `docker compose down -v` unless you intend to remove all projects and
-database data. Back up the volumes before upgrading. Built-in extensions come
-from the `radar-hub` image and are not stored in a volume.
+Do not use `docker compose down -v` unless you intend to remove all projects,
+database data and the extension registry. Back up the volumes before upgrading.
+The `radar_extensions` volume holds standard extensions in `builtin`, refreshed
+from the `radar-hub` image when it changes, and user extensions in `custom`, which
+are preserved.
 
 ## 6. Install the runner manually
 

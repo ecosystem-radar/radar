@@ -93,6 +93,8 @@ services:
       default:
         aliases:
           - radar-hub
+    volumes:
+      - radar_extensions:/extensions
     ports:
       - "8098:80"
 
@@ -111,3 +113,5 @@ volumes:
     name: radar_dbdata
   radar_projects:
     name: radar_projects
+  radar_extensions:
+    name: radar_extensions

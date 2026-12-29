@@ -1,6 +1,6 @@
 # radar-hub
 
-Read-only extension registry served by one dependency-free Python service.
+Extension registry and custom-extension API served by one dependency-free Python service.
 
 ## URLs
 
@@ -73,6 +73,70 @@ The same Python service reads `catalog.json`, opens the indexed jar and
 returns its `description.yaml` as JSON. Static catalogs and jars are served
 directly from the same process.
 
+## Custom extension API
+
+Built-in extensions are immutable. The `custom` layer can be managed through
+`http://localhost:8098/extensions/custom`:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/extensions/custom` | all custom entries grouped by kind |
+| `POST` | `/extensions/custom/{kind}` | create a custom extension |
+| `PUT` | `/extensions/custom/{kind}/{identity}` | add or update a custom extension |
+| `DELETE` | `/extensions/custom/{kind}/{identity}` | delete a custom extension |
+
+Kinds are `units`, `steps`, `libraries` and `runtimes`. Identity segments are
+`{type}/{version}` for units, `{group}/{name}/{version}` for steps and
+`{name}/{version}` for libraries and runtimes.
+
+`POST` and `PUT` accept JSON:
+
+```json
+{
+  "entry": {
+    "group": "custom",
+    "name": "my-step",
+    "version": "1.0.0X1.0",
+    "package": "example.custom.mystep",
+    "source": "scansteps/custom/mystep/version_1_0_0X1_0"
+  },
+  "jarBase64": "UEsDBBQACAgI..."
+}
+```
+
+`entry` follows the normal extension catalog format. The hub derives `file`
+from the identity, calculates `hash` from the uploaded jar, and validates that
+the jar is a zip and contains the declared source (and, for units, the service
+class). For steps/libraries, `jarBase64` is required when creating and optional
+when updating metadata; omitting it keeps the current jar. Runtimes do not use
+jars and only need `entry`. Custom entries replace built-in entries with the
+same identity in the merged catalog.
+
+Required entry fields:
+
+- units: `name`, `type`, `version`, `service`, `source`; optional `groundType` (default `docker`);
+- steps: `group`, `name`, `version`, `package`, `source`;
+- libraries: `name`, `version`;
+- runtimes: `name`, `version`, `image`.
+
+Steps also default `type` to `custom`, `description` to an empty string, and
+`stepDefinition`, `parameters`, `dependencies`, `libraries` to empty lists.
+Libraries default `description` to an empty string and `dependencies` to an
+empty list. Runtimes default `port` to `8000`, `healthPath` to `/health`,
+`executePath` to `/execute` and `description` to an empty string.
+
+`DELETE` removes the custom catalog entry and its jar when no other custom entry
+uses that file. Built-in entries cannot be deleted or changed through the API;
+create a custom entry with the same identity to override one.
+
+Example:
+
+```bash
+curl -X POST http://localhost:8098/extensions/custom/runtimes \
+  -H 'Content-Type: application/json' \
+  -d '{"entry":{"name":"my-runtime","version":"1.0.0X1.0","image":"ghcr.io/example/my-runtime:1.0"}}'
+```
+
 ## Unit extensions
 
 Each ecosystem unit is packaged as a self-contained jar:
@@ -86,8 +150,20 @@ all required resources. `extensions/units/catalog.json` indexes them by ground,
 unit name and version.
 
 The jars and catalogs are **generated**, not committed. The radar-hub Docker image
-builds them from source in a Gradle builder stage and copies them into `/extensions`;
-there is no extension volume.
+builds them from source in a Gradle builder stage and keeps the standard set at
+`/builtin-extensions`. At startup the entrypoint serves `/extensions` from the
+`radar_extensions` named volume with two layers:
+
+```text
+/extensions/builtin   standard extensions, refreshed from the image
+/extensions/custom    user-managed extensions, preserved
+```
+
+The server merges both catalogs and serves them through the same `/extensions/...`
+URLs. A custom entry replaces a built-in entry with the same extension identity.
+Custom extensions use the same catalog layout as their built-in counterparts; for
+example, a custom step catalog lives at `custom/steps/catalog.json` and its jars
+under `custom/steps/<group>/`.
 
 To regenerate them locally for inspection (the generated directory is git-ignored):
 
