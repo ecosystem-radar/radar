@@ -3,11 +3,40 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import type { RouteLocationRaw } from 'vue-router'
 import { api } from './client'
 import type { RuntimeEntry } from './types'
 
 export type ExtensionKind = 'units' | 'steps' | 'libraries' | 'runtimes'
 export type ExtensionSource = 'builtin' | 'custom'
+
+export const hubKindMeta: Record<ExtensionKind, { label: string; singular: string; icon: string }> = {
+  units: { label: 'Units', singular: 'Unit', icon: 'cube' },
+  steps: { label: 'Steps', singular: 'Step', icon: 'test-step' },
+  libraries: { label: 'Libraries', singular: 'Library', icon: 'file' },
+  runtimes: { label: 'Runtimes', singular: 'Runtime', icon: 'docker' },
+}
+
+const hubTagNames: Record<string, string> = {
+  database: 'Database', kafka: 'Kafka', json: 'JSON', xml: 'XML', chromium: 'Chromium',
+  http: 'HTTP', vault: 'Vault', redis: 'Redis', mongodb: 'MongoDB', mysql: 'MySQL',
+  postgresql: 'PostgreSQL', grpc: 'gRPC', s3: 'S3', ftp: 'FTP', mail: 'Mail',
+  body: 'Body', runtime: 'Runtime', assertion: 'Assertion', action: 'Action',
+}
+
+export function hubTagLabel(value: string) {
+  return hubTagNames[value] || value.replace(/-/g, ' ')
+}
+
+export function hubDetailRoute(item: HubExtension): RouteLocationRaw {
+  if (item.kind === 'units') {
+    return { name: 'radar-hub-item', params: { kind: 'units', first: item.type || item.name, second: item.version } }
+  }
+  if (item.kind === 'steps') {
+    return { name: 'radar-hub-item', params: { kind: 'steps', first: item.group || '', second: item.name, third: item.version } }
+  }
+  return { name: 'radar-hub-item', params: { kind: item.kind, first: item.name, second: item.version } }
+}
 
 export interface HubParameter {
   name: string
@@ -24,6 +53,7 @@ export interface HubExtension {
   description: string
   tags: string[]
   source: ExtensionSource
+  package?: string
   example?: string
   parameters?: HubParameter[]
   dependencies?: string[]
@@ -51,6 +81,7 @@ interface StepDto {
   name: string
   group: string
   type?: string
+  package?: string
   version: string
   description?: string
   stepDefinition?: string[]
@@ -136,6 +167,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       description: step.description || 'No description for this step.',
       tags,
       source,
+      package: step.package,
       example: step.stepDefinition?.[0],
       parameters: step.parameters || [],
       dependencies: step.dependencies || [],

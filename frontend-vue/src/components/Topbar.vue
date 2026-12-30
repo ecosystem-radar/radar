@@ -15,9 +15,24 @@
 -->
 
 <template>
-  <header class="topbar">
+  <header class="topbar" :class="{ 'library-topbar': library }">
+    <template v-if="library">
+      <div class="library-topbar-left">
+        <RouterLink class="library-topbar-brand" to="/radar-hub">
+          <img src="/radar-icon.svg" alt="">
+          <strong>Radar Hub</strong>
+        </RouterLink>
+        <nav class="library-topbar-nav" aria-label="Workspace">
+          <RouterLink to="/projects">Projects</RouterLink>
+          <RouterLink to="/settings">Settings</RouterLink>
+        </nav>
+      </div>
+      <AuthBadge />
+    </template>
+    <template v-else>
     <div class="crumbs"><span>Workspace</span><template v-if="showProjects"><span class="crumb-sep">/</span><RouterLink to="/projects">Projects</RouterLink></template><template v-if="project"><span class="crumb-sep">/</span><RouterLink :to="{ path: '/project', query: { projectId: project, branchId: String(route.query.branchId || ''), showProject: '1' } }">{{ projectLabel }}</RouterLink></template><template v-for="(crumb, index) in tail" :key="crumb + index"><span class="crumb-sep">/</span><strong v-if="index === tail.length - 1">{{ crumb }}</strong><span v-else>{{ crumb }}</span></template></div>
     <div class="topbar-actions"><RouterLink v-if="back && route.name !== 'projects'" class="btn btn-ghost" :to="back"><AppIcon name="arrow" :size="12" /><span>Back</span></RouterLink><AuthBadge /></div>
+    </template>
   </header>
 </template>
 <script setup lang="ts">
@@ -37,4 +52,5 @@ const crumbs = computed(() => (route.meta.crumbs as string[] | undefined) || [])
 const showProjects = computed(() => Boolean(project.value) || crumbs.value.includes('Projects'))
 const tail = computed(() => route.name === 'projects' ? [] : crumbs.value.filter((crumb) => crumb !== 'Projects'))
 const back = computed(() => project.value ? { path: '/project', query: { projectId: project.value, branchId: String(route.query.branchId || ''), showProject: '1' } } : { path: '/projects' })
+const library = computed(() => Boolean(route.meta.library))
 </script>

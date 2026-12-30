@@ -16,8 +16,8 @@
 
 <template>
   <div class="app-shell">
-    <Sidebar />
-    <main class="main"><Topbar /><slot /></main>
+    <Sidebar v-if="!library" />
+    <main class="main" :class="{ 'main--library': library }"><Topbar /><slot /></main>
     <PlanRunMenu v-if="panelVisible" :project="planPanel.project" :only-plan="planPanel.onlyPlan" :only-plan-name="planPanel.onlyPlanName" :include-temporary="planPanel.includeTemporary" :open="planPanel.open" :reveal="planPanel.reveal" :focus-plan="planPanel.focusPlan" :context="planPanel.context" @update:open="planPanel.open = $event" />
   </div>
 </template>
@@ -35,6 +35,7 @@ const route = useRoute()
 const { layout, load: loadLayout } = useLayoutSettings()
 const currentProject = computed(() => route.meta.projectTree ? projectIdFromQuery(route.query) : '')
 const panelVisible = computed(() => planPanel.visible && route.name !== 'project' && Boolean(currentProject.value) && planPanel.project === currentProject.value)
+const library = computed(() => Boolean(route.meta.library))
 
 onMounted(async () => {
   await loadLayout()

@@ -1,0 +1,282 @@
+<!--
+  Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="content radar-hub-item-page">
+    <div v-if="loading" class="page-loading">Loading extension…</div>
+    <div v-else-if="error" class="page-error">{{ error }}</div>
+    <div v-else-if="!item" class="radar-hub-empty">
+      <span class="radar-hub-empty-icon"><AppIcon name="search" :size="20" /></span>
+      <h3>Extension not found</h3>
+      <p>It may have been removed from the custom extension repository.</p>
+      <RouterLink class="btn btn-ghost" to="/radar-hub">Back to Radar Hub</RouterLink>
+    </div>
+    <template v-else>
+      <nav class="radar-hub-crumbs" aria-label="Breadcrumb">
+        <RouterLink to="/radar-hub">Radar Hub</RouterLink>
+        <span>/</span>
+        <RouterLink :to="{ path: '/radar-hub', query: { kind: item.kind } }">{{ kindMeta[item.kind].label }}</RouterLink>
+        <span>/</span>
+        <span>{{ item.title }}</span>
+      </nav>
+
+      <header class="radar-hub-item-head">
+        <div class="radar-hub-item-title-row">
+          <span class="radar-hub-kind-icon large" :class="item.kind"><AppIcon :name="kindMeta[item.kind].icon" :size="20" /></span>
+          <div class="radar-hub-item-heading">
+            <div class="radar-hub-detail-kicker">{{ kindMeta[item.kind].singular }} <span>v{{ item.version }}</span></div>
+            <h1>{{ item.title }}</h1>
+          </div>
+          <span class="radar-hub-source-badge large" :class="item.source">{{ item.source === 'custom' ? 'Custom' : 'Built-in' }}</span>
+        </div>
+        <p class="radar-hub-item-description">{{ item.description }}</p>
+        <div v-if="item.tags.length" class="radar-hub-item-tags">
+          <span v-for="tag in item.tags" :key="tag" class="radar-hub-tag">#{{ tagLabel(tag) }}</span>
+        </div>
+      </header>
+
+      <div class="radar-hub-item-layout">
+        <article class="radar-hub-item-main">
+          <section v-if="usageSnippet" class="radar-hub-item-section first">
+            <div class="radar-hub-section-head">
+              <h2>{{ usageTitle }}</h2>
+              <button class="radar-hub-copy" type="button" @click="copySnippet">{{ copied ? 'Copied' : 'Copy' }}</button>
+            </div>
+            <pre class="radar-hub-code large"><code>{{ usageSnippet }}</code></pre>
+          </section>
+
+          <section v-if="item.parameters?.length" class="radar-hub-item-section">
+            <div class="radar-hub-section-head"><h2>Parameters</h2></div>
+            <div class="radar-hub-param-list">
+              <div v-for="parameter in item.parameters" :key="parameter.name" class="radar-hub-param-row">
+                <span class="radar-hub-param-name">{{ parameter.name }}<em v-if="parameter.required">required</em></span>
+                <span class="radar-hub-param-description">{{ parameter.description || 'No description' }}</span>
+              </div>
+            </div>
+          </section>
+
+          <section v-if="item.dependencies?.length" class="radar-hub-item-section">
+            <div class="radar-hub-section-head"><h2>Maven dependencies</h2></div>
+            <div class="radar-hub-dependency-list">
+              <code v-for="dependency in item.dependencies" :key="dependency">{{ dependency }}</code>
+            </div>
+          </section>
+
+          <section v-if="item.libraries?.length" class="radar-hub-item-section">
+            <div class="radar-hub-section-head"><h2>Facility libraries</h2></div>
+            <div class="radar-hub-dependency-list">
+              <code v-for="library in item.libraries" :key="library">{{ library }}</code>
+            </div>
+          </section>
+
+          <section v-if="item.kind === 'units' || item.kind === 'steps'" class="radar-hub-item-section">
+            <div class="radar-hub-section-head">
+              <h2>Definition <span class="radar-hub-section-hint">definition.yaml</span></h2>
+            </div>
+            <div v-if="sourceLoading" class="radar-hub-source-loading">Loading source…</div>
+            <div v-else-if="sourceError" class="radar-hub-source-error">{{ sourceError }}</div>
+            <pre v-else class="radar-hub-code large"><code>{{ sourceText }}</code></pre>
+          </section>
+        </article>
+
+        <aside class="radar-hub-item-side">
+          <section class="radar-hub-fact-card">
+            <h2>Details</h2>
+            <dl>
+              <div><dt>Kind</dt><dd>{{ kindMeta[item.kind].singular }}</dd></div>
+              <div><dt>Source</dt><dd><span class="radar-hub-source-badge" :class="item.source">{{ item.source === 'custom' ? 'Custom' : 'Built-in' }}</span></dd></div>
+              <div><dt>Version</dt><dd><code>{{ item.version }}</code></dd></div>
+              <template v-if="item.kind === 'units'">
+                <div><dt>Healthcheck</dt><dd>{{ item.healthchecked ? 'Enabled' : 'Disabled' }}</dd></div>
+                <div><dt>Type</dt><dd><code>{{ item.type }}</code></dd></div>
+              </template>
+              <template v-if="item.kind === 'steps'">
+                <div><dt>Group</dt><dd><code>{{ item.group }}</code></dd></div>
+                <div><dt>Type</dt><dd><code>{{ item.type || 'step' }}</code></dd></div>
+                <div><dt>Parameters</dt><dd>{{ item.parameters?.length || 0 }}</dd></div>
+              </template>
+              <template v-if="item.kind === 'runtimes'">
+                <div><dt>Port</dt><dd><code>{{ item.port }}</code></dd></div>
+                <div v-if="item.healthPath"><dt>Health</dt><dd><code>{{ item.healthPath }}</code></dd></div>
+                <div v-if="item.executePath"><dt>Execute</dt><dd><code>{{ item.executePath }}</code></dd></div>
+              </template>
+              <div v-if="item.kind === 'libraries'"><dt>Dependencies</dt><dd>{{ item.dependencies?.length || 0 }}</dd></div>
+              <div v-if="item.file"><dt>File</dt><dd class="radar-hub-fact-file"><code>{{ item.file }}</code></dd></div>
+              <div v-if="item.image"><dt>Image</dt><dd class="radar-hub-fact-file"><code>{{ item.image }}</code></dd></div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+
+      <section v-if="related.length" class="radar-hub-related">
+        <div class="radar-hub-related-head">
+          <div>
+            <div class="radar-hub-eyebrow subtle">RELATED</div>
+            <h2>More from {{ kindMeta[item.kind].label.toLowerCase() }}</h2>
+          </div>
+          <RouterLink class="radar-hub-related-link" :to="{ path: '/radar-hub', query: { kind: item.kind } }">
+            View all <AppIcon name="arrow-right" :size="10" />
+          </RouterLink>
+        </div>
+        <div class="radar-hub-grid">
+          <RouterLink
+            v-for="other in related"
+            :key="other.id"
+            class="radar-hub-card"
+            :class="other.kind"
+            :to="hubDetailRoute(other)"
+          >
+            <div class="radar-hub-card-head">
+              <span class="radar-hub-kind-icon"><AppIcon :name="kindMeta[other.kind].icon" :size="14" /></span>
+              <span class="radar-hub-kind-label">{{ kindMeta[other.kind].singular }}</span>
+              <span class="radar-hub-source-badge" :class="other.source">{{ other.source === 'custom' ? 'Custom' : 'Built-in' }}</span>
+              <span class="radar-hub-version">v{{ other.version }}</span>
+            </div>
+            <h3>{{ other.title }}</h3>
+            <p class="radar-hub-card-description">{{ other.description }}</p>
+            <div class="radar-hub-card-foot">
+              <span class="radar-hub-card-meta">{{ other.tags.slice(0, 2).map((tag) => '#' + tagLabel(tag)).join(' ') }}</span>
+              <span class="radar-hub-open">Inspect <AppIcon name="arrow-right" :size="10" /></span>
+            </div>
+          </RouterLink>
+        </div>
+      </section>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import AppIcon from '../components/AppIcon.vue'
+import { api } from '../api/client'
+import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub } from '../api/hub'
+import type { ExtensionKind, HubExtension } from '../api/hub'
+
+const kinds: ExtensionKind[] = ['units', 'steps', 'libraries', 'runtimes']
+const route = useRoute()
+const items = ref<HubExtension[]>([])
+const item = ref<HubExtension | null>(null)
+const loading = ref(true)
+const error = ref('')
+const sourceText = ref('')
+const sourceLoading = ref(false)
+const sourceError = ref('')
+const copied = ref(false)
+
+const usageTitle = computed(() => {
+  if (!item.value) return 'Usage'
+  if (item.value.kind === 'units') return 'Example'
+  if (item.value.kind === 'steps') return 'Usage'
+  if (item.value.kind === 'libraries') return 'Use in a step'
+  return 'Use in a feature'
+})
+const usageSnippet = computed(() => {
+  const current = item.value
+  if (!current) return ''
+  if (current.kind === 'units') return current.example || ''
+  if (current.kind === 'steps') {
+    return [
+      current.package ? `import ${current.package}@${current.version}` : '',
+      current.example || '',
+    ].filter(Boolean).join('\n\n')
+  }
+  if (current.kind === 'libraries') {
+    return `libraries:\n  - "${current.name}:${current.version}"`
+  }
+  return `runtime: ${current.name}@${current.version}`
+})
+const related = computed(() => {
+  const current = item.value
+  if (!current) return []
+  const byTag = items.value.filter((other) => other.id !== current.id
+    && other.tags.some((tag) => current.tags.includes(tag)))
+  const pool = byTag.length
+    ? byTag
+    : items.value.filter((other) => other.id !== current.id && other.kind === current.kind)
+  return [...pool].sort((left, right) => {
+    const leftShared = left.tags.filter((tag) => current.tags.includes(tag)).length
+    const rightShared = right.tags.filter((tag) => current.tags.includes(tag)).length
+    return rightShared - leftShared
+      || (right.kind === current.kind ? 1 : 0) - (left.kind === current.kind ? 1 : 0)
+      || left.title.localeCompare(right.title)
+  }).slice(0, 3)
+})
+
+function itemIdFromRoute() {
+  const kind = String(route.params.kind || '') as ExtensionKind
+  if (!kinds.includes(kind)) return ''
+  const first = String(route.params.first || '')
+  const second = String(route.params.second || '')
+  const third = String(route.params.third || '')
+  if (kind === 'units') return `unit:${first}@${second}`
+  if (kind === 'steps') return `step:${first}/${second}@${third}`
+  if (kind === 'libraries') return `library:${first}@${second}`
+  return `runtime:${first}@${second}`
+}
+function resolvedItem() {
+  const id = itemIdFromRoute()
+  return id ? items.value.find((entry) => entry.id === id) || null : null
+}
+async function loadSource(current: HubExtension) {
+  if (current.kind !== 'units' && current.kind !== 'steps') return
+  sourceLoading.value = true
+  sourceError.value = ''
+  try {
+    const url = current.kind === 'units'
+      ? `/hub-api/extensions/units/${encodeURIComponent(current.type || current.title)}/${encodeURIComponent(current.version)}/source`
+      : `/hub-api/extensions/steps/${encodeURIComponent(current.group || '')}/${encodeURIComponent(current.name)}/source`
+    const data = await api<{ content?: string }>(url)
+    if (item.value?.id === current.id) sourceText.value = data.content || 'No definition source.'
+  } catch (caught) {
+    if (item.value?.id === current.id) sourceError.value = caught instanceof Error ? caught.message : String(caught)
+  } finally {
+    if (item.value?.id === current.id) sourceLoading.value = false
+  }
+}
+async function load() {
+  loading.value = true
+  error.value = ''
+  item.value = null
+  sourceText.value = ''
+  sourceError.value = ''
+  sourceLoading.value = false
+  copied.value = false
+  try {
+    items.value = await loadRadarHub()
+    const found = resolvedItem()
+    item.value = found
+    if (found) {
+      document.title = `Radar · ${found.title}`
+      await loadSource(found)
+    }
+  } catch (caught) {
+    error.value = caught instanceof Error ? caught.message : String(caught)
+  } finally {
+    loading.value = false
+  }
+}
+function copySnippet() {
+  if (!usageSnippet.value) return
+  void navigator.clipboard.writeText(usageSnippet.value).then(() => {
+    copied.value = true
+    window.setTimeout(() => { copied.value = false }, 1600)
+  }).catch(() => { /* clipboard unavailable */ })
+}
+
+onMounted(load)
+watch(() => route.fullPath, load)
+</script>
