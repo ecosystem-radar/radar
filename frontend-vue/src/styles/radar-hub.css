@@ -55,17 +55,9 @@
   text-transform: uppercase;
 }
 .radar-hub-eyebrow.subtle { margin-bottom: 5px; color: var(--muted-2); font-size: 7.5px; }
-.radar-hub-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 4px rgba(53, 211, 155, .1), 0 0 12px rgba(53, 211, 155, .45);
-}
-
 .radar-hub-hero h1 {
   max-width: 730px;
-  margin: 14px 0 12px;
+  margin: 0 0 12px;
   color: var(--text);
   font-size: clamp(34px, 4.2vw, 56px);
   font-weight: 700;

@@ -18,11 +18,9 @@
   <div class="content radar-hub-page">
     <section class="radar-hub-hero">
       <div class="radar-hub-hero-copy">
-        <div class="radar-hub-eyebrow"><span class="radar-hub-pulse"></span>RADAR HUB</div>
-        <h1>Everything that powers your tests.</h1>
+        <h1>Radar hub</h1>
         <p>
-          Browse every unit, step, library and runtime available to your Radar projects.
-          Find the right building block, inspect its examples and extend Radar with your own custom code.
+          Search by technology or framework keywords.
         </p>
         <div class="radar-hub-search-wrap">
           <label class="radar-hub-search">
@@ -31,7 +29,7 @@
               ref="searchInput"
               v-model="query"
               type="search"
-              placeholder="Search extensions, tags, examples…"
+              placeholder="Search"
               autocomplete="off"
               aria-label="Search Radar Hub"
             >
