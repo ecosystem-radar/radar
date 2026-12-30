@@ -55,7 +55,7 @@
               <h2>{{ usageTitle }}</h2>
               <button class="radar-hub-copy" type="button" @click="copySnippet">{{ copied ? 'Copied' : 'Copy' }}</button>
             </div>
-            <pre class="radar-hub-code large"><code>{{ usageSnippet }}</code></pre>
+            <ReadOnlyCode :content="usageSnippet" :path="usagePath" compact />
           </section>
 
           <section v-if="item.parameters?.length" class="radar-hub-item-section">
@@ -88,7 +88,7 @@
             </div>
             <div v-if="sourceLoading" class="radar-hub-source-loading">Loading source…</div>
             <div v-else-if="sourceError" class="radar-hub-source-error">{{ sourceError }}</div>
-            <pre v-else class="radar-hub-code large"><code>{{ sourceText }}</code></pre>
+            <ReadOnlyCode v-else :content="sourceText" path="definition.yaml" />
           </section>
         </article>
 
@@ -162,6 +162,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
+import ReadOnlyCode from '../components/ReadOnlyCode.vue'
 import { api } from '../api/client'
 import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub } from '../api/hub'
 import type { ExtensionKind, HubExtension } from '../api/hub'
@@ -183,6 +184,12 @@ const usageTitle = computed(() => {
   if (item.value.kind === 'steps') return 'Usage'
   if (item.value.kind === 'libraries') return 'Use in a step'
   return 'Use in a feature'
+})
+const usagePath = computed(() => {
+  if (!item.value) return 'example.txt'
+  if (item.value.kind === 'units') return 'example.json'
+  if (item.value.kind === 'libraries') return 'example.yaml'
+  return 'example.rfl'
 })
 const usageSnippet = computed(() => {
   const current = item.value

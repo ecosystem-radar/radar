@@ -315,6 +315,13 @@
 .radar-hub-copy { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--muted); font-family: var(--mono); font-size: 8.5px; cursor: pointer; }
 .radar-hub-copy:hover { color: var(--blue); border-color: rgba(76, 158, 255, .3); }
 .radar-hub-code.large { max-height: 420px; padding: 16px; font-size: 10.5px; line-height: 1.7; }
+.hub-code-view { position: relative; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--editor-background); }
+.hub-code-view .radar-code-editor { min-height: 0; background: var(--editor-background); }
+.hub-code-view .radar-code-editor .cm-editor { min-height: 0; max-height: 420px; background: var(--editor-background); }
+.hub-code-view .radar-code-editor .cm-scroller { max-height: 420px; overflow: auto; }
+.hub-code-view .radar-code-editor .cm-content { padding: 13px 15px; }
+.hub-code-view.compact .radar-code-editor .cm-editor,
+.hub-code-view.compact .radar-code-editor .cm-scroller { max-height: 240px; }
 .radar-hub-item-side { position: sticky; top: 88px; }
 .radar-hub-fact-card { padding: 16px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); }
 .radar-hub-fact-card h2 { margin: 0 0 12px; color: var(--text); font-size: 12px; font-weight: 600; }
