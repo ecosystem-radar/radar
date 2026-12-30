@@ -52,11 +52,14 @@ public class RuntimeCatalogClient {
             for (JsonNode node : json.readTree(response.body()).path("runtimes")) {
                 String name = node.path("name").asText();
                 String version = node.path("version").asText();
+                List<String> tags = new ArrayList<>();
+                node.path("tags").forEach(tag -> tags.add(tag.asText()));
                 result.add(new RuntimeDto("builtin:" + name + "@" + version, name, version,
                         node.path("image").asText(), node.path("port").asInt(8000),
                         node.path("healthPath").asText("/health"),
                         node.path("executePath").asText("/execute"),
-                        node.path("description").asText(""), true));
+                        node.path("description").asText(""), true,
+                        tags.isEmpty() ? List.of(name) : List.copyOf(tags)));
             }
             return result;
         } catch (Exception error) {

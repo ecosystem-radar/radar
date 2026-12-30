@@ -16,6 +16,7 @@ name: "ftp-read-file"
 type: "ftp"
 group: "ftp"
 description: "Download an FTP file into the step body for further assertions."
+tags: ["ftp", "file", "files", "storage", "transfer", "server", "action", "download"]
 package: "radar.core.ftp.read-file"
 version: "1.0.54X1.0"
 stepDefinition:

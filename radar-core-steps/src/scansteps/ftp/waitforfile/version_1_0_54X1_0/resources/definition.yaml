@@ -16,6 +16,7 @@ name: "ftp-wait-for-file"
 type: "ftp"
 group: "ftp"
 description: "Poll until an FTP file exists or the timeout expires."
+tags: ["ftp", "file", "files", "storage", "transfer", "server", "action", "wait"]
 package: "radar.core.ftp.wait-for-file"
 version: "1.0.54X1.0"
 stepDefinition:

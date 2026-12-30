@@ -16,6 +16,7 @@ name: "json-path-equals"
 type: "assertion"
 group: "json"
 description: "Assert that a response body field equals a string value."
+tags: ["json", "assertion", "response", "data", "body"]
 package: "radar.core.json.path-equals"
 version: "1.0.0X1.0"
 stepDefinition:

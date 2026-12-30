@@ -16,6 +16,7 @@ name: "s3-wait-for-object"
 type: "s3"
 group: "s3"
 description: "Poll until an S3 object exists or the timeout expires."
+tags: ["s3", "storage", "object-storage", "object", "bucket", "files", "action", "wait"]
 package: "radar.core.s3.wait-for-object"
 version: "4.59X1.0"
 stepDefinition:

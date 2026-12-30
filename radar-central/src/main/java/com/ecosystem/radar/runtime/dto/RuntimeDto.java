@@ -16,6 +16,8 @@
 
 package com.ecosystem.radar.runtime.dto;
 
+import java.util.List;
+
 public record RuntimeDto(
         String id,
         String name,
@@ -25,5 +27,6 @@ public record RuntimeDto(
         String healthPath,
         String executePath,
         String description,
-        boolean builtIn) {
+        boolean builtIn,
+        List<String> tags) {
 }

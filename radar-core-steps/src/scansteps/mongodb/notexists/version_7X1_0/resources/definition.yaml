@@ -16,6 +16,7 @@ name: "mongodb-not-exists"
 type: "mongodb"
 group: "mongodb"
 description: "Assert that no MongoDB document matches a JSON filter."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "assertion"]
 package: "radar.core.mongodb.not-exists"
 version: "7X1.0"
 stepDefinition:

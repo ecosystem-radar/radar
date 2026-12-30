@@ -2,6 +2,7 @@ name: "vault-read-secret-version"
 type: "vault"
 group: "vault"
 description: "Read a specific Vault KV v2 secret version into the response body."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "action", "read"]
 package: "radar.core.vault.read-secret-version"
 version: "1.21.4X1.0"
 stepDefinition:

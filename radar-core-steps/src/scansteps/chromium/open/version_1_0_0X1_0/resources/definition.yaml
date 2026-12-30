@@ -16,6 +16,7 @@ name: "chromium-open"
 type: "chromium"
 group: "chromium"
 description: "Open and render an HTML page in headless Chromium."
+tags: ["chromium", "browser", "web", "ui", "headless", "page", "action", "navigation"]
 package: "radar.core.chromium.open"
 version: "1.0.0X1.0"
 stepDefinition:

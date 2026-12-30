@@ -16,6 +16,7 @@ name: "ftp-put-file"
 type: "ftp"
 group: "ftp"
 description: "Upload a test resource to an FTP path, creating missing directories."
+tags: ["ftp", "file", "files", "storage", "transfer", "server", "action", "upload"]
 package: "radar.core.ftp.put-file"
 version: "1.0.54X1.0"
 stepDefinition:

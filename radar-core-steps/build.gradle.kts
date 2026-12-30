@@ -252,10 +252,11 @@ tasks.register("buildLibraryCatalog") {
             val data = yaml.load<Map<String, Any?>>(Files.readString(root.resolve(relative).resolve("definition.yaml"))) ?: emptyMap()
             val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val description = (data["description"] ?: "").toString().replace("\"", "\\\"")
+            val tags = (data["tags"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val jar = rootProject.file("radar-hub/extensions/libraries/${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar")
             val hash = MessageDigest.getInstance("SHA-256")
                     .digest(jar.readBytes()).joinToString("") { "%02x".format(it) }
-            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"dependencies\":[$deps],\"hash\":\"$hash\"}"
+            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"tags\":[$tags],\"dependencies\":[$deps],\"hash\":\"$hash\"}"
         }
         rootProject.file("radar-hub/extensions/libraries/catalog.json").writeText("{\n  \"libraries\": [\n" + entries.joinToString(",\n") + "\n  ]\n}\n")
         println("Wrote ${entries.size} libraries to radar-hub/extensions/libraries/catalog.json")
@@ -278,6 +279,7 @@ tasks.register("buildStepCatalog") {
             val libraries = (data["libraries"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val templates = (data["stepDefinition"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+            val tags = (data["tags"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             @Suppress("UNCHECKED_CAST")
             val parameters = (data["parameters"] as? List<*>)?.mapNotNull { item ->
                 val param = item as? Map<*, *> ?: return@mapNotNull null
@@ -290,7 +292,7 @@ tasks.register("buildStepCatalog") {
             val jar = rootProject.file("radar-hub/extensions/steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar")
             val hash = MessageDigest.getInstance("SHA-256")
                     .digest(jar.readBytes()).joinToString("") { "%02x".format(it) }
-            entries += """    {"name":"${text("name")}","type":"${text("type")}","group":"${text("group")}","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","source":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","file":"steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar","dependencies":[$deps],"libraries":[$libraries],"hash":"$hash"}"""
+            entries += """    {"name":"${text("name")}","type":"${text("type")}","group":"${text("group")}","package":"${text("package")}","version":"${text("version")}","description":"${text("description")}","tags":[$tags],"stepDefinition":[$templates],"parameters":[$parameters],"path":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","source":"scansteps/${spec.sourceGroup}/${spec.pathName}/${spec.directory.name}","file":"steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar","dependencies":[$deps],"libraries":[$libraries],"hash":"$hash"}"""
         }
         rootProject.file("radar-hub/extensions/steps/catalog.json").writeText("""{
   "steps": [
@@ -345,7 +347,8 @@ tasks.register("packageStepExtensions") {
                 }
                 @Suppress("UNCHECKED_CAST")
                 val data = yamlLoader.load<Map<String, Any?>>(Files.readString(resourceRoot.resolve("definition.yaml"))) ?: emptyMap()
-                val metadata = """{"name":"${spec.name}","type":"${data["type"]}","group":"${spec.group}","package":"${data["package"]}","version":"${spec.version}","libraries":[${spec.libraries.joinToString(",") { "\"" + it + "\"" }}]}"""
+                val tags = (data["tags"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+                val metadata = """{"name":"${spec.name}","type":"${data["type"]}","group":"${spec.group}","package":"${data["package"]}","version":"${spec.version}","tags":[$tags],"libraries":[${spec.libraries.joinToString(",") { "\"" + it + "\"" }}]}"""
                 addBytes("META-INF/step.json", metadata.toByteArray(Charsets.UTF_8), true)
             }
         }

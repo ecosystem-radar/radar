@@ -16,6 +16,7 @@ name: "s3-list-objects"
 type: "s3"
 group: "s3"
 description: "List object keys in an S3 bucket and store them in the step body."
+tags: ["s3", "storage", "object-storage", "object", "bucket", "files", "action", "list"]
 package: "radar.core.s3.list-objects"
 version: "4.59X1.0"
 stepDefinition:

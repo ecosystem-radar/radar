@@ -16,6 +16,7 @@ name: "redis-wait-for-key"
 type: "redis"
 group: "redis"
 description: "Poll until a Redis key exists or the timeout expires."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "action", "wait"]
 package: "radar.core.redis.wait-for-key"
 version: "7X1.0"
 stepDefinition:

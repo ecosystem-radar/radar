@@ -2,6 +2,7 @@ name: "vault-write-secret"
 type: "vault"
 group: "vault"
 description: "Write a JSON secret object to Vault KV v2."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "action", "write"]
 package: "radar.core.vault.write-secret"
 version: "1.21.4X1.0"
 stepDefinition:

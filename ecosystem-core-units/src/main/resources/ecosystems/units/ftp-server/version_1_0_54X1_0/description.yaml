@@ -14,6 +14,7 @@
 type: ftp-server
 version: "1.0.54X1.0"
 description: Pure-FTPd 1.0.54 FTP server with seeded files, credentials and optional anonymous access.
+tags: ["ftp-server", "ftp", "file", "files", "storage", "transfer", "server", "unit"]
 healthchecked: true
 directory: ftp-server/version_1_0_54X1_0
 parameters:

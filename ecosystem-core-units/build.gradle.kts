@@ -21,6 +21,11 @@ import java.nio.file.StandardCopyOption
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
 
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath("org.yaml:snakeyaml:2.4") }
+}
+
 plugins {
     java
     id("io.spring.dependency-management") version "1.1.7"
@@ -151,10 +156,14 @@ val packageUnitExtensions by tasks.registering {
                 stream.closeEntry()
             }
             val resourceDir = "version_${unit.version.replace('.', '_')}"
+            val description = resources.resolve("ecosystems/units/${unit.resourceDirectory}/$resourceDir/description.yaml")
+            @Suppress("UNCHECKED_CAST")
+            val unitData = org.yaml.snakeyaml.Yaml().load<Map<String, Any?>>(Files.readString(description)) ?: emptyMap()
+            val tags = (unitData["tags"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val hash = MessageDigest.getInstance("SHA-256")
                     .digest(Files.readAllBytes(jar.toPath()))
                     .joinToString("") { "%02x".format(it) }
-            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}","source":"ecosystems/units/${unit.resourceDirectory}/${resourceDir}/description.yaml","hash":"$hash"}"""
+            catalogEntries += """    {"groundType":"docker","name":"${unit.name}","type":"${unit.type}","version":"${unit.version}","file":"docker/${jar.name}","service":"${unit.serviceClass}","source":"ecosystems/units/${unit.resourceDirectory}/${resourceDir}/description.yaml","tags":[$tags],"hash":"$hash"}"""
         }
 
         rootProject.file("radar-hub/extensions/units/catalog.json").writeText("""{

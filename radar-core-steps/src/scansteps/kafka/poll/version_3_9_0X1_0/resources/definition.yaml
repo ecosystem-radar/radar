@@ -16,6 +16,7 @@ name: "kafka-poll"
 type: "kafka"
 group: "kafka"
 description: "Poll a Kafka topic for a message for a bounded duration."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "wait", "consume", "read"]
 package: "radar.core.kafka.poll"
 version: "3.9.0X1.0"
 stepDefinition:

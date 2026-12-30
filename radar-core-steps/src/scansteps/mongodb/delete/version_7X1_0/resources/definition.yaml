@@ -16,6 +16,7 @@ name: "mongodb-delete"
 type: "mongodb"
 group: "mongodb"
 description: "Delete MongoDB documents matching a filter."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "action", "delete", "write"]
 package: "radar.core.mongodb.delete"
 version: "7X1.0"
 stepDefinition:

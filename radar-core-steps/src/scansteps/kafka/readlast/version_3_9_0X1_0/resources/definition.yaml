@@ -16,6 +16,7 @@ name: "kafka-read-last"
 type: "kafka"
 group: "kafka"
 description: "Read the last available Kafka message from a topic."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "consume", "read"]
 package: "radar.core.kafka.read-last"
 version: "3.9.0X1.0"
 stepDefinition:

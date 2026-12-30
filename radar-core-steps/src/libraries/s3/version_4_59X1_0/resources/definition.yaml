@@ -15,6 +15,7 @@
 name: "s3"
 version: "4.59X1.0"
 description: "S3 object operations using AWS SDK for Java v2, compatible with SeaweedFS 4.59."
+tags: ["s3", "storage", "object-storage", "object", "bucket", "library", "client"]
 dependencies:
   - "software.amazon.awssdk:s3:2.61.4"
   - "software.amazon.awssdk:url-connection-client:2.61.4"

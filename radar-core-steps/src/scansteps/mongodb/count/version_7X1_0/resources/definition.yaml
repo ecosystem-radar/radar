@@ -16,6 +16,7 @@ name: "mongodb-count"
 type: "mongodb"
 group: "mongodb"
 description: "Assert the number of MongoDB documents matching a JSON filter."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "assertion"]
 package: "radar.core.mongodb.count"
 version: "7X1.0"
 stepDefinition:

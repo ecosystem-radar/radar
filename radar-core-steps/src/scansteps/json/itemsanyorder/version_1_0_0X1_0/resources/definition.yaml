@@ -16,6 +16,7 @@ name: "json-response-body-items-equal-resource-any-order"
 type: "assertion"
 group: "json"
 description: "Assert that the response body array equals a JSON resource ignoring order."
+tags: ["json", "assertion", "response", "data", "body"]
 package: "radar.core.json.response-body-items-equal-resource-any-order"
 version: "1.0.0X1.0"
 stepDefinition:

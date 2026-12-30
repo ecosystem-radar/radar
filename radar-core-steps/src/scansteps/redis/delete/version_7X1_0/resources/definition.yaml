@@ -16,6 +16,7 @@ name: "redis-delete"
 type: "redis"
 group: "redis"
 description: "Delete a Redis key."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "action", "delete"]
 package: "radar.core.redis.delete"
 version: "7X1.0"
 stepDefinition:

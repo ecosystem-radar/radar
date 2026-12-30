@@ -16,6 +16,7 @@ name: "mongodb-field-equals"
 type: "mongodb"
 group: "mongodb"
 description: "Assert a field of the first MongoDB document matching a filter."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "assertion"]
 package: "radar.core.mongodb.field-equals"
 version: "7X1.0"
 stepDefinition:

@@ -16,6 +16,7 @@ name: "body-load-from-resource"
 type: "action"
 group: "body"
 description: "Load a text, JSON or XML resource into the step body."
+tags: ["body", "resource", "file", "fixture", "action", "load"]
 package: "radar.core.body.load-from-resource"
 version: "1.0.0X1.0"
 stepDefinition:

@@ -16,6 +16,7 @@ name: "s3-update-object"
 type: "s3"
 group: "s3"
 description: "Replace an existing S3 object with the content of a test resource."
+tags: ["s3", "storage", "object-storage", "object", "bucket", "files", "action", "upload"]
 package: "radar.core.s3.update-object"
 version: "4.59X1.0"
 stepDefinition:

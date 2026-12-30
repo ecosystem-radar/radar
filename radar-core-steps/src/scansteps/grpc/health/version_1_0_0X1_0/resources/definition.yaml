@@ -16,6 +16,7 @@ name: "grpc-health"
 type: "grpc"
 group: "grpc"
 description: "Check the standard gRPC health service on a target."
+tags: ["grpc", "rpc", "health", "api", "server", "assertion"]
 package: "radar.core.grpc.health"
 version: "1.0.0X1.0"
 stepDefinition:

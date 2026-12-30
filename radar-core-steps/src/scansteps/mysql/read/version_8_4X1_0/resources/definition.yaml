@@ -16,6 +16,7 @@ name: "mysql-read-8.4"
 type: "sql"
 group: "database"
 description: "Read a row from a MySQL table and assert a field value."
+tags: ["database", "sql", "mysql", "db", "rdbms", "jdbc", "assertion", "query", "read"]
 package: "radar.core.mysql.read"
 version: "8.4X1.0"
 stepDefinition:

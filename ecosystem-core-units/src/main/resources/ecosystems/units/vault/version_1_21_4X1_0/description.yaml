@@ -15,6 +15,7 @@
 type: vault
 version: "1.21.4X1.0"
 description: HashiCorp Vault in-memory dev server for KV v2 secrets and settings.
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "unit"]
 healthchecked: true
 directory: vault/version_1_21_4X1_0
 parameters:

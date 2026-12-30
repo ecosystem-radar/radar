@@ -22,6 +22,22 @@ const hubTagNames: Record<string, string> = {
   http: 'HTTP', vault: 'Vault', redis: 'Redis', mongodb: 'MongoDB', mysql: 'MySQL',
   postgresql: 'PostgreSQL', grpc: 'gRPC', s3: 'S3', ftp: 'FTP', mail: 'Mail',
   body: 'Body', runtime: 'Runtime', assertion: 'Assertion', action: 'Action',
+  nosql: 'NoSQL', db: 'DB', mongo: 'Mongo', postgres: 'Postgres', sql: 'SQL', jdbc: 'JDBC',
+  rdbms: 'RDBMS', relational: 'Relational', rest: 'REST', api: 'API', web: 'Web', ui: 'UI',
+  headless: 'Headless', client: 'Client', server: 'Server', request: 'Request', header: 'Header',
+  response: 'Response', data: 'Data', file: 'File', files: 'Files', resource: 'Resource',
+  fixture: 'Fixture', mailpit: 'Mailpit', email: 'Email', smtp: 'SMTP', inbox: 'Inbox',
+  storage: 'Storage', 'object-storage': 'Object storage', object: 'Object', bucket: 'Bucket',
+  secret: 'Secret', secrets: 'Secrets', security: 'Security', config: 'Config', settings: 'Settings',
+  kv: 'KV', 'key-value': 'Key-value', cache: 'Cache', 'in-memory': 'In-memory', events: 'Events',
+  streaming: 'Streaming', broker: 'Broker', messaging: 'Messaging', message: 'Message',
+  queue: 'Queue', unit: 'Unit', library: 'Library', driver: 'Driver', container: 'Container',
+  compose: 'Compose', service: 'Service', mock: 'Mock', docker: 'Docker', wait: 'Wait',
+  cleanup: 'Cleanup', load: 'Load', navigation: 'Navigation', upload: 'Upload', download: 'Download',
+  topic: 'Topic', produce: 'Produce', consume: 'Consume', read: 'Read', write: 'Write',
+  insert: 'Insert', update: 'Update', delete: 'Delete', query: 'Query', script: 'Script',
+  executor: 'Executor', code: 'Code', python: 'Python', execute: 'Execute', html: 'HTML',
+  browser: 'Browser', page: 'Page', document: 'Document', rpc: 'RPC', health: 'Health',
 }
 
 export function hubTagLabel(value: string) {
@@ -75,6 +91,7 @@ interface UnitDto {
   version: string
   description?: string
   healthchecked?: boolean
+  tags?: string[]
 }
 
 interface StepDto {
@@ -84,6 +101,7 @@ interface StepDto {
   package?: string
   version: string
   description?: string
+  tags?: string[]
   stepDefinition?: string[]
   parameters?: HubParameter[]
   file?: string
@@ -95,6 +113,7 @@ interface LibraryDto {
   name: string
   version: string
   description?: string
+  tags?: string[]
   dependencies?: string[]
   file?: string
 }
@@ -105,6 +124,8 @@ interface CustomExtensionDto {
   libraries?: Array<{ name?: string; version?: string }>
   runtimes?: Array<{ name?: string; version?: string }>
 }
+
+const tagsOr = (tags: string[] | undefined, fallback: string[]) => tags?.length ? tags : fallback
 
 const key = (...parts: Array<string | undefined>) => parts.map((part) => part || '').join('\u0000')
 const kindOrder: Record<ExtensionKind, number> = { units: 0, steps: 1, libraries: 2, runtimes: 3 }
@@ -134,7 +155,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       name: unit.type,
       version: unit.version,
       description: unit.description || 'No description for this unit.',
-      tags: [unit.type],
+      tags: tagsOr(unit.tags, [unit.type]),
       source,
       healthchecked: Boolean(unit.healthchecked),
       type: unit.type,
@@ -143,8 +164,8 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
 
   for (const step of steps.steps || []) {
     const source = customSteps.has(key(step.group, step.name, step.version)) ? 'custom' : 'builtin'
-    const tags = [step.group]
-    if (step.type && step.type !== step.group) tags.push(step.type)
+    const fallbackTags = [step.group]
+    if (step.type && step.type !== step.group) fallbackTags.push(step.type)
     result.push({
       id: `step:${step.group}/${step.name}@${step.version}`,
       kind: 'steps',
@@ -152,7 +173,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       name: step.name,
       version: step.version,
       description: step.description || 'No description for this step.',
-      tags,
+      tags: tagsOr(step.tags, fallbackTags),
       source,
       package: step.package,
       example: step.stepDefinition?.[0],
@@ -174,7 +195,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       name: library.name,
       version: library.version,
       description: library.description || 'Facility library.',
-      tags: [library.name],
+      tags: tagsOr(library.tags, [library.name]),
       source,
       dependencies: library.dependencies || [],
       file: library.file,
@@ -190,7 +211,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       name: runtime.name,
       version: runtime.version,
       description: runtime.description || 'Test runtime image.',
-      tags: [runtime.name],
+      tags: tagsOr(runtime.tags, [runtime.name]),
       source,
       image: runtime.image,
       port: runtime.port,

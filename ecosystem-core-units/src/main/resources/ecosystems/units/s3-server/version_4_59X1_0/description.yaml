@@ -14,6 +14,7 @@
 type: s3-server
 version: "4.59X1.0"
 description: SeaweedFS 4.59 S3-compatible object storage with static credentials and optional seed objects.
+tags: ["s3-server", "s3", "storage", "object-storage", "object", "bucket", "unit"]
 healthchecked: true
 directory: s3-server/version_4_59X1_0
 parameters:

@@ -15,6 +15,7 @@
 type: mysql-database
 version: "8.4X1.0"
 description: MySQL 8.4 facility used as a unit database.
+tags: ["mysql-database", "mysql", "sql", "database", "db", "rdbms", "jdbc", "unit"]
 healthchecked: true
 directory: mysql/version_8_4X1_0
 parameters:

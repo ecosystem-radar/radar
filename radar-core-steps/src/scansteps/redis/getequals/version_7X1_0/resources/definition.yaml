@@ -16,6 +16,7 @@ name: "redis-get-equals"
 type: "redis"
 group: "redis"
 description: "Assert that a Redis key equals a text value."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "assertion", "read"]
 package: "radar.core.redis.get-equals"
 version: "7X1.0"
 stepDefinition:

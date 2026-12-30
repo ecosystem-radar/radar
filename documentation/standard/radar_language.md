@@ -300,6 +300,7 @@ name: "http-get"
 type: "http"
 group: "http"
 description: "Send an HTTP GET request."
+tags: ["http", "rest", "api", "request", "action"]
 package: "radar.core.http.get"
 version: "1.0.0X1.0"
 stepDefinition:
@@ -316,6 +317,9 @@ parameters:
 ```
 
 - `package` and `version` identify what a feature imports.
+- `tags` is an optional list of lowercase labels used by Radar Hub for search,
+  filters, cards and related items. Include the standard group/type name and useful
+  synonyms such as `database`, `db` or `nosql`.
 - `stepDefinition` is one or more English templates.
 - A template is compiled to an anchored, case-insensitive regular expression:
   - `{name}` or `{name: Type}` inside `'...'` captures text up to the next single quote;

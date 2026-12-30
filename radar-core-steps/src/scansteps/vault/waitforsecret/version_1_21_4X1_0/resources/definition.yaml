@@ -2,6 +2,7 @@ name: "vault-wait-for-secret"
 type: "vault"
 group: "vault"
 description: "Wait until a Vault KV v2 secret exists."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "action", "wait"]
 package: "radar.core.vault.wait-for-secret"
 version: "1.21.4X1.0"
 stepDefinition:

@@ -1,5 +1,6 @@
 name: "json"
 version: "1.0.0X1.0"
 description: "JSON assertion helpers."
+tags: ["json", "assertion", "response", "data", "body", "library"]
 dependencies:
   - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

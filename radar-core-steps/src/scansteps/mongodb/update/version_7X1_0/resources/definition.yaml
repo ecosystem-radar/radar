@@ -16,6 +16,7 @@ name: "mongodb-update"
 type: "mongodb"
 group: "mongodb"
 description: "Update MongoDB documents matching a filter with a JSON update document."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "action", "update", "write"]
 package: "radar.core.mongodb.update"
 version: "7X1.0"
 stepDefinition:

@@ -16,6 +16,7 @@ name: "mongodb-exists"
 type: "mongodb"
 group: "mongodb"
 description: "Assert that at least one MongoDB document matches a JSON filter."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "assertion"]
 package: "radar.core.mongodb.exists"
 version: "7X1.0"
 stepDefinition:

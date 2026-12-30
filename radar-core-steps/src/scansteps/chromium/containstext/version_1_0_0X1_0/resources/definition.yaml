@@ -16,6 +16,7 @@ name: "chromium-contains-text"
 type: "chromium"
 group: "chromium"
 description: "Assert that the rendered Chromium HTML contains text."
+tags: ["chromium", "browser", "web", "ui", "headless", "page", "assertion"]
 package: "radar.core.chromium.contains-text"
 version: "1.0.0X1.0"
 stepDefinition:

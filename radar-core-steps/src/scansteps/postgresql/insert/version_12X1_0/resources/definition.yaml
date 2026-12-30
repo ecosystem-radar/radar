@@ -16,6 +16,7 @@ name: "postgresql-insert"
 type: "sql"
 group: "database"
 description: "Insert one or more JSON rows into a PostgreSQL table."
+tags: ["database", "sql", "postgresql", "postgres", "db", "rdbms", "jdbc", "action", "insert", "write"]
 package: "radar.core.postgresql.insert"
 version: "12X1.0"
 stepDefinition:

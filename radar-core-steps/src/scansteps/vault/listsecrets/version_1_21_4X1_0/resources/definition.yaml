@@ -2,6 +2,7 @@ name: "vault-list-secrets"
 type: "vault"
 group: "vault"
 description: "List Vault KV v2 secret keys under a prefix into the response body."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "action", "list"]
 package: "radar.core.vault.list-secrets"
 version: "1.21.4X1.0"
 stepDefinition:

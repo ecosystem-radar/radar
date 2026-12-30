@@ -219,11 +219,9 @@ const usageSnippet = computed(() => {
 const related = computed(() => {
   const current = item.value
   if (!current) return []
-  const byTag = items.value.filter((other) => other.id !== current.id
-    && other.tags.some((tag) => current.tags.includes(tag)))
-  const pool = byTag.length
-    ? byTag
-    : items.value.filter((other) => other.id !== current.id && other.kind === current.kind)
+  const sameKind = items.value.filter((other) => other.id !== current.id && other.kind === current.kind)
+  const byTag = sameKind.filter((other) => other.tags.some((tag) => current.tags.includes(tag)))
+  const pool = byTag.length ? byTag : sameKind
   return [...pool].sort((left, right) => {
     const leftShared = left.tags.filter((tag) => current.tags.includes(tag)).length
     const rightShared = right.tags.filter((tag) => current.tags.includes(tag)).length

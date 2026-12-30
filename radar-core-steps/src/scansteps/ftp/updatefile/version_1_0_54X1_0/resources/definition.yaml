@@ -16,6 +16,7 @@ name: "ftp-update-file"
 type: "ftp"
 group: "ftp"
 description: "Replace an existing FTP file with the content of a test resource."
+tags: ["ftp", "file", "files", "storage", "transfer", "server", "action", "upload"]
 package: "radar.core.ftp.update-file"
 version: "1.0.54X1.0"
 stepDefinition:

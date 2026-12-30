@@ -16,6 +16,7 @@ name: "http-response-header"
 type: "http"
 group: "http"
 description: "Assert an HTTP response header value from the last request."
+tags: ["http", "rest", "api", "request", "web", "client", "assertion"]
 package: "radar.core.http.response-header"
 version: "1.0.0X1.0"
 stepDefinition:

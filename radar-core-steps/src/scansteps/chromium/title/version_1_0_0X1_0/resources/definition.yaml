@@ -16,6 +16,7 @@ name: "chromium-title"
 type: "chromium"
 group: "chromium"
 description: "Assert the rendered Chromium page title."
+tags: ["chromium", "browser", "web", "ui", "headless", "page", "assertion"]
 package: "radar.core.chromium.title"
 version: "1.0.0X1.0"
 stepDefinition:

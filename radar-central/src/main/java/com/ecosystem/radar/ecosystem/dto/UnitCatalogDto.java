@@ -16,6 +16,7 @@
 
 package com.ecosystem.radar.ecosystem.dto;
 
+import java.util.List;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.AllArgsConstructor;
@@ -34,4 +35,6 @@ public class UnitCatalogDto {
     @NonNull
     private String description;
     private boolean healthchecked;
+    @NonNull
+    private List<String> tags;
 }

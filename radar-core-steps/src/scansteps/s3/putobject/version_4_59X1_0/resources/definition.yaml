@@ -16,6 +16,7 @@ name: "s3-put-object"
 type: "s3"
 group: "s3"
 description: "Upload a test resource as an S3 object."
+tags: ["s3", "storage", "object-storage", "object", "bucket", "files", "action", "upload"]
 package: "radar.core.s3.put-object"
 version: "4.59X1.0"
 stepDefinition:

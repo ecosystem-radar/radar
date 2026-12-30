@@ -177,6 +177,24 @@ def token_value(entry, field):
     return value.strip()
 
 
+def tags_value(entry):
+    if "tags" not in entry:
+        return
+    value = entry["tags"]
+    if not isinstance(value, list):
+        raise ApiError(400, "tags must be a list")
+    tags = []
+    for item in value:
+        if not isinstance(item, str):
+            raise ApiError(400, "tags must contain only strings")
+        tag = item.strip().lower()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", tag):
+            raise ApiError(400, "each tag must be a simple lowercase identifier")
+        if tag not in tags:
+            tags.append(tag)
+    entry["tags"] = tags
+
+
 def image_value(entry, field):
     value = entry.get(field)
     if not isinstance(value, str) or not value.strip():
@@ -216,6 +234,7 @@ def normalize_entry(kind, raw):
     if not isinstance(raw, dict):
         raise ApiError(400, "entry must be a JSON object")
     entry = dict(raw)
+    tags_value(entry)
     if kind == "units":
         identity_fields = ("name", "type", "version")
         for field in identity_fields:

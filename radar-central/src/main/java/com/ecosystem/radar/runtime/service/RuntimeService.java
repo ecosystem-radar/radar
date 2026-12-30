@@ -85,7 +85,7 @@ public class RuntimeService {
     private RuntimeDto dto(CustomRuntimeEntity entity) {
         return new RuntimeDto(entity.getId().toString(), entity.getName(), entity.getVersion(),
                 entity.getImage(), entity.getPort(), entity.getHealthPath(), entity.getExecutePath(),
-                entity.getDescription(), false);
+                entity.getDescription(), false, List.of(entity.getName(), "runtime", "custom"));
     }
 
     private static boolean blank(@Nullable String value) { return value == null || value.isBlank(); }

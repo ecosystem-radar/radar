@@ -16,6 +16,7 @@ name: "redis-get-equals-from-file"
 type: "redis"
 group: "redis"
 description: "Assert that a Redis key equals the content of a resource file."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "assertion", "read"]
 package: "radar.core.redis.get-equals-from-file"
 version: "7X1.0"
 stepDefinition:

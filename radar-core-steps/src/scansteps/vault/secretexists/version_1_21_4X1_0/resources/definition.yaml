@@ -2,6 +2,7 @@ name: "vault-secret-exists"
 type: "vault"
 group: "vault"
 description: "Assert that a Vault KV v2 secret exists."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "assertion"]
 package: "radar.core.vault.secret-exists"
 version: "1.21.4X1.0"
 stepDefinition:

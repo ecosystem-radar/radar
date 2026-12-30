@@ -16,6 +16,7 @@ name: "kafka-create-topic"
 type: "kafka"
 group: "kafka"
 description: "Create a Kafka topic with a fixed partition count."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "topic"]
 package: "radar.core.kafka.create-topic"
 version: "3.9.0X1.0"
 stepDefinition:

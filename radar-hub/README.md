@@ -119,8 +119,11 @@ Required entry fields:
 - libraries: `name`, `version`;
 - runtimes: `name`, `version`, `image`.
 
-Steps also default `type` to `custom`, `description` to an empty string, and
-`stepDefinition`, `parameters`, `dependencies`, `libraries` to empty lists.
+All kinds accept an optional `tags` list of lowercase labels. When it is absent,
+Radar Hub falls back to the standard type/group/name tag so custom extensions
+remain searchable. Steps also default `type` to `custom`, `description` to an
+empty string, and `stepDefinition`, `parameters`, `dependencies`, `libraries` to
+empty lists.
 Libraries default `description` to an empty string and `dependencies` to an
 empty list. Runtimes default `port` to `8000`, `healthPath` to `/health`,
 `executePath` to `/execute` and `description` to an empty string.

@@ -15,6 +15,7 @@
 type: kafka
 version: "3.9.0X1.0"
 description: Single-node KRaft Kafka facility for async scenarios.
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "unit"]
 healthchecked: true
 directory: kafka/version_3_9_0X1_0
 parameters:

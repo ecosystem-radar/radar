@@ -16,6 +16,7 @@ name: "s3-read-object"
 type: "s3"
 group: "s3"
 description: "Download an S3 object into the step body for further assertions."
+tags: ["s3", "storage", "object-storage", "object", "bucket", "files", "action", "download"]
 package: "radar.core.s3.read-object"
 version: "4.59X1.0"
 stepDefinition:

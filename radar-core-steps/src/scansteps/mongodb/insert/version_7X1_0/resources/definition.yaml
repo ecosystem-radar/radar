@@ -16,6 +16,7 @@ name: "mongodb-insert"
 type: "mongodb"
 group: "mongodb"
 description: "Insert one JSON document into a MongoDB collection."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "action", "insert", "write"]
 package: "radar.core.mongodb.insert"
 version: "7X1.0"
 stepDefinition:

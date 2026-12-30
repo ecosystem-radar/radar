@@ -2,6 +2,7 @@ name: "vault-status"
 type: "vault"
 group: "vault"
 description: "Assert that Vault is initialized and unsealed."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "assertion"]
 package: "radar.core.vault.status"
 version: "1.21.4X1.0"
 stepDefinition:

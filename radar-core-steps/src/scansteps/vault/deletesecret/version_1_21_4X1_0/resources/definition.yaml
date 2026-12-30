@@ -2,6 +2,7 @@ name: "vault-delete-secret"
 type: "vault"
 group: "vault"
 description: "Delete a Vault KV v2 secret and its metadata."
+tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "action", "delete"]
 package: "radar.core.vault.delete-secret"
 version: "1.21.4X1.0"
 stepDefinition:

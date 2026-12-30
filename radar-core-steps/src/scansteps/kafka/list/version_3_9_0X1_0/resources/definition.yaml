@@ -16,6 +16,7 @@ name: "kafka-list-topics"
 type: "kafka"
 group: "kafka"
 description: "List the topics available on the Kafka broker."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "list"]
 package: "radar.core.kafka.list-topics"
 version: "3.9.0X1.0"
 stepDefinition:

@@ -15,6 +15,7 @@
 type: http-rest-server
 version: "1.0.0X1.0"
 description: Fixture-backed HTTP REST server with request/response call files.
+tags: ["http-rest-server", "http", "rest", "api", "mock", "fixture", "server", "unit"]
 healthchecked: true
 directory: http-rest-server/version_1_0_0X1_0
 parameters:

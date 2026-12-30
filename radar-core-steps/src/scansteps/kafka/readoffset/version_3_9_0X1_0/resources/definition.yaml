@@ -16,6 +16,7 @@ name: "kafka-read-offset"
 type: "kafka"
 group: "kafka"
 description: "Read a Kafka message from a specific partition and offset."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "consume", "read"]
 package: "radar.core.kafka.read-offset"
 version: "3.9.0X1.0"
 stepDefinition:

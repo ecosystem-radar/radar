@@ -16,6 +16,7 @@ name: "kafka-key-equals"
 type: "kafka"
 group: "kafka"
 description: "Assert the key of the last read Kafka message."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "assertion"]
 package: "radar.core.kafka.key-equals"
 version: "3.9.0X1.0"
 stepDefinition:

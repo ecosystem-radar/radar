@@ -19,3 +19,4 @@ port: 8000
 healthPath: "/health"
 executePath: "/execute"
 description: "Python script executor with a small HTTP API."
+tags: ["python-executor", "runtime", "python", "script", "executor", "code"]

@@ -16,6 +16,7 @@ name: "redis-exists"
 type: "redis"
 group: "redis"
 description: "Assert that a Redis key exists."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "assertion"]
 package: "radar.core.redis.exists"
 version: "7X1.0"
 stepDefinition:

@@ -1,6 +1,7 @@
 name: "mongodb"
 version: "7X1.0"
 description: "MongoDB connection and document helpers."
+tags: ["mongodb", "mongo", "database", "db", "nosql", "document", "library", "driver"]
 dependencies:
   - "org.mongodb:mongodb-driver-sync:5.4.0"
   - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

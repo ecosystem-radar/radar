@@ -1,5 +1,6 @@
 name: "http"
 version: "1.0.0X1.0"
 description: "HTTP client and response assertions."
+tags: ["http", "rest", "api", "request", "web", "library", "client"]
 dependencies:
   - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

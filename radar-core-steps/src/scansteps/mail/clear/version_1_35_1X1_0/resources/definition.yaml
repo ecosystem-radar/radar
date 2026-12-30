@@ -16,6 +16,7 @@ name: "mail-clear"
 type: "mail"
 group: "mail"
 description: "Clear all messages from a Mailpit mailbox."
+tags: ["mail", "email", "smtp", "mailpit", "inbox", "action", "cleanup"]
 package: "radar.core.mail.clear"
 version: "1.35.1X1.0"
 stepDefinition:

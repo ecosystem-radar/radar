@@ -111,6 +111,7 @@ export interface RuntimeEntry {
   description?: string
   source?: string
   builtIn?: boolean
+  tags?: string[]
 }
 
 export interface Attachment {

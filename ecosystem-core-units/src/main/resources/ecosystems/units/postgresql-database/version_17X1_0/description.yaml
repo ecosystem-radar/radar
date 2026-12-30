@@ -15,6 +15,7 @@
 type: postgresql-database
 version: "17X1.0"
 description: PostgreSQL 17 facility used as a unit database.
+tags: ["postgresql-database", "postgresql", "postgres", "sql", "database", "db", "rdbms", "jdbc", "unit"]
 healthchecked: true
 directory: postgresql-database/version_17X1_0
 parameters:

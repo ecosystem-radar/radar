@@ -16,6 +16,7 @@ name: "mail-count-equals"
 type: "mail"
 group: "mail"
 description: "Assert the exact number of emails sent to a recipient."
+tags: ["mail", "email", "smtp", "mailpit", "inbox", "assertion"]
 package: "radar.core.mail.count-equals"
 version: "1.35.1X1.0"
 stepDefinition:

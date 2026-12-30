@@ -16,6 +16,7 @@ name: "redis-set-from-file"
 type: "redis"
 group: "redis"
 description: "Set a Redis key from a text or JSON resource file."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "action", "write"]
 package: "radar.core.redis.set-from-file"
 version: "7X1.0"
 stepDefinition:

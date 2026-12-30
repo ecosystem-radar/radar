@@ -16,6 +16,7 @@ name: "kafka-produce"
 type: "kafka"
 group: "kafka"
 description: "Publish the content of a resource file to a Kafka topic."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "produce", "write"]
 package: "radar.core.kafka.produce"
 version: "3.9.0X1.0"
 stepDefinition:

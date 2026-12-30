@@ -15,6 +15,7 @@
 type: chromium-browser
 version: "1.0.0X1.0"
 description: Headless Chromium browser exposed through the Chrome DevTools Protocol.
+tags: ["chromium-browser", "chromium", "browser", "web", "ui", "headless", "unit"]
 healthchecked: true
 directory: chromium-browser/version_1_0_0X1_0
 parameters:

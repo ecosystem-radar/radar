@@ -16,6 +16,7 @@ name: "redis-wait-for-value"
 type: "redis"
 group: "redis"
 description: "Poll a Redis key until it equals a value or the timeout expires."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "action", "wait"]
 package: "radar.core.redis.wait-for-value"
 version: "7X1.0"
 stepDefinition:

@@ -15,5 +15,6 @@
 name: "mysql"
 version: "8.4X1.0"
 description: "MySQL 8.4 driver and connection helpers."
+tags: ["mysql", "sql", "database", "db", "rdbms", "relational", "jdbc", "library", "driver"]
 dependencies:
   - "com.mysql:mysql-connector-j:9.2.0"

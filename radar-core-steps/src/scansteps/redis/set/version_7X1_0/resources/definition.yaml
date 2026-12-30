@@ -16,6 +16,7 @@ name: "redis-set"
 type: "redis"
 group: "redis"
 description: "Set a Redis key to a text value."
+tags: ["redis", "cache", "kv", "key-value", "database", "db", "action", "write"]
 package: "radar.core.redis.set"
 version: "7X1.0"
 stepDefinition:

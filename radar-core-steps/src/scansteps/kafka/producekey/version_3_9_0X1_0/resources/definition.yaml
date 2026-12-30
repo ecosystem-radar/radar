@@ -16,6 +16,7 @@ name: "kafka-produce-with-key"
 type: "kafka"
 group: "kafka"
 description: "Publish a resource file to a Kafka topic with a key."
+tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "action", "produce", "write"]
 package: "radar.core.kafka.produce-with-key"
 version: "3.9.0X1.0"
 stepDefinition:
