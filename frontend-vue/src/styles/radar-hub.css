@@ -111,8 +111,6 @@
 .orbit-one::after { right: 6%; bottom: 28%; }
 .orbit-two::before { top: 6%; right: 20%; }
 .orbit-two::after { left: 4%; bottom: 30%; }
-.orbit-three::before { right: 18%; bottom: 4%; }
-.orbit-three::after { top: 22%; left: 4%; }
 .radar-hub-sweep {
   position: absolute;
   inset: 34px;
@@ -127,14 +125,11 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 126px;
-  height: 126px;
-  border: 1px solid rgba(76, 158, 255, .28);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(76, 158, 255, .2), rgba(8, 14, 24, .14) 72%);
-  box-shadow: 0 0 70px rgba(76, 158, 255, .16), inset 0 0 35px rgba(76, 158, 255, .08);
+  width: 116px;
+  height: 116px;
+  filter: drop-shadow(0 0 26px rgba(56, 189, 248, .34)) drop-shadow(0 20px 30px rgba(0, 0, 0, .28));
 }
-.radar-hub-core .icon { width: 88px; height: 88px; filter: drop-shadow(0 0 18px rgba(76, 158, 255, .35)); }
+.radar-hub-core img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .radar-hub-art-label { position: absolute; bottom: 3px; color: var(--muted-2); font-family: var(--mono); font-size: 7.5px; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; }
 @keyframes radar-hub-sweep { to { transform: rotate(360deg); } }
 
@@ -367,7 +362,7 @@
 
 html[data-ui-theme="light"] .radar-hub-hero { background: radial-gradient(640px 320px at 88% 18%, rgba(37, 99, 235, .1), transparent 62%), linear-gradient(145deg, #fff, #f8fafc); }
 html[data-ui-theme="light"] .radar-hub-hero::before { opacity: .35; }
-html[data-ui-theme="light"] .radar-hub-core { background: radial-gradient(circle, rgba(37, 99, 235, .16), #fff 72%); }
+html[data-ui-theme="light"] .radar-hub-core { filter: drop-shadow(0 16px 28px rgba(15, 23, 42, .2)); }
 html[data-ui-theme="light"] .radar-hub-card { background: var(--panel); }
 html[data-ui-theme="light"] .radar-hub-card:hover { background: var(--panel-2); box-shadow: 0 14px 28px -20px rgba(15, 23, 42, .25); }
 html[data-ui-theme="light"] .radar-hub-detail-backdrop { background: rgba(15, 23, 42, .35); }
@@ -378,8 +373,7 @@ html[data-ui-theme="light"] .radar-hub-detail-backdrop { background: rgba(15, 23
 @media (max-width: 1020px) {
   .radar-hub-hero { grid-template-columns: minmax(0, 1fr) 220px; padding: 28px; }
   .radar-hub-art { width: 220px; height: 220px; }
-  .radar-hub-core { width: 100px; height: 100px; }
-  .radar-hub-core .icon { width: 70px; height: 70px; }
+  .radar-hub-core { width: 92px; height: 92px; }
   .radar-hub-art-label { display: none; }
 }
 @media (max-width: 860px) {

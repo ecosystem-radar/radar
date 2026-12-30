@@ -53,7 +53,7 @@
         <div class="radar-hub-orbit orbit-two"></div>
         <div class="radar-hub-orbit orbit-three"></div>
         <div class="radar-hub-sweep"></div>
-        <div class="radar-hub-core"><AppIcon name="radar" :size="92" /></div>
+        <div class="radar-hub-core"><img src="/radar-icon-round.svg" alt=""></div>
         <span class="radar-hub-art-label">extend · compose · verify</span>
       </div>
     </section>
