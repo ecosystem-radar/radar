@@ -127,6 +127,28 @@ interface CustomExtensionDto {
   runtimes?: Array<{ name?: string; version?: string }>
 }
 
+const unitExampleNames: Record<string, string> = {
+  'chromium-browser': 'browser',
+  'docker-service': 'service',
+  'ftp-server': 'ftp',
+  'grpc-server': 'grpc',
+  'http-rest-server': 'http-server',
+  'kafka': 'kafka',
+  'mailpit': 'mailpit',
+  'mongodb': 'mongodb',
+  'mysql-database': 'mysql-db',
+  'postgresql-database': 'postgres-db',
+  'redis': 'redis',
+  's3-server': 's3-server',
+  'vault': 'vault',
+}
+
+export function unitUsageExample(item: { type?: string; version: string }) {
+  const type = item.type || ''
+  const name = unitExampleNames[type] || type.replace(/-(?:browser|service|server|database)$/, '') || 'unit'
+  return JSON.stringify({ name, type, version: item.version }, null, 2)
+}
+
 const tagsOr = (tags: string[] | undefined, fallback: string[]) => tags?.length ? tags : fallback
 
 const key = (...parts: Array<string | undefined>) => parts.map((part) => part || '').join('\u0000')

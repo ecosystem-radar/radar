@@ -234,9 +234,6 @@
 .radar-hub-version { flex: 0 0 auto; margin-left: auto; color: var(--muted-2); font-family: var(--mono); font-size: 8px; white-space: nowrap; }
 .radar-hub-card h3 { margin: 13px 0 0; color: var(--text); font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .radar-hub-card-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin: 8px 0 0; overflow: hidden; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
-.radar-hub-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 11px; }
-.radar-hub-card.units .radar-hub-card-tags { margin-top: auto; }
-.radar-hub-card.units .radar-hub-card-foot { margin-top: 12px; }
 .radar-hub-tag { display: inline-flex; align-items: center; padding: 3px 6px; border: 1px solid var(--line-soft); border-radius: 5px; color: var(--muted); background: rgba(255, 255, 255, .018); font-family: var(--mono); font-size: 7.5px; line-height: 1.2; }
 .radar-hub-example { margin-top: 12px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--bg-soft); }
 .radar-hub-example.terminal { overflow: hidden; padding: 0; border-color: rgba(125, 145, 175, .22); border-radius: 0; background: #07111c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }

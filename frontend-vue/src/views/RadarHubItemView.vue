@@ -173,7 +173,7 @@ import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import ReadOnlyCode from '../components/ReadOnlyCode.vue'
 import { api } from '../api/client'
-import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub } from '../api/hub'
+import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub, unitUsageExample } from '../api/hub'
 import { renderMarkdown } from '../ui/markdown'
 import type { ExtensionKind, HubExtension } from '../api/hub'
 
@@ -207,7 +207,7 @@ const usagePath = computed(() => {
 const usageSnippet = computed(() => {
   const current = item.value
   if (!current) return ''
-  if (current.kind === 'units') return current.example || ''
+  if (current.kind === 'units') return unitUsageExample(current)
   if (current.kind === 'steps') {
     return [
       current.package ? `import ${current.package}@${current.version}` : '',
