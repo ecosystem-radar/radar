@@ -293,6 +293,7 @@ body.is-resizing * {
 
 .editor-tree-file[data-icon="ecosystem"] .editor-tree-icon { color: var(--blue); }
 .editor-tree-file[data-icon="file-play"] .editor-tree-icon { color: var(--green); }
+.editor-tree-file[data-icon="boxes-linked"] .editor-tree-icon { color: color-mix(in srgb, var(--amber) 78%, var(--muted)); }
 .editor-tree-file[data-icon="scroll"] .editor-tree-icon { color: #2f9e78; }
 
 .editor-project-tree .project-tree-project .editor-tree-icon {
