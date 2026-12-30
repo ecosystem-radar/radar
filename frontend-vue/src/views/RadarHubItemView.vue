@@ -58,6 +58,13 @@
             <ReadOnlyCode :content="usageSnippet" :path="usagePath" compact />
           </section>
 
+          <section v-if="readme" class="radar-hub-item-section">
+            <div class="radar-hub-section-head">
+              <h2>README <span class="radar-hub-section-hint">README.md</span></h2>
+            </div>
+            <div class="radar-hub-readme" v-html="readmeHtml"></div>
+          </section>
+
           <section v-if="item.parameters?.length" class="radar-hub-item-section">
             <div class="radar-hub-section-head"><h2>Parameters</h2></div>
             <div class="radar-hub-param-list">
@@ -91,12 +98,6 @@
             <ReadOnlyCode v-else :content="sourceText" path="definition.yaml" />
           </section>
 
-          <section v-if="readme" class="radar-hub-item-section">
-            <div class="radar-hub-section-head">
-              <h2>README <span class="radar-hub-section-hint">README.md</span></h2>
-            </div>
-            <div class="radar-hub-readme" v-html="readmeHtml"></div>
-          </section>
         </article>
 
         <aside class="radar-hub-item-side">

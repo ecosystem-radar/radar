@@ -39,7 +39,14 @@ const routes = [
   { path: '/settings', alias: '/settings.html', name: 'settings', component: () => import('../views/SettingsView.vue'), meta: { title: 'Settings', crumbs: ['Settings'], page: 'settings' } },
   { path: '/:pathMatch(.*)*', redirect: '/projects' },
 ]
-const router = createRouter({ history: createWebHistory(), routes })
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior(_to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    return { top: 0, left: 0 }
+  },
+})
 router.afterEach((to) => {
   document.title = `Radar · ${String(to.meta.title || 'Control room')}`
   document.body.dataset.page = 'vue'
