@@ -93,7 +93,10 @@
               type="button"
               @click="setSource(option.value)"
             >
-              <span><i :class="['radar-hub-source-dot', option.value]"></i>{{ option.label }}</span>
+              <span class="radar-hub-source-label">
+                <span :class="['radar-hub-source-icon', option.value]"><AppIcon :name="option.icon" :size="13" /></span>
+                {{ option.label }}
+              </span>
               <b>{{ option.count }}</b>
             </button>
           </div>
@@ -187,10 +190,10 @@ type SourceFilter = 'all' | ExtensionSource
 
 const kinds: ExtensionKind[] = ['units', 'steps', 'libraries', 'runtimes']
 const initialRevealCount = 20
-const sourceOptionsBase: Array<{ value: SourceFilter; label: string }> = [
-  { value: 'all', label: 'All sources' },
-  { value: 'builtin', label: 'Built-in' },
-  { value: 'custom', label: 'Custom' },
+const sourceOptionsBase: Array<{ value: SourceFilter; label: string; icon: string }> = [
+  { value: 'all', label: 'All sources', icon: 'source-all' },
+  { value: 'builtin', label: 'Built-in', icon: 'source-builtin' },
+  { value: 'custom', label: 'Custom', icon: 'source-custom' },
 ]
 const route = useRoute()
 const requestedKind = String(route.query.kind || '')

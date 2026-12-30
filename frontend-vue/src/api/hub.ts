@@ -12,7 +12,7 @@ export type ExtensionSource = 'builtin' | 'custom'
 
 export const hubKindMeta: Record<ExtensionKind, { label: string; singular: string; icon: string }> = {
   units: { label: 'Units', singular: 'Unit', icon: 'cube' },
-  steps: { label: 'Steps', singular: 'Step', icon: 'test-step' },
+  steps: { label: 'Steps', singular: 'Step', icon: 'circle-chevron-right' },
   libraries: { label: 'Libraries', singular: 'Library', icon: 'file' },
   runtimes: { label: 'Runtimes', singular: 'Runtime', icon: 'docker' },
 }
