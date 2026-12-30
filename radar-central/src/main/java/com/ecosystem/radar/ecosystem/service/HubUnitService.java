@@ -58,14 +58,12 @@ public class HubUnitService {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> data = new Yaml().load(source);
                 if (data == null) data = Map.of();
-                Object example = data.get("example");
                 result.add(new UnitCatalogDto(
                         type + "-" + version,
                         type,
                         version,
                         String.valueOf(data.getOrDefault("description", "")),
-                        Boolean.parseBoolean(String.valueOf(data.getOrDefault("healthchecked", false))),
-                        example == null ? null : new Yaml().dump(example).trim()));
+                        Boolean.parseBoolean(String.valueOf(data.getOrDefault("healthchecked", false)))));
             }
             return List.copyOf(result);
         } catch (Exception error) {

@@ -20,7 +20,7 @@ Publish the content of a resource file to a Kafka topic.
 
 ## When to use
 
-Use this step to work with Kafka topics and messages in a ground.
+Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
 ## Parameters
 
@@ -34,23 +34,30 @@ Use this step to work with Kafka topics and messages in a ground.
 ```text
 import radar.core.kafka.produce@3.9.0X1.0
 
-Feature: Example kafka step
+Feature: kafka-produce example
 
-  Scenario: Use the step
-    Given Publish message to Kafka topic 'incoming-billings.json' from resource 'radar/kafka/message.json'
+  Aliases:
+    resource: '/tests/resources/radar/kafka/order-created.json'
+
+  Scenario: Use kafka-produce
+    Given Publish message to Kafka topic 'orders.created' from resource '$resource'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource`
-
-A JSON message file:
+### `resource` — `/tests/resources/radar/kafka/order-created.json`
 
 ```json
-{"name": "Jessica"}
+{
+  "event": "order.created",
+  "orderId": "ORD-1001",
+  "customer": "alice@example.test"
+}
 ```
 
+## Notes
+
+- Kafka steps use the Kafka facility configured by the Kafka library; they do not take a connection parameter. Use the topic and key values from your own ground.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

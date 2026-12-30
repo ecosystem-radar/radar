@@ -36,12 +36,3 @@ parameters:
   - name: port
     values: integer
     description: Optional database port. Defaults to 3306. Internal to the ground, not published to the host.
-example: |
-  {
-    "name": "{name}",
-    "type": "mysql-database",
-    "version": "8.4X1.0",
-    "database": "{database}",
-    "username": "{username}",
-    "password": "{password}"
-  }

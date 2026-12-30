@@ -16,11 +16,11 @@
 
 # http-response-header
 
-http-response-header from the radar step library.
+Assert an HTTP response header value from the last request.
 
 ## When to use
 
-Use this step to call or assert an HTTP service in a ground.
+Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
 ## Parameters
 
@@ -34,14 +34,17 @@ Use this step to call or assert an HTTP service in a ground.
 ```text
 import radar.core.http.response-header@1.0.0X1.0
 
-Feature: Example http step
+Feature: http-response-header example
 
-  Scenario: Use the step
-    Then HTTP response header "Jessica" equals "hello"
+  Scenario: Use http-response-header
+    Then HTTP response header "Content-Type" equals "application/json"
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Notes
+
+- The URL must be reachable from the feature executor. The request steps store the response body, status and headers for the following assertion steps.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

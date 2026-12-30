@@ -16,11 +16,11 @@
 
 # http-get
 
-http-get from the radar step library.
+Send an HTTP GET request with query parameters and store the response in the step body.
 
 ## When to use
 
-Use this step to call or assert an HTTP service in a ground.
+Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
 ## Parameters
 
@@ -34,23 +34,30 @@ Use this step to call or assert an HTTP service in a ground.
 ```text
 import radar.core.http.get@1.0.0X1.0
 
-Feature: Example http step
+Feature: http-get example
 
-  Scenario: Use the step
-    Given Send HTTP GET request to 'http://example' with parameters 'radar/http/get/parameters.json'
+  Aliases:
+    parameters: '/tests/resources/radar/http/query-parameters.json'
+
+  Scenario: Use http-get
+    Given Send HTTP GET request to 'http://orders:8080/orders' with parameters '$parameters'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `parameters`
-
-A JSON body, query-parameter map, header map or expected response:
+### `parameters` — `/tests/resources/radar/http/query-parameters.json`
 
 ```json
-{"name": "Jessica"}
+{
+  "status": "open",
+  "limit": 10
+}
 ```
 
+## Notes
+
+- The URL must be reachable from the feature executor. The request steps store the response body, status and headers for the following assertion steps.
+- GET and DELETE steps still require a query-parameter resource; use `{}` when there are no query parameters.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

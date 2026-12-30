@@ -331,6 +331,29 @@
 .radar-hub-fact-card dd { margin: 0; min-width: 0; color: var(--text-2); font-size: 9px; text-align: right; overflow-wrap: anywhere; }
 .radar-hub-fact-card code { color: var(--text-2); font-family: var(--mono); font-size: 8.5px; }
 .radar-hub-fact-file { max-width: 165px; }
+.radar-hub-readme { color: var(--text-2); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
+.radar-hub-readme > :first-child { margin-top: 0; }
+.radar-hub-readme > :last-child { margin-bottom: 0; }
+.radar-hub-readme h1, .radar-hub-readme h2, .radar-hub-readme h3,
+.radar-hub-readme h4, .radar-hub-readme h5, .radar-hub-readme h6 { margin: 22px 0 9px; color: var(--text); font-family: var(--sans); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.radar-hub-readme h1 { font-size: 23px; }
+.radar-hub-readme h2 { font-size: 17px; }
+.radar-hub-readme h3 { font-size: 13px; }
+.radar-hub-readme h4, .radar-hub-readme h5, .radar-hub-readme h6 { font-size: 11px; }
+.radar-hub-readme p { margin: 0 0 12px; color: inherit; font-size: inherit; line-height: inherit; }
+.radar-hub-readme strong { color: var(--text); font-weight: 600; }
+.radar-hub-readme a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.radar-hub-readme code { padding: 1px 4px; border-radius: 3px; color: var(--text); background: rgba(255, 255, 255, .06); font-family: var(--mono); font-size: .92em; }
+.radar-hub-readme pre { margin: 14px 0; padding: 12px 14px; overflow: auto; border: 1px solid var(--line-soft); border-radius: 0; background: var(--bg-soft); }
+.radar-hub-readme pre code { padding: 0; background: transparent; white-space: pre; font-size: 10px; line-height: 1.65; }
+.radar-hub-readme ul, .radar-hub-readme ol { margin: 0 0 12px; padding-left: 20px; }
+.radar-hub-readme li { margin: 3px 0; }
+.radar-hub-readme hr { margin: 18px 0; border: 0; border-top: 1px solid var(--line-soft); }
+.radar-hub-readme .md-table-wrap { margin: 14px 0; overflow-x: auto; }
+.radar-hub-readme table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.radar-hub-readme th { padding: 8px 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: .04em; text-align: left; text-transform: uppercase; }
+.radar-hub-readme td { padding: 8px 10px; border: 1px solid var(--line-soft); vertical-align: top; }
+.radar-hub-readme td code, .radar-hub-readme th code { white-space: nowrap; }
 .radar-hub-related { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
 .radar-hub-related-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .radar-hub-related-head h2 { margin: 0; color: var(--text); font-size: 18px; font-weight: 600; letter-spacing: -.03em; }

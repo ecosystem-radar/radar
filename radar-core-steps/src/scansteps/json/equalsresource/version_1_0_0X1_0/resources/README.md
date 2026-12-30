@@ -20,7 +20,7 @@ Assert that the response body equals a JSON resource.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
 ## Parameters
 
@@ -33,23 +33,55 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.json.equals-resource@1.0.0X1.0
 
-Feature: Example assertion step
+Feature: json-equals-resource example
 
-  Scenario: Use the step
-    Then Response body is JSON and equals resource 'radar/assertion/message.json'
+  Aliases:
+    resource: '/tests/resources/radar/json/expected-orders.json'
+
+  Scenario: Use json-equals-resource
+    Then Response body is JSON and equals resource '$resource'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource`
-
-A JSON or XML resource:
+### `resource` — `/tests/resources/radar/json/expected-orders.json`
 
 ```json
-{"name": "Jessica"}
+[
+  {
+    "orderId": "ORD-1001",
+    "customer": "alice@example.test",
+    "status": "open"
+  },
+  {
+    "orderId": "ORD-1002",
+    "customer": "daniel@example.test",
+    "status": "paid"
+  }
+]
 ```
 
+## Example response
+
+This is the shape of the response body the assertion expects to receive:
+
+```json
+[
+  {
+    "orderId": "ORD-1001",
+    "customer": "alice@example.test",
+    "status": "open"
+  },
+  {
+    "orderId": "ORD-1002",
+    "customer": "daniel@example.test",
+    "status": "paid"
+  }
+]
+```
+## Notes
+
+- The step reads the response body produced by the previous request or query. Paths use dot notation and array indexes, for example `customer.email` or `items.0.quantity`.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

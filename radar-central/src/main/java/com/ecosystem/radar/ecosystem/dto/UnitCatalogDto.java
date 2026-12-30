@@ -17,7 +17,6 @@
 package com.ecosystem.radar.ecosystem.dto;
 
 import lombok.NoArgsConstructor;
-import org.springframework.lang.Nullable;
 import lombok.NonNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -35,6 +34,4 @@ public class UnitCatalogDto {
     @NonNull
     private String description;
     private boolean healthchecked;
-    @Nullable
-    private String example;
 }

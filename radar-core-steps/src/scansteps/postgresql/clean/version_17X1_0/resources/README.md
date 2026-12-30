@@ -14,13 +14,13 @@
   limitations under the License.
 -->
 
-# sql-database-clean
+# postgresql-clean
 
 Truncate all public tables in a PostgreSQL database.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this step to prepare or inspect a PostgreSQL database in a ground.
 
 ## Parameters
 
@@ -33,14 +33,28 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.postgresql.clean@17X1.0
 
-Feature: Example sql step
+Feature: postgresql-clean example
 
-  Scenario: Use the step
-    Given Clean all sql tables in database 'sample-database'
+  Aliases:
+    db: '/tests/resources/radar/postgresql/customers-db.yaml'
+
+  Scenario: Use postgresql-clean
+    Given Clean all sql tables in database '$db'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `database` — `/tests/resources/radar/postgresql/customers-db.yaml`
+
+```yaml
+url: jdbc:postgresql://postgres-db:5432/customers
+username: radar
+password: radar
+```
+
+## Notes
+
+- This truncates all tables in the configured database. It is usually used in `Before every feature:` to give each scenario a clean state.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

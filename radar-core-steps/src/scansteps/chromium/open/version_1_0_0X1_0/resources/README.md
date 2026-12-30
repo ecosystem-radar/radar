@@ -20,7 +20,7 @@ Open and render an HTML page in headless Chromium.
 
 ## When to use
 
-Use this step to drive a real Chromium page in a ground.
+Use these steps to drive a real Chromium page in the ground and assert its rendered title or HTML. Open the page with chromium-open before using title or contains-text.
 
 ## Parameters
 
@@ -34,14 +34,17 @@ Use this step to drive a real Chromium page in a ground.
 ```text
 import radar.core.chromium.open@1.0.0X1.0
 
-Feature: Example chromium step
+Feature: chromium-open example
 
-  Scenario: Use the step
-    Given Open page 'http://example' in Chromium browser 'sample-browser'
+  Scenario: Use chromium-open
+    Given Open page 'http://orders:8080/orders' in Chromium browser 'http://browser:9222'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Notes
+
+- The browser parameter is the Chromium CDP base URL, for example `http://browser:9222`; it is not a file path. The page target must be reachable from the Chromium container.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

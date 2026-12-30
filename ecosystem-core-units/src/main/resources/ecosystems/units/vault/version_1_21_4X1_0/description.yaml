@@ -30,11 +30,3 @@ parameters:
   - name: rootToken
     values: string
     description: Optional dev root token. Defaults to radar-root.
-example: |
-  {
-    "name": "{name}",
-    "type": "vault",
-    "version": "1.21.4X1.0",
-    "port": 8200,
-    "rootToken": "radar-root"
-  }

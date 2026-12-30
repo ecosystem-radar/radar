@@ -16,46 +16,57 @@
 
 # mongodb-wait-for-document
 
-Wait until a document matching a filter appears.
+Wait until a MongoDB document matching a filter exists.
 
-Use it when another service writes to MongoDB asynchronously. The step checks
-every 250 ms and fails after the configured timeout.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `seconds` | Maximum wait in seconds. |
-| `collection` | MongoDB collection. |
-| `filter` | JSON filter or a path to a JSON resource. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `seconds` | yes | Maximum wait in seconds |
+| `collection` | yes | MongoDB collection |
+| `filter` | yes | JSON filter or test resource path |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.wait-for-document@7X1.0
 
-Feature: Billing delivery
-  Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    ada: 'radar/mongodb/filter.json'
+Feature: mongodb-wait-for-document example
 
-  Scenario: Wait for the billing consumer
-    Then Wait up to 10 seconds for MongoDB document in 'billing' matching '$ada' in '$db'
+  Aliases:
+    filter: '/tests/resources/radar/mongodb/customer-filter.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
+
+  Scenario: Use mongodb-wait-for-document
+    Given Wait up to 10 seconds for MongoDB document in 'customers' matching '$filter' in '$connection'
 ```
 
 ## Resource files
 
-Use the same filter resource as the other MongoDB steps:
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `filter` — `/tests/resources/radar/mongodb/customer-filter.json`
 
 ```json
-// tests/resources/radar/mongodb/filter.json
-{"customer": "Jessica"}
+{
+  "email": "alice@example.test"
+}
 ```
 
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
+
 ```yaml
-# tests/resources/radar/mongodb/mongodb-connection.yaml
 host: mongodb
 port: 27017
 database: radar
 ```
+
+## Notes
+
+- `filter` is a JSON filter document or a path to a JSON resource containing one. Use the connection file for the MongoDB unit in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

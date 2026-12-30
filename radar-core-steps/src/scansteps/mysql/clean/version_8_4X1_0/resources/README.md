@@ -14,13 +14,13 @@
   limitations under the License.
 -->
 
-# sql-database-clean
+# mysql-clean
 
 Truncate all public tables in a MySQL database.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this step to prepare or inspect a MySQL database in a ground.
 
 ## Parameters
 
@@ -33,14 +33,28 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.mysql.clean@8.4X1.0
 
-Feature: Example sql step
+Feature: mysql-clean example
 
-  Scenario: Use the step
-    Given Clean all sql tables in database 'sample-database'
+  Aliases:
+    db: '/tests/resources/radar/mysql/customers-db.yaml'
+
+  Scenario: Use mysql-clean
+    Given Clean all sql tables in database '$db'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `database` — `/tests/resources/radar/mysql/customers-db.yaml`
+
+```yaml
+url: jdbc:mysql://mysql-db:3306/customers?useSSL=false&allowPublicKeyRetrieval=true
+username: radar
+password: radar
+```
+
+## Notes
+
+- This truncates all tables in the configured database. It is usually used in `Before every feature:` to give each scenario a clean state.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

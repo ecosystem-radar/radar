@@ -16,7 +16,11 @@
 
 # ftp-read-file
 
-Downloads the file as UTF-8 text into the step body. Existing JSON and XML steps can inspect the result; for example `json-path-equals` or `xml-path-equals`.
+Download an FTP file into the step body for further assertions.
+
+## When to use
+
+Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
 ## Parameters
 
@@ -25,21 +29,35 @@ Downloads the file as UTF-8 text into the step body. Existing JSON and XML steps
 | `remote` | yes | Remote FTP path |
 | `connection` | yes | FTP connection YAML under tests/resources |
 
-
 ## Feature example
 
 ```text
 import radar.core.ftp.read-file@1.0.54X1.0
-import radar.core.json.path-equals@1.0.0X1.0
 
-Feature: FTP read
+Feature: ftp-read-file example
 
-  Scenario: Read and analyze a file
-    Given Read FTP file '/public/seed.json' using '$ftp'
-    Then Response body is JSON and has field 'value' equal to 'seed'
+  Aliases:
+    connection: '/tests/resources/radar/ftp/ftp-connection.yaml'
+
+  Scenario: Use ftp-read-file
+    Given Read FTP file '/public/customers.json' using '$connection'
 ```
 
-## Connection
+## Resource files
 
-The `connection` parameter points to a YAML file under `/tests/resources`. See the FTP
-library notes in the Radar repository for all fields; the unit uses port 2100.
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/ftp/ftp-connection.yaml`
+
+```yaml
+host: ftp-server
+port: 2100
+username: radar
+password: radar
+passive: true
+```
+
+## Notes
+
+- FTP steps connect to the ftp-server unit using the connection YAML. The host and port must match the unit name and port in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

@@ -14,13 +14,13 @@
   limitations under the License.
 -->
 
-# sql-database-find-like
+# mysql-find-like
 
-database-find-like step.
+Assert that a MySQL query matches a SQL LIKE pattern on a column.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this step to prepare or inspect a MySQL database in a ground.
 
 ## Parameters
 
@@ -36,14 +36,28 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.mysql.find-like@8.4X1.0
 
-Feature: Example sql step
+Feature: mysql-find-like example
 
-  Scenario: Use the step
-    Given Find any sql row in database 'sample-database' table 'sample-table' with field 'name' like 'hello'
+  Aliases:
+    db: '/tests/resources/radar/mysql/customers-db.yaml'
+
+  Scenario: Use mysql-find-like
+    Then Find any sql row in database '$db' table 'customers' with field 'email' like '%@example.test'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `database` — `/tests/resources/radar/mysql/customers-db.yaml`
+
+```yaml
+url: jdbc:mysql://mysql-db:3306/customers?useSSL=false&allowPublicKeyRetrieval=true
+username: radar
+password: radar
+```
+
+## Notes
+
+- The step succeeds when at least one matching row exists. Table and column names must match the database schema.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

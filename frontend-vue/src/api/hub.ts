@@ -74,7 +74,6 @@ interface UnitDto {
   version: string
   description?: string
   healthchecked?: boolean
-  example?: string | null
 }
 
 interface StepDto {
@@ -109,18 +108,6 @@ interface CustomExtensionDto {
 const key = (...parts: Array<string | undefined>) => parts.map((part) => part || '').join('\u0000')
 const kindOrder: Record<ExtensionKind, number> = { units: 0, steps: 1, libraries: 2, runtimes: 3 }
 
-function cleanExample(value?: string | null): string | undefined {
-  if (!value) return undefined
-  const lines = value.replace(/\r\n/g, '\n').split('\n')
-  if (lines[0] && /^\|[-+]?$/.test(lines[0].trim())) {
-    const body = lines.slice(1)
-    const indents = body.filter((line) => line.trim()).map((line) => (line.match(/^\s*/) || [''])[0].length)
-    const indent = indents.length ? Math.min(...indents) : 0
-    return body.map((line) => line.length >= indent ? line.slice(indent) : line).join('\n').trim()
-  }
-  return value.trim()
-}
-
 export async function loadRadarHub(): Promise<HubExtension[]> {
   const [units, steps, libraries, runtimes, custom] = await Promise.all([
     api<UnitDto[]>('/api/units'),
@@ -148,7 +135,6 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       description: unit.description || 'No description for this unit.',
       tags: [unit.type],
       source,
-      example: cleanExample(unit.example),
       healthchecked: Boolean(unit.healthchecked),
       type: unit.type,
     })

@@ -16,7 +16,11 @@
 
 # s3-read-object
 
-Downloads the object as UTF-8 text into the step body. Existing JSON and XML steps can inspect the content.
+Download an S3 object into the step body for further assertions.
+
+## When to use
+
+Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
 ## Parameters
 
@@ -30,11 +34,31 @@ Downloads the object as UTF-8 text into the step body. Existing JSON and XML ste
 
 ```text
 import radar.core.s3.read-object@4.59X1.0
-import radar.core.json.path-equals@1.0.0X1.0
 
-Feature: S3 read
+Feature: s3-read-object example
 
-  Scenario: Read and analyze an object
-    Given Read S3 object 'public/seed.json' in bucket 'radar' using '$s3'
-    Then Response body is JSON and has field 'value' equal to 'seed'
+  Aliases:
+    connection: '/tests/resources/radar/s3/s3-connection.yaml'
+
+  Scenario: Use s3-read-object
+    Given Read S3 object 'exports/customers.json' in bucket 'radar' using '$connection'
 ```
+
+## Resource files
+
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/s3/s3-connection.yaml`
+
+```yaml
+endpoint: http://s3-server:8333
+region: us-east-1
+accessKey: radar
+secretKey: radar
+timeoutSeconds: 15
+```
+
+## Notes
+
+- S3 steps use path-style access against the endpoint in the connection YAML. The access key and secret must match the s3-server unit.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

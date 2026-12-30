@@ -30,12 +30,3 @@ parameters:
   - name: port
     values: integer
     description: Optional published host port. Leave unset to avoid host port conflicts.
-example: |
-  {
-    "name": "{name}",
-    "type": "http-rest-server",
-    "version": "1.0.0X1.0",
-    "calls": [
-      "{call}"
-    ]
-  }

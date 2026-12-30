@@ -16,59 +16,69 @@
 
 # mongodb-update
 
-Update every document matching a filter using a MongoDB update document.
+Update MongoDB documents matching a filter with a JSON update document.
 
-Use normal update operators such as `$set`, `$inc` or `$unset`. The step fails if
-the update matches no documents.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `collection` | MongoDB collection. |
-| `filter` | JSON filter or a path to a JSON resource. |
-| `update` | Mongo update JSON or a path to a JSON resource. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `collection` | yes | MongoDB collection |
+| `filter` | yes | JSON filter or test resource path |
+| `update` | yes | JSON update document, for example {"$set": {"name": "Jessica"}} |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.update@7X1.0
-import radar.core.mongodb.update@7X1.0
 
-Feature: Billing update
+Feature: mongodb-update example
+
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    ada: 'radar/mongodb/filter.json'
-    update: 'radar/mongodb/update.json'
+    filter: '/tests/resources/radar/mongodb/customer-filter.json'
+    update: '/tests/resources/radar/mongodb/customer-update.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
 
-  Scenario: Change the amount
-    Given Update MongoDB documents in 'billing' matching '$ada' with '$update' in '$db'
-    Then MongoDB document in 'billing' matching '$ada' has field 'amount' equal to '99' in '$db'
+  Scenario: Use mongodb-update
+    Given Update MongoDB documents in 'customers' matching '$filter' with '$update' in '$connection'
 ```
 
 ## Resource files
 
-`update.json` should contain a valid MongoDB update document:
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `filter` — `/tests/resources/radar/mongodb/customer-filter.json`
+
+```json
+{
+  "email": "alice@example.test"
+}
+```
+
+### `update` — `/tests/resources/radar/mongodb/customer-update.json`
 
 ```json
 {
   "$set": {
-    "amount": 99,
-    "active": false
+    "street": "118 Oak Street",
+    "city": "Springfield"
   }
 }
 ```
 
-`filter.json`:
-
-```json
-{"customer": "Jessica"}
-```
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
-# tests/resources/radar/mongodb/mongodb-connection.yaml
 host: mongodb
 port: 27017
 database: radar
 ```
+
+## Notes
+
+- The update resource is a normal MongoDB update document, for example with `$set`.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

@@ -14,7 +14,7 @@
 
 type: docker-service
 version: "1.0.0X1.0"
-description: Real container service with mounted configuration.
+description: "Generic Docker service unit with mounts, environment variables, command, dependencies and healthchecks."
 healthchecked: false
 directory: docker-service/version_1_0_0X1_0
 parameters:
@@ -45,21 +45,3 @@ parameters:
   - name: healthcheck
     values: object
     description: Optional Docker healthcheck object with test, interval, timeout, retries and start_period.
-example: |
-  {
-    "name": "{name}",
-    "type": "docker-service",
-    "version": "1.0.0X1.0",
-    "image": "{image}",
-    "mounts": [
-      {
-        "resource": "{resource}",
-        "target": "{target}"
-      }
-    ],
-    "environment": {
-      "VAULT_ADDR": "http://vault:8200"
-    },
-    "command": ["python", "/app/server.py"],
-    "dependsOn": ["vault"]
-  }

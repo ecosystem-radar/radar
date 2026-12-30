@@ -153,6 +153,23 @@ def read_source(entry):
         return archive.read(source).decode("utf-8")
 
 
+def readme_path(entry):
+    source = str(entry.get("source") or "").rstrip("/")
+    if source.endswith(".yaml") or source.endswith(".yml"):
+        parent = source.rsplit("/", 1)[0] if "/" in source else ""
+        return f"{parent}/README.md" if parent else "README.md"
+    return f"{source}/README.md" if source else "README.md"
+
+
+def read_readme(kind, entry):
+    path = readme_path(entry)
+    try:
+        with zipfile.ZipFile(find_jar(kind, entry)) as archive:
+            return archive.read(path).decode("utf-8")
+    except KeyError:
+        return ""
+
+
 def token_value(entry, field):
     value = entry.get(field)
     if not isinstance(value, str) or not TOKEN.fullmatch(value.strip()):
@@ -511,6 +528,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "version": version,
                 "source": entry.get("source"),
                 "content": read_source(entry),
+                "readme": read_readme("units", entry),
             })
         except Exception as error:
             self.respond(500, {"error": str(error)})
@@ -532,6 +550,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "group": group,
                 "source": entry.get("source"),
                 "content": content,
+                "readme": read_readme("steps", entry),
             })
         except Exception as error:
             self.respond(500, {"error": str(error)})

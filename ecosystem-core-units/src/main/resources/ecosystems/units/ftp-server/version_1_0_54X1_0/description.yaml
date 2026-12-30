@@ -35,15 +35,3 @@ parameters:
   - name: files
     values: array<object>
     description: Files copied to the shared FTP root. Each item has resource and path.
-example: |
-  {
-    "name": "{name}",
-    "type": "ftp-server",
-    "version": "1.0.54X1.0",
-    "username": "radar",
-    "password": "radar",
-    "anonymous": true,
-    "files": [
-      {"resource": "/ecosystems/resources/ftp/welcome.txt", "path": "/public/welcome.txt"}
-    ]
-  }

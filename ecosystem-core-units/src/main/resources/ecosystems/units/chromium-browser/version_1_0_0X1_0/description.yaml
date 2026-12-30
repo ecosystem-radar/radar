@@ -27,9 +27,3 @@ parameters:
   - name: port
     values: integer
     description: Optional Chrome DevTools Protocol port. Defaults to 9222. Leave unset unless external access is explicitly required.
-example: |
-  {
-    "name": "{name}",
-    "type": "chromium-browser",
-    "version": "1.0.0X1.0"
-  }

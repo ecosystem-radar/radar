@@ -20,7 +20,7 @@ Assert the number of items in the response body array.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
 ## Parameters
 
@@ -33,14 +33,35 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.json.response-body-has-items@1.0.0X1.0
 
-Feature: Example assertion step
+Feature: json-response-body-has-items example
 
-  Scenario: Use the step
-    Then Response body is JSON and has '1' items
+  Scenario: Use json-response-body-has-items
+    Then Response body is JSON and has '2' items
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Example response
+
+This is the shape of the response body the assertion expects to receive:
+
+```json
+[
+  {
+    "orderId": "ORD-1001",
+    "customer": "alice@example.test",
+    "status": "open"
+  },
+  {
+    "orderId": "ORD-1002",
+    "customer": "daniel@example.test",
+    "status": "paid"
+  }
+]
+```
+## Notes
+
+- The step reads the response body produced by the previous request or query. Paths use dot notation and array indexes, for example `customer.email` or `items.0.quantity`.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

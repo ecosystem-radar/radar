@@ -15,7 +15,7 @@
 name: "http-post"
 type: "http"
 group: "http"
-description: "http-post step."
+description: "Send an HTTP POST request with a JSON body and store the response in the step body."
 package: "radar.core.http.post"
 version: "1.0.0X1.0"
 stepDefinition:

@@ -90,6 +90,13 @@
             <div v-else-if="sourceError" class="radar-hub-source-error">{{ sourceError }}</div>
             <ReadOnlyCode v-else :content="sourceText" path="definition.yaml" />
           </section>
+
+          <section v-if="readme" class="radar-hub-item-section">
+            <div class="radar-hub-section-head">
+              <h2>README <span class="radar-hub-section-hint">README.md</span></h2>
+            </div>
+            <div class="radar-hub-readme" v-html="readmeHtml"></div>
+          </section>
         </article>
 
         <aside class="radar-hub-item-side">
@@ -165,6 +172,7 @@ import AppIcon from '../components/AppIcon.vue'
 import ReadOnlyCode from '../components/ReadOnlyCode.vue'
 import { api } from '../api/client'
 import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub } from '../api/hub'
+import { renderMarkdown } from '../ui/markdown'
 import type { ExtensionKind, HubExtension } from '../api/hub'
 
 const kinds: ExtensionKind[] = ['units', 'steps', 'libraries', 'runtimes']
@@ -176,6 +184,8 @@ const error = ref('')
 const sourceText = ref('')
 const sourceLoading = ref(false)
 const sourceError = ref('')
+const readme = ref('')
+const readmeHtml = computed(() => renderMarkdown(readme.value))
 const copied = ref(false)
 
 const usageTitle = computed(() => {
@@ -246,8 +256,11 @@ async function loadSource(current: HubExtension) {
     const url = current.kind === 'units'
       ? `/hub-api/extensions/units/${encodeURIComponent(current.type || current.title)}/${encodeURIComponent(current.version)}/source`
       : `/hub-api/extensions/steps/${encodeURIComponent(current.group || '')}/${encodeURIComponent(current.name)}/source`
-    const data = await api<{ content?: string }>(url)
-    if (item.value?.id === current.id) sourceText.value = data.content || 'No definition source.'
+    const data = await api<{ content?: string; readme?: string }>(url)
+    if (item.value?.id === current.id) {
+      sourceText.value = data.content || 'No definition source.'
+      readme.value = data.readme || ''
+    }
   } catch (caught) {
     if (item.value?.id === current.id) sourceError.value = caught instanceof Error ? caught.message : String(caught)
   } finally {
@@ -260,6 +273,7 @@ async function load() {
   item.value = null
   sourceText.value = ''
   sourceError.value = ''
+  readme.value = ''
   sourceLoading.value = false
   copied.value = false
   try {

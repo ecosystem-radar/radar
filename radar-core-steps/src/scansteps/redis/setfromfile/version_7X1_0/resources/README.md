@@ -35,35 +35,38 @@ Use this step to prepare or inspect Redis state in a ground.
 ```text
 import radar.core.redis.set-from-file@7X1.0
 
-Feature: Example redis step
+Feature: redis-set-from-file example
 
-  Scenario: Use the step
-    Given Set Redis key 'lab:key' from file 'radar/redis/user.txt' in 'radar/redis/connection.yaml'
+  Aliases:
+    file: '/tests/resources/radar/redis/customer.json'
+    connection: '/tests/resources/radar/redis/redis-connection.yaml'
+
+  Scenario: Use redis-set-from-file
+    Given Set Redis key 'cache:customer:1' from file '$file' in '$connection'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `file`
+### `file` — `/tests/resources/radar/redis/customer.json`
 
-A connection YAML, text command file or JSON value file:
+```json
+{
+  "customer": "alice@example.test",
+  "orderId": "ORD-1001",
+  "status": "open"
+}
+```
+
+### `connection` — `/tests/resources/radar/redis/redis-connection.yaml`
 
 ```yaml
-host: redis-txt
+host: redis
 port: 6379
 ```
-```text
-SET user:1 Jessica
-```
 
-### `connection`
+## Notes
 
-The connection YAML selects the `redis` unit started by the ecosystem:
-
-```yaml
-host: redis-txt
-port: 6379
-```
+- File-based Redis steps use the exact file contents as the stored string. Keep the expected file identical to the value written to Redis.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

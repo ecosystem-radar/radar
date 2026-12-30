@@ -27,9 +27,3 @@ parameters:
   - name: port
     values: integer
     description: Optional broker port. Defaults to 9092. Internal to the ground, not published to the host.
-example: |
-  {
-    "name": "{name}",
-    "type": "kafka",
-    "version": "3.9.0X1.0"
-  }

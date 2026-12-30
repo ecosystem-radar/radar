@@ -15,7 +15,7 @@
 name: "http-request-header"
 type: "http"
 group: "http"
-description: "http-request-header step."
+description: "Add a header to the next HTTP request."
 package: "radar.core.http.request-header"
 version: "1.0.0X1.0"
 stepDefinition:

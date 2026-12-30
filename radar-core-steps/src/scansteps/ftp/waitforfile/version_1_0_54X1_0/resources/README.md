@@ -16,28 +16,49 @@
 
 # ftp-wait-for-file
 
-Poll an FTP path until the file exists or the timeout expires. The step does not
-change the step body; follow it with `ftp-read-file` to check the content.
+Poll until an FTP file exists or the timeout expires.
+
+## When to use
+
+Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
 ## Parameters
 
 | Parameter | Required | Meaning |
 | --- | --- | --- |
 | `remote` | yes | Remote FTP path |
-| `seconds` | no | Optional wait duration, for example `10s` or `3m`. Defaults to `3m` |
+| `seconds` | no | Timeout in seconds |
 | `connection` | yes | FTP connection YAML under tests/resources |
 
-## Example
+## Feature example
 
 ```text
 import radar.core.ftp.wait-for-file@1.0.54X1.0
-import radar.core.ftp.read-file@1.0.54X1.0
-import radar.core.json.path-equals@1.0.0X1.0
 
-Feature: Wait for a file
+Feature: ftp-wait-for-file example
 
-  Scenario: Wait and inspect content
-    Given Wait up to 10 seconds for FTP file '/lab/hello.json' using '$ftp'
-    When Read FTP file '/lab/hello.json' using '$ftp'
-    Then Response body is JSON and has field 'status' equal to 'ready'
+  Aliases:
+    connection: '/tests/resources/radar/ftp/ftp-connection.yaml'
+
+  Scenario: Use ftp-wait-for-file
+    Given Wait up to 10 seconds for FTP file '/public/customers.json' using '$connection'
 ```
+
+## Resource files
+
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/ftp/ftp-connection.yaml`
+
+```yaml
+host: ftp-server
+port: 2100
+username: radar
+password: radar
+passive: true
+```
+
+## Notes
+
+- FTP steps connect to the ftp-server unit using the connection YAML. The host and port must match the unit name and port in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

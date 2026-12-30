@@ -15,7 +15,7 @@
 name: "http-delete"
 type: "http"
 group: "http"
-description: "http-delete step."
+description: "Send an HTTP DELETE request with query parameters and store the response in the step body."
 package: "radar.core.http.delete"
 version: "1.0.0X1.0"
 stepDefinition:

@@ -20,7 +20,7 @@ Create a Kafka topic with a fixed partition count.
 
 ## When to use
 
-Use this step to work with Kafka topics and messages in a ground.
+Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
 ## Parameters
 
@@ -34,14 +34,17 @@ Use this step to work with Kafka topics and messages in a ground.
 ```text
 import radar.core.kafka.create-topic@3.9.0X1.0
 
-Feature: Example kafka step
+Feature: kafka-create-topic example
 
-  Scenario: Use the step
-    Given Create Kafka topic 'incoming-billings.json' with 'sample-partitions' partitions
+  Scenario: Use kafka-create-topic
+    Given Create Kafka topic 'orders.created' with '3' partitions
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Notes
+
+- Kafka steps use the Kafka facility configured by the Kafka library; they do not take a connection parameter. Use the topic and key values from your own ground.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

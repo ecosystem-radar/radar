@@ -20,7 +20,7 @@ Assert that the response body XML equals an XML resource.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this assertion after a step that stores an XML response body, such as an HTTP request.
 
 ## Parameters
 
@@ -33,23 +33,43 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.xml.equals-resource@1.0.0X1.0
 
-Feature: Example assertion step
+Feature: xml-equals-resource example
 
-  Scenario: Use the step
-    Then Response body XML equals resource 'radar/assertion/message.json'
+  Aliases:
+    resource: '/tests/resources/radar/xml/expected-order.xml'
+
+  Scenario: Use xml-equals-resource
+    Then Response body XML equals resource '$resource'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource`
+### `resource` — `/tests/resources/radar/xml/expected-order.xml`
 
-A JSON or XML resource:
-
-```json
-{"name": "Jessica"}
+```xml
+<orders>
+  <order id="ORD-1001">
+    <customer>alice@example.test</customer>
+    <status>open</status>
+  </order>
+</orders>
 ```
 
+## Example response
+
+This is the shape of the XML response body the assertion expects to receive:
+
+```xml
+<orders>
+  <order id="ORD-1001">
+    <customer>alice@example.test</customer>
+    <status>open</status>
+  </order>
+</orders>
+```
+## Notes
+
+- The step reads the XML response body produced by the previous request. XPath expressions are evaluated against that document.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

@@ -16,51 +16,57 @@
 
 # mongodb-count
 
-Assert how many documents in a collection match a JSON filter.
+Assert the number of MongoDB documents matching a JSON filter.
 
-Use it for exact counts, for example after inserting two rows or after deleting
-one of them. A mismatch fails the step with the expected and actual counts.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `collection` | MongoDB collection. |
-| `count` | Expected number of documents. |
-| `filter` | JSON filter or a path to a JSON resource. Use `{}` for all documents. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `collection` | yes | MongoDB collection |
+| `count` | yes | Expected document count |
+| `filter` | yes | JSON filter or test resource path |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.count@7X1.0
-import radar.core.mongodb.count@7X1.0
 
-Feature: Billing count
+Feature: mongodb-count example
+
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    customer: 'radar/mongodb/document.json'
-    ada: 'radar/mongodb/filter.json'
+    filter: '/tests/resources/radar/mongodb/customer-filter.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
 
-  Scenario: One customer is stored
-    Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
-    Then MongoDB collection 'billing' has 1 documents matching '$ada' in '$db'
-    And MongoDB collection 'billing' has 1 documents matching '{}' in '$db'
+  Scenario: Use mongodb-count
+    Then MongoDB collection 'customers' has 2 documents matching '$filter' in '$connection'
 ```
 
 ## Resource files
 
-`filter.json` can hold the filter once and be reused by count, exists, update,
-delete and field assertions:
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `filter` — `/tests/resources/radar/mongodb/customer-filter.json`
 
 ```json
-{"customer": "Jessica"}
+{
+  "email": "alice@example.test"
+}
 ```
 
-The connection file:
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
 host: mongodb
 port: 27017
 database: radar
 ```
+
+## Notes
+
+- `filter` is a JSON filter document or a path to a JSON resource containing one. Use the connection file for the MongoDB unit in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

@@ -16,7 +16,11 @@
 
 # ftp-list-files
 
-Lists regular files in the selected directory as a JSON array of file names, sorted alphabetically. The array is stored in the step body, so JSON steps can assert on it. Directories, `.` and `..` are omitted.
+List files in an FTP directory and store the file names in the step body.
+
+## When to use
+
+Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
 ## Parameters
 
@@ -25,20 +29,35 @@ Lists regular files in the selected directory as a JSON array of file names, sor
 | `path` | no | Optional remote FTP directory; defaults to the root |
 | `connection` | yes | FTP connection YAML under tests/resources |
 
-
 ## Feature example
 
 ```text
 import radar.core.ftp.list-files@1.0.54X1.0
 
-Feature: FTP listing
+Feature: ftp-list-files example
 
-  Scenario: List files
-    When Get FTP file list from '/public' using '$ftp'
-    Then Response body is JSON and has '1' items
+  Aliases:
+    connection: '/tests/resources/radar/ftp/ftp-connection.yaml'
+
+  Scenario: Use ftp-list-files
+    Given Get FTP file list from '/public' using '$connection'
 ```
 
-## Connection
+## Resource files
 
-The `connection` parameter points to a YAML file under `/tests/resources`. See the FTP
-library notes in the Radar repository for all fields; the unit uses port 2100.
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/ftp/ftp-connection.yaml`
+
+```yaml
+host: ftp-server
+port: 2100
+username: radar
+password: radar
+passive: true
+```
+
+## Notes
+
+- FTP steps connect to the ftp-server unit using the connection YAML. The host and port must match the unit name and port in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

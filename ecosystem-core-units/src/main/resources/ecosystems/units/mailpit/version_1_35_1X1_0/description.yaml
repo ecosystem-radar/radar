@@ -24,9 +24,3 @@ parameters:
   - name: type
     values: mailpit
     description: Unit type discriminator.
-example: |
-  {
-    "name": "{name}",
-    "type": "mailpit",
-    "version": "1.35.1X1.0"
-  }

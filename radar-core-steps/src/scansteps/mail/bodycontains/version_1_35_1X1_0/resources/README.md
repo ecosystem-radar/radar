@@ -18,21 +18,32 @@
 
 Assert that the body of the last matched email contains text.
 
+## When to use
+
+Use this step to inspect messages captured by the Mailpit unit. Pair it with a Python runtime step when the scenario needs to send an email.
+
 ## Parameters
 
 | Parameter | Required | Meaning |
 | --- | --- | --- |
 | `text` | yes | Expected text in the plain-text or HTML email body |
 
-## Example
-
-Use after `mail-wait-for-email`; the step checks the message selected by that wait step.
+## Feature example
 
 ```text
 import radar.core.mail.body-contains@1.35.1X1.0
 
-Feature: Email checks
+Feature: mail-body-contains example
 
-  Scenario: Check captured email
-    Then Email body contains 'Your payment was received'
+  Scenario: Use mail-body-contains
+    Then Email body contains 'Order confirmed'
 ```
+
+## Resource files
+
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Notes
+
+- Mailpit captures messages sent by a test service or Python runtime script. The connection URL must point at the Mailpit unit API.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

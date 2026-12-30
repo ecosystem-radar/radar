@@ -16,54 +16,58 @@
 
 # mongodb-field-equals
 
-Find the first document matching a filter and assert one of its fields.
+Assert a field of the first MongoDB document matching a filter.
 
-The field is compared as text. Numbers and booleans therefore use their MongoDB
-text form, for example `42` and `false`.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `collection` | MongoDB collection. |
-| `filter` | JSON filter or a path to a JSON resource. |
-| `field` | Field to read from the first matching document. |
-| `value` | Expected text value. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `collection` | yes | MongoDB collection |
+| `filter` | yes | JSON filter or test resource path |
+| `field` | yes | Document field |
+| `value` | yes | Expected text value |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.field-equals@7X1.0
-import radar.core.mongodb.field-equals@7X1.0
 
-Feature: Billing fields
+Feature: mongodb-field-equals example
+
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    customer: 'radar/mongodb/document.json'
-    ada: 'radar/mongodb/filter.json'
+    filter: '/tests/resources/radar/mongodb/customer-filter.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
 
-  Scenario: Customer amount
-    Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
-    Then MongoDB document in 'billing' matching '$ada' has field 'amount' equal to '42' in '$db'
-    And MongoDB document in 'billing' matching '$ada' has field 'active' equal to 'true' in '$db'
+  Scenario: Use mongodb-field-equals
+    Then MongoDB document in 'customers' matching '$filter' has field 'street' equal to '742 Maple Avenue' in '$connection'
 ```
 
 ## Resource files
 
-`document.json` is the inserted row, `filter.json` selects it:
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `filter` — `/tests/resources/radar/mongodb/customer-filter.json`
 
 ```json
-{"customer": "Jessica", "amount": 42, "active": true}
+{
+  "email": "alice@example.test"
+}
 ```
 
-```json
-{"customer": "Jessica"}
-```
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
-# tests/resources/radar/mongodb/mongodb-connection.yaml
 host: mongodb
 port: 27017
 database: radar
 ```
+
+## Notes
+
+- `filter` is a JSON filter document or a path to a JSON resource containing one. Use the connection file for the MongoDB unit in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

@@ -16,45 +16,56 @@
 
 # mongodb-not-exists
 
-Assert that no document in a collection matches a JSON filter.
+Assert that no MongoDB document matches a JSON filter.
 
-Use it after delete or clear steps, or to prove that a rejected operation did not
-store anything.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `collection` | MongoDB collection. |
-| `filter` | JSON filter or a path to a JSON resource. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `collection` | yes | MongoDB collection |
+| `filter` | yes | JSON filter or test resource path |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.not-exists@7X1.0
-import radar.core.mongodb.not-exists@7X1.0
 
-Feature: Billing deletion
+Feature: mongodb-not-exists example
+
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    ada: 'radar/mongodb/filter.json'
+    filter: '/tests/resources/radar/mongodb/customer-filter.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
 
-  Scenario: Deleted customer is gone
-    Given Delete MongoDB documents from 'billing' matching '$ada' in '$db'
-    Then MongoDB collection 'billing' has no document matching '$ada' in '$db'
+  Scenario: Use mongodb-not-exists
+    Then MongoDB collection 'customers' has no document matching '$filter' in '$connection'
 ```
 
 ## Resource files
 
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `filter` — `/tests/resources/radar/mongodb/customer-filter.json`
+
 ```json
-// tests/resources/radar/mongodb/filter.json
-{"customer": "Jessica"}
+{
+  "email": "alice@example.test"
+}
 ```
 
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
+
 ```yaml
-# tests/resources/radar/mongodb/mongodb-connection.yaml
 host: mongodb
 port: 27017
 database: radar
 ```
+
+## Notes
+
+- `filter` is a JSON filter document or a path to a JSON resource containing one. Use the connection file for the MongoDB unit in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

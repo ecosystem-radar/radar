@@ -20,7 +20,7 @@ Load a text, JSON or XML resource into the step body.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this step to load a reusable JSON, XML or text resource into the scenario body before an assertion.
 
 ## Parameters
 
@@ -33,23 +33,45 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.body.load-from-resource@1.0.0X1.0
 
-Feature: Example action step
+Feature: body-load-from-resource example
 
-  Scenario: Use the step
-    Given Load body from resource 'radar/action/message.json'
+  Aliases:
+    resource: '/tests/resources/radar/body/order.json'
+
+  Scenario: Use body-load-from-resource
+    Given Load body from resource '$resource'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource`
-
-A JSON or XML resource:
+### `resource` — `/tests/resources/radar/body/order.json`
 
 ```json
-{"name": "Jessica"}
+{
+  "orderId": "ORD-1001",
+  "customer": "alice@example.test",
+  "shipping": {
+    "street": "742 Maple Avenue",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704"
+  },
+  "items": [
+    {
+      "sku": "SKU-1001",
+      "quantity": 2
+    },
+    {
+      "sku": "SKU-1002",
+      "quantity": 1
+    }
+  ]
+}
 ```
 
+## Notes
+
+- The resource is loaded into the scenario body. Use JSON assertions or another body-consuming step to work with it.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

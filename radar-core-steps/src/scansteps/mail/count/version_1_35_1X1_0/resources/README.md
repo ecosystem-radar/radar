@@ -18,6 +18,10 @@
 
 Assert the exact number of emails sent to a recipient.
 
+## When to use
+
+Use this step to inspect messages captured by the Mailpit unit. Pair it with a Python runtime step when the scenario needs to send an email.
+
 ## Parameters
 
 | Parameter | Required | Meaning |
@@ -26,14 +30,31 @@ Assert the exact number of emails sent to a recipient.
 | `recipient` | yes | Email recipient address |
 | `connection` | yes | Mailpit connection YAML under tests/resources |
 
-## Example
+## Feature example
 
 ```text
 import radar.core.mail.count-equals@1.35.1X1.0
 
-Feature: Email checks
+Feature: mail-count-equals example
 
-  Scenario: Check captured email
-    Then Mailbox contains '1' email to 'customer@example.test'
-        using '/tests/resources/billing/mailpit.yaml'
+  Aliases:
+    connection: '/tests/resources/radar/mail/mailpit-connection.yaml'
+
+  Scenario: Use mail-count-equals
+    Given Mailbox contains '2' email to 'customer@example.test' using '$connection'
 ```
+
+## Resource files
+
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/mail/mailpit-connection.yaml`
+
+```yaml
+url: http://mailpit:8025
+```
+
+## Notes
+
+- Mailpit captures messages sent by a test service or Python runtime script. The connection URL must point at the Mailpit unit API.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

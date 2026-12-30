@@ -20,7 +20,7 @@ Assert the key of the last read Kafka message.
 
 ## When to use
 
-Use this step to work with Kafka topics and messages in a ground.
+Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
 ## Parameters
 
@@ -33,14 +33,17 @@ Use this step to work with Kafka topics and messages in a ground.
 ```text
 import radar.core.kafka.key-equals@3.9.0X1.0
 
-Feature: Example kafka step
+Feature: kafka-key-equals example
 
-  Scenario: Use the step
-    Then Kafka message key equals 'lab:key'
+  Scenario: Use kafka-key-equals
+    Then Kafka message key equals 'customer-1'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Notes
+
+- Kafka steps use the Kafka facility configured by the Kafka library; they do not take a connection parameter. Use the topic and key values from your own ground.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

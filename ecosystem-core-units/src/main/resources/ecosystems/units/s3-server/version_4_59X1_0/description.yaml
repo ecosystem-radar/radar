@@ -35,19 +35,3 @@ parameters:
   - name: files
     values: array<object>
     description: Seed objects copied into buckets. Each item has resource, bucket and key.
-example: |
-  {
-    "name": "{name}",
-    "type": "s3-server",
-    "version": "4.59X1.0",
-    "accessKey": "radar",
-    "secretKey": "radar",
-    "buckets": ["radar"],
-    "files": [
-      {
-        "resource": "/ecosystems/resources/s3/seed.json",
-        "bucket": "radar",
-        "key": "/public/seed.json"
-      }
-    ]
-  }

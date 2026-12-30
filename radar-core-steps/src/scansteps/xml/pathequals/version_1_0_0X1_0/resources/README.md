@@ -20,7 +20,7 @@ Assert that an XPath in the response body equals a string value.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this assertion after a step that stores an XML response body, such as an HTTP request.
 
 ## Parameters
 
@@ -34,14 +34,29 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.xml.path-equals@1.0.0X1.0
 
-Feature: Example assertion step
+Feature: xml-path-equals example
 
-  Scenario: Use the step
-    Then Response body XML has path '/user/name' equal to 'hello'
+  Scenario: Use xml-path-equals
+    Then Response body XML has path '/orders/order/@id' equal to 'ORD-1001'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Example response
+
+This is the shape of the XML response body the assertion expects to receive:
+
+```xml
+<orders>
+  <order id="ORD-1001">
+    <customer>alice@example.test</customer>
+    <status>open</status>
+  </order>
+</orders>
+```
+## Notes
+
+- The step reads the XML response body produced by the previous request. XPath expressions are evaluated against that document.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

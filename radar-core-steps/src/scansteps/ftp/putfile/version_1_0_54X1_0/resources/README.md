@@ -16,7 +16,11 @@
 
 # ftp-put-file
 
-Uploads a text resource from `tests/resources` to the server. Parent directories are created when needed and an existing file is overwritten.
+Upload a test resource to an FTP path, creating missing directories.
+
+## When to use
+
+Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
 ## Parameters
 
@@ -26,19 +30,63 @@ Uploads a text resource from `tests/resources` to the server. Parent directories
 | `remote` | yes | Remote FTP path |
 | `connection` | yes | FTP connection YAML under tests/resources |
 
-
 ## Feature example
 
 ```text
 import radar.core.ftp.put-file@1.0.54X1.0
 
-Feature: FTP upload
+Feature: ftp-put-file example
 
-  Scenario: Put a file
-    Given Put FTP file '$upload' at '/lab/hello.json' using '$ftp'
+  Aliases:
+    resource: '/tests/resources/radar/ftp/customers.json'
+    connection: '/tests/resources/radar/ftp/ftp-connection.yaml'
+
+  Scenario: Use ftp-put-file
+    Given Put FTP file '$resource' at '/public/customers.json' using '$connection'
 ```
 
-## Connection
+## Resource files
 
-The `connection` parameter points to a YAML file under `/tests/resources`. See the FTP
-library notes in the Radar repository for all fields; the unit uses port 2100.
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `resource` — `/tests/resources/radar/ftp/customers.json`
+
+```json
+[
+  {
+    "id": 1,
+    "full_name": "Alice Morgan",
+    "email": "alice@example.test",
+    "street": "742 Maple Avenue",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704",
+    "active": true
+  },
+  {
+    "id": 2,
+    "full_name": "Daniel Reed",
+    "email": "daniel@example.test",
+    "street": "118 Oak Street",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704",
+    "active": false
+  }
+]
+```
+
+### `connection` — `/tests/resources/radar/ftp/ftp-connection.yaml`
+
+```yaml
+host: ftp-server
+port: 2100
+username: radar
+password: radar
+passive: true
+```
+
+## Notes
+
+- FTP steps connect to the ftp-server unit using the connection YAML. The host and port must match the unit name and port in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

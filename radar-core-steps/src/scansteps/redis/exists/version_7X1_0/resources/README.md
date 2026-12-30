@@ -34,23 +34,26 @@ Use this step to prepare or inspect Redis state in a ground.
 ```text
 import radar.core.redis.exists@7X1.0
 
-Feature: Example redis step
+Feature: redis-exists example
 
-  Scenario: Use the step
-    Then Redis key 'lab:key' exists in 'radar/redis/connection.yaml'
+  Aliases:
+    connection: '/tests/resources/radar/redis/redis-connection.yaml'
+
+  Scenario: Use redis-exists
+    Then Redis key 'cache:customer:1' exists in '$connection'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection`
-
-The connection YAML selects the `redis` unit started by the ecosystem:
+### `connection` — `/tests/resources/radar/redis/redis-connection.yaml`
 
 ```yaml
-host: redis-txt
+host: redis
 port: 6379
 ```
+
+## Notes
+
+- Replace the example unit names, file paths, table names and values with the ones from your project.

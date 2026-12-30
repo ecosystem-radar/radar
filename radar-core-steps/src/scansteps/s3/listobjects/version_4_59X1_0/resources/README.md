@@ -16,7 +16,11 @@
 
 # s3-list-objects
 
-Lists object keys as a JSON array, sorted lexicographically, in the step body. Use the optional prefix to narrow the listing. JSON steps can inspect the array.
+List object keys in an S3 bucket and store them in the step body.
+
+## When to use
+
+Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
 ## Parameters
 
@@ -31,9 +35,30 @@ Lists object keys as a JSON array, sorted lexicographically, in the step body. U
 ```text
 import radar.core.s3.list-objects@4.59X1.0
 
-Feature: S3 listing
+Feature: s3-list-objects example
 
-  Scenario: List objects
-    Given Get S3 object list from bucket 'radar' with prefix 'public' using '$s3'
-    Then Response body is JSON and equals resource '$public-list'
+  Aliases:
+    connection: '/tests/resources/radar/s3/s3-connection.yaml'
+
+  Scenario: Use s3-list-objects
+    Given Get S3 object list from bucket 'radar' with prefix 'exports/' using '$connection'
 ```
+
+## Resource files
+
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/s3/s3-connection.yaml`
+
+```yaml
+endpoint: http://s3-server:8333
+region: us-east-1
+accessKey: radar
+secretKey: radar
+timeoutSeconds: 15
+```
+
+## Notes
+
+- S3 steps use path-style access against the endpoint in the connection YAML. The access key and secret must match the s3-server unit.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

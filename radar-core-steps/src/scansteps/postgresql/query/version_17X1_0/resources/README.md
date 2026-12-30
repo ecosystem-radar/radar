@@ -14,13 +14,13 @@
   limitations under the License.
 -->
 
-# sql-database-query
+# postgresql-query
 
-database-query step.
+Run a SQL query file against PostgreSQL and store the returned rows in the step body.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this step to prepare or inspect a PostgreSQL database in a ground.
 
 ## Parameters
 
@@ -35,23 +35,38 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.postgresql.query@17X1.0
 
-Feature: Example sql step
+Feature: postgresql-query example
 
-  Scenario: Use the step
-    Given Make SQL query in database 'sample-database' table 'sample-table' from file 'radar/sql/message.json'
+  Aliases:
+    db: '/tests/resources/radar/postgresql/customers-db.yaml'
+    resource: '/tests/resources/radar/sql/customers.sql'
+
+  Scenario: Use postgresql-query
+    Given Make SQL query in database '$db' table 'customers' from file '$resource'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource`
+### `database` — `/tests/resources/radar/postgresql/customers-db.yaml`
 
-A JSON or XML resource:
-
-```json
-{"name": "Jessica"}
+```yaml
+url: jdbc:postgresql://postgres-db:5432/customers
+username: radar
+password: radar
 ```
 
+### `resource` — `/tests/resources/radar/sql/customers.sql`
+
+```sql
+SELECT id, full_name, email, street, city, state, zip, active
+FROM customers
+WHERE state = 'IL'
+ORDER BY id;
+```
+
+## Notes
+
+- The SQL file is executed as a query. Its rows are written to the response body as JSON, so JSON assertion steps can check them.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

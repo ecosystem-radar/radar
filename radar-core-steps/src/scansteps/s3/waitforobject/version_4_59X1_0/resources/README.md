@@ -16,7 +16,11 @@
 
 # s3-wait-for-object
 
-Polls S3 HEAD for the object every 250 ms. The step does not change the step body; follow it with `s3-read-object` to check the content.
+Poll until an S3 object exists or the timeout expires.
+
+## When to use
+
+Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
 ## Parameters
 
@@ -24,19 +28,38 @@ Polls S3 HEAD for the object every 250 ms. The step does not change the step bod
 | --- | --- | --- |
 | `key` | yes | S3 object key |
 | `bucket` | yes | S3 bucket name |
-| `seconds` | no | Timeout in seconds; defaults to 3m when omitted from the step text |
+| `seconds` | no | Timeout in seconds |
 | `connection` | yes | S3 connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.s3.wait-for-object@4.59X1.0
-import radar.core.s3.read-object@4.59X1.0
 
-Feature: S3 wait
+Feature: s3-wait-for-object example
 
-  Scenario: Wait and inspect content
-    Given Wait up to 10 seconds for S3 object 'lab/hello.json' in bucket 'radar' using '$s3'
-    When Read S3 object 'lab/hello.json' in bucket 'radar' using '$s3'
-    Then Response body is JSON and has field 'status' equal to 'ready'
+  Aliases:
+    connection: '/tests/resources/radar/s3/s3-connection.yaml'
+
+  Scenario: Use s3-wait-for-object
+    Given Wait up to 10 seconds for S3 object 'exports/customers.json' in bucket 'radar' using '$connection'
 ```
+
+## Resource files
+
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/s3/s3-connection.yaml`
+
+```yaml
+endpoint: http://s3-server:8333
+region: us-east-1
+accessKey: radar
+secretKey: radar
+timeoutSeconds: 15
+```
+
+## Notes
+
+- S3 steps use path-style access against the endpoint in the connection YAML. The access key and secret must match the s3-server unit.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

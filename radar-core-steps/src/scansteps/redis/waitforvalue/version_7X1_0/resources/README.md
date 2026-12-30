@@ -36,23 +36,26 @@ Use this step to prepare or inspect Redis state in a ground.
 ```text
 import radar.core.redis.wait-for-value@7X1.0
 
-Feature: Example redis step
+Feature: redis-wait-for-value example
 
-  Scenario: Use the step
-    Then Wait up to 5 seconds for Redis key 'lab:key' to equal 'hello' in 'radar/redis/connection.yaml'
+  Aliases:
+    connection: '/tests/resources/radar/redis/redis-connection.yaml'
+
+  Scenario: Use redis-wait-for-value
+    Given Wait up to 10 seconds for Redis key 'cache:customer:1' to equal 'alice@example.test' in '$connection'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection`
-
-The connection YAML selects the `redis` unit started by the ecosystem:
+### `connection` — `/tests/resources/radar/redis/redis-connection.yaml`
 
 ```yaml
-host: redis-txt
+host: redis
 port: 6379
 ```
+
+## Notes
+
+- Replace the example unit names, file paths, table names and values with the ones from your project.

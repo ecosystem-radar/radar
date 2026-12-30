@@ -16,7 +16,11 @@
 
 # s3-update-object
 
-Replaces an existing object. Fails if the object does not already exist.
+Replace an existing S3 object with the content of a test resource.
+
+## When to use
+
+Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
 ## Parameters
 
@@ -32,8 +36,58 @@ Replaces an existing object. Fails if the object does not already exist.
 ```text
 import radar.core.s3.update-object@4.59X1.0
 
-Feature: S3 update
+Feature: s3-update-object example
 
-  Scenario: Update an object
-    Given Update S3 object 'lab/hello.json' in bucket 'radar' from '$updated' using '$s3'
+  Aliases:
+    resource: '/tests/resources/radar/s3/customers.json'
+    connection: '/tests/resources/radar/s3/s3-connection.yaml'
+
+  Scenario: Use s3-update-object
+    Given Update S3 object 'exports/customers.json' in bucket 'radar' from '$resource' using '$connection'
 ```
+
+## Resource files
+
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `resource` — `/tests/resources/radar/s3/customers.json`
+
+```json
+[
+  {
+    "id": 1,
+    "full_name": "Alice Morgan",
+    "email": "alice@example.test",
+    "street": "742 Maple Avenue",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704",
+    "active": true
+  },
+  {
+    "id": 2,
+    "full_name": "Daniel Reed",
+    "email": "daniel@example.test",
+    "street": "118 Oak Street",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704",
+    "active": false
+  }
+]
+```
+
+### `connection` — `/tests/resources/radar/s3/s3-connection.yaml`
+
+```yaml
+endpoint: http://s3-server:8333
+region: us-east-1
+accessKey: radar
+secretKey: radar
+timeoutSeconds: 15
+```
+
+## Notes
+
+- S3 steps use path-style access against the endpoint in the connection YAML. The access key and secret must match the s3-server unit.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

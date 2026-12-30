@@ -16,11 +16,11 @@
 
 # http-request-header
 
-http-request-header from the radar step library.
+Add a header to the next HTTP request.
 
 ## When to use
 
-Use this step to call or assert an HTTP service in a ground.
+Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
 ## Parameters
 
@@ -34,14 +34,17 @@ Use this step to call or assert an HTTP service in a ground.
 ```text
 import radar.core.http.request-header@1.0.0X1.0
 
-Feature: Example http step
+Feature: http-request-header example
 
-  Scenario: Use the step
-    Given Set HTTP request header "Jessica" to "hello"
+  Scenario: Use http-request-header
+    Given Set HTTP request header "X-Request-Id" to "example-request-1"
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-This step takes its values directly from the feature; it does not need a resource file. Long values can still live in `tests/resources` when the parameter accepts a path.
+This step takes its values directly from the feature and does not need a resource file. Long values can live in `tests/resources` when the parameter accepts a path.
+
+## Notes
+
+- The URL must be reachable from the feature executor. The request steps store the response body, status and headers for the following assertion steps.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

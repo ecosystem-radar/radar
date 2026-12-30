@@ -15,7 +15,7 @@
 name: "http-status"
 type: "http"
 group: "http"
-description: "http-status step."
+description: "Assert the status code of the last HTTP response."
 package: "radar.core.http.status"
 version: "1.0.0X1.0"
 stepDefinition:

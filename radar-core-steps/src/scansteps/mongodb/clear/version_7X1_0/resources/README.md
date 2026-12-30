@@ -16,40 +16,46 @@
 
 # mongodb-clear
 
-Delete every document in a collection.
+Delete every document in a MongoDB collection.
 
-Use it at the start of a scenario so the test is independent of previous runs.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `collection` | MongoDB collection. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `collection` | yes | MongoDB collection |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.clear@7X1.0
-import radar.core.mongodb.clear@7X1.0
 
-Feature: Isolated billing scenario
+Feature: mongodb-clear example
+
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    customer: 'radar/mongodb/document.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
 
-  Scenario: Start from an empty collection
-    Given Clear MongoDB collection 'billing' in '$db'
-    Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
+  Scenario: Use mongodb-clear
+    Given Clear MongoDB collection 'customers' in '$connection'
 ```
 
 ## Resource files
 
-`clear` only needs the connection:
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
-# tests/resources/radar/mongodb/mongodb-connection.yaml
 host: mongodb
 port: 27017
 database: radar
 ```
+
+## Notes
+
+- `filter` is a JSON filter document or a path to a JSON resource containing one. Use the connection file for the MongoDB unit in your ecosystem.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

@@ -23,15 +23,36 @@ function escapeHtml(value: string) {
     .replace(/'/g, '&#39;')
 }
 
+function safeHref(value: string) {
+  const href = value.trim()
+  return /^(https?:|mailto:|\/|#)/i.test(href) ? href : ''
+}
+
 function inlineMarkdown(value: string) {
   const code: string[] = []
   let text = value.replace(/`([^`]+)`/g, (_, snippet) => {
     code.push(snippet)
     return `\u0000${code.length - 1}\u0000`
   })
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+    const href = safeHref(url)
+    return href ? `<a href="${href}" target="_blank" rel="noopener">${label}</a>` : label
+  })
   text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>')
   return text.replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${code[Number(index)]}</code>`)
+}
+
+function tableCells(line: string) {
+  let value = line.trim()
+  if (value.startsWith('|')) value = value.slice(1)
+  if (value.endsWith('|')) value = value.slice(0, -1)
+  return value.split('|').map((cell) => cell.trim())
+}
+
+function tableSeparator(line: string) {
+  const cells = tableCells(line)
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))
 }
 
 /** Renders the small Markdown subset used by project READMEs without allowing raw HTML. */
@@ -54,7 +75,8 @@ export function renderMarkdown(source: string): string {
     list = null
   }
 
-  for (const raw of lines) {
+  for (let index = 0; index < lines.length; index++) {
+    const raw = lines[index]
     if (code) {
       if (/^\s*```/.test(raw)) {
         out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`)
@@ -73,6 +95,25 @@ export function renderMarkdown(source: string): string {
     if (!raw.trim()) {
       flushParagraph()
       closeList()
+      continue
+    }
+    if (raw.includes('|') && lines[index + 1] && tableSeparator(lines[index + 1])) {
+      flushParagraph()
+      closeList()
+      const header = tableCells(raw)
+      out.push('<div class="md-table-wrap"><table><thead><tr>'
+        + header.map((cell) => `<th>${inlineMarkdown(escapeHtml(cell))}</th>`).join('')
+        + '</tr></thead><tbody>')
+      index += 2
+      while (index < lines.length && lines[index].includes('|') && lines[index].trim()) {
+        const cells = tableCells(lines[index])
+        out.push('<tr>'
+          + cells.map((cell) => `<td>${inlineMarkdown(escapeHtml(cell))}</td>`).join('')
+          + '</tr>')
+        index++
+      }
+      out.push('</tbody></table></div>')
+      index--
       continue
     }
     const heading = raw.match(/^(#{1,6})\s+(.+)$/)

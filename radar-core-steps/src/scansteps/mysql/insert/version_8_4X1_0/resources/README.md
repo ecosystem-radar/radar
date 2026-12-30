@@ -14,13 +14,13 @@
   limitations under the License.
 -->
 
-# sql-database-insert
+# mysql-insert
 
-Insert one or more JSON rows into a MySQL table.
+Insert one or more JSON rows into a MySQL table. The step lets a scenario add new records to a table: rows are declared as JSON in a resource file, and each object in the file becomes one row.
 
 ## When to use
 
-Use this step in a radar scenario when its operation is needed.
+Use this step to prepare or inspect a MySQL database in a ground.
 
 ## Parameters
 
@@ -35,23 +35,57 @@ Use this step in a radar scenario when its operation is needed.
 ```text
 import radar.core.mysql.insert@8.4X1.0
 
-Feature: Example sql step
+Feature: mysql-insert example
 
-  Scenario: Use the step
-    Given Insert into sql database 'sample-database' table 'sample-table' from resource 'radar/sql/message.json'
+  Aliases:
+    db: '/tests/resources/radar/mysql/customers-db.yaml'
+    resource: '/tests/resources/radar/sql/customers.json'
+
+  Scenario: Use mysql-insert
+    Given Insert into sql database '$db' table 'customers' from resource '$resource'
 ```
-
-Replace the example values with aliases or literals from your own project.
 
 ## Resource files
 
-Resource paths are relative to `tests/resources` and are usually passed through feature aliases.
+Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource`
+### `database` — `/tests/resources/radar/mysql/customers-db.yaml`
 
-A JSON or XML resource:
-
-```json
-{"name": "Jessica"}
+```yaml
+url: jdbc:mysql://mysql-db:3306/customers?useSSL=false&allowPublicKeyRetrieval=true
+username: radar
+password: radar
 ```
 
+### `resource` — `/tests/resources/radar/sql/customers.json`
+
+```json
+[
+  {
+    "id": 1,
+    "full_name": "Alice Morgan",
+    "email": "alice@example.test",
+    "street": "742 Maple Avenue",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704",
+    "active": true
+  },
+  {
+    "id": 2,
+    "full_name": "Daniel Reed",
+    "email": "daniel@example.test",
+    "street": "118 Oak Street",
+    "city": "Springfield",
+    "state": "IL",
+    "zip": "62704",
+    "active": false
+  }
+]
+```
+
+## Notes
+
+- `resource` may contain one JSON object or a JSON array. Each object becomes one row, and each object key is used as a column name. A JSON array inserts multiple rows in one step.
+- The step uses `INSERT IGNORE`, so a row that violates a unique key is skipped instead of failing the whole step. Make sure the table columns match the JSON keys.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

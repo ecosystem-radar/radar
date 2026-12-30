@@ -218,7 +218,7 @@ async def radar_delete_project(project_id: str) -> dict:
 
 @mcp.tool()
 async def radar_list_units() -> dict:
-    """List ecosystem units, their versions and examples."""
+    """List ecosystem units with their versions and descriptions."""
     return {"units": await _request("GET", "/api/units")}
 
 

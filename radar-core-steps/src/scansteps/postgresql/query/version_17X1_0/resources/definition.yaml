@@ -15,7 +15,7 @@
 name: "postgresql-query"
 type: "sql"
 group: "database"
-description: "database-query step."
+description: "Run a SQL query file against PostgreSQL and store the returned rows in the step body."
 package: "radar.core.postgresql.query"
 version: "17X1.0"
 stepDefinition:

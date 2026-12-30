@@ -18,52 +18,61 @@
 
 Insert one JSON document into a MongoDB collection.
 
-Use it to prepare a database state before a query, API call or assertion. The
-document is parsed as a MongoDB document, so numbers and booleans keep their
-types.
+## When to use
+
+Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
 ## Parameters
 
-| Parameter | Meaning |
-| --- | --- |
-| `document` | Inline JSON or a path to a JSON resource containing one document. |
-| `collection` | Target collection. |
-| `connection` | MongoDB connection YAML under `tests/resources`. |
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `document` | yes | JSON document or test resource path |
+| `collection` | yes | MongoDB collection |
+| `connection` | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 
 ```text
 import radar.core.mongodb.insert@7X1.0
 
-Feature: Billing storage
+Feature: mongodb-insert example
+
   Aliases:
-    db: 'radar/mongodb/mongodb-connection.yaml'
-    customer: 'radar/mongodb/document.json'
+    document: '/tests/resources/radar/mongodb/customer.json'
+    connection: '/tests/resources/radar/mongodb/customers-db.yaml'
 
-  Scenario: Store a customer
-    Given Insert MongoDB document from '$customer' into collection 'billing' in '$db'
-```
-
-The document resource can contain:
-
-```json
-{
-  "customer": "Jessica",
-  "amount": 42,
-  "active": true
-}
+  Scenario: Use mongodb-insert
+    Given Insert MongoDB document from '$document' into collection 'customers' in '$connection'
 ```
 
 ## Resource files
 
-The connection must point at the MongoDB unit started by the ecosystem:
+Resource paths are relative to the project root and are passed through feature aliases.
+
+### `document` — `/tests/resources/radar/mongodb/customer.json`
+
+```json
+{
+  "id": 1,
+  "full_name": "Alice Morgan",
+  "email": "alice@example.test",
+  "street": "742 Maple Avenue",
+  "city": "Springfield",
+  "state": "IL",
+  "zip": "62704",
+  "active": true
+}
+```
+
+### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
-# tests/resources/radar/mongodb/mongodb-connection.yaml
 host: mongodb
 port: 27017
 database: radar
 ```
 
-`document` may be inline (`'{"customer":"Jessica"}'`) or a reusable resource as in
-the example above.
+## Notes
+
+- MongoDB insert accepts one document per step. Repeat the step with another document resource when you need several documents.
+- Replace the example unit names, file paths, table names and values with the ones from your project.

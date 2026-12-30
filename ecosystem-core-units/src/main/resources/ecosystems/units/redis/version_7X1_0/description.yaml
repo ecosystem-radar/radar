@@ -30,10 +30,3 @@ parameters:
   - name: prefill
     values: string
     description: Optional resource file under the ecosystem resources directory (.txt commands or .json map).
-example: |
-  {
-    "name": "{name}",
-    "type": "redis",
-    "version": "7X1.0",
-    "prefill": "{resource}"
-  }
