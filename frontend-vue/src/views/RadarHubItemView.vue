@@ -122,6 +122,7 @@
                 <div v-if="item.executePath"><dt>Execute</dt><dd><code>{{ item.executePath }}</code></dd></div>
               </template>
               <div v-if="item.kind === 'libraries'"><dt>Dependencies</dt><dd>{{ item.dependencies?.length || 0 }}</dd></div>
+              <div v-if="item.kind === 'libraries'"><dt>{{ itemLicenseLabel }}</dt><dd class="radar-hub-fact-licenses"><code v-for="license in item.licenses" :key="license">{{ license }}</code></dd></div>
               <div v-if="item.file"><dt>File</dt><dd class="radar-hub-fact-file"><code>{{ item.file }}</code></dd></div>
               <div v-if="item.image"><dt>Image</dt><dd class="radar-hub-fact-file"><code>{{ item.image }}</code></dd></div>
             </dl>
@@ -189,6 +190,7 @@ const readme = ref('')
 const readmeHtml = computed(() => renderMarkdown(readme.value))
 const copied = ref(false)
 
+const itemLicenseLabel = computed(() => ((item.value?.licenses?.length || 0) > 1 ? 'Licenses' : 'License'))
 const usageTitle = computed(() => {
   if (!item.value) return 'Usage'
   if (item.value.kind === 'units') return 'Example'

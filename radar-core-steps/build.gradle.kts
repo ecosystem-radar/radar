@@ -253,10 +253,11 @@ tasks.register("buildLibraryCatalog") {
             val deps = (data["dependencies"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val description = (data["description"] ?: "").toString().replace("\"", "\\\"")
             val tags = (data["tags"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
+            val licenses = (data["licenses"] as? List<*>)?.joinToString(",") { "\"" + it.toString().replace("\"", "\\\"") + "\"" } ?: ""
             val jar = rootProject.file("radar-hub/extensions/libraries/${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar")
             val hash = MessageDigest.getInstance("SHA-256")
                     .digest(jar.readBytes()).joinToString("") { "%02x".format(it) }
-            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"tags\":[$tags],\"dependencies\":[$deps],\"hash\":\"$hash\"}"
+            entries += "    {\"name\":\"${spec.name}\",\"version\":\"${spec.version}\",\"file\":\"${spec.name}/${spec.name}-v_${spec.version.replace('.', '_')}.jar\",\"description\":\"$description\",\"tags\":[$tags],\"licenses\":[$licenses],\"dependencies\":[$deps],\"hash\":\"$hash\"}"
         }
         rootProject.file("radar-hub/extensions/libraries/catalog.json").writeText("{\n  \"libraries\": [\n" + entries.joinToString(",\n") + "\n  ]\n}\n")
         println("Wrote ${entries.size} libraries to radar-hub/extensions/libraries/catalog.json")

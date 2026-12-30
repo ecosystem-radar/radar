@@ -1,6 +1,7 @@
 name: "vault"
 version: "1.21.4X1.0"
 description: "Vault KV v2 HTTP client and secret helpers for HashiCorp Vault 1.21."
+licenses: ["Apache-2.0"]
 tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "library", "client"]
 dependencies:
   - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

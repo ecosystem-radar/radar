@@ -1,6 +1,7 @@
 name: "redis"
 version: "7X1.0"
 description: "Redis connection and command helpers."
+licenses: ["MIT", "Apache-2.0"]
 tags: ["redis", "cache", "kv", "key-value", "database", "db", "library", "client"]
 dependencies:
   - "redis.clients:jedis:5.2.0"

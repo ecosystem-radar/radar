@@ -150,7 +150,7 @@
             :key="item.id"
             v-reveal="index < initialRevealCount"
             class="radar-hub-card radar-hub-reveal"
-            :class="[item.kind, 'reveal-delay-' + (index % 3)]"
+            :class="[item.kind, 'reveal-delay-' + (index % 3), { 'has-library': item.kind === 'steps' && Boolean(item.libraries?.length) }]"
             :to="hubDetailRoute(item)"
           >
             <div class="radar-hub-card-head">
@@ -161,12 +161,30 @@
             </div>
             <h3>{{ item.title }}</h3>
             <p class="radar-hub-card-description">{{ item.description }}</p>
-            <div v-if="item.tags.length" class="radar-hub-card-tags">
+            <div v-if="item.kind === 'units' && item.tags.length" class="radar-hub-card-tags">
               <span v-for="tag in item.tags" :key="tag" class="radar-hub-tag">#{{ tagLabel(tag) }}</span>
             </div>
-            <div v-if="cardPreview(item)" class="radar-hub-example">
-              <span class="radar-hub-example-label">{{ previewLabel(item) }}</span>
-              <pre><code>{{ cardPreview(item) }}</code></pre>
+            <div v-if="cardPreview(item)" class="radar-hub-example" :class="{ terminal: item.kind === 'steps' }">
+              <span v-if="previewLabel(item)" class="radar-hub-example-label">{{ previewLabel(item) }}</span>
+              <div v-if="item.kind === 'steps'" class="radar-hub-terminal-bar" aria-hidden="true">
+                <AppIcon name="code" :size="11" />
+                <span>RFL</span>
+              </div>
+              <div v-if="item.kind === 'steps'" class="radar-hub-terminal-body">
+                <span class="radar-hub-terminal-prompt" aria-hidden="true"><AppIcon name="chevron-right" :size="11" /></span>
+                <pre><HighlightedCode :code="cardPreview(item)" path="step.rfl" /></pre>
+              </div>
+              <pre v-else><code>{{ cardPreview(item) }}</code></pre>
+            </div>
+            <div v-if="item.kind === 'steps' && item.libraries?.length" class="radar-hub-card-library">
+              <span>library</span>
+              <RouterLink
+                v-for="library in item.libraries"
+                :key="library"
+                class="radar-hub-card-library-link"
+                :to="libraryRoute(library)"
+                @click.stop
+              >{{ library }}</RouterLink>
             </div>
             <div class="radar-hub-card-foot">
               <span class="radar-hub-card-meta">{{ cardMeta(item) }}</span>
@@ -184,6 +202,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
+import HighlightedCode from '../components/HighlightedCode.vue'
 import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub } from '../api/hub'
 import type { ExtensionKind, ExtensionSource, HubExtension } from '../api/hub'
 
@@ -272,9 +291,15 @@ function resetFilters() {
   selectedSource.value = 'all'
   selectedTag.value = ''
 }
+function libraryRoute(library: string) {
+  const separator = library.lastIndexOf(':')
+  const name = separator > 0 ? library.slice(0, separator) : library
+  const version = separator > 0 ? library.slice(separator + 1) : ''
+  return { name: 'radar-hub-item', params: { kind: 'libraries', first: name, second: version } }
+}
 function previewLabel(item: HubExtension) {
   if (item.kind === 'units') return 'Example'
-  if (item.kind === 'steps') return 'Template'
+  if (item.kind === 'steps') return ''
   if (item.kind === 'libraries') return 'Dependencies'
   return 'Image'
 }

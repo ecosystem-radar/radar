@@ -1,6 +1,7 @@
 name: "chromium"
 version: "1.0.0X1.0"
 description: "Chromium DevTools helpers."
+licenses: ["Apache-2.0"]
 tags: ["chromium", "browser", "web", "ui", "headless", "library", "client"]
 dependencies:
   - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

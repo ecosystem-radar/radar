@@ -74,6 +74,7 @@ export interface HubExtension {
   example?: string
   parameters?: HubParameter[]
   dependencies?: string[]
+  licenses?: string[]
   image?: string
   port?: number
   healthPath?: string
@@ -114,6 +115,7 @@ interface LibraryDto {
   version: string
   description?: string
   tags?: string[]
+  licenses?: string[]
   dependencies?: string[]
   file?: string
 }
@@ -197,6 +199,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       description: library.description || 'Facility library.',
       tags: tagsOr(library.tags, [library.name]),
       source,
+      licenses: library.licenses?.length ? library.licenses : ['undefined'],
       dependencies: library.dependencies || [],
       file: library.file,
     })

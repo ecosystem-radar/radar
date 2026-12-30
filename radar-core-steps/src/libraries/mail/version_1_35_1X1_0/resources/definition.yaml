@@ -15,6 +15,7 @@
 name: "mail"
 version: "1.35.1X1.0"
 description: "Mailpit 1.35.1 mailbox capture and assertions."
+licenses: ["Apache-2.0"]
 tags: ["mail", "email", "smtp", "mailpit", "inbox", "library", "client"]
 dependencies:
   - "com.fasterxml.jackson.core:jackson-databind:2.19.0"

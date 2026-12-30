@@ -234,12 +234,28 @@
 .radar-hub-version { flex: 0 0 auto; margin-left: auto; color: var(--muted-2); font-family: var(--mono); font-size: 8px; white-space: nowrap; }
 .radar-hub-card h3 { margin: 13px 0 0; color: var(--text); font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .radar-hub-card-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin: 8px 0 0; overflow: hidden; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
-.radar-hub-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+.radar-hub-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 11px; }
+.radar-hub-card.units .radar-hub-card-tags { margin-top: auto; }
+.radar-hub-card.units .radar-hub-card-foot { margin-top: 12px; }
 .radar-hub-tag { display: inline-flex; align-items: center; padding: 3px 6px; border: 1px solid var(--line-soft); border-radius: 5px; color: var(--muted); background: rgba(255, 255, 255, .018); font-family: var(--mono); font-size: 7.5px; line-height: 1.2; }
 .radar-hub-example { margin-top: 12px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--bg-soft); }
+.radar-hub-example.terminal { overflow: hidden; padding: 0; border-color: rgba(125, 145, 175, .22); border-radius: 0; background: #07111c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
 .radar-hub-example-label { display: block; margin-bottom: 5px; color: var(--muted-2); font-family: var(--mono); font-size: 7px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .radar-hub-example pre { max-height: 82px; margin: 0; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
 .radar-hub-example code { color: var(--text-2); font-family: var(--mono); font-size: 9px; line-height: 1.55; }
+.radar-hub-example.terminal code { color: #dbe7f8; }
+.radar-hub-terminal-bar { display: flex; align-items: center; gap: 5px; padding: 7px 9px; border-bottom: 1px solid rgba(125, 145, 175, .16); background: rgba(255, 255, 255, .025); }
+.radar-hub-terminal-bar .icon { color: #6f8499; opacity: .78; }
+.radar-hub-terminal-bar span { margin-left: auto; color: #73839d; font-family: var(--mono); font-size: 7px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.radar-hub-terminal-body { display: flex; align-items: flex-start; gap: 8px; max-height: 96px; padding: 10px 11px; overflow: hidden; }
+.radar-hub-terminal-prompt { display: flex; align-items: center; justify-content: center; width: 11px; height: 14px; flex: 0 0 auto; margin-top: 2px; color: #6f8499; opacity: .78; }
+.radar-hub-terminal-prompt .icon { width: 11px; height: 11px; }
+.radar-hub-terminal-body pre { flex: 1; min-width: 0; max-height: none; margin: 0; padding: 0; overflow: hidden; }
+.radar-hub-card.steps.has-library .radar-hub-card-library { margin-top: auto; padding-top: 12px; }
+.radar-hub-card.steps.has-library .radar-hub-card-foot { margin-top: 12px; }
+.radar-hub-card-library { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; margin-top: 10px; color: var(--muted-2); font-family: var(--mono); font-size: 7.5px; letter-spacing: .08em; text-transform: uppercase; }
+.radar-hub-card-library-link { overflow: hidden; color: color-mix(in srgb, var(--green) 35%, var(--muted)); font-family: var(--mono); font-size: 8px; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-transform: none; text-overflow: ellipsis; white-space: nowrap; }
+.radar-hub-card-library-link:hover { color: var(--green); }
 .radar-hub-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; }
 .radar-hub-card-meta { overflow: hidden; color: var(--muted-2); font-family: var(--mono); font-size: 7.5px; text-overflow: ellipsis; white-space: nowrap; }
 .radar-hub-open { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: var(--blue); font-family: var(--mono); font-size: 8px; }
@@ -334,6 +350,7 @@
 .radar-hub-fact-card dd { margin: 0; min-width: 0; color: var(--text-2); font-size: 9px; text-align: right; overflow-wrap: anywhere; }
 .radar-hub-fact-card code { color: var(--text-2); font-family: var(--mono); font-size: 8.5px; }
 .radar-hub-fact-file { max-width: 165px; }
+.radar-hub-fact-licenses { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 .radar-hub-readme { color: var(--text-2); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .radar-hub-readme > :first-child { margin-top: 0; }
 .radar-hub-readme > :last-child { margin-bottom: 0; }

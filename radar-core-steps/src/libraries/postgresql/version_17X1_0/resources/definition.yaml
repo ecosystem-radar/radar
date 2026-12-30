@@ -1,6 +1,7 @@
 name: "postgresql"
 version: "17X1.0"
 description: "PostgreSQL 17 driver and connection helpers."
+licenses: ["BSD-2-Clause"]
 tags: ["postgresql", "postgres", "sql", "database", "db", "rdbms", "relational", "jdbc", "library", "driver"]
 dependencies:
   - "org.postgresql:postgresql:42.7.7"

@@ -1,5 +1,6 @@
 name: "xml"
 version: "1.0.0X1.0"
 description: "XML assertion helpers."
+licenses: ["undefined"]
 tags: ["xml", "assertion", "response", "data", "body", "library"]
 dependencies:
