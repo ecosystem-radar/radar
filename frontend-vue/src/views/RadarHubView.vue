@@ -143,10 +143,11 @@
         </div>
         <div v-else class="radar-hub-grid">
           <RouterLink
-            v-for="item in filtered"
+            v-for="(item, index) in filtered"
             :key="item.id"
-            class="radar-hub-card"
-            :class="item.kind"
+            v-reveal="index < initialRevealCount"
+            class="radar-hub-card radar-hub-reveal"
+            :class="[item.kind, 'reveal-delay-' + (index % 3)]"
             :to="hubDetailRoute(item)"
           >
             <div class="radar-hub-card-head">
@@ -187,6 +188,7 @@ type KindFilter = 'all' | ExtensionKind
 type SourceFilter = 'all' | ExtensionSource
 
 const kinds: ExtensionKind[] = ['units', 'steps', 'libraries', 'runtimes']
+const initialRevealCount = 20
 const sourceOptionsBase: Array<{ value: SourceFilter; label: string }> = [
   { value: 'all', label: 'All sources' },
   { value: 'builtin', label: 'Built-in' },
@@ -295,6 +297,41 @@ function onKeydown(event: KeyboardEvent) {
     searchInput.value?.focus()
   }
 }
+let revealObserver: IntersectionObserver | null = null
+if (typeof window !== 'undefined' && 'IntersectionObserver' in window
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return
+      entry.target.setAttribute('data-revealed', 'true')
+      revealObserver?.unobserve(entry.target)
+    })
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' })
+}
+function applyReveal(element: HTMLElement, immediate: boolean) {
+  if (immediate) {
+    element.dataset.revealed = 'true'
+    revealObserver?.unobserve(element)
+    return
+  }
+  if (element.dataset.revealed === 'true') return
+  if (revealObserver) revealObserver.observe(element)
+  else element.dataset.revealed = 'true'
+}
+const vReveal = {
+  beforeMount(element: HTMLElement, binding: { value: unknown }) {
+    if (binding.value) element.dataset.revealed = 'true'
+  },
+  mounted(element: HTMLElement, binding: { value: unknown }) {
+    applyReveal(element, Boolean(binding.value))
+  },
+  updated(element: HTMLElement, binding: { value: unknown }) {
+    applyReveal(element, Boolean(binding.value))
+  },
+  unmounted(element: HTMLElement) {
+    revealObserver?.unobserve(element)
+  },
+}
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
   try {
@@ -305,5 +342,8 @@ onMounted(async () => {
     loading.value = false
   }
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  revealObserver?.disconnect()
+})
 </script>
