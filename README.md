@@ -28,7 +28,7 @@ result flaky. radar defines an **ecosystem** — the services and infrastructure
 it as an isolated **ground** (a fresh running copy of that **ecosystem**) inside Docker, and
 verifies it with human-readable scenarios (see [RFL](documentation/standard/radar_language.md)).
 
-**Available now:** Docker **grounds**, RFL **features**, plans, GitLab CI, runner, web UI, CLI.
+**Available now:** Docker **grounds**, RFL **features**, plans, GitLab CI, runner, web UI, Radar Hub, CLI.
 
 **Beta:** MCP API.
 
@@ -231,6 +231,12 @@ GitLab project or any Git repository, write and edit tests in the editor, and la
 interface — or trigger the same runs from CI.
 
 ![The Radar feature editor showing the payment-email feature, temporary plan and run results](documentation/images/project-runs.webp)
+
+## Radar Hub
+
+Radar Hub is a searchable library of test steps and ecosystem units. Pick any from the library, check the docs, and use it in your E2E test.
+
+![Radar Hub catalog showing extension categories, filters and test step cards](documentation/images/radar-hub.webp)
 
 ## Documentation
 
