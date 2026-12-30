@@ -22,13 +22,19 @@ Check the standard gRPC health service on a target.
 
 Use this step to check the standard gRPC health service exposed by a grpc-server unit.
 
+## Step syntax
+
+```text
+Check gRPC health for service '{service: String}' on '{target: String}' equals '{status: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `target` | yes | gRPC host:port |
-| `service` | no | Health service name; empty means the server-wide health |
-| `status` | no | Expected health status, normally SERVING |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `target` | String | yes | gRPC host:port |
+| `service` | String | no | Health service name; empty means the server-wide health |
+| `status` | String | no | Expected health status, normally SERVING |
 
 ## Feature example
 

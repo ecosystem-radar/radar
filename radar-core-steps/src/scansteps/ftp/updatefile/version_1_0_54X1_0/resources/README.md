@@ -22,13 +22,19 @@ Replace an existing FTP file with the content of a test resource.
 
 Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
+## Step syntax
+
+```text
+Update FTP file '{remote: String}' from '{resource: File}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `remote` | yes | Existing remote FTP path |
-| `resource` | yes | Resource under tests/resources |
-| `connection` | yes | FTP connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `remote` | String | yes | Existing remote FTP path |
+| `resource` | File | yes | Resource under tests/resources |
+| `connection` | File | yes | FTP connection YAML under tests/resources |
 
 ## Feature example
 

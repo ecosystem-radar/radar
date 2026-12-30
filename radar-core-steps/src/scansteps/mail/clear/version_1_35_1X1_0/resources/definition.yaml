@@ -19,10 +19,11 @@ description: "Clear all messages from a Mailpit mailbox."
 package: "radar.core.mail.clear"
 version: "1.35.1X1.0"
 stepDefinition:
-  - "Clear mailbox using '{connection}'"
+  - "Clear mailbox using '{connection: File}'"
 parameters:
   - name: "connection"
     description: "Mailpit connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mail:1.35.1X1.0"

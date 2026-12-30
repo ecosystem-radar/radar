@@ -19,13 +19,15 @@ description: "Open and render an HTML page in headless Chromium."
 package: "radar.core.chromium.open"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Open page '{url}' in Chromium browser '{browser}'"
+  - "Open page '{url: String}' in Chromium browser '{browser: String}'"
 parameters:
   - name: "url"
     description: "Page URL reachable from the Chromium container"
     required: true
+    type: "String"
   - name: "browser"
     description: "Chromium CDP base URL"
     required: true
+    type: "String"
 libraries:
   - "chromium:1.0.0X1.0"

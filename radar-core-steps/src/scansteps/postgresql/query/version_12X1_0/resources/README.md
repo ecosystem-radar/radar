@@ -22,13 +22,19 @@ Run a SQL query file against PostgreSQL and store the returned rows in the step 
 
 Use this step to prepare or inspect a PostgreSQL database in a ground.
 
+## Step syntax
+
+```text
+Make SQL query in database '{database: File}' table '{table: String}' from file '{resource: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `database` | yes | Path to a database connection YAML under tests/resources |
-| `table` | yes | Table for human-readable context |
-| `resource` | yes | SQL file under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `database` | File | yes | Path to a database connection YAML under tests/resources |
+| `table` | String | yes | Table for human-readable context |
+| `resource` | File | yes | SQL file under tests/resources |
 
 ## Feature example
 

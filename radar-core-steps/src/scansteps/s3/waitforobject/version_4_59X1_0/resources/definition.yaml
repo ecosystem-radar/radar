@@ -19,20 +19,24 @@ description: "Poll until an S3 object exists or the timeout expires."
 package: "radar.core.s3.wait-for-object"
 version: "4.59X1.0"
 stepDefinition:
-  - "Wait for S3 object '{key}' in bucket '{bucket}' using '{connection}'"
-  - "Wait up to {seconds} seconds for S3 object '{key}' in bucket '{bucket}' using '{connection}'"
+  - "Wait for S3 object '{key: String}' in bucket '{bucket: String}' using '{connection: File}'"
+  - "Wait up to {seconds: String} seconds for S3 object '{key: String}' in bucket '{bucket: String}' using '{connection: File}'"
 parameters:
   - name: "key"
     description: "S3 object key"
     required: true
+    type: "String"
   - name: "bucket"
     description: "S3 bucket name"
     required: true
+    type: "String"
   - name: "seconds"
     description: "Timeout in seconds"
     required: false
+    type: "String"
   - name: "connection"
     description: "S3 connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "s3:4.59X1.0"

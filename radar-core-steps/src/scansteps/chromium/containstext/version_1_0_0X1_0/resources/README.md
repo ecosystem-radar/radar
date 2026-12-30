@@ -22,11 +22,17 @@ Assert that the rendered Chromium HTML contains text.
 
 Use these steps to drive a real Chromium page in the ground and assert its rendered title or HTML. Open the page with chromium-open before using title or contains-text.
 
+## Step syntax
+
+```text
+Page HTML contains '{text: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `text` | yes | Text expected in the rendered HTML |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `text` | String | yes | Text expected in the rendered HTML |
 
 ## Feature example
 

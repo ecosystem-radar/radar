@@ -22,13 +22,19 @@ Write a JSON secret object to Vault KV v2.
 
 Use this step to store or verify secrets and settings in Vault KV v2.
 
+## Step syntax
+
+```text
+Write Vault secret '{path: String}' from resource '{resource: File}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | yes | Secret path below the KV v2 mount |
-| `resource` | yes | JSON resource file under tests/resources |
-| `connection` | yes | Vault connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | yes | Secret path below the KV v2 mount |
+| `resource` | File | yes | JSON resource file under tests/resources |
+| `connection` | File | yes | Vault connection YAML under tests/resources |
 
 ## Feature example
 

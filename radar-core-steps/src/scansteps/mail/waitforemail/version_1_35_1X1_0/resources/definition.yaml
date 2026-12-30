@@ -19,20 +19,24 @@ description: "Wait for an email to arrive in the Mailpit mailbox."
 package: "radar.core.mail.wait-for-email"
 version: "1.35.1X1.0"
 stepDefinition:
-  - "Wait for email to '{recipient}' with subject '{subject}' using '{connection}'"
-  - "Wait up to '{seconds}' for email to '{recipient}' with subject '{subject}' using '{connection}'"
+  - "Wait for email to '{recipient: String}' with subject '{subject: String}' using '{connection: File}'"
+  - "Wait up to '{seconds: String}' for email to '{recipient: String}' with subject '{subject: String}' using '{connection: File}'"
 parameters:
   - name: "recipient"
     description: "Email recipient address"
     required: true
+    type: "String"
   - name: "subject"
     description: "Email subject"
     required: true
+    type: "String"
   - name: "seconds"
     description: "Optional wait duration, for example 10s or 3m. Defaults to 3m"
     required: false
+    type: "String"
   - name: "connection"
     description: "Mailpit connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mail:1.35.1X1.0"

@@ -22,13 +22,19 @@ Publish a resource file to a Kafka topic with a key.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+Publish message to Kafka topic '{topic: String}' with key '{key: String}' from resource '{resource: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `topic` | yes | Kafka topic name |
-| `key` | yes | Kafka message key |
-| `resource` | yes | Message file under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `topic` | String | yes | Kafka topic name |
+| `key` | String | yes | Kafka message key |
+| `resource` | File | yes | Message file under tests/resources |
 
 ## Feature example
 

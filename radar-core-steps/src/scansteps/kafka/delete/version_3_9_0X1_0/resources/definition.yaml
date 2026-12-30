@@ -19,10 +19,11 @@ description: "Delete a Kafka topic when the broker allows it."
 package: "radar.core.kafka.delete-topic"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Delete Kafka topic '{topic}'"
+  - "Delete Kafka topic '{topic: String}'"
 parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+    type: "String"
 libraries:
   - "kafka:3.9.0X1.0"

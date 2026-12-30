@@ -22,11 +22,17 @@ Assert the key of the last read Kafka message.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+Kafka message key equals '{key: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Expected Kafka key |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Expected Kafka key |
 
 ## Feature example
 

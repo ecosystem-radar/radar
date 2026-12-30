@@ -22,14 +22,20 @@ Replace an existing S3 object with the content of a test resource.
 
 Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
+## Step syntax
+
+```text
+Update S3 object '{key: String}' in bucket '{bucket: String}' from '{resource: File}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Existing S3 object key |
-| `bucket` | yes | S3 bucket name |
-| `resource` | yes | Resource under tests/resources |
-| `connection` | yes | S3 connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Existing S3 object key |
+| `bucket` | String | yes | S3 bucket name |
+| `resource` | File | yes | Resource under tests/resources |
+| `connection` | File | yes | S3 connection YAML under tests/resources |
 
 ## Feature example
 

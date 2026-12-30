@@ -22,12 +22,18 @@ Send an HTTP DELETE request with query parameters and store the response in the 
 
 Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
+## Step syntax
+
+```text
+Send HTTP DELETE request to '{url: String}' with parameters '{parameters: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `url` | yes | Full target URL |
-| `parameters` | yes | Query parameters JSON under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `url` | String | yes | Full target URL |
+| `parameters` | File | yes | Query parameters JSON under tests/resources |
 
 ## Feature example
 
@@ -58,5 +64,5 @@ Resource paths are relative to the project root and are passed through feature a
 ## Notes
 
 - The URL must be reachable from the feature executor. The request steps store the response body, status and headers for the following assertion steps.
-- GET and DELETE steps still require a query-parameter resource; use `{}` when there are no query parameters.
+- GET and DELETE steps still require a query-parameter JSON file; put `{}` in that resource file when there are no query parameters.
 - Replace the example unit names, file paths, table names and values with the ones from your project.

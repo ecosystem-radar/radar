@@ -22,12 +22,18 @@ Poll a Kafka topic for a message for a bounded duration.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+Poll Kafka topic '{topic: String}' for '{duration: String}' waiting for message
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `topic` | yes | Kafka topic name |
-| `duration` | yes | Wait duration, for example 20s or 1m |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `topic` | String | yes | Kafka topic name |
+| `duration` | String | yes | Wait duration, for example 20s or 1m |
 
 ## Feature example
 

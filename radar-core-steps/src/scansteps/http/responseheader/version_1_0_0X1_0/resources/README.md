@@ -22,12 +22,18 @@ Assert an HTTP response header value from the last request.
 
 Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
+## Step syntax
+
+```text
+HTTP response header "{name: String}" equals "{value: String}"
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `name` | yes | Response header name |
-| `value` | yes | Expected header value |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | String | yes | Response header name |
+| `value` | String | yes | Expected header value |
 
 ## Feature example
 

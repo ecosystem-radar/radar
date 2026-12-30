@@ -19,19 +19,23 @@ description: "Update MongoDB documents matching a filter with a JSON update docu
 package: "radar.core.mongodb.update"
 version: "7X1.0"
 stepDefinition:
-  - "Update MongoDB documents in '{collection}' matching '{filter}' with '{update}' in '{connection}'"
+  - "Update MongoDB documents in '{collection: String}' matching '{filter: String}' with '{update: String}' in '{connection: File}'"
 parameters:
   - name: "collection"
     description: "MongoDB collection"
     required: true
+    type: "String"
   - name: "filter"
     description: "JSON filter or test resource path"
     required: true
+    type: "String"
   - name: "update"
     description: 'JSON update document, for example {"$set": {"name": "Jessica"}}'
     required: true
+    type: "String"
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mongodb:7X1.0"

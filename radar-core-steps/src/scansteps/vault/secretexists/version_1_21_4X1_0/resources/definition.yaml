@@ -5,13 +5,15 @@ description: "Assert that a Vault KV v2 secret exists."
 package: "radar.core.vault.secret-exists"
 version: "1.21.4X1.0"
 stepDefinition:
-  - "Vault secret '{path}' exists using '{connection}'"
+  - "Vault secret '{path: String}' exists using '{connection: File}'"
 parameters:
   - name: "path"
     description: "Secret path below the KV v2 mount"
     required: true
+    type: "String"
   - name: "connection"
     description: "Vault connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "vault:1.21.4X1.0"

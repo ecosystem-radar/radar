@@ -19,10 +19,11 @@ description: "Assert the rendered Chromium page title."
 package: "radar.core.chromium.title"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Page title equals '{title}'"
+  - "Page title equals '{title: String}'"
 parameters:
   - name: "title"
     description: "Expected document title"
     required: true
+    type: "String"
 libraries:
   - "chromium:1.0.0X1.0"

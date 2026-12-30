@@ -19,16 +19,19 @@ description: "Publish a resource file to a Kafka topic with a key."
 package: "radar.core.kafka.produce-with-key"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Publish message to Kafka topic '{topic}' with key '{key}' from resource '{resource}'"
+  - "Publish message to Kafka topic '{topic: String}' with key '{key: String}' from resource '{resource: File}'"
 parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+    type: "String"
   - name: "key"
     description: "Kafka message key"
     required: true
+    type: "String"
   - name: "resource"
     description: "Message file under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "kafka:3.9.0X1.0"

@@ -19,19 +19,23 @@ description: "Upload a test resource as an S3 object."
 package: "radar.core.s3.put-object"
 version: "4.59X1.0"
 stepDefinition:
-  - "Put S3 object '{key}' in bucket '{bucket}' from '{resource}' using '{connection}'"
+  - "Put S3 object '{key: String}' in bucket '{bucket: String}' from '{resource: File}' using '{connection: File}'"
 parameters:
   - name: "key"
     description: "S3 object key"
     required: true
+    type: "String"
   - name: "bucket"
     description: "S3 bucket name"
     required: true
+    type: "String"
   - name: "resource"
     description: "Resource under tests/resources"
     required: true
+    type: "File"
   - name: "connection"
     description: "S3 connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "s3:4.59X1.0"

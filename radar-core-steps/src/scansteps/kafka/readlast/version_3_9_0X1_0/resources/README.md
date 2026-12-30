@@ -22,11 +22,17 @@ Read the last available Kafka message from a topic.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+Read last message from Kafka topic '{topic: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `topic` | yes | Kafka topic name |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `topic` | String | yes | Kafka topic name |
 
 ## Feature example
 

@@ -282,9 +282,10 @@ tasks.register("buildStepCatalog") {
             val parameters = (data["parameters"] as? List<*>)?.mapNotNull { item ->
                 val param = item as? Map<*, *> ?: return@mapNotNull null
                 val paramName = (param["name"] ?: "").toString().replace("\"", "\\\"")
+                val paramType = (param["type"] ?: "String").toString().replace("\"", "\\\"")
                 val description = (param["description"] ?: "").toString().replace("\"", "\\\"")
                 val required = param["required"] == true
-                """{"name":"$paramName","description":"$description","required":$required}"""
+                """{"name":"$paramName","type":"$paramType","description":"$description","required":$required}"""
             }?.joinToString(",") ?: ""
             val jar = rootProject.file("radar-hub/extensions/steps/${spec.group}/${spec.name}-v_${spec.version.replace('.', '_')}.jar")
             val hash = MessageDigest.getInstance("SHA-256")

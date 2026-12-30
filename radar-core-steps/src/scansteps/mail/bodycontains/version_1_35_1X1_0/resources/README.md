@@ -22,11 +22,17 @@ Assert that the body of the last matched email contains text.
 
 Use this step to inspect messages captured by the Mailpit unit. Pair it with a Python runtime step when the scenario needs to send an email.
 
+## Step syntax
+
+```text
+Email body contains '{text: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `text` | yes | Expected text in the plain-text or HTML email body |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `text` | String | yes | Expected text in the plain-text or HTML email body |
 
 ## Feature example
 

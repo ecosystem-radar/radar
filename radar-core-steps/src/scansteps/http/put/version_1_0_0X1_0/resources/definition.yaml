@@ -19,13 +19,15 @@ description: "Send an HTTP PUT request with a JSON body and store the response i
 package: "radar.core.http.put"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Send HTTP PUT request to '{url}' with body '{body}'"
+  - "Send HTTP PUT request to '{url: String}' with body '{body: File}'"
 parameters:
   - name: "url"
     description: "Full target URL"
     required: true
+    type: "String"
   - name: "body"
     description: "JSON body under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "http:1.0.0X1.0"

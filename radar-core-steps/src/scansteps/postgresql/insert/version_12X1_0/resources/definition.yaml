@@ -19,17 +19,20 @@ description: "Insert one or more JSON rows into a PostgreSQL table."
 package: "radar.core.postgresql.insert"
 version: "12X1.0"
 stepDefinition:
-  - "Insert into sql database '{database}' table '{table}' from resource '{resource}'"
+  - "Insert into sql database '{database: File}' table '{table: String}' from resource '{resource: File}'"
 parameters:
   - name: "database"
     description: "Path to a database connection YAML under tests/resources"
     required: true
+    type: "File"
   - name: "table"
     description: "Target table name"
     required: true
+    type: "String"
   - name: "resource"
     description: "JSON file under tests/resources"
     required: true
+    type: "File"
 
 libraries:
   - "postgresql:12X1.0"

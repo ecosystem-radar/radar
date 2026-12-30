@@ -22,13 +22,19 @@ Assert that a Redis key equals a text value.
 
 Use this step to prepare or inspect Redis state in a ground.
 
+## Step syntax
+
+```text
+Redis key '{key: String}' equals '{value: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Redis key |
-| `value` | yes | Expected text value |
-| `connection` | yes | Redis connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Redis key |
+| `value` | String | yes | Expected text value |
+| `connection` | File | yes | Redis connection YAML under tests/resources |
 
 ## Feature example
 

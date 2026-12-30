@@ -22,6 +22,12 @@ List the topics available on the Kafka broker.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+List Kafka topics
+```
+
 ## Parameters
 
 This step has no parameters.

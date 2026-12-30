@@ -19,10 +19,11 @@ description: "Read the first available Kafka message from a topic."
 package: "radar.core.kafka.read-first"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Read first message from Kafka topic '{topic}'"
+  - "Read first message from Kafka topic '{topic: String}'"
 parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+    type: "String"
 libraries:
   - "kafka:3.9.0X1.0"

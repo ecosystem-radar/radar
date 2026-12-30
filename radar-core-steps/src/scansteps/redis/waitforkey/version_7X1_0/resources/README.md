@@ -22,13 +22,19 @@ Poll until a Redis key exists or the timeout expires.
 
 Use this step to prepare or inspect Redis state in a ground.
 
+## Step syntax
+
+```text
+Wait up to {seconds: String} seconds for Redis key '{key: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Redis key |
-| `seconds` | yes | Timeout in seconds |
-| `connection` | yes | Redis connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Redis key |
+| `seconds` | String | yes | Timeout in seconds |
+| `connection` | File | yes | Redis connection YAML under tests/resources |
 
 ## Feature example
 

@@ -23,6 +23,7 @@ import com.ecosystems.radar.step.model.MatchedStep;
 import com.ecosystems.radar.step.model.StepDefinition;
 import com.ecosystems.radar.step.model.ScanContext;
 import com.ecosystems.radar.step.registry.ScanStepRegistry;
+import com.ecosystems.radar.step.service.StepParameterValidator;
 import com.ecosystems.radar.step.model.Step;
 import java.util.Set;
 import org.springframework.stereotype.Component;
@@ -35,9 +36,11 @@ import org.springframework.stereotype.Component;
 public class StepExecutorService {
 
     private final ScanStepRegistry registry;
+    private final StepParameterValidator parameterValidator;
 
-    public StepExecutorService(@NonNull ScanStepRegistry registry) {
+    public StepExecutorService(@NonNull ScanStepRegistry registry, @NonNull StepParameterValidator parameterValidator) {
         this.registry = registry;
+        this.parameterValidator = parameterValidator;
     }
 
     public StepExecutionResultData execute(@NonNull Step step, @NonNull ScanContext context, @NonNull Set<String> imports) {
@@ -51,6 +54,7 @@ public class StepExecutorService {
                     return new TestFailureException("step not imported: " + step.getKeyword() + " " + step.getText()
                             + " (add import " + definition.getPackageName() + "@" + definition.getVersion() + ")");
                 });
+        parameterValidator.validate(matched.getDefinition().getStepDefinition(), matched.getParameters());
         context.setParameters(matched.getParameters());
         return matched.getStep().execute(context);
     }

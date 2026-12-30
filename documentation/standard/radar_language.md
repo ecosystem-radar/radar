@@ -303,24 +303,36 @@ description: "Send an HTTP GET request."
 package: "radar.core.http.get"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Send HTTP GET request to '{url}' with parameters '{parameters}'"
+  - "Send HTTP GET request to '{url: String}' with parameters '{parameters: File}'"
 parameters:
   - name: "url"
     description: "Full target URL"
     required: true
+    type: "String"
+  - name: "parameters"
+    description: "Query parameters JSON under tests/resources"
+    required: true
+    type: "File"
 ```
 
 - `package` and `version` identify what a feature imports.
 - `stepDefinition` is one or more English templates.
 - A template is compiled to an anchored, case-insensitive regular expression:
-  - `{name}` inside `'...'` captures text up to the next single quote;
-  - `{name}` inside `"..."` captures text up to the next double quote;
-  - an unquoted `{name}` captures minimally.
-- For example, `Send HTTP GET request to '{url}'` matches
+  - `{name}` or `{name: Type}` inside `'...'` captures text up to the next single quote;
+  - the same placeholder inside `"..."` captures text up to the next double quote;
+  - an unquoted placeholder captures minimally.
+- For example, `Send HTTP GET request to '{url: String}'` matches
   `Send HTTP GET request to 'http://radar-http-server/users'` and captures the URL.
+- The type after the colon is documentation for the template. Feature files continue to
+  supply only the value; they never write the type.
 - Quotes are not escaped inside captures; prefer the quote style that does not appear
   in the value, or put values in a resource file.
 - Placeholder names become step parameters and are passed to the step implementation.
+- Each parameter declares `type`:
+  - `String` — literal text, the default when `type` is omitted;
+  - `File` — a `/tests/resources/...` path that must point to an existing regular file;
+  - `Directory` — a `/tests/resources/...` path that must point to an existing directory.
+- `File` and `Directory` values are validated before the step implementation runs.
 - Step text is matched after alias expansion and continuation joining. Leading and
   trailing whitespace is ignored.
 - The first matching imported definition is used. Keep templates unambiguous when two

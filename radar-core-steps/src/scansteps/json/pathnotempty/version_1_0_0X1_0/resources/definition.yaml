@@ -19,10 +19,11 @@ description: "Assert that a response body field is present and non-empty."
 package: "radar.core.json.path-not-empty"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Response body is JSON and has field '{path}' not empty"
+  - "Response body is JSON and has field '{path: String}' not empty"
 parameters:
   - name: "path"
     description: "Dot/array path in the JSON body"
     required: true
+    type: "String"
 libraries:
   - "json:1.0.0X1.0"

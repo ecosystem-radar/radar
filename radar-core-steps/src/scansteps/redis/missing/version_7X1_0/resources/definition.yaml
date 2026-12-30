@@ -19,13 +19,15 @@ description: "Assert that a Redis key does not exist."
 package: "radar.core.redis.missing"
 version: "7X1.0"
 stepDefinition:
-  - "Redis key '{key}' is missing in '{connection}'"
+  - "Redis key '{key: String}' is missing in '{connection: File}'"
 parameters:
   - name: "key"
     description: "Redis key"
     required: true
+    type: "String"
   - name: "connection"
     description: "Redis connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "redis:7X1.0"

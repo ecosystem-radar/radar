@@ -22,11 +22,17 @@ Assert that the response body equals a JSON resource.
 
 Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
+## Step syntax
+
+```text
+Response body is JSON and equals resource '{resource: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `resource` | yes | JSON resource under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `resource` | File | yes | JSON resource under tests/resources |
 
 ## Feature example
 

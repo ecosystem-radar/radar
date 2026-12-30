@@ -22,13 +22,19 @@ Insert one JSON document into a MongoDB collection.
 
 Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
+## Step syntax
+
+```text
+Insert MongoDB document from '{document: String}' into collection '{collection: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `document` | yes | JSON document or test resource path |
-| `collection` | yes | MongoDB collection |
-| `connection` | yes | MongoDB connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `document` | String | yes | JSON document or test resource path |
+| `collection` | String | yes | MongoDB collection |
+| `connection` | File | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 

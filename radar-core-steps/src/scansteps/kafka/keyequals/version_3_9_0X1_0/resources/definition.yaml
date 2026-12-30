@@ -19,10 +19,11 @@ description: "Assert the key of the last read Kafka message."
 package: "radar.core.kafka.key-equals"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Kafka message key equals '{key}'"
+  - "Kafka message key equals '{key: String}'"
 parameters:
   - name: "key"
     description: "Expected Kafka key"
     required: true
+    type: "String"
 libraries:
   - "kafka:3.9.0X1.0"

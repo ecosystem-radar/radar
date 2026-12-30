@@ -19,20 +19,24 @@ description: "Read a row from a PostgreSQL table and assert a field value."
 package: "radar.core.postgresql.read"
 version: "12X1.0"
 stepDefinition:
-  - "Find any sql row in database '{database}' table '{table}' with field '{field}' equals '{value}'"
+  - "Find any sql row in database '{database: File}' table '{table: String}' with field '{field: String}' equals '{value: String}'"
 parameters:
   - name: "database"
     description: "Path to a database connection YAML under tests/resources"
     required: true
+    type: "File"
   - name: "table"
     description: "Source table name"
     required: true
+    type: "String"
   - name: "field"
     description: "Column to compare"
     required: true
+    type: "String"
   - name: "value"
     description: "Expected column value"
     required: true
+    type: "String"
 
 libraries:
   - "postgresql:12X1.0"

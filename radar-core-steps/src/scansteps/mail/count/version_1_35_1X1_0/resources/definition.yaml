@@ -19,17 +19,20 @@ description: "Assert the exact number of emails sent to a recipient."
 package: "radar.core.mail.count-equals"
 version: "1.35.1X1.0"
 stepDefinition:
-  - "Mailbox contains '{count}' email to '{recipient}' using '{connection}'"
-  - "Mailbox contains '{count}' emails to '{recipient}' using '{connection}'"
+  - "Mailbox contains '{count: String}' email to '{recipient: String}' using '{connection: File}'"
+  - "Mailbox contains '{count: String}' emails to '{recipient: String}' using '{connection: File}'"
 parameters:
   - name: "count"
     description: "Expected number of emails"
     required: true
+    type: "String"
   - name: "recipient"
     description: "Email recipient address"
     required: true
+    type: "String"
   - name: "connection"
     description: "Mailpit connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mail:1.35.1X1.0"

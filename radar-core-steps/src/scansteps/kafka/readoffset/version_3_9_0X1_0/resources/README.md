@@ -22,13 +22,19 @@ Read a Kafka message from a specific partition and offset.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+Read message from Kafka topic '{topic: String}' partition '{partition: String}' offset '{offset: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `topic` | yes | Kafka topic name |
-| `partition` | yes | Partition number |
-| `offset` | yes | Message offset |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `topic` | String | yes | Kafka topic name |
+| `partition` | String | yes | Partition number |
+| `offset` | String | yes | Message offset |
 
 ## Feature example
 

@@ -19,17 +19,20 @@ description: "Check the standard gRPC health service on a target."
 package: "radar.core.grpc.health"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Check gRPC health for service '{service}' on '{target}' equals '{status}'"
+  - "Check gRPC health for service '{service: String}' on '{target: String}' equals '{status: String}'"
 parameters:
   - name: "target"
     description: "gRPC host:port"
     required: true
+    type: "String"
   - name: "service"
     description: "Health service name; empty means the server-wide health"
     required: false
+    type: "String"
   - name: "status"
     description: "Expected health status, normally SERVING"
     required: false
+    type: "String"
 
 libraries:
   - "grpc:1.0.0X1.0"

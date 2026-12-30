@@ -24,6 +24,7 @@ import org.springframework.lang.Nullable;
 import java.util.List;
 import org.springframework.lang.Nullable;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -58,10 +59,16 @@ public class StepDefinitionYamlValuesService {
             if (!(item instanceof Map<?, ?> map)) {
                 throw new IllegalStateException("each parameter must be a map");
             }
+            String name = String.valueOf(map.get("name"));
+            String type = map.get("type") == null ? "String" : String.valueOf(map.get("type")).trim();
+            if (!Set.of("String", "File", "Directory").contains(type)) {
+                throw new IllegalStateException("unsupported type '" + type + "' for step parameter '" + name + "'");
+            }
             return new StepParameterDefinition(
-                    String.valueOf(map.get("name")),
+                    name,
                     String.valueOf(map.get("description")),
-                    Boolean.TRUE.equals(map.get("required")));
+                    Boolean.TRUE.equals(map.get("required")),
+                    type);
         }).toList();
     }
 }

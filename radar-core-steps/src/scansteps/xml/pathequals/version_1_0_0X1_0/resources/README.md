@@ -22,12 +22,18 @@ Assert that an XPath in the response body equals a string value.
 
 Use this assertion after a step that stores an XML response body, such as an HTTP request.
 
+## Step syntax
+
+```text
+Response body XML has path '{path: String}' equal to '{value: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | yes | XPath in the XML body |
-| `value` | yes | Expected string value |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | yes | XPath in the XML body |
+| `value` | String | yes | Expected string value |
 
 ## Feature example
 

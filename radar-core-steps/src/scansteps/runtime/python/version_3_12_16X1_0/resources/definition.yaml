@@ -19,12 +19,14 @@ description: "Execute a Python script directory in the feature runtime."
 package: "radar.core.runtime.python"
 version: "3.12.16X1.0"
 stepDefinition:
-  - "Run Python script '{entrypoint}' from '{scripts}'"
+  - "Run Python script '{entrypoint: String}' from '{scripts: Directory}'"
 parameters:
   - name: "scripts"
     description: "Directory under tests/resources containing the script files"
     required: true
+    type: "Directory"
   - name: "entrypoint"
     description: "Entry file inside the scripts directory"
     required: true
+    type: "String"
 libraries: []

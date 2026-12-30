@@ -19,13 +19,15 @@ description: "Assert that a response body field equals a recorded request field.
 package: "radar.core.json.path-equals-request-field"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Response body is JSON and has field '{path}' equal to request field '{field}'"
+  - "Response body is JSON and has field '{path: String}' equal to request field '{field: String}'"
 parameters:
   - name: "path"
     description: "Dot/array path in the JSON body"
     required: true
+    type: "String"
   - name: "field"
     description: "Field under the recorded request variables"
     required: true
+    type: "String"
 libraries:
   - "json:1.0.0X1.0"

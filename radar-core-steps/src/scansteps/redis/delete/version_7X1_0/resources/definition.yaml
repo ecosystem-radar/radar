@@ -19,13 +19,15 @@ description: "Delete a Redis key."
 package: "radar.core.redis.delete"
 version: "7X1.0"
 stepDefinition:
-  - "Delete Redis key '{key}' in '{connection}'"
+  - "Delete Redis key '{key: String}' in '{connection: File}'"
 parameters:
   - name: "key"
     description: "Redis key"
     required: true
+    type: "String"
   - name: "connection"
     description: "Redis connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "redis:7X1.0"

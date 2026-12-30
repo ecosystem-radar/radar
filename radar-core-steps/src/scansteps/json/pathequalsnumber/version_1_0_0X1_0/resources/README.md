@@ -22,12 +22,18 @@ Assert that a response body field equals a number.
 
 Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
+## Step syntax
+
+```text
+Response body is JSON and has field '{path: String}' equal to number {value: String}
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | yes | Dot/array path in the JSON body |
-| `value` | yes | Expected number |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | yes | Dot/array path in the JSON body |
+| `value` | String | yes | Expected number |
 
 ## Feature example
 

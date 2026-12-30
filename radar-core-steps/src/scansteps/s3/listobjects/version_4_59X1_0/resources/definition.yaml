@@ -19,17 +19,20 @@ description: "List object keys in an S3 bucket and store them in the step body."
 package: "radar.core.s3.list-objects"
 version: "4.59X1.0"
 stepDefinition:
-  - "Get S3 object list from bucket '{bucket}' using '{connection}'"
-  - "Get S3 object list from bucket '{bucket}' with prefix '{prefix}' using '{connection}'"
+  - "Get S3 object list from bucket '{bucket: String}' using '{connection: File}'"
+  - "Get S3 object list from bucket '{bucket: String}' with prefix '{prefix: String}' using '{connection: File}'"
 parameters:
   - name: "bucket"
     description: "S3 bucket name"
     required: true
+    type: "String"
   - name: "prefix"
     description: "Optional object key prefix"
     required: false
+    type: "String"
   - name: "connection"
     description: "S3 connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "s3:4.59X1.0"

@@ -37,6 +37,7 @@ import org.springframework.stereotype.Component;
 public class ScanStepRegistry {
 
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
+    private static final Set<String> PARAMETER_TYPES = Set.of("String", "File", "Directory");
 
     private final List<StepDefinition> stepDefinitions;
     private final List<CompiledStepDefinition> definitions;
@@ -51,8 +52,11 @@ public class ScanStepRegistry {
 
         List<CompiledStepDefinition> compiled = new ArrayList<>();
         for (StepDefinition definition : stepDefinitions) {
+            Map<String, String> parameterTypes = definition.getParameters().stream()
+                    .collect(Collectors.toMap(StepParameterDefinition::getName, StepParameterDefinition::getType,
+                            (left, right) -> right));
             List<StepPattern> patterns = definition.getStepDefinition().stream()
-                    .map(ScanStepRegistry::compile)
+                    .map(template -> compile(template, parameterTypes))
                     .toList();
             compiled.add(new CompiledStepDefinition(definition, List.copyOf(patterns)));
         }
@@ -112,7 +116,7 @@ public class ScanStepRegistry {
         return definition.getPackageName() + "@" + definition.getVersion();
     }
 
-    private static StepPattern compile(String template) {
+    private static StepPattern compile(String template, Map<String, String> parameterTypes) {
         StringBuilder regex = new StringBuilder("^");
         List<String> names = new ArrayList<>();
         int cursor = 0;
@@ -127,7 +131,24 @@ public class ScanStepRegistry {
                 throw new IllegalStateException("unclosed placeholder in step definition: " + template);
             }
             regex.append(Pattern.quote(template.substring(cursor, open)));
-            String name = template.substring(open + 1, close).trim();
+            String declaration = template.substring(open + 1, close).trim();
+            int colon = declaration.indexOf(':');
+            String name = colon < 0 ? declaration : declaration.substring(0, colon).trim();
+            if (colon >= 0) {
+                String type = declaration.substring(colon + 1).trim();
+                if (type.isEmpty()) {
+                    throw new IllegalStateException("missing parameter type in step definition: " + template);
+                }
+                if (!PARAMETER_TYPES.contains(type)) {
+                    throw new IllegalStateException("unsupported parameter type '" + type
+                            + "' in step definition: " + template);
+                }
+                String declaredType = parameterTypes.get(name);
+                if (declaredType != null && !declaredType.equals(type)) {
+                    throw new IllegalStateException("placeholder type '" + type + "' for parameter '" + name
+                            + "' does not match declared type '" + declaredType + "' in step definition: " + template);
+                }
+            }
             if (name.isEmpty()) {
                 throw new IllegalStateException("empty placeholder in step definition: " + template);
             }

@@ -22,14 +22,20 @@ Read a row from a PostgreSQL table and assert a field value.
 
 Use this step to prepare or inspect a PostgreSQL database in a ground.
 
+## Step syntax
+
+```text
+Find any sql row in database '{database: File}' table '{table: String}' with field '{field: String}' equals '{value: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `database` | yes | Path to a database connection YAML under tests/resources |
-| `table` | yes | Source table name |
-| `field` | yes | Column to compare |
-| `value` | yes | Expected column value |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `database` | File | yes | Path to a database connection YAML under tests/resources |
+| `table` | String | yes | Source table name |
+| `field` | String | yes | Column to compare |
+| `value` | String | yes | Expected column value |
 
 ## Feature example
 

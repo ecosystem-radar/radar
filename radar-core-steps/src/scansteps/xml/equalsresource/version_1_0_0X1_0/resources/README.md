@@ -22,11 +22,17 @@ Assert that the response body XML equals an XML resource.
 
 Use this assertion after a step that stores an XML response body, such as an HTTP request.
 
+## Step syntax
+
+```text
+Response body XML equals resource '{resource: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `resource` | yes | XML resource under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `resource` | File | yes | XML resource under tests/resources |
 
 ## Feature example
 

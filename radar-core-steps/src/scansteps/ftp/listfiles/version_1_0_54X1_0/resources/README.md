@@ -22,12 +22,18 @@ List files in an FTP directory and store the file names in the step body.
 
 Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
+## Step syntax
+
+```text
+Get FTP file list from '{path: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | no | Optional remote FTP directory; defaults to the root |
-| `connection` | yes | FTP connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | no | Optional remote FTP directory; defaults to the root |
+| `connection` | File | yes | FTP connection YAML under tests/resources |
 
 ## Feature example
 

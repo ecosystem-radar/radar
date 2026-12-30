@@ -19,13 +19,15 @@ description: "Create a Kafka topic with a fixed partition count."
 package: "radar.core.kafka.create-topic"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Create Kafka topic '{topic}' with '{partitions}' partitions"
+  - "Create Kafka topic '{topic: String}' with '{partitions: String}' partitions"
 parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+    type: "String"
   - name: "partitions"
     description: "Partition count"
     required: true
+    type: "String"
 libraries:
   - "kafka:3.9.0X1.0"

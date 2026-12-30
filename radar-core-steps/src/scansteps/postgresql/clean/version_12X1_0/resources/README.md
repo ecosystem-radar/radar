@@ -22,11 +22,17 @@ Truncate all public tables in a PostgreSQL database.
 
 Use this step to prepare or inspect a PostgreSQL database in a ground.
 
+## Step syntax
+
+```text
+Clean all sql tables in database '{database: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `database` | yes | Path to a database connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `database` | File | yes | Path to a database connection YAML under tests/resources |
 
 ## Feature example
 

@@ -19,11 +19,12 @@ description: "Truncate all public tables in a MySQL database."
 package: "radar.core.mysql.clean"
 version: "8.4X1.0"
 stepDefinition:
-  - "Clean all sql tables in database '{database}'"
+  - "Clean all sql tables in database '{database: File}'"
 parameters:
   - name: "database"
     description: "Path to a database connection YAML under tests/resources"
     required: true
+    type: "File"
 
 libraries:
   - "mysql:8.4X1.0"

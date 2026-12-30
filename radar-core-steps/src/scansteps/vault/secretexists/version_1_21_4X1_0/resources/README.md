@@ -22,12 +22,18 @@ Assert that a Vault KV v2 secret exists.
 
 Use this step to store or verify secrets and settings in Vault KV v2.
 
+## Step syntax
+
+```text
+Vault secret '{path: String}' exists using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | yes | Secret path below the KV v2 mount |
-| `connection` | yes | Vault connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | yes | Secret path below the KV v2 mount |
+| `connection` | File | yes | Vault connection YAML under tests/resources |
 
 ## Feature example
 

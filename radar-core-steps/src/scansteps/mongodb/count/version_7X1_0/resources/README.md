@@ -22,14 +22,20 @@ Assert the number of MongoDB documents matching a JSON filter.
 
 Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
+## Step syntax
+
+```text
+MongoDB collection '{collection: String}' has {count: String} documents matching '{filter: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `collection` | yes | MongoDB collection |
-| `count` | yes | Expected document count |
-| `filter` | yes | JSON filter or test resource path |
-| `connection` | yes | MongoDB connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `collection` | String | yes | MongoDB collection |
+| `count` | String | yes | Expected document count |
+| `filter` | String | yes | JSON filter or test resource path |
+| `connection` | File | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 

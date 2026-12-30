@@ -19,14 +19,16 @@ description: "List files in an FTP directory and store the file names in the ste
 package: "radar.core.ftp.list-files"
 version: "1.0.54X1.0"
 stepDefinition:
-  - "Get FTP file list from '{path}' using '{connection}'"
-  - "Get FTP file list from root using '{connection}'"
+  - "Get FTP file list from '{path: String}' using '{connection: File}'"
+  - "Get FTP file list from root using '{connection: File}'"
 parameters:
   - name: "path"
     description: "Optional remote FTP directory; defaults to the root"
     required: false
+    type: "String"
   - name: "connection"
     description: "FTP connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "ftp:1.0.54X1.0"

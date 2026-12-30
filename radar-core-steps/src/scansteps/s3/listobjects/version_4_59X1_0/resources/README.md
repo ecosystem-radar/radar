@@ -22,13 +22,19 @@ List object keys in an S3 bucket and store them in the step body.
 
 Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
+## Step syntax
+
+```text
+Get S3 object list from bucket '{bucket: String}' with prefix '{prefix: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `bucket` | yes | S3 bucket name |
-| `prefix` | no | Optional object key prefix |
-| `connection` | yes | S3 connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `bucket` | String | yes | S3 bucket name |
+| `prefix` | String | no | Optional object key prefix |
+| `connection` | File | yes | S3 connection YAML under tests/resources |
 
 ## Feature example
 

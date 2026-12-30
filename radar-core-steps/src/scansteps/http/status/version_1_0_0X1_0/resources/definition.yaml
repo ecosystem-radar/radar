@@ -19,10 +19,11 @@ description: "Assert the status code of the last HTTP response."
 package: "radar.core.http.status"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "HTTP response status equals '{status}'"
+  - "HTTP response status equals '{status: String}'"
 parameters:
   - name: "status"
     description: "Expected HTTP status code"
     required: true
+    type: "String"
 libraries:
   - "http:1.0.0X1.0"

@@ -22,13 +22,19 @@ Delete MongoDB documents matching a filter.
 
 Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
+## Step syntax
+
+```text
+Delete MongoDB documents from '{collection: String}' matching '{filter: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `collection` | yes | MongoDB collection |
-| `filter` | yes | JSON filter or test resource path |
-| `connection` | yes | MongoDB connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `collection` | String | yes | MongoDB collection |
+| `filter` | String | yes | JSON filter or test resource path |
+| `connection` | File | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 

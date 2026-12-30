@@ -22,13 +22,19 @@ Assert the exact number of emails sent to a recipient.
 
 Use this step to inspect messages captured by the Mailpit unit. Pair it with a Python runtime step when the scenario needs to send an email.
 
+## Step syntax
+
+```text
+Mailbox contains '{count: String}' email to '{recipient: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `count` | yes | Expected number of emails |
-| `recipient` | yes | Email recipient address |
-| `connection` | yes | Mailpit connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `count` | String | yes | Expected number of emails |
+| `recipient` | String | yes | Email recipient address |
+| `connection` | File | yes | Mailpit connection YAML under tests/resources |
 
 ## Feature example
 

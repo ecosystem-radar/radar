@@ -40,6 +40,7 @@ export function hubDetailRoute(item: HubExtension): RouteLocationRaw {
 
 export interface HubParameter {
   name: string
+  type?: string
   description?: string
   required?: boolean
 }

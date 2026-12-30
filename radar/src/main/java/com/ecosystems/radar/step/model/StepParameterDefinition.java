@@ -31,4 +31,6 @@ public class StepParameterDefinition {
     @NonNull
     private String description;
     private boolean required;
+    @NonNull
+    private String type = "String";
 }

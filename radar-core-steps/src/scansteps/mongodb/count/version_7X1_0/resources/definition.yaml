@@ -19,19 +19,23 @@ description: "Assert the number of MongoDB documents matching a JSON filter."
 package: "radar.core.mongodb.count"
 version: "7X1.0"
 stepDefinition:
-  - "MongoDB collection '{collection}' has {count} documents matching '{filter}' in '{connection}'"
+  - "MongoDB collection '{collection: String}' has {count: String} documents matching '{filter: String}' in '{connection: File}'"
 parameters:
   - name: "collection"
     description: "MongoDB collection"
     required: true
+    type: "String"
   - name: "count"
     description: "Expected document count"
     required: true
+    type: "String"
   - name: "filter"
     description: "JSON filter or test resource path"
     required: true
+    type: "String"
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mongodb:7X1.0"

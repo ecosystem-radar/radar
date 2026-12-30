@@ -22,12 +22,18 @@ Delete a Redis key.
 
 Use this step to prepare or inspect Redis state in a ground.
 
+## Step syntax
+
+```text
+Delete Redis key '{key: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Redis key |
-| `connection` | yes | Redis connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Redis key |
+| `connection` | File | yes | Redis connection YAML under tests/resources |
 
 ## Feature example
 

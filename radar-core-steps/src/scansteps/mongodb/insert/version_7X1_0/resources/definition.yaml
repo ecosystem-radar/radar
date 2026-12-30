@@ -19,16 +19,19 @@ description: "Insert one JSON document into a MongoDB collection."
 package: "radar.core.mongodb.insert"
 version: "7X1.0"
 stepDefinition:
-  - "Insert MongoDB document from '{document}' into collection '{collection}' in '{connection}'"
+  - "Insert MongoDB document from '{document: String}' into collection '{collection: String}' in '{connection: File}'"
 parameters:
   - name: "document"
     description: "JSON document or test resource path"
     required: true
+    type: "String"
   - name: "collection"
     description: "MongoDB collection"
     required: true
+    type: "String"
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mongodb:7X1.0"

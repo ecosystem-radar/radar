@@ -22,13 +22,19 @@ Wait until a Vault KV v2 secret exists.
 
 Use this step to store or verify secrets and settings in Vault KV v2.
 
+## Step syntax
+
+```text
+Wait up to {seconds: String} seconds for Vault secret '{path: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `seconds` | yes | Timeout in seconds |
-| `path` | yes | Secret path below the KV v2 mount |
-| `connection` | yes | Vault connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `seconds` | String | yes | Timeout in seconds |
+| `path` | String | yes | Secret path below the KV v2 mount |
+| `connection` | File | yes | Vault connection YAML under tests/resources |
 
 ## Feature example
 

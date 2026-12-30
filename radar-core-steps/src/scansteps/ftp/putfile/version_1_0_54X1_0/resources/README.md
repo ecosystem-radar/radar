@@ -22,13 +22,19 @@ Upload a test resource to an FTP path, creating missing directories.
 
 Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
+## Step syntax
+
+```text
+Put FTP file '{resource: File}' at '{remote: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `resource` | yes | Resource under tests/resources |
-| `remote` | yes | Remote FTP path |
-| `connection` | yes | FTP connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `resource` | File | yes | Resource under tests/resources |
+| `remote` | String | yes | Remote FTP path |
+| `connection` | File | yes | FTP connection YAML under tests/resources |
 
 ## Feature example
 

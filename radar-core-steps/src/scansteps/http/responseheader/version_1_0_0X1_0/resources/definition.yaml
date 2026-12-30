@@ -19,13 +19,15 @@ description: "Assert an HTTP response header value from the last request."
 package: "radar.core.http.response-header"
 version: "1.0.0X1.0"
 stepDefinition:
-  - 'HTTP response header "{name}" equals "{value}"'
+  - 'HTTP response header "{name: String}" equals "{value: String}"'
 parameters:
   - name: "name"
     description: "Response header name"
     required: true
+    type: "String"
   - name: "value"
     description: "Expected header value"
     required: true
+    type: "String"
 libraries:
   - "http:1.0.0X1.0"

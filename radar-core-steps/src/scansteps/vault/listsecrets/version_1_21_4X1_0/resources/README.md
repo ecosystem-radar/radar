@@ -22,12 +22,18 @@ List Vault KV v2 secret keys under a prefix into the response body.
 
 Use this step to store or verify secrets and settings in Vault KV v2.
 
+## Step syntax
+
+```text
+List Vault secrets under '{prefix: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `prefix` | yes | Secret path prefix below the KV v2 mount |
-| `connection` | yes | Vault connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `prefix` | String | yes | Secret path prefix below the KV v2 mount |
+| `connection` | File | yes | Vault connection YAML under tests/resources |
 
 ## Feature example
 

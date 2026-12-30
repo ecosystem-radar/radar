@@ -22,12 +22,18 @@ Send an HTTP PUT request with a JSON body and store the response in the step bod
 
 Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
+## Step syntax
+
+```text
+Send HTTP PUT request to '{url: String}' with body '{body: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `url` | yes | Full target URL |
-| `body` | yes | JSON body under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `url` | String | yes | Full target URL |
+| `body` | File | yes | JSON body under tests/resources |
 
 ## Feature example
 

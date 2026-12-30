@@ -19,16 +19,19 @@ description: "Poll until a Redis key exists or the timeout expires."
 package: "radar.core.redis.wait-for-key"
 version: "7X1.0"
 stepDefinition:
-  - "Wait up to {seconds} seconds for Redis key '{key}' in '{connection}'"
+  - "Wait up to {seconds: String} seconds for Redis key '{key: String}' in '{connection: File}'"
 parameters:
   - name: "key"
     description: "Redis key"
     required: true
+    type: "String"
   - name: "seconds"
     description: "Timeout in seconds"
     required: true
+    type: "String"
   - name: "connection"
     description: "Redis connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "redis:7X1.0"

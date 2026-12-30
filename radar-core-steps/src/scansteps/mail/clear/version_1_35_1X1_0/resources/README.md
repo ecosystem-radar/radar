@@ -22,11 +22,17 @@ Clear all messages from a Mailpit mailbox.
 
 Use this step to inspect messages captured by the Mailpit unit. Pair it with a Python runtime step when the scenario needs to send an email.
 
+## Step syntax
+
+```text
+Clear mailbox using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `connection` | yes | Mailpit connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `connection` | File | yes | Mailpit connection YAML under tests/resources |
 
 ## Feature example
 

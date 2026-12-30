@@ -22,13 +22,19 @@ Set a Redis key from a text or JSON resource file.
 
 Use this step to prepare or inspect Redis state in a ground.
 
+## Step syntax
+
+```text
+Set Redis key '{key: String}' from file '{file: File}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Redis key |
-| `file` | yes | Resource file under tests/resources |
-| `connection` | yes | Redis connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Redis key |
+| `file` | File | yes | Resource file under tests/resources |
+| `connection` | File | yes | Redis connection YAML under tests/resources |
 
 ## Feature example
 

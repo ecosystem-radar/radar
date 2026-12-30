@@ -19,19 +19,23 @@ description: "Wait until a MongoDB document matching a filter exists."
 package: "radar.core.mongodb.wait-for-document"
 version: "7X1.0"
 stepDefinition:
-  - "Wait up to {seconds} seconds for MongoDB document in '{collection}' matching '{filter}' in '{connection}'"
+  - "Wait up to {seconds: String} seconds for MongoDB document in '{collection: String}' matching '{filter: String}' in '{connection: File}'"
 parameters:
   - name: "seconds"
     description: "Maximum wait in seconds"
     required: true
+    type: "String"
   - name: "collection"
     description: "MongoDB collection"
     required: true
+    type: "String"
   - name: "filter"
     description: "JSON filter or test resource path"
     required: true
+    type: "String"
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mongodb:7X1.0"

@@ -19,16 +19,19 @@ description: "Read a Kafka message from a specific partition and offset."
 package: "radar.core.kafka.read-offset"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Read message from Kafka topic '{topic}' partition '{partition}' offset '{offset}'"
+  - "Read message from Kafka topic '{topic: String}' partition '{partition: String}' offset '{offset: String}'"
 parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+    type: "String"
   - name: "partition"
     description: "Partition number"
     required: true
+    type: "String"
   - name: "offset"
     description: "Message offset"
     required: true
+    type: "String"
 libraries:
   - "kafka:3.9.0X1.0"

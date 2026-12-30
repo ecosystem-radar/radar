@@ -62,7 +62,7 @@
             <div class="radar-hub-section-head"><h2>Parameters</h2></div>
             <div class="radar-hub-param-list">
               <div v-for="parameter in item.parameters" :key="parameter.name" class="radar-hub-param-row">
-                <span class="radar-hub-param-name">{{ parameter.name }}<em v-if="parameter.required">required</em></span>
+                <span class="radar-hub-param-name">{{ parameter.name }}<em v-if="parameter.required">required</em><code v-if="parameter.type" class="radar-hub-param-type">{{ parameter.type }}</code></span>
                 <span class="radar-hub-param-description">{{ parameter.description || 'No description' }}</span>
               </div>
             </div>

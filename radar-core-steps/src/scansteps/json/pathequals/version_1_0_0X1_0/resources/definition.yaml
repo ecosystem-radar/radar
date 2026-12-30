@@ -19,13 +19,15 @@ description: "Assert that a response body field equals a string value."
 package: "radar.core.json.path-equals"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Response body is JSON and has field '{path}' equal to '{value}'"
+  - "Response body is JSON and has field '{path: String}' equal to '{value: String}'"
 parameters:
   - name: "path"
     description: "Dot/array path in the JSON body"
     required: true
+    type: "String"
   - name: "value"
     description: "Expected string value"
     required: true
+    type: "String"
 libraries:
   - "json:1.0.0X1.0"

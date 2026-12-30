@@ -19,16 +19,19 @@ description: "Set a Redis key to a text value."
 package: "radar.core.redis.set"
 version: "7X1.0"
 stepDefinition:
-  - "Set Redis key '{key}' to '{value}' in '{connection}'"
+  - "Set Redis key '{key: String}' to '{value: String}' in '{connection: File}'"
 parameters:
   - name: "key"
     description: "Redis key"
     required: true
+    type: "String"
   - name: "value"
     description: "Text value to store"
     required: true
+    type: "String"
   - name: "connection"
     description: "Redis connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "redis:7X1.0"

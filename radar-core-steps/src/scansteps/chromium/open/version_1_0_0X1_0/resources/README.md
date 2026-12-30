@@ -22,12 +22,18 @@ Open and render an HTML page in headless Chromium.
 
 Use these steps to drive a real Chromium page in the ground and assert its rendered title or HTML. Open the page with chromium-open before using title or contains-text.
 
+## Step syntax
+
+```text
+Open page '{url: String}' in Chromium browser '{browser: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `url` | yes | Page URL reachable from the Chromium container |
-| `browser` | yes | Chromium CDP base URL |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `url` | String | yes | Page URL reachable from the Chromium container |
+| `browser` | String | yes | Chromium CDP base URL |
 
 ## Feature example
 

@@ -19,9 +19,10 @@ description: "Load a text, JSON or XML resource into the step body."
 package: "radar.core.body.load-from-resource"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Load body from resource '{resource}'"
+  - "Load body from resource '{resource: File}'"
 parameters:
   - name: "resource"
     description: "Resource under tests/resources"
     required: true
+    type: "File"
 libraries: []

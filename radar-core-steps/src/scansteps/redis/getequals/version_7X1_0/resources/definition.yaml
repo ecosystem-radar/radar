@@ -19,16 +19,19 @@ description: "Assert that a Redis key equals a text value."
 package: "radar.core.redis.get-equals"
 version: "7X1.0"
 stepDefinition:
-  - "Redis key '{key}' equals '{value}' in '{connection}'"
+  - "Redis key '{key: String}' equals '{value: String}' in '{connection: File}'"
 parameters:
   - name: "key"
     description: "Redis key"
     required: true
+    type: "String"
   - name: "value"
     description: "Expected text value"
     required: true
+    type: "String"
   - name: "connection"
     description: "Redis connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "redis:7X1.0"

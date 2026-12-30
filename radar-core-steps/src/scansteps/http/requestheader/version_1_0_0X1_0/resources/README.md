@@ -22,12 +22,18 @@ Add a header to the next HTTP request.
 
 Use HTTP steps to call a service in the ground. A request stores its response body, status and headers for the following assertion steps.
 
+## Step syntax
+
+```text
+Set HTTP request header "{name: String}" to "{value: String}"
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `name` | yes | Header name |
-| `value` | yes | Header value |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | String | yes | Header name |
+| `value` | String | yes | Header value |
 
 ## Feature example
 

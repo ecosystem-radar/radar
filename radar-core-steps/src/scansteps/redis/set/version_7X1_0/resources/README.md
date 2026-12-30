@@ -22,13 +22,19 @@ Set a Redis key to a text value.
 
 Use this step to prepare or inspect Redis state in a ground.
 
+## Step syntax
+
+```text
+Set Redis key '{key: String}' to '{value: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Redis key |
-| `value` | yes | Text value to store |
-| `connection` | yes | Redis connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Redis key |
+| `value` | String | yes | Text value to store |
+| `connection` | File | yes | Redis connection YAML under tests/resources |
 
 ## Feature example
 

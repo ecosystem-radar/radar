@@ -19,16 +19,19 @@ description: "Replace an existing FTP file with the content of a test resource."
 package: "radar.core.ftp.update-file"
 version: "1.0.54X1.0"
 stepDefinition:
-  - "Update FTP file '{remote}' from '{resource}' using '{connection}'"
+  - "Update FTP file '{remote: String}' from '{resource: File}' using '{connection: File}'"
 parameters:
   - name: "remote"
     description: "Existing remote FTP path"
     required: true
+    type: "String"
   - name: "resource"
     description: "Resource under tests/resources"
     required: true
+    type: "File"
   - name: "connection"
     description: "FTP connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "ftp:1.0.54X1.0"

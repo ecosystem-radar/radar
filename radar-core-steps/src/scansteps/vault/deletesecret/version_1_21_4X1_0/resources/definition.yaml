@@ -5,13 +5,15 @@ description: "Delete a Vault KV v2 secret and its metadata."
 package: "radar.core.vault.delete-secret"
 version: "1.21.4X1.0"
 stepDefinition:
-  - "Delete Vault secret '{path}' using '{connection}'"
+  - "Delete Vault secret '{path: String}' using '{connection: File}'"
 parameters:
   - name: "path"
     description: "Secret path below the KV v2 mount"
     required: true
+    type: "String"
   - name: "connection"
     description: "Vault connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "vault:1.21.4X1.0"

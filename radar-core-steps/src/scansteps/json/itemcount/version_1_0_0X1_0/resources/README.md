@@ -22,11 +22,17 @@ Assert the number of items in the response body array.
 
 Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
+## Step syntax
+
+```text
+Response body is JSON and has '{count: String}' items
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `count` | yes | Expected item count |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `count` | String | yes | Expected item count |
 
 ## Feature example
 

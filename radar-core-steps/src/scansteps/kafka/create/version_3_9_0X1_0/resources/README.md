@@ -22,12 +22,18 @@ Create a Kafka topic with a fixed partition count.
 
 Use Kafka steps to create topics, publish messages and inspect messages in the Kafka facility of a ground.
 
+## Step syntax
+
+```text
+Create Kafka topic '{topic: String}' with '{partitions: String}' partitions
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `topic` | yes | Kafka topic name |
-| `partitions` | yes | Partition count |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `topic` | String | yes | Kafka topic name |
+| `partitions` | String | yes | Partition count |
 
 ## Feature example
 

@@ -22,11 +22,17 @@ Assert that the response body array equals a JSON resource ignoring order.
 
 Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
+## Step syntax
+
+```text
+Response body is JSON and has items equal resource '{resource: File}' in any order
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `resource` | yes | Expected JSON array resource |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `resource` | File | yes | Expected JSON array resource |
 
 ## Feature example
 

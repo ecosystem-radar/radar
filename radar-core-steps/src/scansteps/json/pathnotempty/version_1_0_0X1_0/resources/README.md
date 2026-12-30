@@ -22,11 +22,17 @@ Assert that a response body field is present and non-empty.
 
 Use this assertion after a step that stores a JSON response body, such as an HTTP request or a SQL query.
 
+## Step syntax
+
+```text
+Response body is JSON and has field '{path: String}' not empty
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | yes | Dot/array path in the JSON body |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | yes | Dot/array path in the JSON body |
 
 ## Feature example
 

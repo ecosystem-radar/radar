@@ -22,14 +22,20 @@ Wait for an email to arrive in the Mailpit mailbox.
 
 Use this step to inspect messages captured by the Mailpit unit. Pair it with a Python runtime step when the scenario needs to send an email.
 
+## Step syntax
+
+```text
+Wait up to '{seconds: String}' for email to '{recipient: String}' with subject '{subject: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `recipient` | yes | Email recipient address |
-| `subject` | yes | Email subject |
-| `seconds` | no | Optional wait duration, for example 10s or 3m. Defaults to 3m |
-| `connection` | yes | Mailpit connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `recipient` | String | yes | Email recipient address |
+| `subject` | String | yes | Email subject |
+| `seconds` | String | no | Optional wait duration, for example 10s or 3m. Defaults to 3m |
+| `connection` | File | yes | Mailpit connection YAML under tests/resources |
 
 ## Feature example
 

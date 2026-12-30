@@ -5,16 +5,19 @@ description: "Write a JSON secret object to Vault KV v2."
 package: "radar.core.vault.write-secret"
 version: "1.21.4X1.0"
 stepDefinition:
-  - "Write Vault secret '{path}' from resource '{resource}' using '{connection}'"
+  - "Write Vault secret '{path: String}' from resource '{resource: File}' using '{connection: File}'"
 parameters:
   - name: "path"
     description: "Secret path below the KV v2 mount"
     required: true
+    type: "String"
   - name: "resource"
     description: "JSON resource file under tests/resources"
     required: true
+    type: "File"
   - name: "connection"
     description: "Vault connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "vault:1.21.4X1.0"

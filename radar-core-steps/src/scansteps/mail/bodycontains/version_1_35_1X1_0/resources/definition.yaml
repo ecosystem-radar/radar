@@ -19,10 +19,11 @@ description: "Assert that the body of the last matched email contains text."
 package: "radar.core.mail.body-contains"
 version: "1.35.1X1.0"
 stepDefinition:
-  - "Email body contains '{text}'"
+  - "Email body contains '{text: String}'"
 parameters:
   - name: "text"
     description: "Expected text in the plain-text or HTML email body"
     required: true
+    type: "String"
 libraries:
   - "mail:1.35.1X1.0"

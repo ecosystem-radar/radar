@@ -19,17 +19,20 @@ description: "Poll until an FTP file exists or the timeout expires."
 package: "radar.core.ftp.wait-for-file"
 version: "1.0.54X1.0"
 stepDefinition:
-  - "Wait for FTP file '{remote}' using '{connection}'"
-  - "Wait up to {seconds} seconds for FTP file '{remote}' using '{connection}'"
+  - "Wait for FTP file '{remote: String}' using '{connection: File}'"
+  - "Wait up to {seconds: String} seconds for FTP file '{remote: String}' using '{connection: File}'"
 parameters:
   - name: "remote"
     description: "Remote FTP path"
     required: true
+    type: "String"
   - name: "seconds"
     description: "Timeout in seconds"
     required: false
+    type: "String"
   - name: "connection"
     description: "FTP connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "ftp:1.0.54X1.0"

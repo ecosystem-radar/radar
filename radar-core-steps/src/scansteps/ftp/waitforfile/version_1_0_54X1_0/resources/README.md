@@ -22,13 +22,19 @@ Poll until an FTP file exists or the timeout expires.
 
 Use these steps to prepare or inspect files on the ftp-server unit in a ground.
 
+## Step syntax
+
+```text
+Wait up to {seconds: String} seconds for FTP file '{remote: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `remote` | yes | Remote FTP path |
-| `seconds` | no | Timeout in seconds |
-| `connection` | yes | FTP connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `remote` | String | yes | Remote FTP path |
+| `seconds` | String | no | Timeout in seconds |
+| `connection` | File | yes | FTP connection YAML under tests/resources |
 
 ## Feature example
 

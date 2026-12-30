@@ -22,11 +22,17 @@ Assert that Vault is initialized and unsealed.
 
 Use this step to store or verify secrets and settings in Vault KV v2.
 
+## Step syntax
+
+```text
+Vault is initialized and unsealed in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `connection` | yes | Vault connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `connection` | File | yes | Vault connection YAML under tests/resources |
 
 ## Feature example
 

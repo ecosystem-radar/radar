@@ -19,10 +19,11 @@ description: "Assert that the rendered Chromium HTML contains text."
 package: "radar.core.chromium.contains-text"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Page HTML contains '{text}'"
+  - "Page HTML contains '{text: String}'"
 parameters:
   - name: "text"
     description: "Text expected in the rendered HTML"
     required: true
+    type: "String"
 libraries:
   - "chromium:1.0.0X1.0"

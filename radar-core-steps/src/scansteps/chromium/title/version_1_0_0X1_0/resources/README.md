@@ -22,11 +22,17 @@ Assert the rendered Chromium page title.
 
 Use these steps to drive a real Chromium page in the ground and assert its rendered title or HTML. Open the page with chromium-open before using title or contains-text.
 
+## Step syntax
+
+```text
+Page title equals '{title: String}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `title` | yes | Expected document title |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `title` | String | yes | Expected document title |
 
 ## Feature example
 

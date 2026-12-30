@@ -22,14 +22,20 @@ Update MongoDB documents matching a filter with a JSON update document.
 
 Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
+## Step syntax
+
+```text
+Update MongoDB documents in '{collection: String}' matching '{filter: String}' with '{update: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `collection` | yes | MongoDB collection |
-| `filter` | yes | JSON filter or test resource path |
-| `update` | yes | JSON update document, for example {"$set": {"name": "Jessica"}} |
-| `connection` | yes | MongoDB connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `collection` | String | yes | MongoDB collection |
+| `filter` | String | yes | JSON filter or test resource path |
+| `update` | String | yes | JSON update document, for example {"$set": {"name": "Jessica"}} |
+| `connection` | File | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 

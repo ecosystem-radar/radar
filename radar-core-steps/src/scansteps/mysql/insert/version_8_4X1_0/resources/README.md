@@ -22,13 +22,19 @@ Insert one or more JSON rows into a MySQL table. The step lets a scenario add ne
 
 Use this step to prepare or inspect a MySQL database in a ground.
 
+## Step syntax
+
+```text
+Insert into sql database '{database: File}' table '{table: String}' from resource '{resource: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `database` | yes | Path to a database connection YAML under tests/resources |
-| `table` | yes | Target table name |
-| `resource` | yes | JSON file under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `database` | File | yes | Path to a database connection YAML under tests/resources |
+| `table` | String | yes | Target table name |
+| `resource` | File | yes | JSON file under tests/resources |
 
 ## Feature example
 

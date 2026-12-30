@@ -19,13 +19,15 @@ description: "Send an HTTP GET request with query parameters and store the respo
 package: "radar.core.http.get"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Send HTTP GET request to '{url}' with parameters '{parameters}'"
+  - "Send HTTP GET request to '{url: String}' with parameters '{parameters: File}'"
 parameters:
   - name: "url"
     description: "Full target URL"
     required: true
+    type: "String"
   - name: "parameters"
     description: "Query parameters JSON under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "http:1.0.0X1.0"

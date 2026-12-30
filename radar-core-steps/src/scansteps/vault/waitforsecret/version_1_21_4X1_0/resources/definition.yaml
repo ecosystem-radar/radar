@@ -5,16 +5,19 @@ description: "Wait until a Vault KV v2 secret exists."
 package: "radar.core.vault.wait-for-secret"
 version: "1.21.4X1.0"
 stepDefinition:
-  - "Wait up to {seconds} seconds for Vault secret '{path}' using '{connection}'"
+  - "Wait up to {seconds: String} seconds for Vault secret '{path: String}' using '{connection: File}'"
 parameters:
   - name: "seconds"
     description: "Timeout in seconds"
     required: true
+    type: "String"
   - name: "path"
     description: "Secret path below the KV v2 mount"
     required: true
+    type: "String"
   - name: "connection"
     description: "Vault connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "vault:1.21.4X1.0"

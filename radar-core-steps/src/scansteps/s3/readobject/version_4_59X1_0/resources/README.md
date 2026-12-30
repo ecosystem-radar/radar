@@ -22,13 +22,19 @@ Download an S3 object into the step body for further assertions.
 
 Use this step to prepare or inspect objects in the S3-compatible storage unit in a ground.
 
+## Step syntax
+
+```text
+Read S3 object '{key: String}' in bucket '{bucket: String}' using '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | S3 object key |
-| `bucket` | yes | S3 bucket name |
-| `connection` | yes | S3 connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | S3 object key |
+| `bucket` | String | yes | S3 bucket name |
+| `connection` | File | yes | S3 connection YAML under tests/resources |
 
 ## Feature example
 

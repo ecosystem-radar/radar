@@ -19,22 +19,27 @@ description: "Assert a field of the first MongoDB document matching a filter."
 package: "radar.core.mongodb.field-equals"
 version: "7X1.0"
 stepDefinition:
-  - "MongoDB document in '{collection}' matching '{filter}' has field '{field}' equal to '{value}' in '{connection}'"
+  - "MongoDB document in '{collection: String}' matching '{filter: String}' has field '{field: String}' equal to '{value: String}' in '{connection: File}'"
 parameters:
   - name: "collection"
     description: "MongoDB collection"
     required: true
+    type: "String"
   - name: "filter"
     description: "JSON filter or test resource path"
     required: true
+    type: "String"
   - name: "field"
     description: "Document field"
     required: true
+    type: "String"
   - name: "value"
     description: "Expected text value"
     required: true
+    type: "String"
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mongodb:7X1.0"

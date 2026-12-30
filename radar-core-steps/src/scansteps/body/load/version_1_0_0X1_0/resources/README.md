@@ -22,11 +22,17 @@ Load a text, JSON or XML resource into the step body.
 
 Use this step to load a reusable JSON, XML or text resource into the scenario body before an assertion.
 
+## Step syntax
+
+```text
+Load body from resource '{resource: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `resource` | yes | Resource under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `resource` | File | yes | Resource under tests/resources |
 
 ## Feature example
 

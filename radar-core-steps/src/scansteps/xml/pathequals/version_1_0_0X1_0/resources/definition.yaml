@@ -19,13 +19,15 @@ description: "Assert that an XPath in the response body equals a string value."
 package: "radar.core.xml.path-equals"
 version: "1.0.0X1.0"
 stepDefinition:
-  - "Response body XML has path '{path}' equal to '{value}'"
+  - "Response body XML has path '{path: String}' equal to '{value: String}'"
 parameters:
   - name: "path"
     description: "XPath in the XML body"
     required: true
+    type: "String"
   - name: "value"
     description: "Expected string value"
     required: true
+    type: "String"
 libraries:
   - "xml:1.0.0X1.0"

@@ -19,17 +19,20 @@ description: "Run a SQL query file against PostgreSQL and store the returned row
 package: "radar.core.postgresql.query"
 version: "17X1.0"
 stepDefinition:
-  - "Make SQL query in database '{database}' table '{table}' from file '{resource}'"
+  - "Make SQL query in database '{database: File}' table '{table: String}' from file '{resource: File}'"
 parameters:
   - name: "database"
     description: "Path to a database connection YAML under tests/resources"
     required: true
+    type: "File"
   - name: "table"
     description: "Table for human-readable context"
     required: true
+    type: "String"
   - name: "resource"
     description: "SQL file under tests/resources"
     required: true
+    type: "File"
 
 libraries:
   - "postgresql:17X1.0"

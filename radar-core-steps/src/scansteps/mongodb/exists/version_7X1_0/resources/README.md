@@ -22,13 +22,19 @@ Assert that at least one MongoDB document matches a JSON filter.
 
 Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
+## Step syntax
+
+```text
+MongoDB collection '{collection: String}' has a document matching '{filter: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `collection` | yes | MongoDB collection |
-| `filter` | yes | JSON filter or test resource path |
-| `connection` | yes | MongoDB connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `collection` | String | yes | MongoDB collection |
+| `filter` | String | yes | JSON filter or test resource path |
+| `connection` | File | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 

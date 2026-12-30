@@ -22,13 +22,19 @@ Increment an integer Redis key.
 
 Use this step to prepare or inspect Redis state in a ground.
 
+## Step syntax
+
+```text
+Increment Redis key '{key: String}' by {amount: String} in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `key` | yes | Redis key |
-| `amount` | yes | Integer amount |
-| `connection` | yes | Redis connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | String | yes | Redis key |
+| `amount` | String | yes | Integer amount |
+| `connection` | File | yes | Redis connection YAML under tests/resources |
 
 ## Feature example
 

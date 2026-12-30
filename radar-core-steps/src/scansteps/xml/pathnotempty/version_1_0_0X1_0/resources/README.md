@@ -22,11 +22,17 @@ Assert that an XPath in the response body is present and non-empty.
 
 Use this assertion after a step that stores an XML response body, such as an HTTP request.
 
+## Step syntax
+
+```text
+Response body XML has path '{path: String}' not empty
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `path` | yes | XPath in the XML body |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | String | yes | XPath in the XML body |
 
 ## Feature example
 

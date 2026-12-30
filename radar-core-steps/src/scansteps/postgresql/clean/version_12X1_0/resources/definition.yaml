@@ -19,11 +19,12 @@ description: "Truncate all public tables in a PostgreSQL database."
 package: "radar.core.postgresql.clean"
 version: "12X1.0"
 stepDefinition:
-  - "Clean all sql tables in database '{database}'"
+  - "Clean all sql tables in database '{database: File}'"
 parameters:
   - name: "database"
     description: "Path to a database connection YAML under tests/resources"
     required: true
+    type: "File"
 
 libraries:
   - "postgresql:12X1.0"

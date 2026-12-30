@@ -22,15 +22,21 @@ Assert a field of the first MongoDB document matching a filter.
 
 Use this step to prepare or inspect documents in a MongoDB collection in a ground.
 
+## Step syntax
+
+```text
+MongoDB document in '{collection: String}' matching '{filter: String}' has field '{field: String}' equal to '{value: String}' in '{connection: File}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `collection` | yes | MongoDB collection |
-| `filter` | yes | JSON filter or test resource path |
-| `field` | yes | Document field |
-| `value` | yes | Expected text value |
-| `connection` | yes | MongoDB connection YAML under tests/resources |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `collection` | String | yes | MongoDB collection |
+| `filter` | String | yes | JSON filter or test resource path |
+| `field` | String | yes | Document field |
+| `value` | String | yes | Expected text value |
+| `connection` | File | yes | MongoDB connection YAML under tests/resources |
 
 ## Feature example
 

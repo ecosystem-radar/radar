@@ -19,16 +19,19 @@ description: "Delete MongoDB documents matching a filter."
 package: "radar.core.mongodb.delete"
 version: "7X1.0"
 stepDefinition:
-  - "Delete MongoDB documents from '{collection}' matching '{filter}' in '{connection}'"
+  - "Delete MongoDB documents from '{collection: String}' matching '{filter: String}' in '{connection: File}'"
 parameters:
   - name: "collection"
     description: "MongoDB collection"
     required: true
+    type: "String"
   - name: "filter"
     description: "JSON filter or test resource path"
     required: true
+    type: "String"
   - name: "connection"
     description: "MongoDB connection YAML under tests/resources"
     required: true
+    type: "File"
 libraries:
   - "mongodb:7X1.0"

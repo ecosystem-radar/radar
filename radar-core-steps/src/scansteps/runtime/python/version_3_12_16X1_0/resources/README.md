@@ -22,12 +22,18 @@ Execute a Python script directory in the feature runtime.
 
 Use this step to run a Python script directory inside the feature runtime image. The script stdout becomes the scenario response body.
 
+## Step syntax
+
+```text
+Run Python script '{entrypoint: String}' from '{scripts: Directory}'
+```
+
 ## Parameters
 
-| Parameter | Required | Meaning |
-| --- | --- | --- |
-| `scripts` | yes | Directory under tests/resources containing the script files |
-| `entrypoint` | yes | Entry file inside the scripts directory |
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `scripts` | Directory | yes | Directory under tests/resources containing the script files |
+| `entrypoint` | String | yes | Entry file inside the scripts directory |
 
 ## Feature example
 

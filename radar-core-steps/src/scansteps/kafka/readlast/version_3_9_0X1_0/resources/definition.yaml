@@ -19,10 +19,11 @@ description: "Read the last available Kafka message from a topic."
 package: "radar.core.kafka.read-last"
 version: "3.9.0X1.0"
 stepDefinition:
-  - "Read last message from Kafka topic '{topic}'"
+  - "Read last message from Kafka topic '{topic: String}'"
 parameters:
   - name: "topic"
     description: "Kafka topic name"
     required: true
+    type: "String"
 libraries:
   - "kafka:3.9.0X1.0"

@@ -19,13 +19,15 @@ description: "Add a header to the next HTTP request."
 package: "radar.core.http.request-header"
 version: "1.0.0X1.0"
 stepDefinition:
-  - 'Set HTTP request header "{name}" to "{value}"'
+  - 'Set HTTP request header "{name: String}" to "{value: String}"'
 parameters:
   - name: "name"
     description: "Header name"
     required: true
+    type: "String"
   - name: "value"
     description: "Header value"
     required: true
+    type: "String"
 libraries:
   - "http:1.0.0X1.0"

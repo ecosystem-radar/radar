@@ -114,6 +114,14 @@ public class TestStepResourcesRepository {
         return relative;
     }
 
+    public void requireFile(@NonNull String relative) {
+        resolve(relative);
+    }
+
+    public void requireDirectory(@NonNull String relative) {
+        resolveDirectory(relative);
+    }
+
     private Path resolve(String resource) {
         String relative = resourcePath(resource);
         Path root = root();
