@@ -106,6 +106,8 @@ export interface RuntimeEntry {
   version: string
   image: string
   port?: number
+  healthPath?: string
+  executePath?: string
   description?: string
   source?: string
   builtIn?: boolean

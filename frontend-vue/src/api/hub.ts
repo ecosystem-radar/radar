@@ -1,0 +1,189 @@
+/*
+ * Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
+ * Licensed under the Apache License, Version 2.0
+ */
+
+import { api } from './client'
+import type { RuntimeEntry } from './types'
+
+export type ExtensionKind = 'units' | 'steps' | 'libraries' | 'runtimes'
+export type ExtensionSource = 'builtin' | 'custom'
+
+export interface HubParameter {
+  name: string
+  description?: string
+  required?: boolean
+}
+
+export interface HubExtension {
+  id: string
+  kind: ExtensionKind
+  title: string
+  name: string
+  version: string
+  description: string
+  tags: string[]
+  source: ExtensionSource
+  example?: string
+  parameters?: HubParameter[]
+  dependencies?: string[]
+  image?: string
+  port?: number
+  healthPath?: string
+  executePath?: string
+  healthchecked?: boolean
+  group?: string
+  type?: string
+  file?: string
+  libraries?: string[]
+}
+
+interface UnitDto {
+  name: string
+  type: string
+  version: string
+  description?: string
+  healthchecked?: boolean
+  example?: string | null
+}
+
+interface StepDto {
+  name: string
+  group: string
+  type?: string
+  version: string
+  description?: string
+  stepDefinition?: string[]
+  parameters?: HubParameter[]
+  file?: string
+  libraries?: string[]
+  dependencies?: string[]
+}
+
+interface LibraryDto {
+  name: string
+  version: string
+  description?: string
+  dependencies?: string[]
+  file?: string
+}
+
+interface CustomExtensionDto {
+  units?: Array<{ type?: string; version?: string }>
+  steps?: Array<{ group?: string; name?: string; version?: string }>
+  libraries?: Array<{ name?: string; version?: string }>
+  runtimes?: Array<{ name?: string; version?: string }>
+}
+
+const key = (...parts: Array<string | undefined>) => parts.map((part) => part || '').join('\u0000')
+const kindOrder: Record<ExtensionKind, number> = { units: 0, steps: 1, libraries: 2, runtimes: 3 }
+
+function cleanExample(value?: string | null): string | undefined {
+  if (!value) return undefined
+  const lines = value.replace(/\r\n/g, '\n').split('\n')
+  if (lines[0] && /^\|[-+]?$/.test(lines[0].trim())) {
+    const body = lines.slice(1)
+    const indents = body.filter((line) => line.trim()).map((line) => (line.match(/^\s*/) || [''])[0].length)
+    const indent = indents.length ? Math.min(...indents) : 0
+    return body.map((line) => line.length >= indent ? line.slice(indent) : line).join('\n').trim()
+  }
+  return value.trim()
+}
+
+export async function loadRadarHub(): Promise<HubExtension[]> {
+  const [units, steps, libraries, runtimes, custom] = await Promise.all([
+    api<UnitDto[]>('/api/units'),
+    api<{ steps?: StepDto[] }>('/hub-api/extensions/steps/catalog.json'),
+    api<{ libraries?: LibraryDto[] }>('/hub-api/extensions/libraries/catalog.json'),
+    api<RuntimeEntry[]>('/api/runtimes'),
+    api<CustomExtensionDto>('/hub-api/extensions/custom').catch(() => ({} as CustomExtensionDto)),
+  ])
+
+  const customUnits = new Set((custom.units || []).map((entry) => key(entry.type, entry.version)))
+  const customSteps = new Set((custom.steps || []).map((entry) => key(entry.group, entry.name, entry.version)))
+  const customLibraries = new Set((custom.libraries || []).map((entry) => key(entry.name, entry.version)))
+  const customRuntimes = new Set((custom.runtimes || []).map((entry) => key(entry.name, entry.version)))
+
+  const result: HubExtension[] = []
+
+  for (const unit of units) {
+    const source = customUnits.has(key(unit.type, unit.version)) ? 'custom' : 'builtin'
+    result.push({
+      id: `unit:${unit.type}@${unit.version}`,
+      kind: 'units',
+      title: unit.type,
+      name: unit.type,
+      version: unit.version,
+      description: unit.description || 'No description for this unit.',
+      tags: [unit.type],
+      source,
+      example: cleanExample(unit.example),
+      healthchecked: Boolean(unit.healthchecked),
+      type: unit.type,
+    })
+  }
+
+  for (const step of steps.steps || []) {
+    const source = customSteps.has(key(step.group, step.name, step.version)) ? 'custom' : 'builtin'
+    const tags = [step.group]
+    if (step.type && step.type !== step.group) tags.push(step.type)
+    result.push({
+      id: `step:${step.group}/${step.name}@${step.version}`,
+      kind: 'steps',
+      title: step.name,
+      name: step.name,
+      version: step.version,
+      description: step.description || 'No description for this step.',
+      tags,
+      source,
+      example: step.stepDefinition?.[0],
+      parameters: step.parameters || [],
+      dependencies: step.dependencies || [],
+      libraries: step.libraries || [],
+      group: step.group,
+      type: step.type,
+      file: step.file,
+    })
+  }
+
+  for (const library of libraries.libraries || []) {
+    const source = customLibraries.has(key(library.name, library.version)) ? 'custom' : 'builtin'
+    result.push({
+      id: `library:${library.name}@${library.version}`,
+      kind: 'libraries',
+      title: library.name,
+      name: library.name,
+      version: library.version,
+      description: library.description || 'Facility library.',
+      tags: [library.name],
+      source,
+      dependencies: library.dependencies || [],
+      file: library.file,
+    })
+  }
+
+  for (const runtime of runtimes) {
+    const source = !runtime.builtIn || customRuntimes.has(key(runtime.name, runtime.version)) ? 'custom' : 'builtin'
+    result.push({
+      id: `runtime:${runtime.name}@${runtime.version}`,
+      kind: 'runtimes',
+      title: runtime.name,
+      name: runtime.name,
+      version: runtime.version,
+      description: runtime.description || 'Test runtime image.',
+      tags: [runtime.name],
+      source,
+      image: runtime.image,
+      port: runtime.port,
+      healthPath: runtime.healthPath,
+      executePath: runtime.executePath,
+    })
+  }
+
+  return result.sort((left, right) => {
+    const byKind = kindOrder[left.kind] - kindOrder[right.kind]
+    if (byKind) return byKind
+    const byTitle = left.title.localeCompare(right.title)
+    return byTitle || left.version.localeCompare(right.version)
+  })
+}

@@ -74,14 +74,15 @@ onMounted(async () => { await loadLayout(); applyWidth(layout.value.sidebarWidth
 const projectTree = computed(() => Boolean(route.meta.projectTree && project.value))
 const navigation: NavItem[] = [
   { to: '/projects', label: 'Projects', icon: 'boxes' },
-  { to: '/eco-units', label: 'Units library', icon: 'cube' },
-  { to: '/scan-steps', label: 'Steps library', icon: 'test-step' },
-  { to: '/runtimes', label: 'Runtimes', icon: 'docker' },
+  { to: '/radar-hub', label: 'Radar Hub', icon: 'radar' },
   { to: '', label: 'AI', icon: 'ai', children: [{ to: '/ai/mcp', label: 'MCP Radar', icon: 'mcp' }] },
   { to: '', label: 'F.A.Q.', icon: 'article', external: true },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
-function isActive(to: string) { return route.path === to || route.path.startsWith(`${to}/`) }
+function isActive(to: string) {
+  if (to === '/radar-hub') return ['/radar-hub', '/eco-unit-view', '/step-view', '/runtimes-manage'].includes(route.path)
+  return route.path === to || route.path.startsWith(`${to}/`)
+}
 function groupActive(item: NavItem) { return Boolean(item.children?.some((child) => isActive(child.to))) }
 function toggleGroup(label: string) { openGroups.value[label] = !openGroups.value[label] }
 </script>
