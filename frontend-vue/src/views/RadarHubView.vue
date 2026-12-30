@@ -62,13 +62,15 @@
           v-for="tab in kindTabs"
           :key="tab.value"
           class="radar-hub-kind-tab"
-          :class="{ active: selectedKind === tab.value }"
+          :class="[tab.value, { active: selectedKind === tab.value }]"
           type="button"
           role="tab"
           :aria-selected="selectedKind === tab.value"
           @click="setKind(tab.value)"
         >
-          <AppIcon v-if="tab.value !== 'all'" :name="kindMeta[tab.value].icon" :size="13" />
+          <span class="radar-hub-kind-tab-icon">
+            <AppIcon :name="tab.value === 'all' ? 'source-all' : kindMeta[tab.value].icon" :size="13" />
+          </span>
           <span>{{ tab.label }}</span>
           <b>{{ tab.count }}</b>
         </button>
