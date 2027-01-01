@@ -1,0 +1,6 @@
+# Radar reads this file when the GitLab repository is imported.
+# Change project.id if this id is already used in your Radar instance.
+project:
+  name: hello-world
+  id: 00000000-0000-0000-0000-000000000101
+  integration: gitlab

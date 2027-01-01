@@ -4,6 +4,7 @@
 
 ### Added
 
+- Minimal hello-world example project with one HTTP REST unit, feature and plan under `examples/hello-world`.
 - Vault support: a Vault 1.21.4 dev unit with a healthchecked KV v2 mount, nine Vault steps covering health, secret write/read/update, versioned reads, listing, existence, deletion and waiting, plus self-test ecosystems, features, plans and resources for storing user credentials and application settings. A second integration feature starts a Python service that reads and writes Vault-backed settings. Generic docker services can now set environment variables, a command, explicit unit dependencies and a Docker healthcheck, so they can wait for Vault and receive its connection settings.
 - New single-service GitLab Java example with a screenshot-driven tutorial covering the repository, token, runner, merge checks, Radar import, and step-by-step MR and main-pipeline image-tag flows.
 - Plan and CI runs can receive string variables with `--var`; ecosystem definitions expand `{{NAME}}` placeholders, including optional `{{NAME|default}}` fallbacks, before a ground is rendered.

@@ -132,7 +132,8 @@ read real examples, run them and borrow the patterns for your own project.
 
 A minimal radar project has one **ecosystem**, one **feature** and one plan. In the repository, Radar files
 live under `radar/`; Radar addresses them without that prefix (`/ecosystems/...`, `/tests/...`). The files
-below show one such standalone project, independent of the built-in `radar-project`.
+below show one such standalone project, independent of the built-in `radar-project`. The complete files
+are in [examples/hello-world](examples/hello-world/README.md).
 
 ### Ecosystem
 

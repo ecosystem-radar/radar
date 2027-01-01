@@ -8,6 +8,7 @@
 
 ## Examples
 
+- [Hello world project](../examples/hello-world/README.md)
 - [GitLab CI single-service example](../examples/gitlab-java-example/README.md)
 - [GitLab CI reference project](../examples/reference-project/README.md)
 
