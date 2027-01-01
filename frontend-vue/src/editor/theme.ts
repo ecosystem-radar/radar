@@ -153,8 +153,8 @@ export function applyEditorTheme(theme: EditorTheme | null) {
 
 export async function loadEditorTheme(force = false): Promise<EditorTheme | null> {
   if (!remoteThemeEnabled) {
-    applyEditorTheme(null)
-    return null
+    if (!activeEditorTheme.value) applyEditorTheme(null)
+    return activeEditorTheme.value
   }
   if (!force && activeEditorTheme.value) return activeEditorTheme.value
   if (loadPromise) return loadPromise
