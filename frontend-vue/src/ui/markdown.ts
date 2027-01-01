@@ -36,7 +36,11 @@ function inlineMarkdown(value: string) {
   })
   text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
     const href = safeHref(url)
-    return href ? `<a href="${href}" target="_blank" rel="noopener">${label}</a>` : label
+    if (!href) return label
+    if (/^https?:/i.test(href)) {
+      return `<a href="${href}" target="_blank" rel="nofollow noopener noreferrer">${label}</a>`
+    }
+    return `<a href="${href}">${label}</a>`
   })
   text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>')
