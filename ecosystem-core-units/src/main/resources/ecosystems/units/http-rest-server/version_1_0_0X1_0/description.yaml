@@ -20,7 +20,7 @@ radarImage:
   image: radar_unit_http-rest-server_version_1_0_0x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/http-rest-server/version_1_0_0X1_0/Dockerfile
 imageDependencies:
-  - image: python:3.12-slim
+  - image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
     licenses: ["PSF-2.0"]
     source: https://hub.docker.com/_/python
 softwareDependencies: []

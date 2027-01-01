@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM hashicorp/vault:1.21.4
+FROM hashicorp/vault:1.21.4@sha256:4e33b126a59c0c333b76fb4e894722462659a6bec7c48c9ee8cea56fccfd2569
 COPY entrypoint.sh /usr/local/bin/radar-vault-entrypoint.sh
 RUN chmod +x /usr/local/bin/radar-vault-entrypoint.sh
 ENTRYPOINT ["/usr/local/bin/radar-vault-entrypoint.sh"]

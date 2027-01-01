@@ -58,6 +58,7 @@ export interface HubImage {
   image: string
   licenses: string[]
   source?: string
+  hash?: string
 }
 
 export interface HubRadarImage {
@@ -114,7 +115,7 @@ interface UnitDto {
   healthchecked?: boolean
   tags?: string[]
   radarImage?: { image?: string; source?: string }
-  imageDependencies?: Array<{ image?: string; licenses?: string[]; source?: string }>
+  imageDependencies?: Array<{ image?: string; licenses?: string[]; source?: string; hash?: string }>
   softwareDependencies?: Array<{ name?: string; licenses?: string[]; source?: string }>
 }
 
@@ -213,6 +214,7 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
         image: image.image || '',
         licenses: (image.licenses || []).filter(Boolean),
         source: image.source || '',
+        hash: image.hash || '',
       })).filter((image) => image.image),
       softwareDependencies: (unit.softwareDependencies || []).map((software) => ({
         name: software.name || '',

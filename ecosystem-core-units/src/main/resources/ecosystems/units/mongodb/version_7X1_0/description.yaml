@@ -20,7 +20,7 @@ radarImage:
   image: radar_unit_mongodb_version_7x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/mongodb/version_7X1_0/Dockerfile
 imageDependencies:
-  - image: mongo:7
+  - image: mongo:7@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
     licenses: ["SSPL-1.0"]
     source: https://hub.docker.com/_/mongo
 softwareDependencies: []

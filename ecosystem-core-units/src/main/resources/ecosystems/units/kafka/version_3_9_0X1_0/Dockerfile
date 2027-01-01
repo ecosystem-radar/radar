@@ -14,5 +14,5 @@
 
 # Ground Kafka facility (KRaft, no ZooKeeper). The launcher supplies the
 # KRaft listeners/advertised listener and healthcheck in the compose service.
-FROM apache/kafka:3.9.0
+FROM apache/kafka:3.9.0@sha256:fbc7d7c428e3755cf36518d4976596002477e4c052d1f80b5b9eafd06d0fff2f
 EXPOSE 9092 9093

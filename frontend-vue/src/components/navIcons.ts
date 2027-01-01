@@ -58,6 +58,8 @@ export const navIcons: Record<string, NavIcon> = {
   activity: { viewBox: '0 0 24 24', svg: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>' },
   // Lucide image (ISC); see public/icons/LICENSE-LUCIDE.txt.
   image: { viewBox: '0 0 24 24', svg: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>' },
+  // Lucide hash (ISC); see public/icons/LICENSE-LUCIDE.txt.
+  hash: { viewBox: '0 0 24 24', svg: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>' },
   // Lucide images (ISC); see public/icons/LICENSE-LUCIDE.txt.
   images: { viewBox: '0 0 24 24', svg: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/>' },
   // Lucide code-xml (ISC); see public/icons/LICENSE-LUCIDE.txt.

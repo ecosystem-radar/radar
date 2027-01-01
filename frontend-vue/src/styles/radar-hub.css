@@ -354,6 +354,11 @@
 .radar-hub-fact-image-ref code { overflow-wrap: anywhere; }
 .radar-hub-fact-image-ref a { display: inline-flex; align-items: center; gap: 3px; color: var(--blue-2); font-family: var(--mono); font-size: 7.5px; letter-spacing: .04em; text-decoration: none; text-transform: uppercase; }
 .radar-hub-fact-image-ref a:hover { text-decoration: underline; }
+.radar-hub-fact-dependency-hash { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.radar-hub-fact-dependency-hash > span { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted-2); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
+.radar-hub-fact-dependency-hash .icon { color: var(--blue-2); opacity: .85; transform: translateY(-1px); }
+.radar-hub-fact-dependency-hash button { min-width: 0; padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--mono); font-size: 8px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.radar-hub-fact-dependency-hash button:hover { color: var(--blue-2); }
 .radar-hub-fact-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .radar-hub-fact-section--software { margin-top: 1px; }
 .radar-hub-fact-section-head { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }

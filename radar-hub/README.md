@@ -150,7 +150,7 @@ radarImage:
   image: radar_unit_mailpit_version_1_35_1x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/mailpit/version_1_35_1X1_0/Dockerfile
 imageDependencies:
-  - image: axllent/mailpit:v1.35.1
+  - image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     licenses: ["MIT"]
     source: https://hub.docker.com/r/axllent/mailpit
 softwareDependencies:
@@ -159,14 +159,15 @@ softwareDependencies:
     source: https://github.com/nginx/nginx
 ```
 
-`imageDependencies` lists the original images pulled or built from, with each
-image's license and a link to where it is published. `softwareDependencies`
+`imageDependencies` lists the original images pulled or built from, pinned by
+SHA-256 digest, with each image's license and a link to where it is published. `softwareDependencies`
 lists software installed on a Radar-built image, with its license and upstream
 repository. `radarImage` is the unit's own image; it is shown without a license
 in Details. The generic `docker-service` unit takes its image from the
 ecosystem definition's `image` parameter.
 
-Radar Hub shows these fields in the unit Details panel. Source links are
+Radar Hub shows these fields in the unit Details panel. Image dependency digests
+are shown separately from the image name as a click-to-expand hash. Source links are
 rendered with `rel="nofollow noopener noreferrer"`. A single `license` string is
 accepted as an alias for `licenses`; source links must use `http://` or
 `https://`.

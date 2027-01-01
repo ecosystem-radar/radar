@@ -20,7 +20,7 @@ radarImage:
   image: radar_unit_chromium-browser_version_1_0_0x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/chromium-browser/version_1_0_0X1_0/Dockerfile
 imageDependencies:
-  - image: alpine:3.20
+  - image: alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
     licenses: ["MIT"]
     source: https://hub.docker.com/_/alpine
 softwareDependencies:

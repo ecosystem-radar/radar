@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM redis:7-alpine
+FROM redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
 RUN apk add --no-cache python3 py3-redis
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY prefill.py /usr/local/bin/prefill.py

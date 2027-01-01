@@ -114,7 +114,13 @@ public class HubUnitService {
             if (name.isEmpty()) {
                 continue;
             }
-            images.add(new UnitCatalogImageDto(name, licenses(image), source(image.get("source"))));
+            String hash = "";
+            int digest = name.indexOf('@');
+            if (digest > 0) {
+                hash = name.substring(digest + 1);
+                name = name.substring(0, digest);
+            }
+            images.add(new UnitCatalogImageDto(name, licenses(image), source(image.get("source")), hash));
         }
         return List.copyOf(images);
     }

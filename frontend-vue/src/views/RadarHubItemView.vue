@@ -134,6 +134,7 @@
               <div class="radar-hub-fact-dependencies">
                 <div v-for="dependency in unitImageDependencies" :key="dependency.image" class="radar-hub-fact-dependency">
                   <div class="radar-hub-fact-dependency-head"><code>{{ dependency.image }}</code><a v-if="dependency.source" :href="dependency.source" target="_blank" rel="nofollow noopener noreferrer">Image page <AppIcon name="external-link" :size="9" /></a></div>
+                  <div v-if="dependency.hash" class="radar-hub-fact-dependency-hash"><span><AppIcon name="hash" :size="9" /> Hash</span><button type="button" :aria-expanded="isHashExpanded(dependency.hash)" :title="isHashExpanded(dependency.hash) ? 'Hide full hash' : 'Show full hash'" @click="toggleHash(dependency.hash)">{{ isHashExpanded(dependency.hash) ? dependency.hash : shortHash(dependency.hash) }}</button></div>
                   <div class="radar-hub-fact-dependency-license"><span>{{ dependency.licenses.length > 1 ? 'Licenses' : 'License' }}</span><div class="radar-hub-fact-license-values"><code v-for="license in dependency.licenses" :key="license">{{ license }}</code></div></div>
                 </div>
               </div>
@@ -210,8 +211,20 @@ const sourceError = ref('')
 const readme = ref('')
 const readmeHtml = computed(() => renderMarkdown(readme.value))
 const copied = ref(false)
+const expandedHashes = ref<Record<string, boolean>>({})
 
 const itemLicenseLabel = computed(() => ((item.value?.licenses?.length || 0) > 1 ? 'Licenses' : 'License'))
+function shortHash(value: string) {
+  return value.startsWith('sha256:')
+    ? `sha256:${value.slice(7, 19)}…`
+    : `${value.slice(0, 12)}…`
+}
+function isHashExpanded(value: string) {
+  return Boolean(expandedHashes.value[value])
+}
+function toggleHash(value: string) {
+  expandedHashes.value = { ...expandedHashes.value, [value]: !expandedHashes.value[value] }
+}
 function safeSource(source?: string) {
   const value = (source || '').trim()
   return /^https?:\/\//i.test(value) ? value : ''
@@ -229,6 +242,7 @@ const unitImageDependencies = computed(() => {
     image: image.image,
     licenses: image.licenses?.length ? image.licenses : ['Unknown'],
     source: safeSource(image.source),
+    hash: image.hash || '',
   }))
 })
 const unitSoftwareDependencies = computed(() => {
@@ -342,6 +356,7 @@ async function load() {
   readme.value = ''
   sourceLoading.value = false
   copied.value = false
+  expandedHashes.value = {}
   try {
     items.value = await loadRadarHub()
     const found = resolvedItem()

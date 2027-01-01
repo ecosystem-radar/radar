@@ -20,7 +20,7 @@ radarImage:
   image: radar_unit_postgresql-database_version_17x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/postgresql-database/version_17X1_0/Dockerfile
 imageDependencies:
-  - image: postgres:17-alpine
+  - image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     licenses: ["PostgreSQL"]
     source: https://hub.docker.com/_/postgres
 softwareDependencies: []

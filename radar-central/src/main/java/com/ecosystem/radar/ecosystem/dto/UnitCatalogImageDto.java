@@ -31,4 +31,5 @@ public class UnitCatalogImageDto {
     @NonNull
     private List<String> licenses;
     private String source;
+    private String hash;
 }

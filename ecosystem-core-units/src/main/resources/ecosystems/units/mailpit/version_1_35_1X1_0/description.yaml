@@ -20,7 +20,7 @@ radarImage:
   image: radar_unit_mailpit_version_1_35_1x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/mailpit/version_1_35_1X1_0/Dockerfile
 imageDependencies:
-  - image: axllent/mailpit:v1.35.1
+  - image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     licenses: ["MIT"]
     source: https://hub.docker.com/r/axllent/mailpit
 softwareDependencies: []

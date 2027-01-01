@@ -14,6 +14,6 @@
 
 # Ground PostgreSQL facility. The launcher supplies POSTGRES_DB/USER/PASSWORD
 # and a pg_isready healthcheck in the generated compose service.
-FROM postgres:17-alpine
+FROM postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 COPY init.sql /docker-entrypoint-initdb.d/01-self-testing.sql
 EXPOSE 5432

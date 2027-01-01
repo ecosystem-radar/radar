@@ -20,7 +20,7 @@ radarImage:
   image: radar_unit_redis_version_7x1_0:local
   source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/redis/version_7X1_0/Dockerfile
 imageDependencies:
-  - image: redis:7-alpine
+  - image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     licenses: ["RSALv2 OR SSPLv1"]
     source: https://hub.docker.com/_/redis
 softwareDependencies:
