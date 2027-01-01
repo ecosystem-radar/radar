@@ -63,6 +63,11 @@ export interface EditorLanguage {
 
 export const activeEditorTheme = ref<EditorTheme | null>(null)
 let loadPromise: Promise<EditorTheme | null> | null = null
+let remoteThemeEnabled = true
+
+export function setEditorThemeLoading(enabled: boolean) {
+  remoteThemeEnabled = enabled
+}
 
 const DEFAULTS: Required<EditorThemeBase> = {
   background: '#101820',
@@ -147,6 +152,10 @@ export function applyEditorTheme(theme: EditorTheme | null) {
 }
 
 export async function loadEditorTheme(force = false): Promise<EditorTheme | null> {
+  if (!remoteThemeEnabled) {
+    applyEditorTheme(null)
+    return null
+  }
   if (!force && activeEditorTheme.value) return activeEditorTheme.value
   if (loadPromise) return loadPromise
   loadPromise = api<EditorTheme>('/api/editor-themes/active')

@@ -178,7 +178,39 @@ const tagsOr = (tags: string[] | undefined, fallback: string[]) => tags?.length 
 const key = (...parts: Array<string | undefined>) => parts.map((part) => part || '').join('\u0000')
 const kindOrder: Record<ExtensionKind, number> = { units: 0, steps: 1, libraries: 2, runtimes: 3 }
 
+export interface RadarHubSourceData {
+  content?: string
+  readme?: string
+}
+
+export interface RadarHubSource {
+  loadCatalog(): Promise<HubExtension[]>
+  loadSource(item: HubExtension): Promise<RadarHubSourceData>
+}
+
+let radarHubSource: RadarHubSource | null = null
+
+export function setRadarHubSource(source: RadarHubSource | null) {
+  radarHubSource = source
+}
+
 export async function loadRadarHub(): Promise<HubExtension[]> {
+  if (radarHubSource) return radarHubSource.loadCatalog()
+  return loadRadarHubFromApi()
+}
+
+export async function loadRadarHubSource(item: HubExtension): Promise<RadarHubSourceData> {
+  if (radarHubSource) return radarHubSource.loadSource(item)
+  if (item.kind === 'units') {
+    return api<RadarHubSourceData>(`/hub-api/extensions/units/${encodeURIComponent(item.type || item.title)}/${encodeURIComponent(item.version)}/source`)
+  }
+  if (item.kind === 'steps') {
+    return api<RadarHubSourceData>(`/hub-api/extensions/steps/${encodeURIComponent(item.group || '')}/${encodeURIComponent(item.name)}/source`)
+  }
+  return {}
+}
+
+async function loadRadarHubFromApi(): Promise<HubExtension[]> {
   const [units, steps, libraries, runtimes, custom] = await Promise.all([
     api<UnitDto[]>('/api/units'),
     api<{ steps?: StepDto[] }>('/hub-api/extensions/steps/catalog.json'),

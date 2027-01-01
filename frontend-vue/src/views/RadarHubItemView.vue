@@ -197,11 +197,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import ReadOnlyCode from '../components/ReadOnlyCode.vue'
-import { api } from '../api/client'
-import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub, unitUsageExample } from '../api/hub'
+import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub, loadRadarHubSource, unitUsageExample } from '../api/hub'
 import { renderMarkdown } from '../ui/markdown'
 import type { ExtensionKind, HubExtension } from '../api/hub'
 
+const props = withDefaults(defineProps<{ titlePrefix?: string }>(), { titlePrefix: 'Radar · ' })
 const kinds: ExtensionKind[] = ['units', 'steps', 'libraries', 'runtimes']
 const route = useRoute()
 const items = ref<HubExtension[]>([])
@@ -336,10 +336,7 @@ async function loadSource(current: HubExtension) {
   sourceLoading.value = true
   sourceError.value = ''
   try {
-    const url = current.kind === 'units'
-      ? `/hub-api/extensions/units/${encodeURIComponent(current.type || current.title)}/${encodeURIComponent(current.version)}/source`
-      : `/hub-api/extensions/steps/${encodeURIComponent(current.group || '')}/${encodeURIComponent(current.name)}/source`
-    const data = await api<{ content?: string; readme?: string }>(url)
+    const data = await loadRadarHubSource(current)
     if (item.value?.id === current.id) {
       sourceText.value = data.content || 'No definition source.'
       readme.value = data.readme || ''
@@ -365,7 +362,7 @@ async function load() {
     const found = resolvedItem()
     item.value = found
     if (found) {
-      document.title = `Radar · ${found.title}`
+      document.title = `${props.titlePrefix}${found.title}`
       await loadSource(found)
     }
   } catch (caught) {

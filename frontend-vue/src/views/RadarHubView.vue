@@ -128,7 +128,7 @@
             <h2>{{ resultTitle }}</h2>
           </div>
           <div class="radar-hub-results-actions">
-            <RouterLink v-if="selectedKind === 'runtimes'" class="btn btn-ghost radar-hub-manage" to="/runtimes-manage">Manage runtimes</RouterLink>
+            <RouterLink v-if="selectedKind === 'runtimes' && showManageRuntimes" class="btn btn-ghost radar-hub-manage" to="/runtimes-manage">Manage runtimes</RouterLink>
             <button v-if="hasFilters" class="radar-hub-reset inline" type="button" @click="resetFilters">Clear filters</button>
           </div>
         </div>
@@ -203,6 +203,7 @@ import HighlightedCode from '../components/HighlightedCode.vue'
 import { hubDetailRoute, hubKindMeta as kindMeta, hubTagLabel as tagLabel, loadRadarHub, unitUsageExample } from '../api/hub'
 import type { ExtensionKind, ExtensionSource, HubExtension } from '../api/hub'
 
+const props = withDefaults(defineProps<{ showManageRuntimes?: boolean }>(), { showManageRuntimes: true })
 type KindFilter = 'all' | ExtensionKind
 type SourceFilter = 'all' | ExtensionSource
 
