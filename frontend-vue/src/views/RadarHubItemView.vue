@@ -104,29 +104,29 @@
           <section class="radar-hub-fact-card">
             <h2>Details</h2>
             <dl>
-              <div><dt>Kind</dt><dd>{{ kindMeta[item.kind].singular }}</dd></div>
-              <div><dt>Source</dt><dd><span class="radar-hub-source-badge" :class="item.source">{{ item.source === 'custom' ? 'Custom' : 'Built-in' }}</span></dd></div>
-              <div><dt>Version</dt><dd><code>{{ item.version }}</code></dd></div>
+              <div><dt><AppIcon name="shapes" :size="11" /><span>Kind</span></dt><dd>{{ kindMeta[item.kind].singular }}</dd></div>
+              <div><dt><AppIcon name="blocks" :size="11" /><span>Source</span></dt><dd><span class="radar-hub-source-badge" :class="item.source">{{ item.source === 'custom' ? 'Custom' : 'Built-in' }}</span></dd></div>
+              <div><dt><AppIcon name="tag" :size="11" /><span>Version</span></dt><dd><code>{{ item.version }}</code></dd></div>
               <template v-if="item.kind === 'units'">
-                <div><dt>Healthcheck</dt><dd>{{ item.healthchecked ? 'Enabled' : 'Disabled' }}</dd></div>
-                <div><dt>Type</dt><dd><code>{{ item.type }}</code></dd></div>
+                <div><dt><AppIcon name="heart-pulse" :size="11" /><span>Healthcheck</span></dt><dd>{{ item.healthchecked ? 'Enabled' : 'Disabled' }}</dd></div>
+                <div><dt><AppIcon name="component" :size="11" /><span>Type</span></dt><dd><code>{{ item.type }}</code></dd></div>
               </template>
               <template v-if="item.kind === 'steps'">
-                <div><dt>Group</dt><dd><code>{{ item.group }}</code></dd></div>
-                <div><dt>Type</dt><dd><code>{{ item.type || 'step' }}</code></dd></div>
-                <div><dt>Parameters</dt><dd>{{ item.parameters?.length || 0 }}</dd></div>
-                <div v-if="stepLibraries.length"><dt>{{ stepLibraries.length > 1 ? 'Libraries' : 'Library' }}</dt><dd class="radar-hub-fact-libraries"><template v-for="library in stepLibraries" :key="library.reference"><RouterLink v-if="library.item" :to="hubDetailRoute(library.item)"><code>{{ library.reference }}</code></RouterLink><code v-else>{{ library.reference }}</code></template></dd></div>
-                <div v-if="stepLibraryLicenses.length"><dt>{{ stepLibraryLicenses.length > 1 ? 'Library licenses' : 'Library license' }}</dt><dd class="radar-hub-fact-licenses"><code v-for="license in stepLibraryLicenses" :key="license">{{ license }}</code></dd></div>
+                <div><dt><AppIcon name="layers" :size="11" /><span>Group</span></dt><dd><code>{{ item.group }}</code></dd></div>
+                <div><dt><AppIcon name="component" :size="11" /><span>Type</span></dt><dd><code>{{ item.type || 'step' }}</code></dd></div>
+                <div><dt><AppIcon name="sliders-horizontal" :size="11" /><span>Parameters</span></dt><dd>{{ item.parameters?.length || 0 }}</dd></div>
+                <div v-if="stepLibraries.length"><dt><AppIcon name="library" :size="11" /><span>{{ stepLibraries.length > 1 ? 'Libraries' : 'Library' }}</span></dt><dd class="radar-hub-fact-libraries"><template v-for="library in stepLibraries" :key="library.reference"><RouterLink v-if="library.item" :to="hubDetailRoute(library.item)"><code>{{ library.reference }}</code></RouterLink><code v-else>{{ library.reference }}</code></template></dd></div>
+                <div v-if="stepLibraryLicenses.length"><dt><AppIcon name="scale" :size="11" /><span>{{ stepLibraryLicenses.length > 1 ? 'Library licenses' : 'Library license' }}</span></dt><dd class="radar-hub-fact-licenses"><code v-for="license in stepLibraryLicenses" :key="license">{{ license }}</code></dd></div>
               </template>
               <template v-if="item.kind === 'runtimes'">
-                <div><dt>Port</dt><dd><code>{{ item.port }}</code></dd></div>
-                <div v-if="item.healthPath"><dt>Health</dt><dd><code>{{ item.healthPath }}</code></dd></div>
-                <div v-if="item.executePath"><dt>Execute</dt><dd><code>{{ item.executePath }}</code></dd></div>
+                <div><dt><AppIcon name="plug" :size="11" /><span>Port</span></dt><dd><code>{{ item.port }}</code></dd></div>
+                <div v-if="item.healthPath"><dt><AppIcon name="activity" :size="11" /><span>Health</span></dt><dd><code>{{ item.healthPath }}</code></dd></div>
+                <div v-if="item.executePath"><dt><AppIcon name="circle-play" :size="11" /><span>Execute</span></dt><dd><code>{{ item.executePath }}</code></dd></div>
               </template>
-              <div v-if="item.kind === 'libraries'"><dt>Dependencies</dt><dd>{{ item.dependencies?.length || 0 }}</dd></div>
-              <div v-if="item.kind === 'libraries'"><dt>{{ itemLicenseLabel }}</dt><dd class="radar-hub-fact-licenses"><code v-for="license in item.licenses" :key="license">{{ license }}</code></dd></div>
-              <div v-if="item.file"><dt>File</dt><dd class="radar-hub-fact-file"><code>{{ item.file }}</code></dd></div>
-              <div v-if="item.image"><dt>Image</dt><dd class="radar-hub-fact-file"><code>{{ item.image }}</code></dd></div>
+              <div v-if="item.kind === 'libraries'"><dt><AppIcon name="package" :size="11" /><span>Dependencies</span></dt><dd>{{ item.dependencies?.length || 0 }}</dd></div>
+              <div v-if="item.kind === 'libraries'"><dt><AppIcon name="scale" :size="11" /><span>{{ itemLicenseLabel }}</span></dt><dd class="radar-hub-fact-licenses"><code v-for="license in item.licenses" :key="license">{{ license }}</code></dd></div>
+              <div v-if="item.file"><dt><AppIcon name="file-text" :size="11" /><span>File</span></dt><dd class="radar-hub-fact-file"><code>{{ item.file }}</code></dd></div>
+              <div v-if="item.image"><dt><AppIcon name="image" :size="11" /><span>Image</span></dt><dd class="radar-hub-fact-file"><code>{{ item.image }}</code></dd></div>
             </dl>
           </section>
         </aside>

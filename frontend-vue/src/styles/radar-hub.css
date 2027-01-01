@@ -343,7 +343,8 @@
 .radar-hub-fact-card h2 { margin: 0 0 12px; color: var(--text); font-size: 12px; font-weight: 600; }
 .radar-hub-fact-card dl { display: flex; flex-direction: column; margin: 0; }
 .radar-hub-fact-card dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
-.radar-hub-fact-card dt { flex: 0 0 auto; color: var(--muted-2); font-family: var(--mono); font-size: 7.5px; letter-spacing: .08em; text-transform: uppercase; }
+.radar-hub-fact-card dt { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; color: var(--muted-2); font-family: var(--mono); font-size: 7.5px; letter-spacing: .08em; text-transform: uppercase; }
+.radar-hub-fact-card dt .icon { flex: none; color: var(--blue-2); opacity: .85; }
 .radar-hub-fact-card dd { margin: 0; min-width: 0; color: var(--text-2); font-size: 9px; text-align: right; overflow-wrap: anywhere; }
 .radar-hub-fact-card code { color: var(--text-2); font-family: var(--mono); font-size: 8.5px; }
 .radar-hub-fact-file { max-width: 165px; }
