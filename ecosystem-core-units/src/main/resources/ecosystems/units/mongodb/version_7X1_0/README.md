@@ -45,7 +45,7 @@ Use this unit when a scenario needs a MongoDB database for documents, filters an
 
 ## Resource files
 
-### Test connection — `/tests/resources/radar/mongodb/mongodb-connection.yaml`
+### Test connection: `/tests/resources/radar/mongodb/mongodb-connection.yaml`
 
 MongoDB steps use a connection YAML under `tests/resources`:
 

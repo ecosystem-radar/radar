@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# radar — AGENTS.md
+# radar: AGENTS.md
 
 Core feature, plan and step library exposed by radar-central and executed by the feature executor.
 
@@ -49,7 +49,7 @@ under those roots and marks images, audio, other binaries and files above 1 MB a
 
 ## Feature parsing
 
-English keywords only — Radar Feature Language (RFL), close to human language:
+English keywords only, Radar Feature Language (RFL), close to human language:
 
 ```text
 Feature / Scenario / Given / When / Then / And / But
@@ -133,9 +133,9 @@ next item.
 
 The published definitions are:
 
-- `documentation/standard/radar_language.md` — Radar Feature Language (RFL);
-- `documentation/standard/radar_plan.md` — the plan format;
-- `documentation/standard/extension_versioning.md` — extension versioning and the
+- `documentation/standard/radar_language.md`: Radar Feature Language (RFL);
+- `documentation/standard/radar_plan.md`: the plan format;
+- `documentation/standard/extension_versioning.md`: extension versioning and the
   self-test coverage contract.
 
 ## Step architecture
@@ -159,8 +159,8 @@ Extension versions follow `documentation/standard/extension_versioning.md`: the 
 `<product-version>X<adapter-version>`, for example `1.35.1X1.0` or `17X1.0`. The version is
 part of the package path and of step imports; the version in a feature import is mandatory.
 
-Shared step helpers that talk to infrastructure — connections, clients, resource
-readers — live under `src/libraries/<library>/version_<version>/java/com/ecosystems/radar/library/<family>/`
+Shared step helpers that talk to infrastructure, connections, clients, resource
+readers, live under `src/libraries/<library>/version_<version>/java/com/ecosystems/radar/library/<family>/`
 (for example `radar-core-steps/src/libraries/redis/version_7X1_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`). Step packages contain only
 `model`, `repository` and `service`; never put shared code inside a step.
 
@@ -257,8 +257,8 @@ s3.list-objects, s3.put-object, s3.update-object, s3.read-object, s3.wait-for-ob
 
 The redis unit runs Redis 7 and can be prefilled at start from an ecosystem resource:
 
-- `.txt` — redis-cli commands, one per line (`SET key value`).
-- `.json` — an object of key/value pairs.
+- `.txt`: redis-cli commands, one per line (`SET key value`).
+- `.json`: an object of key/value pairs.
 
 Connections and file reads live in `radar-core-steps/src/libraries/redis/version_7X1_0/java/com/ecosystems/radar/library/redis/RedisStepSupport`; steps use a connection YAML
 under `tests/resources`:
@@ -270,11 +270,11 @@ port: 6379
 
 Redis steps:
 
-- `redis-set` and `redis-set-from-file` — set a key from text or a file.
-- `redis-get-equals` and `redis-get-equals-from-file` — assert a key against text or a file.
+- `redis-set` and `redis-set-from-file`: set a key from text or a file.
+- `redis-get-equals` and `redis-get-equals-from-file`: assert a key against text or a file.
 - `redis-delete`, `redis-exists`, `redis-missing`.
-- `redis-wait-for-value` and `redis-wait-for-key` — poll until a value/key appears.
-- `redis-increment` — increment an integer key.
+- `redis-wait-for-value` and `redis-wait-for-key`: poll until a value/key appears.
+- `redis-increment`: increment an integer key.
 
 ## Database steps
 

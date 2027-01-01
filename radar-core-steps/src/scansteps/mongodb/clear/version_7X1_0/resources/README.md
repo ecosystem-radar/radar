@@ -53,7 +53,7 @@ Feature: mongodb-clear example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
+### `connection`: `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
 host: mongodb

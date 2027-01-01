@@ -53,7 +53,7 @@ Feature: vault-list-secrets example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection` — `/tests/resources/radar/vault/vault-connection.yaml`
+### `connection`: `/tests/resources/radar/vault/vault-connection.yaml`
 
 ```yaml
 address: http://vault:8200

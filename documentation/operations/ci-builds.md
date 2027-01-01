@@ -26,9 +26,9 @@ based on the branch named by the caller. Commit branches are not pushed to GitLa
 
 ## Branch kinds
 
-- `main` — read-only for GitLab projects; local projects can edit it directly.
-- `normal` — a normal writable branch, pushed to GitLab for GitLab projects.
-- `commit` — a temporary read-only branch with `commitId`, `sourceBranch`, and
+- `main`: read-only for GitLab projects; local projects can edit it directly.
+- `normal`: a normal writable branch, pushed to GitLab for GitLab projects.
+- `commit`: a temporary read-only branch with `commitId`, `sourceBranch`, and
   an optional `mergeRequest` path. It is shown under **ci-builds** in the branch
   selector.
 

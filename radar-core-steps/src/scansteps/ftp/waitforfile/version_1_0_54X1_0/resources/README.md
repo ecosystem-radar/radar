@@ -54,7 +54,7 @@ Feature: ftp-wait-for-file example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection` — `/tests/resources/radar/ftp/ftp-connection.yaml`
+### `connection`: `/tests/resources/radar/ftp/ftp-connection.yaml`
 
 ```yaml
 host: ftp-server

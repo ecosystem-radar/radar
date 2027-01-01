@@ -52,7 +52,7 @@ Feature: postgresql-clean example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `database` — `/tests/resources/radar/postgresql/customers-db.yaml`
+### `database`: `/tests/resources/radar/postgresql/customers-db.yaml`
 
 ```yaml
 url: jdbc:postgresql://postgres-db:5432/customers

@@ -24,7 +24,7 @@
 
 Real behaviour lives between services: a Kafka message is consumed, processed, stored, enriched and
 finally shown in the frontend. Unit tests can't see that chain, and a shared dev environment makes the
-result flaky. radar defines an **ecosystem** — the services and infrastructure a test needs — launches
+result flaky. radar defines an **ecosystem** (the services and infrastructure a test needs), launches
 it as an isolated **ground** (a fresh running copy of that **ecosystem**) inside Docker, and
 verifies it with human-readable scenarios (see [RFL](documentation/standard/radar_language.md)).
 
@@ -36,9 +36,9 @@ verifies it with human-readable scenarios (see [RFL](documentation/standard/rada
 
 ## Why radar
 
-- **E2E, not unit tests.** Scenarios walk the whole flow — Kafka → service A → database → service B →
-  frontend — and assert at every hop, so a failure points at the service that broke the chain.
-- **Isolated by default.** Every **feature** run — a single `.rfl` file and all its scenarios — gets its
+- **E2E, not unit tests.** Scenarios walk the whole flow from Kafka through service A, database and service B to the
+  frontend, and assert at every hop, so a failure points at the service that broke the chain.
+- **Isolated by default.** Every **feature** run (a single `.rfl` file and all its scenarios) gets its
   own fresh **ground** with a private network and fresh data. No shared dev server, no leftover state,
   no “works on my machine”.
 - **Deterministic.** Seeded data and a repeatable setup make the same run produce the same result,
@@ -61,8 +61,8 @@ Here is how a **feature** looks:
 
 ![Radar feature verifying the payment flow](documentation/images/payment-feature.webp)
 
-For each run Radar starts all of these components in a fresh **ground** — an isolated environment in
-Docker — and tears it down afterwards. Full example see here:
+For each run Radar starts all of these components in a fresh **ground** (an isolated environment in
+Docker) and tears it down afterwards. Full example see here:
 [examples/reference-project](examples/reference-project/README.md). For a
 step-by-step GitLab integration tutorial, check
 [examples/gitlab-java-example](examples/gitlab-java-example/README.md).
@@ -74,8 +74,8 @@ and runs tests in Docker.
 
 ### Prerequisites
 
-- **Docker** with Compose v2 — [installation guide](https://docs.docker.com/get-docker/)
-- **pipx** — [installation guide](https://pipx.pypa.io/stable/how-to/install-pipx.html)
+- **Docker** with Compose v2: [installation guide](https://docs.docker.com/get-docker/)
+- **pipx**: [installation guide](https://pipx.pypa.io/stable/how-to/install-pipx.html)
 
 Make sure Docker is running. If you have just installed pipx, add its bin directory to `PATH` and open a
 new terminal before continuing:
@@ -210,9 +210,9 @@ features:
 ```
 
 Each plan entry names a **feature** and the **ecosystem** it needs. When radar runs the plan, it launches a
-fresh **ground** — the **ecosystem** inside Docker — and runs the test **steps** from the **feature** against
-it to verify the result. A new **ground** is created for every **feature** run — one `.rfl` file and all its
-scenarios.
+fresh **ground** (the **ecosystem** inside Docker) and runs the test **steps** from the **feature** against
+it to verify the result. A new **ground** is created for every **feature** run (one `.rfl` file and all its
+scenarios).
 
 Run it from the **Plan** selector in the UI, or from the CLI. Select the project explicitly:
 
@@ -227,7 +227,7 @@ For a project with `radar-config.yaml`, replace `--project <project-id>` with
 ## UI
 
 Radar ships with a web UI for exploring projects, features, plans and ecosystems. Connect it to a
-GitLab project, write and edit tests in the editor, and launch them from the interface — or trigger
+GitLab project, write and edit tests in the editor, and launch them from the interface, or trigger
 the same runs from CI. **Add local project** creates an empty local project inside Radar with the
 required `radar/` folders; add your first ecosystem, feature and plan in the editor or through MCP.
 
@@ -255,15 +255,15 @@ Radar Hub is a searchable library of test steps and ecosystem units. Pick any fr
 
 ## Roadmap
 
-- Kubernetes execution engine — core runtime for running **grounds** on Kubernetes in addition to Docker.
-- AI harnesses — connect an external model over MCP to create local projects, ecosystems and E2E tests.
-- MCP API — deeper coverage of **ecosystems**, **features**, **steps**, plans and runs for external
+- Kubernetes execution engine: core runtime for running **grounds** on Kubernetes in addition to Docker.
+- AI harnesses: connect an external model over MCP to create local projects, ecosystems and E2E tests.
+- MCP API: deeper coverage of **ecosystems**, **features**, **steps**, plans and runs for external
   agents.
-- Async runner — finer-grained control over **step** execution.
+- Async runner: finer-grained control over **step** execution.
 - System stabilisation and self-testing.
 - Expanded **ecosystem** units library.
 - Expanded test **steps** library.
-- Code editor improvements — better navigation, completion and validation for RFL, plans and **ecosystems**.
+- Code editor improvements: better navigation, completion and validation for RFL, plans and **ecosystems**.
 
 ## License
 

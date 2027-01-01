@@ -368,12 +368,12 @@ function displayStepText(text: string, featureId: string) {
 }
 
 function branchLabel(id?: string | null) {
-  return branches.value.find((branch) => branch.id === id)?.name || id || branchId.value || '—'
+  return branches.value.find((branch) => branch.id === id)?.name || id || branchId.value || 'n/a'
 }
 
 function relativePath(id?: string | null) {
   const value = id || ''
-  if (!value) return '—'
+  if (!value) return 'n/a'
   const project = props.project
   if (project && value.startsWith(`/${project}/`)) return value.slice(project.length + 1)
   return `/${value.replace(/^\/+/, '')}`

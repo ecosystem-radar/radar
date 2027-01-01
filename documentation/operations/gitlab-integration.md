@@ -70,11 +70,11 @@ API, commit branches, and cleanup route see [CI builds](ci-builds.md).
 
 ## Checkout errors
 
-- `401 Unauthorized` — the token is invalid, expired, or revoked.
-- `403 You are not allowed to download code` — the token has no
+- `401 Unauthorized`: the token is invalid, expired, or revoked.
+- `403 You are not allowed to download code`: the token has no
   `read_repository` scope, or its owner cannot access the project.
-- `403` with a merge-request API error — the token is missing the `api` scope.
-- A push rejected by GitLab — the token has no `write_repository` scope, or its
+- `403` with a merge-request API error: the token is missing the `api` scope.
+- A push rejected by GitLab: the token has no `write_repository` scope, or its
   owner lacks permission on the branch.
 
 Host rules and project access are checked by GitLab itself; the token scopes

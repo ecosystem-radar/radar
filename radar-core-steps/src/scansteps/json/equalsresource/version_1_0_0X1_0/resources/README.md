@@ -52,7 +52,7 @@ Feature: json-equals-resource example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/json/expected-orders.json`
+### `resource`: `/tests/resources/radar/json/expected-orders.json`
 
 ```json
 [

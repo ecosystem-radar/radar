@@ -53,9 +53,9 @@ When GitLab runs in Docker and Radar runs outside that container, use
 
 The repository contains everything GitLab needs:
 
-- `radar-config.yaml` — project name and Radar project ID;
-- `radar/` — ecosystem, feature, plan and test resources;
-- `.gitlab-ci.yml` — the two GitLab jobs.
+- `radar-config.yaml`: project name and Radar project ID;
+- `radar/`: ecosystem, feature, plan and test resources;
+- `.gitlab-ci.yml`: the two GitLab jobs.
 
 ## 2. Create a token for Radar
 
@@ -150,7 +150,7 @@ MR pipeline and the main pipeline that follows it.
 
 ![GitLab pipelines](docs/images/gitlab-pipelines.webp)
 
-## 7. Done — the main scenario is complete
+## 7. Done: the main scenario is complete
 
 The main scenario is complete. You can now create new branches, make and push
 changes, and merge them from Radar. The MR pipeline and the main pipeline run
@@ -234,8 +234,8 @@ notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}
 
 The CI jobs set the variable from the commit:
 
-- MR job — `RADAR_IMAGE_TAG=radar-prod-snapshot-${CI_COMMIT_SHA}`;
-- main job — `RADAR_IMAGE_TAG=prod-${CI_COMMIT_SHA}`.
+- MR job: `RADAR_IMAGE_TAG=radar-prod-snapshot-${CI_COMMIT_SHA}`;
+- main job: `RADAR_IMAGE_TAG=prod-${CI_COMMIT_SHA}`.
 
 You do not need to create GitLab CI/CD variables. The values are computed inside
 `.gitlab-ci.yml`. The CI job passes the relative path to `radar-config.yaml`, the

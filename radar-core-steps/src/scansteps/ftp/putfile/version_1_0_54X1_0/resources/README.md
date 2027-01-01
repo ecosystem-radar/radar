@@ -55,7 +55,7 @@ Feature: ftp-put-file example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/ftp/customers.json`
+### `resource`: `/tests/resources/radar/ftp/customers.json`
 
 ```json
 [
@@ -82,7 +82,7 @@ Resource paths are relative to the project root and are passed through feature a
 ]
 ```
 
-### `connection` — `/tests/resources/radar/ftp/ftp-connection.yaml`
+### `connection`: `/tests/resources/radar/ftp/ftp-connection.yaml`
 
 ```yaml
 host: ftp-server

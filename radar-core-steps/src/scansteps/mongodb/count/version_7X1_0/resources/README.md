@@ -56,7 +56,7 @@ Feature: mongodb-count example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `filter` — `/tests/resources/radar/mongodb/customer-filter.json`
+### `filter`: `/tests/resources/radar/mongodb/customer-filter.json`
 
 ```json
 {
@@ -64,7 +64,7 @@ Resource paths are relative to the project root and are passed through feature a
 }
 ```
 
-### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
+### `connection`: `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
 host: mongodb

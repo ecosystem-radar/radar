@@ -333,9 +333,9 @@ parameters:
   in the value, or put values in a resource file.
 - Placeholder names become step parameters and are passed to the step implementation.
 - Each parameter declares `type`:
-  - `String` — literal text, the default when `type` is omitted;
-  - `File` — a `/tests/resources/...` path that must point to an existing regular file;
-  - `Directory` — a `/tests/resources/...` path that must point to an existing directory.
+  - `String`: literal text, the default when `type` is omitted;
+  - `File`: a `/tests/resources/...` path that must point to an existing regular file;
+  - `Directory`: a `/tests/resources/...` path that must point to an existing directory.
 - `File` and `Directory` values are validated before the step implementation runs.
 - Step text is matched after alias expansion and continuation joining. Leading and
   trailing whitespace is ignored.

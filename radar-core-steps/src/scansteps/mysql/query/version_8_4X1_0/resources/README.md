@@ -55,7 +55,7 @@ Feature: mysql-query example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `database` — `/tests/resources/radar/mysql/customers-db.yaml`
+### `database`: `/tests/resources/radar/mysql/customers-db.yaml`
 
 ```yaml
 url: jdbc:mysql://mysql-db:3306/customers?useSSL=false&allowPublicKeyRetrieval=true
@@ -63,7 +63,7 @@ username: radar
 password: radar
 ```
 
-### `resource` — `/tests/resources/radar/sql/customers.sql`
+### `resource`: `/tests/resources/radar/sql/customers.sql`
 
 ```sql
 SELECT id, full_name, email, street, city, state, zip, active

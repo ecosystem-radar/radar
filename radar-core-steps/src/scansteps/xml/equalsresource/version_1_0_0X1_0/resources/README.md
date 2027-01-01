@@ -52,7 +52,7 @@ Feature: xml-equals-resource example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/xml/expected-order.xml`
+### `resource`: `/tests/resources/radar/xml/expected-order.xml`
 
 ```xml
 <orders>

@@ -52,7 +52,7 @@ Feature: mail-clear example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection` — `/tests/resources/radar/mail/mailpit-connection.yaml`
+### `connection`: `/tests/resources/radar/mail/mailpit-connection.yaml`
 
 ```yaml
 url: http://mailpit:8025

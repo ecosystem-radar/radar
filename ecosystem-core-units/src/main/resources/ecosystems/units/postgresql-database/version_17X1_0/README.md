@@ -49,7 +49,7 @@ Use this unit when a scenario needs a PostgreSQL database for SQL steps and data
 
 ## Resource files
 
-### Test connection — `/tests/resources/radar/postgresql/customers-db.yaml`
+### Test connection: `/tests/resources/radar/postgresql/customers-db.yaml`
 
 SQL steps use a JDBC connection YAML under `tests/resources`:
 

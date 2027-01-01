@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# cli — AGENTS.md
+# cli: AGENTS.md
 
 Dependency-free Python CLI for the radar APIs. No build step, no shell, no
 autocompletion: every command is a single run, Docker-CLI style.

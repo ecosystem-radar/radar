@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# radar-project — AGENTS.md
+# radar-project: AGENTS.md
 
 Source data for ecosystems and radar feature tests.
 

@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# radar-runner — AGENTS.md
+# radar-runner: AGENTS.md
 
 Execution-plane service for Docker Compose grounds and feature test containers.
 radar-central calls it directly for plan and feature execution.
@@ -73,13 +73,13 @@ com.radar.runner
 
 Key classes:
 
-- `GroundSessionService` — owns the one active ground session.
-- `GroundRenderer` — downloads the branch's ecosystem, resolves the ground
+- `GroundSessionService`: owns the one active ground session.
+- `GroundRenderer`: downloads the branch's ecosystem, resolves the ground
   directory through `ProjectRepository`, and renders into it.
-- `FeatureTestContainerService` — downloads feature/resources through its
+- `FeatureTestContainerService`: downloads feature/resources through its
   disposable `ProjectRepository` worktree, runs the single feature executor
   container, and collects its result.
-- `DockerComposeService` — owns all Docker CLI commands: Compose build/up/down,
+- `DockerComposeService`: owns all Docker CLI commands: Compose build/up/down,
   runtime containers, and feature containers. Other runner services call it
   instead of building `docker` commands themselves.
 

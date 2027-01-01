@@ -54,7 +54,7 @@ Feature: kafka-produce-with-key example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/kafka/order-created.json`
+### `resource`: `/tests/resources/radar/kafka/order-created.json`
 
 ```json
 {

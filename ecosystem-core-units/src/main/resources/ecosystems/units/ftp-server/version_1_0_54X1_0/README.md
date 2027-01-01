@@ -55,7 +55,7 @@ Use this unit when a scenario needs an FTP server with seeded files, authenticat
 
 ## Resource files
 
-### Seeded file — `/ecosystems/resources/ftp/customers.json`
+### Seeded file: `/ecosystems/resources/ftp/customers.json`
 
 ```json
 [

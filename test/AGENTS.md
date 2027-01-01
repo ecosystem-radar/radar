@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# test — AGENTS.md
+# test: AGENTS.md
 
 Test notes. No curl-based smoke scripts are currently checked in.
 

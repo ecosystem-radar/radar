@@ -42,7 +42,7 @@ Use this unit to capture SMTP mail in a ground and inspect it through the Mailpi
 
 ## Resource files
 
-### Test connection — `/tests/resources/radar/mail/mailpit-connection.yaml`
+### Test connection: `/tests/resources/radar/mail/mailpit-connection.yaml`
 
 Mail steps use a connection YAML under `tests/resources`:
 

@@ -54,7 +54,7 @@ Feature: redis-wait-for-key example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection` — `/tests/resources/radar/redis/redis-connection.yaml`
+### `connection`: `/tests/resources/radar/redis/redis-connection.yaml`
 
 ```yaml
 host: redis

@@ -53,7 +53,7 @@ Feature: http-get example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `parameters` — `/tests/resources/radar/http/query-parameters.json`
+### `parameters`: `/tests/resources/radar/http/query-parameters.json`
 
 ```json
 {

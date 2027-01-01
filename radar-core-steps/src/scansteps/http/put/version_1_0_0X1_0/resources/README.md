@@ -53,7 +53,7 @@ Feature: http-put example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `body` — `/tests/resources/radar/http/order-updated.json`
+### `body`: `/tests/resources/radar/http/order-updated.json`
 
 ```json
 {

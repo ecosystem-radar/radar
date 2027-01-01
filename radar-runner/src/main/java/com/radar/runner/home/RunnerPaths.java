@@ -24,9 +24,9 @@ import lombok.Getter;
  *
  * <p>Every configurable path follows the same, deliberate resolution order:</p>
  * <ol>
- *   <li><b>Environment variable</b> — checked first; if the user set it, it wins.</li>
- *   <li><b>{@code ~/.radar/runner/config.yaml}</b> — used when the variable is not set.</li>
- *   <li><b>Runner-home default</b> — used when neither of the above is set.</li>
+ *   <li><b>Environment variable</b>: checked first; if the user set it, it wins.</li>
+ *   <li><b>{@code ~/.radar/runner/config.yaml}</b>: used when the variable is not set.</li>
+ *   <li><b>Runner-home default</b>: used when neither of the above is set.</li>
  * </ol>
  *
  * <p>Environment overrides and config keys:</p>
@@ -44,10 +44,10 @@ import lombok.Getter;
  *
  * <p>Every launcher uses the same standard runner-home layout:</p>
  * <ul>
- *   <li>{@code ~/.radar/runner/cache} — extension/step cache;</li>
- *   <li>{@code ~/.radar/runner/tmp} — temporary workspace;</li>
- *   <li>{@code ~/.radar/runner/projects} — temporary project repository;</li>
- *   <li>{@code ~/.radar/runner/ground} — generated Compose grounds.</li>
+ *   <li>{@code ~/.radar/runner/cache}: extension/step cache;</li>
+ *   <li>{@code ~/.radar/runner/tmp}: temporary workspace;</li>
+ *   <li>{@code ~/.radar/runner/projects}: temporary project repository;</li>
+ *   <li>{@code ~/.radar/runner/ground}: generated Compose grounds.</li>
  * </ul>
  *
  * <p>Any custom location can be selected explicitly through the matching

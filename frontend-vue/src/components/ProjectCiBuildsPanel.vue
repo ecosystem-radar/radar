@@ -39,21 +39,21 @@
       </div>
       <div v-for="branch in ciBranches" :key="branch.id" class="project-ci-builds-row" role="row" tabindex="0" @click="$emit('open', branch)" @keydown.enter.self="$emit('open', branch)" @keydown.space.self.prevent="$emit('open', branch)">
         <span class="project-ci-builds-branch" role="cell" :title="branch.sourceBranch || branch.name">
-          <strong>{{ branch.sourceBranch || branch.name || '—' }}</strong>
+          <strong>{{ branch.sourceBranch || branch.name || 'n/a' }}</strong>
         </span>
         <span class="project-ci-builds-commit" role="cell" :title="branch.commitId || ''">
-          <strong>{{ shortCommit(branch.commitId) || '—' }}</strong>
+          <strong>{{ shortCommit(branch.commitId) || 'n/a' }}</strong>
         </span>
         <span class="project-ci-builds-message" role="cell" :title="branch.commitMessage || ''">
-          {{ branch.commitMessage || '—' }}
+          {{ branch.commitMessage || 'n/a' }}
         </span>
         <span class="project-ci-builds-status" role="cell">
           <span v-if="branch.buildStatus" class="ci-build-status" :class="'is-' + branch.buildStatus.toLowerCase()">{{ branch.buildStatus }}</span>
-          <span v-else>—</span>
+          <span v-else>n/a</span>
         </span>
         <span class="project-ci-builds-mr-cell" role="cell">
           <a v-if="branch.mergeRequestUrl" class="project-ci-builds-mr" :href="branch.mergeRequestUrl" target="_blank" rel="noopener" @click.stop @keydown.stop>{{ mergeRequestLabel(branch) || 'MR' }}</a>
-          <span v-else>{{ mergeRequestLabel(branch) || '—' }}</span>
+          <span v-else>{{ mergeRequestLabel(branch) || 'n/a' }}</span>
         </span>
         <span class="project-ci-builds-run" role="cell">{{ formatRunTime(branch.buildStartedAt) }}</span>
         <span class="project-ci-builds-age" role="cell">{{ formatAge(branch.createdAt) }}</span>
@@ -104,11 +104,11 @@ function shortCommit(value?: string | null) {
 }
 
 function formatRunTime(value?: string | null) {
-  return value ? new Date(value).toLocaleString() : '—'
+  return value ? new Date(value).toLocaleString() : 'n/a'
 }
 
 function formatAge(value?: string | null) {
-  if (!value) return '—'
+  if (!value) return 'n/a'
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000))
   if (minutes < 60) return `${minutes}m`
   const hours = Math.floor(minutes / 60)
@@ -117,7 +117,7 @@ function formatAge(value?: string | null) {
 }
 
 function formatDuration(start?: string | null, finish?: string | null) {
-  if (!start || !finish) return '—'
+  if (!start || !finish) return 'n/a'
   const seconds = Math.max(0, Math.round((new Date(finish).getTime() - new Date(start).getTime()) / 1000))
   if (seconds < 60) return `${seconds}s`
   const minutes = Math.floor(seconds / 60)

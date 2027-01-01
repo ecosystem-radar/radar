@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# docker — AGENTS.md
+# docker: AGENTS.md
 
 Compose runtime for the radar stack. Run all compose commands from this directory.
 

@@ -55,7 +55,7 @@ Feature: mongodb-insert example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `document` — `/tests/resources/radar/mongodb/customer.json`
+### `document`: `/tests/resources/radar/mongodb/customer.json`
 
 ```json
 {
@@ -70,7 +70,7 @@ Resource paths are relative to the project root and are passed through feature a
 }
 ```
 
-### `connection` — `/tests/resources/radar/mongodb/customers-db.yaml`
+### `connection`: `/tests/resources/radar/mongodb/customers-db.yaml`
 
 ```yaml
 host: mongodb

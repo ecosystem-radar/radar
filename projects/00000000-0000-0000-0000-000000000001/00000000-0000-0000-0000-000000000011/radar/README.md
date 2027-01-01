@@ -34,12 +34,12 @@ The first run may take a few minutes while Docker downloads the unit images.
 
 ## What is inside
 
-- `ecosystems/` — definitions and resources for the stacks used by the examples:
+- `ecosystems/`: definitions and resources for the stacks used by the examples:
   HTTP and gRPC services, PostgreSQL, MySQL, MongoDB, Redis, Kafka, Mailpit,
   Chromium and Docker services.
-- `tests/features/` — short features that show how steps from the Radar step
+- `tests/features/`: short features that show how steps from the Radar step
   library are imported and combined.
-- `tests/plans/` — plans that connect those features to the ecosystems they
+- `tests/plans/`: plans that connect those features to the ecosystems they
   need. The development plans cover individual areas; the production plans run
   the broader regression suites.
 

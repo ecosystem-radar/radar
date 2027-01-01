@@ -53,7 +53,7 @@ Feature: runtime-python example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `scripts` — `/tests/resources/radar/runtime/scripts`
+### `scripts`: `/tests/resources/radar/runtime/scripts`
 
 The directory contains the entrypoint and any helper modules. For example, `main.py` can print JSON to stdout:
 

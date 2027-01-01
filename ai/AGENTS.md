@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# ai — AGENTS.md
+# ai: AGENTS.md
 
 MCP tool server for local Radar projects. It contains no LLM, no provider
 settings and no database access. The external harness brings its own model; this

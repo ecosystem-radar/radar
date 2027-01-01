@@ -55,7 +55,7 @@ Feature: redis-get-equals-from-file example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `file` — `/tests/resources/radar/redis/customer.json`
+### `file`: `/tests/resources/radar/redis/customer.json`
 
 ```json
 {
@@ -65,7 +65,7 @@ Resource paths are relative to the project root and are passed through feature a
 }
 ```
 
-### `connection` — `/tests/resources/radar/redis/redis-connection.yaml`
+### `connection`: `/tests/resources/radar/redis/redis-connection.yaml`
 
 ```yaml
 host: redis

@@ -43,7 +43,7 @@
       <span class="project-fact"><AppIcon name="ecosystem" :size="13" /><span>Ecosystems</span><strong>{{ ecosystems.length }}</strong></span>
       <span class="project-fact"><AppIcon name="file-play" :size="13" /><span>Plans</span><strong>{{ plans.length }}</strong></span>
       <span class="project-fact"><AppIcon name="scroll" :size="13" /><span>Features</span><strong>{{ features.length }}</strong></span>
-      <span class="project-fact"><AppIcon name="hard-drive" :size="13" /><span>Storage</span><strong>{{ formatSize(project?.sizeBytes) || '—' }}</strong></span>
+      <span class="project-fact"><AppIcon name="hard-drive" :size="13" /><span>Storage</span><strong>{{ formatSize(project?.sizeBytes) || 'n/a' }}</strong></span>
     </section>
     <div class="project-overview project-overview--single">
       <div class="project-overview-main">

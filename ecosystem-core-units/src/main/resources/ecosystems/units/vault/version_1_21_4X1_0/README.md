@@ -46,7 +46,7 @@ Use this unit when a scenario needs an in-memory Vault server for secrets, setti
 
 ## Resource files
 
-### Test connection — `/tests/resources/radar/vault/vault-connection.yaml`
+### Test connection: `/tests/resources/radar/vault/vault-connection.yaml`
 
 Vault steps use a connection YAML under `tests/resources`:
 

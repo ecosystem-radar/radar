@@ -56,7 +56,7 @@ Use this unit when a scenario needs an S3-compatible object store with seeded bu
 
 ## Resource files
 
-### Seed object — `/ecosystems/resources/s3/customers.json`
+### Seed object: `/ecosystems/resources/s3/customers.json`
 
 ```json
 [

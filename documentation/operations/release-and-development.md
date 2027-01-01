@@ -19,8 +19,8 @@ installed release from `~/radar/central`.
 `radar_projects` and `radar_extensions`. Use `--keep-data` to preserve them.
 Runtime logs are written to `.run/`.
 
-Both the source runner and the installed release keep runtime data — including
-generated grounds — under the standard runner home, `~/.radar/runner/`.
+Both the source runner and the installed release keep runtime data, including
+generated grounds, under the standard runner home, `~/.radar/runner/`.
 
 ### Full clean
 

@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# ecosystem — AGENTS.md
+# ecosystem: AGENTS.md
 
 Ecosystem models and ground-rendering library. It is included by radar-central
 and radar-runner; it does **not** start or stop Docker and exposes no HTTP API.
@@ -62,7 +62,7 @@ vault
 ```
 
 Every unit is versioned. A unit is identified by `type` + `version`, and each
-version has its own classes and its own resources — the same unit type with two
+version has its own classes and its own resources, the same unit type with two
 versions is two different units.
 
 Shared render contracts live in `ecosystem`:

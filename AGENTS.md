@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# AGENTS.md — radar (`ecosystem-radar`)
+# AGENTS.md: radar (`ecosystem-radar`)
 
 This file is the routing and onboarding map for the whole repository. Read it
 first, then open the `AGENTS.md` of the relevant project.

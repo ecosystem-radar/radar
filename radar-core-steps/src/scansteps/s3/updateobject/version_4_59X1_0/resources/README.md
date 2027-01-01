@@ -56,7 +56,7 @@ Feature: s3-update-object example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/s3/customers.json`
+### `resource`: `/tests/resources/radar/s3/customers.json`
 
 ```json
 [
@@ -83,7 +83,7 @@ Resource paths are relative to the project root and are passed through feature a
 ]
 ```
 
-### `connection` — `/tests/resources/radar/s3/s3-connection.yaml`
+### `connection`: `/tests/resources/radar/s3/s3-connection.yaml`
 
 ```yaml
 endpoint: http://s3-server:8333

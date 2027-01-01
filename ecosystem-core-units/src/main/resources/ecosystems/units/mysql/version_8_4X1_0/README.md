@@ -49,7 +49,7 @@ Use this unit when a scenario needs a MySQL database for SQL steps and database-
 
 ## Resource files
 
-### Test connection — `/tests/resources/radar/mysql/customers-db.yaml`
+### Test connection: `/tests/resources/radar/mysql/customers-db.yaml`
 
 SQL steps use a JDBC connection YAML under `tests/resources`:
 

@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# radar-central — AGENTS.md
+# radar-central: AGENTS.md
 
 Main REST API and database owner of the radar stack.
 

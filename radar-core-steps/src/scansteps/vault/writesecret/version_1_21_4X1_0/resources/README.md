@@ -55,7 +55,7 @@ Feature: vault-write-secret example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/vault/customer-secret.json`
+### `resource`: `/tests/resources/radar/vault/customer-secret.json`
 
 ```json
 {
@@ -68,7 +68,7 @@ Resource paths are relative to the project root and are passed through feature a
 }
 ```
 
-### `connection` — `/tests/resources/radar/vault/vault-connection.yaml`
+### `connection`: `/tests/resources/radar/vault/vault-connection.yaml`
 
 ```yaml
 address: http://vault:8200

@@ -47,7 +47,7 @@ Use this unit to run a small fixture-backed HTTP service in a ground without bui
 
 ## Resource files
 
-### HTTP fixture — `/ecosystems/resources/http/orders.json`
+### HTTP fixture: `/ecosystems/resources/http/orders.json`
 
 A fixture contains one request matcher and one response:
 

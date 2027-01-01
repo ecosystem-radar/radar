@@ -45,7 +45,7 @@ Use this unit when a scenario needs a Redis cache or key/value store, optionally
 
 ## Resource files
 
-### Prefill file — `/ecosystems/resources/redis/seed.json`
+### Prefill file: `/ecosystems/resources/redis/seed.json`
 
 A JSON prefill is a map of keys to string values:
 

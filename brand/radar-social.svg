@@ -3,7 +3,7 @@
   Licensed under the Apache License, Version 2.0
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
-<title id="title">radar — integration testing for microservices</title>
+<title id="title">radar, integration testing for microservices</title>
 <desc id="desc">radar social preview: the pulse radar mark and control room wordmark.</desc>
 <defs>
   <linearGradient id="socialBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050c15"/><stop offset=".58" stop-color="#081523"/><stop offset="1" stop-color="#0b2034"/></linearGradient>

@@ -54,7 +54,7 @@ Feature: s3-read-object example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `connection` — `/tests/resources/radar/s3/s3-connection.yaml`
+### `connection`: `/tests/resources/radar/s3/s3-connection.yaml`
 
 ```yaml
 endpoint: http://s3-server:8333

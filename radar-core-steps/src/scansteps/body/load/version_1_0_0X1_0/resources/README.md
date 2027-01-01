@@ -52,7 +52,7 @@ Feature: body-load-from-resource example
 
 Resource paths are relative to the project root and are passed through feature aliases.
 
-### `resource` — `/tests/resources/radar/body/order.json`
+### `resource`: `/tests/resources/radar/body/order.json`
 
 ```json
 {

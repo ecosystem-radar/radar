@@ -2,7 +2,7 @@
 
 Status: published standard, version 1.0.
 
-Every radar project uses the same skeleton. The `required` folders are part of it — create them even
+Every radar project uses the same skeleton. The `required` folders are part of it; create them even
 when they are empty. Inside them, you decide how everything is organised.
 
 Radar files live under a fixed `radar/` folder in the repository. Application source code can live
@@ -12,18 +12,18 @@ in file references or entity IDs; for example, a feature stored at
 
 ```text
 my-project/
-├── radar/                          # required — fixed content root for Radar files
-│   ├── ecosystems/                 # required — radar looks here for environments
-│   │   ├── definitions/            # required — any folders; *.json ecosystem files (may be empty)
+├── radar/                          # required: fixed content root for Radar files
+│   ├── ecosystems/                 # required: radar looks here for environments
+│   │   ├── definitions/            # required: any folders; *.json ecosystem files (may be empty)
 │   │   │   └── hello-world-ecosystem.json
-│   │   └── resources/              # required — shared by all ecosystems; any folders/files (may be empty)
+│   │   └── resources/              # required: shared by all ecosystems; any folders/files (may be empty)
 │   │       └── http/hello.json
-│   └── tests/                      # required — scenarios and their data
-│       ├── features/               # required — any folders; *.rfl files (may be empty)
+│   └── tests/                      # required: scenarios and their data
+│       ├── features/               # required: any folders; *.rfl files (may be empty)
 │       │   └── showcase/hello-world.rfl
-│       ├── plans/                  # required — any folders; *.yaml files (may be empty)
+│       ├── plans/                  # required: any folders; *.yaml files (may be empty)
 │       │   └── showcase/simple-plan-one-feature-only.yaml
-│       └── resources/              # required — any folders; files used by steps (may be empty)
+│       └── resources/              # required: any folders; files used by steps (may be empty)
 │           └── showcase/http/hello-parameters.json
 ├── README.md                       # optional
 └── ...                             # optional application source code
@@ -45,7 +45,7 @@ may live in arbitrary subfolders under `radar/ecosystems/definitions/`; all ecos
 `radar/ecosystems/resources/` root.
 
 Feature and plan names are free: `tests/features/payments/checkout.rfl` and
-`tests/features/users/profile.rfl` are both valid — only the fixed folder, the extension and the
+`tests/features/users/profile.rfl` are both valid, only the fixed folder, the extension and the
 relative reference in a plan matter.
 
 References inside project files are project-relative paths beginning with `/`: ecosystem

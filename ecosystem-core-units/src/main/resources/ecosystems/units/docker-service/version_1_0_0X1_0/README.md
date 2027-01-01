@@ -69,7 +69,7 @@ Use this unit to run an image that does not have a dedicated unit type. It is th
 
 ## Resource files
 
-### Mounted resource — `/ecosystems/resources/orders/server.py`
+### Mounted resource: `/ecosystems/resources/orders/server.py`
 
 `mounts` entries copy an ecosystem resource into the container. A minimal service file can look like this:
 
