@@ -202,6 +202,7 @@ import { renderMarkdown } from '../ui/markdown'
 import type { ExtensionKind, HubExtension } from '../api/hub'
 
 const props = withDefaults(defineProps<{ titlePrefix?: string }>(), { titlePrefix: 'Radar · ' })
+const emit = defineEmits<{ loaded: [item: HubExtension | null] }>()
 const kinds: ExtensionKind[] = ['units', 'steps', 'libraries', 'runtimes']
 const route = useRoute()
 const items = ref<HubExtension[]>([])
@@ -363,7 +364,10 @@ async function load() {
     item.value = found
     if (found) {
       document.title = `${props.titlePrefix}${found.title}`
+      emit('loaded', found)
       await loadSource(found)
+    } else {
+      emit('loaded', null)
     }
   } catch (caught) {
     error.value = caught instanceof Error ? caught.message : String(caught)
