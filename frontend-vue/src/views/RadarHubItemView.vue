@@ -25,13 +25,16 @@
       <RouterLink class="btn btn-ghost" to="/radar-hub">Back to Radar Hub</RouterLink>
     </div>
     <template v-else>
-      <nav class="radar-hub-crumbs" aria-label="Breadcrumb">
-        <RouterLink to="/radar-hub">Radar Hub</RouterLink>
-        <span>/</span>
-        <RouterLink :to="{ path: '/radar-hub', query: { kind: item.kind } }">{{ kindMeta[item.kind].label }}</RouterLink>
-        <span>/</span>
-        <span>{{ item.title }}</span>
-      </nav>
+      <div class="radar-hub-crumbs-row">
+        <nav class="radar-hub-crumbs" aria-label="Breadcrumb">
+          <RouterLink to="/radar-hub">Radar Hub</RouterLink>
+          <span>/</span>
+          <RouterLink :to="{ path: '/radar-hub', query: { kind: item.kind } }">{{ kindMeta[item.kind].label }}</RouterLink>
+          <span>/</span>
+          <span>{{ item.title }}</span>
+        </nav>
+        <RouterLink class="btn btn-ghost btn-sm radar-hub-back" to="/radar-hub"><AppIcon name="arrow" :size="11" /> Back to hub</RouterLink>
+      </div>
 
       <header class="radar-hub-item-head">
         <div class="radar-hub-item-title-row">
@@ -134,7 +137,7 @@
               <div class="radar-hub-fact-dependencies">
                 <div v-for="dependency in unitImageDependencies" :key="dependency.image" class="radar-hub-fact-dependency">
                   <div class="radar-hub-fact-dependency-head"><code>{{ dependency.image }}</code><a v-if="dependency.source" :href="dependency.source" target="_blank" rel="nofollow noopener noreferrer">Image page <AppIcon name="external-link" :size="9" /></a></div>
-                  <div v-if="dependency.hash" class="radar-hub-fact-dependency-hash"><span><AppIcon name="hash" :size="9" /> Hash</span><button type="button" :aria-expanded="isHashExpanded(dependency.hash)" :title="isHashExpanded(dependency.hash) ? 'Hide full hash' : 'Show full hash'" @click="toggleHash(dependency.hash)">{{ isHashExpanded(dependency.hash) ? dependency.hash : shortHash(dependency.hash) }}</button></div>
+                  <div v-if="dependency.hash" class="radar-hub-fact-dependency-hash"><span>Hash</span><button type="button" :aria-expanded="isHashExpanded(dependency.hash)" :title="isHashExpanded(dependency.hash) ? 'Hide full hash' : 'Show full hash'" @click="toggleHash(dependency.hash)">{{ isHashExpanded(dependency.hash) ? dependency.hash : shortHash(dependency.hash) }}</button></div>
                   <div class="radar-hub-fact-dependency-license"><span>{{ dependency.licenses.length > 1 ? 'Licenses' : 'License' }}</span><div class="radar-hub-fact-license-values"><code v-for="license in dependency.licenses" :key="license">{{ license }}</code></div></div>
                 </div>
               </div>

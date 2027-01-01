@@ -312,9 +312,13 @@
 }
 
 .radar-hub-item-page { max-width: 1180px; padding-top: 28px; }
-.radar-hub-crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; color: var(--muted); font-family: var(--mono); font-size: 9px; }
-.radar-hub-crumbs a { color: var(--muted); }
-.radar-hub-crumbs a:hover { color: var(--blue); }
+.radar-hub-crumbs-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.radar-hub-crumbs { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; color: var(--text-2); font-family: var(--mono); font-size: 11.5px; letter-spacing: .01em; }
+.radar-hub-crumbs a { color: var(--text-2); }
+.radar-hub-crumbs a:hover { color: var(--blue-2); }
+.radar-hub-crumbs > span { color: var(--muted-2); }
+.radar-hub-crumbs > span:last-child { color: var(--text); }
+.radar-hub-back { flex: 0 0 auto; }
 .radar-hub-item-head { padding-bottom: 24px; border-bottom: 1px solid var(--line-soft); }
 .radar-hub-item-title-row { display: flex; align-items: flex-start; gap: 14px; }
 .radar-hub-item-heading { flex: 1; min-width: 0; }
@@ -360,7 +364,6 @@
 .radar-hub-fact-radar-image-row .radar-hub-fact-image-ref code { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .radar-hub-fact-dependency-hash { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .radar-hub-fact-dependency-hash > span { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted-2); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
-.radar-hub-fact-dependency-hash .icon { color: var(--blue-2); opacity: .85; transform: translateY(-1px); }
 .radar-hub-fact-dependency-hash button { min-width: 0; padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--mono); font-size: 8px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .radar-hub-fact-dependency-hash button:hover { color: var(--blue-2); }
 .radar-hub-fact-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
