@@ -28,18 +28,24 @@ Section 7 walks through both flows with a concrete commit SHA.
 
 ## 1. Put the project in GitLab
 
-In GitLab open the `lab` group and create a blank project named
-`gitlab-java-example`. Do **not** enable **Initialize repository with a
-README**: the repository must be empty, otherwise the first push will be
-rejected because remote `main` already has a commit. Push this checkout to it.
+In your GitLab instance open a group (or your personal namespace) and create a
+blank project named `gitlab-java-example`. Do **not** enable **Initialize
+repository with a README**: the repository must be empty, otherwise the first
+push will be rejected because remote `main` already has a commit.
+
+Replace `<gitlab-host>` and `<group>` below with your GitLab host and namespace,
+then push this checkout to it:
 
 ```bash
 git init -b main
 git add .
 git commit -m "Initial commit"
-git remote add origin http://localhost:8929/lab/gitlab-java-example.git
+git remote add origin https://<gitlab-host>/<group>/gitlab-java-example.git
 git push -u origin main
 ```
+
+The screenshots use a local GitLab at `localhost:8929` with the group `lab`;
+substitute your own instance values when following them.
 
 When GitLab runs in Docker and Radar runs outside that container, use
 `host.docker.internal` instead of `localhost` in the URL passed to Radar. Plain

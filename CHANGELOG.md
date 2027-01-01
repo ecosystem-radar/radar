@@ -11,6 +11,7 @@
 
 ### Changed
 
+- `radar gitlab-init` now creates an empty GitLab project scaffold with the required folder structure instead of a hello-world example; add your own ecosystem, feature and plan when ready.
 - Units, steps, libraries and runtimes now share one Radar Hub catalog in the control room. It supports search across names, descriptions, templates and parameters, filtering by kind, source and tags, custom-extension highlighting and example previews. Cards open dedicated extension detail pages with usage snippets, full descriptions, parameters, dependencies and definitions, shown with the same read-only code highlighting as the editor; while browsing the library the sidebar is hidden and the top bar exposes Projects and Settings. Step details also show the facility library and its license, with the library linking to its own detail page; every Details row has a dedicated Lucide icon. Every unit and every step now ships a usage-focused README with concrete resource paths, complete file examples, parameter tables and neutral sample data; unit definitions no longer duplicate `example` JSON, and the detail page renders README.md before the definition with Markdown tables, links and code blocks; external README links open in a new tab without SEO weight, while internal links stay ordinary. The old Units, Steps and Runtimes library routes redirect into Radar Hub, while custom runtime management remains available from the Runtimes view.
 - Radar Hub shows the first 20 catalog cards immediately and reveals the rest with a staggered fade-up as they enter the viewport, so long catalogs appear progressively while scrolling. Its hero now uses a circular Radar app mark inside a cleaner orbital animation and presents Radar Hub as a library of tools for your platform.
 - Unit definitions now declare their Radar image, the original images they build from and any software installed on them, each with licenses and source links. Base images are pinned by SHA-256 digest. Radar Hub unit Details show the Radar image, then Image dependencies with the image digest as a separate click-to-expand hash plus per-item licenses, and Software dependencies with per-item licenses and nofollow links; the generic `docker-service` unit continues to get its image from the ecosystem definition.
@@ -35,6 +36,7 @@
 
 ### Fixed
 
+- `radar project ls` now prints project IDs, and first-project, starter-project and CI example commands use valid project IDs, project configs and branch names. The reference-project documentation now explains that PostgreSQL and Redis checks in its `On fail` block are failure diagnostics, while Mailpit email delivery is the asserted result. The GitLab example no longer assumes the author's local GitLab instance or group.
 - Opening an extension card from Radar Hub now shows the top of the detail page instead of preserving the catalog scroll position.
 - The Run toolbar keeps the same height when unpinned; the floating state no longer adds extra bottom padding around the controls.
 

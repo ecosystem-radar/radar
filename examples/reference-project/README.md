@@ -17,13 +17,18 @@ The repository contains both services, the Radar ecosystem, an RFL feature and a
 GitLab pipeline. `notifications-service` is the service under test.
 `billing-service` is only a stable demo dependency.
 
-The pipeline builds notifications-service, starts a fresh Radar ground and checks
-that:
+The pipeline builds notifications-service, starts a fresh Radar ground and verifies
+the payment flow end to end:
 
-- a payment event was published to Kafka;
-- billing saved the payment in PostgreSQL;
-- notification generated and cached the email template in Redis;
-- Mailpit received the rendered email.
+- a payment event is published to Kafka;
+- billing-service consumes it, saves the payment and calls notification-service;
+- notification-service renders the email and sends it through SMTP;
+- Mailpit receives the rendered email.
+
+The main scenario asserts the resulting email and mailbox state. If a step fails,
+the feature's `On fail` block queries PostgreSQL for the payment row and Redis for
+the cached email template, so the failure report shows how far the flow got. Those
+queries are diagnostics on failure, not assertions on a passing run.
 
 ## Services
 
@@ -161,8 +166,8 @@ bash scripts/build-billing-prod.sh
 docker build -t notifications-service:radar-prod-snapshot-local notification-service
 
 radar plan run tests/plans/payments/payment-email.yaml \
-  --project 4add919a-e306-48b7-a6c1-64f40ffec1ed \
-  --branch test \
+  --project-config radar-config.yaml \
+  --branch main \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
   --var RADAR_IMAGE_TAG=radar-prod-snapshot-local
 ```

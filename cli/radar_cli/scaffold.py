@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Create a radar-config.yaml and the starter radar project."""
+"""Create a radar-config.yaml and an empty radar project scaffold."""
 
 import shutil
 import uuid
@@ -36,6 +36,7 @@ def personalize_content(content, name):
         ("tests/plans/example/", f"tests/plans/{name}/"),
         ("tests/resources/example/", f"tests/resources/{name}/"),
         ("radar plan run example/", f"radar plan run {name}/"),
+        ("__PROJECT_NAME__", name),
     )
     for old, replacement in replacements:
         content = content.replace(old, replacement)

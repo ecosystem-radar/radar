@@ -39,11 +39,12 @@ GET /hello -> {"message":"hello world"}
 
 ## CLI
 
-Run the installed CLI (one command per run):
+Run the installed CLI (one command per run). Local projects are selected by their project id:
 
 ```bash
-radar plan ls
-radar plan run <project>/showcase/simple-plan-one-feature-only.yaml
+radar project ls
+radar plan ls --project <project-id>
+radar plan run showcase/simple-plan-one-feature-only.yaml --project <project-id>
 ```
 
 The project is available in the Radar UI, together with its features, plans and ecosystems.

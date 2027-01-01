@@ -59,7 +59,7 @@ If GitLab runs in Docker and Radar runs in another container, use
 `host.docker.internal` in the repository URL, for example:
 
 ```text
-http://host.docker.internal:8929/lab/reference-project.git
+http://host.docker.internal:8929/your-group/reference-project.git
 ```
 
 ## CI builds

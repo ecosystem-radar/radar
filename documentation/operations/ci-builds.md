@@ -129,7 +129,7 @@ starts a ground.
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
   --project <project-id> \
-  --branch test \
+  --branch <branch> \
   --commit <commit-sha> \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
   --var RADAR_IMAGE_TAG=radar-prod-snapshot-<commit-sha>

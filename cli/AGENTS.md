@@ -51,11 +51,12 @@ radar branch ls | create <name> | delete <name> | merge <name>
 radar config
 ```
 
-## Attach from radar-config.yaml
+## Project context from radar-config.yaml
 
-`radar attach [path]` reads `radar-config.yaml` (also accepts the `radar-condig`
-spelling) from the project root. It requires `project.name`, `project.id` and
-`project.integration`; `project.id` is the Radar project ID:
+There is no `radar attach` command. Commands accept `--project-config
+radar-config.yaml` and read `project.id` from that file; GitLab-imported
+projects use this instead of a literal UUID. `radar-config.yaml` requires
+`project.name`, `project.id` and `project.integration`:
 
 ```yaml
 project:

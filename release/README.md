@@ -59,9 +59,9 @@ attached and is published by the **Release CLI** workflow.
 1. Create an annotated tag:
 
 ```bash
-git tag -a v0.0.1 -m "Radar Runner 0.0.1"
+git tag -a v0.3.0 -m "Radar Runner 0.3.0"
 git push origin main
-git push origin v0.0.1
+git push origin v0.3.0
 ```
 
 2. Open **Actions -> Release runner** and wait for the job.
@@ -79,11 +79,11 @@ git push origin v0.0.1
 The version is derived automatically:
 
 ```text
-tag v0.0.1 -> package version 0.0.1
-artifact version 0_0_1
+tag v0.3.0 -> package version 0.3.0
+artifact version 0_3_0
 ```
 
-Only `vX.Y.Z` tags are accepted. A tag such as `v0.0.1-rc1` will fail the
+Only `vX.Y.Z` tags are accepted. A tag such as `v0.3.0-rc1` will fail the
 version validation.
 
 ## What is configured
@@ -93,23 +93,23 @@ version validation.
 - No personal access token or repository secret is required.
 - The workflow uses standard GitHub-hosted `ubuntu-latest` runners, which are
   free for public repositories.
-- The release workflow publishes the `.deb`, `.rpm`, and `SHA256SUMS`; it does
-  not commit build outputs to Git.
+- The release workflow publishes the `.deb`, `.rpm`, macOS archives, the release
+  Compose file and `SHA256SUMS`; it does not commit build outputs to Git.
 
 ## Manual fallback
 
 If Actions is unavailable:
 
 ```bash
-RADAR_VERSION=0.0.1 ./release/debian_12_amd64/build.sh
-RADAR_VERSION=0.0.1 ./release/rocky_9_amd64/build.sh
+RADAR_VERSION=0.3.0 ./release/debian_12_amd64/build.sh
+RADAR_VERSION=0.3.0 ./release/rocky_9_amd64/build.sh
 cd release/artifacts
 sha256sum radar-runner-*.deb radar-runner-*.rpm > SHA256SUMS
-gh release create v0.0.1 \
-  --title "Radar Runner 0.0.1" \
+gh release create v0.3.0 \
+  --title "Radar Runner 0.3.0" \
   --generate-notes \
-  radar-runner-0_0_1_debian_12_amd64.deb \
-  radar-runner-0_0_1_rocky_9_amd64.rpm \
+  radar-runner-0_3_0_debian_12_amd64.deb \
+  radar-runner-0_3_0_rocky_9_amd64.rpm \
   SHA256SUMS
 ```
 
@@ -118,9 +118,9 @@ gh release create v0.0.1 \
 After publishing, assets are available at:
 
 ```text
-https://github.com/ecosystem-radar/radar/releases/download/v0.0.1/radar-runner-0_0_1_debian_12_amd64.deb
-https://github.com/ecosystem-radar/radar/releases/download/v0.0.1/radar-runner-0_0_1_rocky_9_amd64.rpm
-https://github.com/ecosystem-radar/radar/releases/download/v0.0.1/SHA256SUMS
+https://github.com/ecosystem-radar/radar/releases/download/v0.3.0/radar-runner-0_3_0_debian_12_amd64.deb
+https://github.com/ecosystem-radar/radar/releases/download/v0.3.0/radar-runner-0_3_0_rocky_9_amd64.rpm
+https://github.com/ecosystem-radar/radar/releases/download/v0.3.0/SHA256SUMS
 ```
 
 `/releases/latest/download/<file>` also works for the newest release. Pin an
@@ -152,8 +152,8 @@ rpm-build:   4.16.1.3-45.el9_9
 
 ```bash
 sha256sum -c SHA256SUMS
-dpkg-deb --info radar-runner-0_0_1_debian_12_amd64.deb
-rpm -qip radar-runner-0_0_1_rocky_9_amd64.rpm
+dpkg-deb --info radar-runner-0_3_0_debian_12_amd64.deb
+rpm -qip radar-runner-0_3_0_rocky_9_amd64.rpm
 ```
 
 `release/artifacts/` is ignored by Git and is never committed.

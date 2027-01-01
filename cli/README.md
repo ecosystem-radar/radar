@@ -70,8 +70,6 @@ radar install runner central       install both, register and connect the runner
 radar install runner                install only the runner
 radar install central               install only central
 
-radar install central               install only central
-
 radar runner autostart status       show macOS runner login autostart state
 radar runner autostart enable       enable macOS runner login autostart
 radar runner autostart disable      disable macOS runner login autostart
@@ -83,7 +81,7 @@ radar branch create <name> [--project P]
 radar branch delete <name> [--project P]
 radar branch merge <name> [--project P]
 radar project ls                   list projects
-radar gitlab-init [path]           create radar-config.yaml and a starter project for Git import
+radar gitlab-init [path]           create radar-config.yaml and an empty project scaffold for Git import
 
 radar feature ls [--project P] [--branch B]  list feature files
 radar feature run <feature> [--ecosystem E] [--project P] [--branch B] [--var NAME=VALUE]...  run one feature
@@ -114,7 +112,7 @@ and are available as `{{NAME}}` placeholders (with optional
 
 ```bash
 radar ci run tests/plans/payments/payment-email.yaml \
-  --project <project-id> --branch test --commit <commit-sha> \
+  --project <project-id> --branch <branch> --commit <commit-sha> \
   --var IMAGE_TAG_STABLE_ENV=prod-latest \
   --var RADAR_IMAGE_TAG=radar-prod-snapshot-<commit-sha>
 ```
@@ -125,19 +123,20 @@ radar ci run tests/plans/payments/payment-email.yaml \
 radar gitlab-init
 ```
 
-It asks for the project name, then creates:
+It asks for the project name, then creates an empty project scaffold:
 
 ```text
 radar-config.yaml
-./README.md
-./radar/ecosystems/definitions/hello-world-ecosystem.json
-./radar/ecosystems/resources/http/hello.json
-./radar/tests/features/<project>/hello-world.rfl
-./radar/tests/plans/<project>/simple-plan-one-feature-only.yaml
-./radar/tests/resources/<project>/http/hello-parameters.json
+README.md
+radar/ecosystems/definitions/.gitkeep
+radar/ecosystems/resources/.gitkeep
+radar/tests/features/.gitkeep
+radar/tests/plans/.gitkeep
+radar/tests/resources/.gitkeep
 ```
 
-Commit and push these files. Radar files live under the fixed `radar/` folder in
+Add your first ecosystem definition, RFL feature and plan under `radar/`, then
+commit and push the files. Radar files live under the fixed `radar/` folder in
 the repository; application source can live next to it at the repository root.
 Radar IDs and UI paths omit that folder (`/tests/...`, `/ecosystems/...`). The Radar
 Git import reads the project name and Radar project ID from `radar-config.yaml`;

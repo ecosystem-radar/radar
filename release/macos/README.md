@@ -23,7 +23,7 @@ jar.
 
 ```bash
 ./gradlew :radar-runner:bootJar
-RADAR_VERSION=0.0.7 ./release/macos/build.sh
+RADAR_VERSION=0.3.0 ./release/macos/build.sh
 ```
 
 The script downloads pinned Temurin 21.0.13.1+2 macOS JRE archives and verifies

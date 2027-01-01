@@ -44,7 +44,7 @@ def build_parser():
     add_context(eco_ls)
     eco_ls.set_defaults(func=ecosystem.ls)
 
-    gitlab_init = groups.add_parser("gitlab-init", help="create radar-config.yaml and a GitLab starter project")
+    gitlab_init = groups.add_parser("gitlab-init", help="create radar-config.yaml and an empty GitLab project scaffold")
     gitlab_init.add_argument("path", nargs="?", default=".")
     gitlab_init.add_argument("--name")
     gitlab_init.set_defaults(func=project.gitlab_init)

@@ -23,13 +23,13 @@ from radar_cli.scaffold import create_project
 
 
 def ls(args):
-    rows = [[item.get("name", ""), item.get("integrationType", "") or "-", item.get("ecosystems", 0),
-             item.get("plans", 0), item.get("features", 0)]
+    rows = [[item.get("name", ""), item.get("id", ""), item.get("integrationType", "") or "-",
+             item.get("ecosystems", 0), item.get("plans", 0), item.get("features", 0)]
             for item in CLIENT.get(url(config.CORE_URL, "/api/projects"))]
     if not rows:
         print("No projects found.")
         return
-    table(["PROJECT", "TYPE", "ECOSYSTEMS", "PLANS", "FEATURES"], rows)
+    table(["PROJECT", "ID", "TYPE", "ECOSYSTEMS", "PLANS", "FEATURES"], rows)
 
 
 PROJECT_NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")

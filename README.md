@@ -131,7 +131,8 @@ read real examples, run them and borrow the patterns for your own project.
 ## Hello world project
 
 A minimal radar project has one **ecosystem**, one **feature** and one plan. In the repository, Radar files
-live under `radar/`; Radar addresses them without that prefix (`/ecosystems/...`, `/tests/...`).
+live under `radar/`; Radar addresses them without that prefix (`/ecosystems/...`, `/tests/...`). The files
+below show one such standalone project, independent of the built-in `radar-project`.
 
 ### Ecosystem
 
@@ -212,23 +213,21 @@ fresh **ground** — the **ecosystem** inside Docker — and runs the test **ste
 it to verify the result. A new **ground** is created for every **feature** run — one `.rfl` file and all its
 scenarios.
 
-Run it from the **Plan** selector in the UI, or from the CLI:
+Run it from the **Plan** selector in the UI, or from the CLI. Select the project explicitly:
 
 ```bash
-radar plan run showcase/simple-plan-one-feature-only.yaml
+radar project ls
+radar plan run showcase/simple-plan-one-feature-only.yaml --project <project-id>
 ```
 
-Use `--project` when running a plan from a project other than the current default:
-
-```bash
-radar plan run showcase/simple-plan-one-feature-only.yaml --project my-project
-```
+For a project with `radar-config.yaml`, replace `--project <project-id>` with
+`--project-config radar-config.yaml` and use the plan path from that project.
 
 ## UI
 
 Radar ships with a web UI for exploring projects, features, plans and ecosystems. Connect it to a
-GitLab project or any Git repository, write and edit tests in the editor, and launch them from the
-interface — or trigger the same runs from CI.
+GitLab project, write and edit tests in the editor, and launch them from the interface — or trigger
+the same runs from CI.
 
 ![The Radar feature editor showing the payment-email feature, temporary plan and run results](documentation/images/project-runs.webp)
 
