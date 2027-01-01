@@ -354,6 +354,10 @@
 .radar-hub-fact-image-ref code { overflow-wrap: anywhere; }
 .radar-hub-fact-image-ref a { display: inline-flex; align-items: center; gap: 3px; color: var(--blue-2); font-family: var(--mono); font-size: 7.5px; letter-spacing: .04em; text-decoration: none; text-transform: uppercase; }
 .radar-hub-fact-image-ref a:hover { text-decoration: underline; }
+.radar-hub-fact-card dl > div.radar-hub-fact-radar-image-row { flex-direction: column; align-items: stretch; gap: 5px; }
+.radar-hub-fact-radar-image-row dd { text-align: left; }
+.radar-hub-fact-radar-image-row .radar-hub-fact-image-ref { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; }
+.radar-hub-fact-radar-image-row .radar-hub-fact-image-ref code { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .radar-hub-fact-dependency-hash { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .radar-hub-fact-dependency-hash > span { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted-2); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
 .radar-hub-fact-dependency-hash .icon { color: var(--blue-2); opacity: .85; transform: translateY(-1px); }

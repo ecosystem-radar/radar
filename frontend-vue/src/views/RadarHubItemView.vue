@@ -110,7 +110,7 @@
               <template v-if="item.kind === 'units'">
                 <div><dt><AppIcon name="heart-pulse" :size="11" /><span>Healthcheck</span></dt><dd>{{ item.healthchecked ? 'Enabled' : 'Disabled' }}</dd></div>
                 <div><dt><AppIcon name="component" :size="11" /><span>Type</span></dt><dd><code>{{ item.type }}</code></dd></div>
-                <div v-if="unitRadarImage"><dt><AppIcon name="container" :size="11" /><span>Radar image</span></dt><dd class="radar-hub-fact-radar-image"><div class="radar-hub-fact-image-ref"><code>{{ unitRadarImage.image }}</code><a v-if="unitRadarImage.source" :href="unitRadarImage.source" target="_blank" rel="nofollow noopener noreferrer">Source <AppIcon name="external-link" :size="9" /></a></div></dd></div>
+                <div v-if="unitRadarImage" class="radar-hub-fact-radar-image-row"><dt><AppIcon name="container" :size="11" /><span>Radar image</span></dt><dd class="radar-hub-fact-radar-image"><div class="radar-hub-fact-image-ref"><code>{{ unitRadarImage.image }}</code><a v-if="unitRadarImage.source" :href="unitRadarImage.source" target="_blank" rel="nofollow noopener noreferrer">Source <AppIcon name="external-link" :size="9" /></a></div></dd></div>
               </template>
               <template v-if="item.kind === 'steps'">
                 <div><dt><AppIcon name="layers" :size="11" /><span>Group</span></dt><dd><code>{{ item.group }}</code></dd></div>
