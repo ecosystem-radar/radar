@@ -58,6 +58,14 @@ export const navIcons: Record<string, NavIcon> = {
   activity: { viewBox: '0 0 24 24', svg: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>' },
   // Lucide image (ISC); see public/icons/LICENSE-LUCIDE.txt.
   image: { viewBox: '0 0 24 24', svg: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>' },
+  // Lucide images (ISC); see public/icons/LICENSE-LUCIDE.txt.
+  images: { viewBox: '0 0 24 24', svg: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/>' },
+  // Lucide code-xml (ISC); see public/icons/LICENSE-LUCIDE.txt.
+  'code-xml': { viewBox: '0 0 24 24', svg: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>' },
+  // Lucide container (ISC); see public/icons/LICENSE-LUCIDE.txt.
+  container: { viewBox: '0 0 24 24', svg: '<path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"/><path d="M10 21.9V14L2.1 9.1"/><path d="m10 14 11.9-6.9"/><path d="M14 19.8v-8.1"/><path d="M18 17.5V9.4"/>' },
+  // Lucide external-link (ISC); see public/icons/LICENSE-LUCIDE.txt.
+  'external-link': { viewBox: '0 0 24 24', svg: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' },
   // Lucide sliders-horizontal (ISC); see public/icons/LICENSE-LUCIDE.txt.
   'sliders-horizontal': { viewBox: '0 0 24 24', svg: '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>' },
   // Lucide boxes-linked (ISC); see public/icons/LICENSE-LUCIDE.txt.

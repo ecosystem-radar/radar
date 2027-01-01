@@ -15,6 +15,17 @@ type: ftp-server
 version: "1.0.54X1.0"
 description: Pure-FTPd 1.0.54 FTP server with seeded files, credentials and optional anonymous access.
 tags: ["ftp-server", "ftp", "file", "files", "storage", "transfer", "server", "unit"]
+radarImage:
+  image: radar_unit_ftp-server_version_1_0_54x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/ftp-server/version_1_0_54X1_0/Dockerfile
+imageDependencies:
+  - image: alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+    licenses: ["MIT"]
+    source: https://hub.docker.com/_/alpine
+softwareDependencies:
+  - name: pure-ftpd
+    licenses: ["BSD-3-Clause"]
+    source: https://github.com/jedisct1/pure-ftpd
 healthchecked: true
 directory: ftp-server/version_1_0_54X1_0
 parameters:

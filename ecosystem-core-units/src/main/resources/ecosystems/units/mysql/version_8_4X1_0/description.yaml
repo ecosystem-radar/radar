@@ -16,6 +16,14 @@ type: mysql-database
 version: "8.4X1.0"
 description: MySQL 8.4 facility used as a unit database.
 tags: ["mysql-database", "mysql", "sql", "database", "db", "rdbms", "jdbc", "unit"]
+radarImage:
+  image: radar_unit_mysql_version_8_4x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/mysql/version_8_4X1_0/Dockerfile
+imageDependencies:
+  - image: mysql:8.4
+    licenses: ["GPL-2.0 with Universal FOSS Exception v1.0"]
+    source: https://hub.docker.com/_/mysql
+softwareDependencies: []
 healthchecked: true
 directory: mysql/version_8_4X1_0
 parameters:

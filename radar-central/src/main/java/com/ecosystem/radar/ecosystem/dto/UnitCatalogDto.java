@@ -37,4 +37,9 @@ public class UnitCatalogDto {
     private boolean healthchecked;
     @NonNull
     private List<String> tags;
+    private UnitCatalogRadarImageDto radarImage;
+    @NonNull
+    private List<UnitCatalogImageDto> imageDependencies;
+    @NonNull
+    private List<UnitCatalogSoftwareDto> softwareDependencies;
 }

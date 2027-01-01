@@ -15,6 +15,14 @@ type: s3-server
 version: "4.59X1.0"
 description: SeaweedFS 4.59 S3-compatible object storage with static credentials and optional seed objects.
 tags: ["s3-server", "s3", "storage", "object-storage", "object", "bucket", "unit"]
+radarImage:
+  image: radar_unit_s3-server_version_4_59x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/s3-server/version_4_59X1_0/Dockerfile
+imageDependencies:
+  - image: chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+    licenses: ["Apache-2.0"]
+    source: https://hub.docker.com/r/chrislusf/seaweedfs
+softwareDependencies: []
 healthchecked: true
 directory: s3-server/version_4_59X1_0
 parameters:

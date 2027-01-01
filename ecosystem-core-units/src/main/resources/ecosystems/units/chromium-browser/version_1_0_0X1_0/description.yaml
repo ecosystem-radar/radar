@@ -16,6 +16,20 @@ type: chromium-browser
 version: "1.0.0X1.0"
 description: Headless Chromium browser exposed through the Chrome DevTools Protocol.
 tags: ["chromium-browser", "chromium", "browser", "web", "ui", "headless", "unit"]
+radarImage:
+  image: radar_unit_chromium-browser_version_1_0_0x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/chromium-browser/version_1_0_0X1_0/Dockerfile
+imageDependencies:
+  - image: alpine:3.20
+    licenses: ["MIT"]
+    source: https://hub.docker.com/_/alpine
+softwareDependencies:
+  - name: chromium
+    licenses: ["BSD-3-Clause"]
+    source: https://github.com/chromium/chromium
+  - name: nginx
+    licenses: ["BSD-2-Clause"]
+    source: https://github.com/nginx/nginx
 healthchecked: true
 directory: chromium-browser/version_1_0_0X1_0
 parameters:

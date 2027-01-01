@@ -140,6 +140,37 @@ curl -X POST http://localhost:8098/extensions/custom/runtimes \
   -d '{"entry":{"name":"my-runtime","version":"1.0.0X1.0","image":"ghcr.io/example/my-runtime:1.0"}}'
 ```
 
+## Unit images
+
+A unit's `description.yaml` declares its own Radar image, the images it builds
+from, and any software installed by the unit:
+
+```yaml
+radarImage:
+  image: radar_unit_mailpit_version_1_35_1x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/mailpit/version_1_35_1X1_0/Dockerfile
+imageDependencies:
+  - image: axllent/mailpit:v1.35.1
+    licenses: ["MIT"]
+    source: https://hub.docker.com/r/axllent/mailpit
+softwareDependencies:
+  - name: nginx
+    licenses: ["BSD-2-Clause"]
+    source: https://github.com/nginx/nginx
+```
+
+`imageDependencies` lists the original images pulled or built from, with each
+image's license and a link to where it is published. `softwareDependencies`
+lists software installed on a Radar-built image, with its license and upstream
+repository. `radarImage` is the unit's own image; it is shown without a license
+in Details. The generic `docker-service` unit takes its image from the
+ecosystem definition's `image` parameter.
+
+Radar Hub shows these fields in the unit Details panel. Source links are
+rendered with `rel="nofollow noopener noreferrer"`. A single `license` string is
+accepted as an alias for `licenses`; source links must use `http://` or
+`https://`.
+
 ## Unit extensions
 
 Each ecosystem unit is packaged as a self-contained jar:

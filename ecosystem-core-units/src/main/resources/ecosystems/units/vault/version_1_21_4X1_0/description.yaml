@@ -16,6 +16,14 @@ type: vault
 version: "1.21.4X1.0"
 description: HashiCorp Vault in-memory dev server for KV v2 secrets and settings.
 tags: ["vault", "secret", "secrets", "security", "config", "settings", "kv", "unit"]
+radarImage:
+  image: radar_unit_vault_version_1_21_4x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/vault/version_1_21_4X1_0/Dockerfile
+imageDependencies:
+  - image: hashicorp/vault:1.21.4
+    licenses: ["BUSL-1.1"]
+    source: https://hub.docker.com/r/hashicorp/vault
+softwareDependencies: []
 healthchecked: true
 directory: vault/version_1_21_4X1_0
 parameters:

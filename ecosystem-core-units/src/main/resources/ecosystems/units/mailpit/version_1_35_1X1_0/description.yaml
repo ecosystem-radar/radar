@@ -16,6 +16,14 @@ type: mailpit
 version: "1.35.1X1.0"
 description: Mailpit SMTP capture server with a REST API for assertions.
 tags: ["mailpit", "mail", "email", "smtp", "inbox", "unit"]
+radarImage:
+  image: radar_unit_mailpit_version_1_35_1x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/mailpit/version_1_35_1X1_0/Dockerfile
+imageDependencies:
+  - image: axllent/mailpit:v1.35.1
+    licenses: ["MIT"]
+    source: https://hub.docker.com/r/axllent/mailpit
+softwareDependencies: []
 healthchecked: true
 directory: mailpit/version_1_35_1X1_0
 parameters:

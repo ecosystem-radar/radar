@@ -18,6 +18,9 @@ package com.ecosystem.radar.ecosystem.service;
 
 import lombok.NonNull;
 import com.ecosystem.radar.ecosystem.dto.UnitCatalogDto;
+import com.ecosystem.radar.ecosystem.dto.UnitCatalogImageDto;
+import com.ecosystem.radar.ecosystem.dto.UnitCatalogRadarImageDto;
+import com.ecosystem.radar.ecosystem.dto.UnitCatalogSoftwareDto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -67,7 +70,10 @@ public class HubUnitService {
                         version,
                         String.valueOf(data.getOrDefault("description", "")),
                         Boolean.parseBoolean(String.valueOf(data.getOrDefault("healthchecked", false))),
-                        tags));
+                        tags,
+                        radarImage(data.get("radarImage")),
+                        images(data.get("imageDependencies")),
+                        software(data.get("softwareDependencies"))));
             }
             return List.copyOf(result);
         } catch (Exception error) {
@@ -82,6 +88,80 @@ public class HubUnitService {
         } catch (Exception error) {
             throw new IllegalStateException("cannot read unit source " + type + " " + version, error);
         }
+    }
+
+    private UnitCatalogRadarImageDto radarImage(Object value) {
+        if (!(value instanceof Map<?, ?> image)) {
+            return null;
+        }
+        String name = text(image.get("image"));
+        if (name.isEmpty()) {
+            return null;
+        }
+        return new UnitCatalogRadarImageDto(name, source(image.get("source")));
+    }
+
+    private List<UnitCatalogImageDto> images(Object value) {
+        if (!(value instanceof List<?> entries)) {
+            return List.of();
+        }
+        List<UnitCatalogImageDto> images = new ArrayList<>();
+        for (Object entry : entries) {
+            if (!(entry instanceof Map<?, ?> image)) {
+                continue;
+            }
+            String name = text(image.get("image"));
+            if (name.isEmpty()) {
+                continue;
+            }
+            images.add(new UnitCatalogImageDto(name, licenses(image), source(image.get("source"))));
+        }
+        return List.copyOf(images);
+    }
+
+    private List<UnitCatalogSoftwareDto> software(Object value) {
+        if (!(value instanceof List<?> entries)) {
+            return List.of();
+        }
+        List<UnitCatalogSoftwareDto> software = new ArrayList<>();
+        for (Object entry : entries) {
+            if (!(entry instanceof Map<?, ?> item)) {
+                continue;
+            }
+            String name = text(item.get("name"));
+            if (name.isEmpty()) {
+                continue;
+            }
+            software.add(new UnitCatalogSoftwareDto(name, licenses(item), source(item.get("source"))));
+        }
+        return List.copyOf(software);
+    }
+
+    private static List<String> licenses(Map<?, ?> item) {
+        List<String> licenses = strings(item.get("licenses"));
+        if (licenses.isEmpty()) {
+            String single = text(item.get("license"));
+            if (!single.isEmpty()) {
+                licenses = List.of(single);
+            }
+        }
+        return licenses;
+    }
+
+    private static String source(Object value) {
+        String source = text(value);
+        return source.startsWith("http://") || source.startsWith("https://") ? source : "";
+    }
+
+    private static List<String> strings(Object value) {
+        if (!(value instanceof List<?> values)) {
+            return List.of();
+        }
+        return values.stream().map(HubUnitService::text).filter(text -> !text.isEmpty()).toList();
+    }
+
+    private static String text(Object value) {
+        return value == null ? "" : String.valueOf(value).trim();
     }
 
     private String get(String url) throws IOException, InterruptedException {

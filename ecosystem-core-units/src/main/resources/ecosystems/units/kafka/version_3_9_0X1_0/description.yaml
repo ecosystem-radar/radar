@@ -16,6 +16,14 @@ type: kafka
 version: "3.9.0X1.0"
 description: Single-node KRaft Kafka facility for async scenarios.
 tags: ["kafka", "messaging", "message", "events", "streaming", "broker", "unit"]
+radarImage:
+  image: radar_unit_kafka_version_3_9_0x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/kafka/version_3_9_0X1_0/Dockerfile
+imageDependencies:
+  - image: apache/kafka:3.9.0
+    licenses: ["Apache-2.0"]
+    source: https://hub.docker.com/r/apache/kafka
+softwareDependencies: []
 healthchecked: true
 directory: kafka/version_3_9_0X1_0
 parameters:

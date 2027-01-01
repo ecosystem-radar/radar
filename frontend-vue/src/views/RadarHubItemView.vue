@@ -110,6 +110,7 @@
               <template v-if="item.kind === 'units'">
                 <div><dt><AppIcon name="heart-pulse" :size="11" /><span>Healthcheck</span></dt><dd>{{ item.healthchecked ? 'Enabled' : 'Disabled' }}</dd></div>
                 <div><dt><AppIcon name="component" :size="11" /><span>Type</span></dt><dd><code>{{ item.type }}</code></dd></div>
+                <div v-if="unitRadarImage"><dt><AppIcon name="container" :size="11" /><span>Radar image</span></dt><dd class="radar-hub-fact-radar-image"><div class="radar-hub-fact-image-ref"><code>{{ unitRadarImage.image }}</code><a v-if="unitRadarImage.source" :href="unitRadarImage.source" target="_blank" rel="nofollow noopener noreferrer">Source <AppIcon name="external-link" :size="9" /></a></div></dd></div>
               </template>
               <template v-if="item.kind === 'steps'">
                 <div><dt><AppIcon name="layers" :size="11" /><span>Group</span></dt><dd><code>{{ item.group }}</code></dd></div>
@@ -128,6 +129,24 @@
               <div v-if="item.file"><dt><AppIcon name="file-text" :size="11" /><span>File</span></dt><dd class="radar-hub-fact-file"><code>{{ item.file }}</code></dd></div>
               <div v-if="item.image"><dt><AppIcon name="image" :size="11" /><span>Image</span></dt><dd class="radar-hub-fact-file"><code>{{ item.image }}</code></dd></div>
             </dl>
+            <div v-if="unitImageDependencies.length" class="radar-hub-fact-section">
+              <div class="radar-hub-fact-section-head"><AppIcon name="images" :size="11" /><h3>Image dependencies</h3></div>
+              <div class="radar-hub-fact-dependencies">
+                <div v-for="dependency in unitImageDependencies" :key="dependency.image" class="radar-hub-fact-dependency">
+                  <div class="radar-hub-fact-dependency-head"><code>{{ dependency.image }}</code><a v-if="dependency.source" :href="dependency.source" target="_blank" rel="nofollow noopener noreferrer">Image page <AppIcon name="external-link" :size="9" /></a></div>
+                  <div class="radar-hub-fact-dependency-license"><span>{{ dependency.licenses.length > 1 ? 'Licenses' : 'License' }}</span><div class="radar-hub-fact-license-values"><code v-for="license in dependency.licenses" :key="license">{{ license }}</code></div></div>
+                </div>
+              </div>
+            </div>
+            <div v-if="unitSoftwareDependencies.length" class="radar-hub-fact-section radar-hub-fact-section--software">
+              <div class="radar-hub-fact-section-head"><AppIcon name="code-xml" :size="11" /><h3>Software dependencies</h3></div>
+              <div class="radar-hub-fact-dependencies">
+                <div v-for="dependency in unitSoftwareDependencies" :key="dependency.name" class="radar-hub-fact-dependency">
+                  <div class="radar-hub-fact-dependency-head"><code>{{ dependency.name }}</code><a v-if="dependency.source" :href="dependency.source" target="_blank" rel="nofollow noopener noreferrer">{{ softwareLinkLabel(dependency.source) }} <AppIcon name="external-link" :size="9" /></a></div>
+                  <div class="radar-hub-fact-dependency-license"><span>{{ dependency.licenses.length > 1 ? 'Licenses' : 'License' }}</span><div class="radar-hub-fact-license-values"><code v-for="license in dependency.licenses" :key="license">{{ license }}</code></div></div>
+                </div>
+              </div>
+            </div>
           </section>
         </aside>
       </div>
@@ -193,6 +212,33 @@ const readmeHtml = computed(() => renderMarkdown(readme.value))
 const copied = ref(false)
 
 const itemLicenseLabel = computed(() => ((item.value?.licenses?.length || 0) > 1 ? 'Licenses' : 'License'))
+function safeSource(source?: string) {
+  const value = (source || '').trim()
+  return /^https?:\/\//i.test(value) ? value : ''
+}
+function softwareLinkLabel(source: string) {
+  return /^https?:\/\/(?:www\.)?github\.com\//i.test(source) ? 'GitHub' : 'Source'
+}
+const unitRadarImage = computed(() => {
+  if (item.value?.kind !== 'units' || !item.value.radarImage?.image) return null
+  return { image: item.value.radarImage.image, source: safeSource(item.value.radarImage.source) }
+})
+const unitImageDependencies = computed(() => {
+  if (item.value?.kind !== 'units') return []
+  return (item.value.imageDependencies || []).map((image) => ({
+    image: image.image,
+    licenses: image.licenses?.length ? image.licenses : ['Unknown'],
+    source: safeSource(image.source),
+  }))
+})
+const unitSoftwareDependencies = computed(() => {
+  if (item.value?.kind !== 'units') return []
+  return (item.value.softwareDependencies || []).map((software) => ({
+    name: software.name,
+    licenses: software.licenses?.length ? software.licenses : ['Unknown'],
+    source: safeSource(software.source),
+  }))
+})
 const stepLibraries = computed(() => {
   const current = item.value
   if (!current || current.kind !== 'steps') return []

@@ -16,6 +16,14 @@ type: postgresql-database
 version: "17X1.0"
 description: PostgreSQL 17 facility used as a unit database.
 tags: ["postgresql-database", "postgresql", "postgres", "sql", "database", "db", "rdbms", "jdbc", "unit"]
+radarImage:
+  image: radar_unit_postgresql-database_version_17x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/postgresql-database/version_17X1_0/Dockerfile
+imageDependencies:
+  - image: postgres:17-alpine
+    licenses: ["PostgreSQL"]
+    source: https://hub.docker.com/_/postgres
+softwareDependencies: []
 healthchecked: true
 directory: postgresql-database/version_17X1_0
 parameters:

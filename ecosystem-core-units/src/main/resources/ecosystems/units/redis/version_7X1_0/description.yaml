@@ -16,6 +16,20 @@ type: redis
 version: "7X1.0"
 description: Redis unit with optional prefill from a txt command file or a json key/value map.
 tags: ["redis", "cache", "kv", "key-value", "database", "db", "unit"]
+radarImage:
+  image: radar_unit_redis_version_7x1_0:local
+  source: https://github.com/ecosystem-radar/radar/blob/main/ecosystem-core-units/src/main/resources/ecosystems/units/redis/version_7X1_0/Dockerfile
+imageDependencies:
+  - image: redis:7-alpine
+    licenses: ["RSALv2 OR SSPLv1"]
+    source: https://hub.docker.com/_/redis
+softwareDependencies:
+  - name: python3
+    licenses: ["PSF-2.0"]
+    source: https://github.com/python/cpython
+  - name: redis-py
+    licenses: ["MIT"]
+    source: https://github.com/redis/redis-py
 healthchecked: true
 directory: redis/version_7X1_0
 parameters:

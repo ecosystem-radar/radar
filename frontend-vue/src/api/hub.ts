@@ -54,6 +54,23 @@ export function hubDetailRoute(item: HubExtension): RouteLocationRaw {
   return { name: 'radar-hub-item', params: { kind: item.kind, first: item.name, second: item.version } }
 }
 
+export interface HubImage {
+  image: string
+  licenses: string[]
+  source?: string
+}
+
+export interface HubRadarImage {
+  image: string
+  source?: string
+}
+
+export interface HubSoftware {
+  name: string
+  licenses: string[]
+  source?: string
+}
+
 export interface HubParameter {
   name: string
   type?: string
@@ -84,6 +101,9 @@ export interface HubExtension {
   type?: string
   file?: string
   libraries?: string[]
+  radarImage?: HubRadarImage
+  imageDependencies?: HubImage[]
+  softwareDependencies?: HubSoftware[]
 }
 
 interface UnitDto {
@@ -93,6 +113,9 @@ interface UnitDto {
   description?: string
   healthchecked?: boolean
   tags?: string[]
+  radarImage?: { image?: string; source?: string }
+  imageDependencies?: Array<{ image?: string; licenses?: string[]; source?: string }>
+  softwareDependencies?: Array<{ name?: string; licenses?: string[]; source?: string }>
 }
 
 interface StepDto {
@@ -183,6 +206,19 @@ export async function loadRadarHub(): Promise<HubExtension[]> {
       source,
       healthchecked: Boolean(unit.healthchecked),
       type: unit.type,
+      radarImage: unit.radarImage?.image
+        ? { image: unit.radarImage.image, source: unit.radarImage.source || '' }
+        : undefined,
+      imageDependencies: (unit.imageDependencies || []).map((image) => ({
+        image: image.image || '',
+        licenses: (image.licenses || []).filter(Boolean),
+        source: image.source || '',
+      })).filter((image) => image.image),
+      softwareDependencies: (unit.softwareDependencies || []).map((software) => ({
+        name: software.name || '',
+        licenses: (software.licenses || []).filter(Boolean),
+        source: software.source || '',
+      })).filter((software) => software.name),
     })
   }
 
