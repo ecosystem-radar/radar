@@ -348,6 +348,9 @@
 .radar-hub-fact-card code { color: var(--text-2); font-family: var(--mono); font-size: 8.5px; }
 .radar-hub-fact-file { max-width: 165px; }
 .radar-hub-fact-licenses { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.radar-hub-fact-libraries { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.radar-hub-fact-libraries a { color: var(--blue-2); text-decoration: none; }
+.radar-hub-fact-libraries a:hover { text-decoration: underline; }
 .radar-hub-readme { color: var(--text-2); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .radar-hub-readme > :first-child { margin-top: 0; }
 .radar-hub-readme > :last-child { margin-bottom: 0; }

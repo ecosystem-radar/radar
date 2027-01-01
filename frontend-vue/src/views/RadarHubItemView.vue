@@ -115,6 +115,8 @@
                 <div><dt>Group</dt><dd><code>{{ item.group }}</code></dd></div>
                 <div><dt>Type</dt><dd><code>{{ item.type || 'step' }}</code></dd></div>
                 <div><dt>Parameters</dt><dd>{{ item.parameters?.length || 0 }}</dd></div>
+                <div v-if="stepLibraries.length"><dt>{{ stepLibraries.length > 1 ? 'Libraries' : 'Library' }}</dt><dd class="radar-hub-fact-libraries"><template v-for="library in stepLibraries" :key="library.reference"><RouterLink v-if="library.item" :to="hubDetailRoute(library.item)"><code>{{ library.reference }}</code></RouterLink><code v-else>{{ library.reference }}</code></template></dd></div>
+                <div v-if="stepLibraryLicenses.length"><dt>{{ stepLibraryLicenses.length > 1 ? 'Library licenses' : 'Library license' }}</dt><dd class="radar-hub-fact-licenses"><code v-for="license in stepLibraryLicenses" :key="license">{{ license }}</code></dd></div>
               </template>
               <template v-if="item.kind === 'runtimes'">
                 <div><dt>Port</dt><dd><code>{{ item.port }}</code></dd></div>
@@ -191,6 +193,23 @@ const readmeHtml = computed(() => renderMarkdown(readme.value))
 const copied = ref(false)
 
 const itemLicenseLabel = computed(() => ((item.value?.licenses?.length || 0) > 1 ? 'Licenses' : 'License'))
+const stepLibraries = computed(() => {
+  const current = item.value
+  if (!current || current.kind !== 'steps') return []
+  return (current.libraries || []).map((reference) => {
+    const separator = reference.lastIndexOf(':')
+    const name = separator > 0 ? reference.slice(0, separator) : reference
+    const version = separator > 0 ? reference.slice(separator + 1) : ''
+    const library = items.value.find((entry) => entry.kind === 'libraries' && entry.name === name && (!version || entry.version === version)) || null
+    const licenses = (library?.licenses || []).filter((license) => license && license !== 'undefined')
+    return {
+      reference,
+      item: library,
+      licenses: licenses.length ? licenses : library ? ['Unknown'] : [],
+    }
+  })
+})
+const stepLibraryLicenses = computed(() => [...new Set(stepLibraries.value.flatMap((library) => library.licenses))])
 const usageTitle = computed(() => {
   if (!item.value) return 'Usage'
   if (item.value.kind === 'units') return 'Example'
