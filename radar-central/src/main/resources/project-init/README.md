@@ -14,37 +14,42 @@
   limitations under the License.
 -->
 
-# Hello world radar project
+# __PROJECT_NAME__
 
-A minimal radar project with a REST ecosystem and a plan.
+An empty local Radar project. Radar files live under the fixed `radar/` directory;
+application source code can live in the same branch outside it.
 
 ## Structure
 
 ```text
-radar/ecosystems/definitions/hello-world-ecosystem.json
-radar/ecosystems/resources/http/hello.json
-radar/tests/features/showcase/hello-world.rfl
-radar/tests/plans/showcase/simple-plan-one-feature-only.yaml
-radar/tests/resources/showcase/http/hello-parameters.json
+radar/
+  ecosystems/
+    definitions/     # ecosystem definitions (*.json)
+    resources/       # resources shared by ecosystem units
+  tests/
+    features/        # Radar feature files (*.rfl)
+    plans/           # feature plans (*.yaml)
+    resources/       # files used by features and plans
 ```
 
-The `radar/` folder is the fixed content root for Radar files inside the
-repository. Radar IDs and UI paths omit it, for example `/tests/features/showcase/hello-world.rfl`.
+The required folders are present but empty until you add your first ecosystem,
+feature and plan. Radar IDs and UI paths omit the `radar/` prefix, for example
+`/tests/features/payments/checkout.rfl`.
 
-The REST server exposes:
+## Next steps
 
-```text
-GET /hello -> {"message":"hello world"}
-```
+1. Add an ecosystem definition under `radar/ecosystems/definitions/`.
+2. Add a feature under `radar/tests/features/` and any resources it needs under
+   `radar/tests/resources/`.
+3. Add a plan under `radar/tests/plans/` that connects the feature to its ecosystem.
+4. Run it from the Radar UI or from the CLI.
 
-## CLI
-
-Run the installed CLI (one command per run). Local projects are selected by their project id:
+Local projects are selected by their project id:
 
 ```bash
 radar project ls
 radar plan ls --project <project-id>
-radar plan run showcase/simple-plan-one-feature-only.yaml --project <project-id>
+radar plan run <plan> --project <project-id>
 ```
 
 The project is available in the Radar UI, together with its features, plans and ecosystems.

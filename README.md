@@ -227,7 +227,8 @@ For a project with `radar-config.yaml`, replace `--project <project-id>` with
 
 Radar ships with a web UI for exploring projects, features, plans and ecosystems. Connect it to a
 GitLab project, write and edit tests in the editor, and launch them from the interface — or trigger
-the same runs from CI.
+the same runs from CI. **Add local project** creates an empty local project inside Radar with the
+required `radar/` folders; add your first ecosystem, feature and plan in the editor or through MCP.
 
 ![The Radar feature editor showing the payment-email feature, temporary plan and run results](documentation/images/project-runs.webp)
 

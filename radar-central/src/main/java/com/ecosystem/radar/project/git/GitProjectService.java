@@ -50,11 +50,11 @@ public class GitProjectService {
     private static final Duration GIT_TIMEOUT = Duration.ofMinutes(3);
     private static final List<String> TEMPLATE_FILES = List.of(
             "README.md",
-            "radar/ecosystems/definitions/hello-world-ecosystem.json",
-            "radar/ecosystems/resources/http/hello.json",
-            "radar/tests/features/showcase/hello-world.rfl",
-            "radar/tests/plans/showcase/simple-plan-one-feature-only.yaml",
-            "radar/tests/resources/showcase/http/hello-parameters.json");
+            "radar/ecosystems/definitions/.gitkeep",
+            "radar/ecosystems/resources/.gitkeep",
+            "radar/tests/features/.gitkeep",
+            "radar/tests/plans/.gitkeep",
+            "radar/tests/resources/.gitkeep");
 
     private final ProjectRepository projectFiles;
     private final ProjectIntegrationRepository integrationRepository;
@@ -78,7 +78,7 @@ public class GitProjectService {
         Path repo = project.resolve(baseBranchId.toString());
         try {
             Files.createDirectories(repo);
-            if (copyTemplate) copyTemplate(repo);
+            if (copyTemplate) copyTemplate(repo, projectName);
             if (!Files.isDirectory(repo.resolve(".git"))) {
                 git(repo, "init", "-b", branchName);
                 git(repo, "config", "user.name", gitAuthorName);
@@ -603,7 +603,7 @@ public class GitProjectService {
         return projectFiles.projectDirectory(projectId).resolve(baseBranchId.toString());
     }
 
-    private void copyTemplate(Path repo) throws IOException {
+    private void copyTemplate(Path repo, String projectName) throws IOException {
         for (String file : TEMPLATE_FILES) {
             Path destination = repo.resolve(file).normalize();
             if (!destination.startsWith(repo)) continue;
@@ -611,7 +611,13 @@ public class GitProjectService {
             if (!resource.exists()) continue;
             Files.createDirectories(destination.getParent());
             try (var input = resource.getInputStream()) {
-                Files.copy(input, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                if ("README.md".equals(file)) {
+                    String content = new String(input.readAllBytes(), StandardCharsets.UTF_8)
+                            .replace("__PROJECT_NAME__", projectName);
+                    Files.writeString(destination, content, StandardCharsets.UTF_8);
+                } else {
+                    Files.copy(input, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
             }
         }
     }
