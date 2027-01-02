@@ -122,7 +122,7 @@ checks the API over the ground network.
 - Add an `Aliases:` block after the `Feature:` description for repeated long
   resource paths and use `$alias` in steps; aliases are expanded before parsing.
 - Features under `tests/features/**`.
-- `Before every feature:` (or `Background:`) steps run before each scenario.
+- `Before every scenario:` (or `Background:`) steps run before each scenario.
 - Scenario-specific resources live in their own folder under
   `tests/resources/radar/db/`.
 - Database connection YAML paths are relative to `tests/resources`.

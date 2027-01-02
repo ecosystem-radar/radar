@@ -62,5 +62,5 @@ password: radar
 
 ## Notes
 
-- This truncates all tables in the configured database. It is usually used in `Before every feature:` to give each scenario a clean state.
+- This truncates all tables in the configured database. It is usually used in `Before every scenario:` to give each scenario a clean state.
 - Replace the example unit names, file paths, table names and values with the ones from your project.

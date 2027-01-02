@@ -24,7 +24,7 @@ Feature: Radar PostgreSQL mixed driver read
     db: '/tests/resources/radar/db/radar-db-connection.yaml'
     insert-row: '/tests/resources/radar/db/insert_and_read/self_testing.json'
 
-  Before every feature:
+  Before every scenario:
     Given Clean all sql tables in database '$db'
 
   Scenario: Read the same row through both driver libraries

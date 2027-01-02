@@ -13,6 +13,7 @@
 
 ### Changed
 
+- The RFL background keyword is now `Before every scenario:`. `Background:` remains a synonym, and the bundled self-test features use the new keyword.
 - Ecosystem JSON now uses two fixed top-level sections: `ecosystem` for metadata such as the display `name`, and `units` for unit declarations grouped by section. The file name remains the technical ecosystem ID and follows the existing lowercase naming rule. Bundled projects and examples use the new format.
 - Installing runner and central registers the local runner through the normal runner endpoint and assigns it to the bundled `hello-world` and `radar-project` projects. The project runner can still be changed later from Project → CI/CD.
 - New local projects and `radar gitlab-init` GitLab project scaffolds now start empty with the required folder structure instead of a hello-world example; add your own ecosystem, feature and plan when ready.

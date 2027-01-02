@@ -260,7 +260,7 @@ curl -X POST 'http://localhost:8092/tests-api/api/feature/plan/start?planId=/000
 - Docker socket mount on `radar-runner` is privileged; dev only. radar-central has no Docker access.
 - Do not reintroduce removed domain-specific ecosystems or fixtures.
 - Feature files and step definitions are English-only.
-- Feature scenarios may use `Before every feature:`/`Background:` for setup; it runs before each scenario.
+- Feature scenarios may use `Before every scenario:`/`Background:` for setup; it runs before each scenario.
 - Put a feature `Aliases:` block after the `Feature:` description; `$alias` values are expanded before parsing.
 - Keep every physical scenario/step line at 120 characters or less. Split long
   steps on deeper-indented continuation lines at natural clause boundaries; the

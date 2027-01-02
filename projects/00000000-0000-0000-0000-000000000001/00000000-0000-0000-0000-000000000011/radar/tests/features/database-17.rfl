@@ -35,7 +35,7 @@ Feature: Radar PostgreSQL 17 self-testing database
     ordered-json: '/tests/resources/radar/db/query_ordered/query_ordered.json'
     ordered-sql: '/tests/resources/radar/db/query_ordered/query_ordered.sql'
 
-  Before every feature:
+  Before every scenario:
     Given Clean all sql tables in database '$db'
 
   Scenario: Insert and read a database row

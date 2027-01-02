@@ -25,14 +25,14 @@ export type TokenizerKey =
   | 'protobuf' | 'avro' | 'thrift' | 'json5' | 'jsonc' | 'jsonl' | 'har' | 'xquery' | 'xslt' | 'xsd'
 
 const RFL_STEP = /^(Given|When|Then|And|But|Verify)\b/
-const RFL_HEADER = /^(Feature|Scenario Outline|Scenario|Background|Aliases|Before every feature|On fail)\b/
+const RFL_HEADER = /^(Feature|Scenario Outline|Scenario|Background|Aliases|Before every scenario|On fail)\b/
 const RFL_HEADER_SCOPES: Record<string, string> = {
   Feature: 'keyword.control.featureId.rfl',
   Scenario: 'keyword.control.scenario.rfl',
   'Scenario Outline': 'keyword.control.scenario.rfl',
   Background: 'keyword.control.background.rfl',
   Aliases: 'keyword.control.aliases.rfl',
-  'Before every feature': 'keyword.control.background.rfl',
+  'Before every scenario': 'keyword.control.background.rfl',
   'On fail': 'keyword.control.background.rfl'
 }
 const RFL_STEP_SCOPES: Record<string, string> = {
@@ -133,7 +133,7 @@ function rfl(source: string): SyntaxToken[] {
 }
 
 function headerPrefixLength(trimmed: string): number {
-  const header = /^(Feature|Scenario Outline|Scenario|Background|Aliases|Before every feature|On fail|Given|When|Then|And|But|Verify|import|runtime)\b/.exec(trimmed)
+  const header = /^(Feature|Scenario Outline|Scenario|Background|Aliases|Before every scenario|On fail|Given|When|Then|And|But|Verify|import|runtime)\b/.exec(trimmed)
   return header ? header[0].length : 0
 }
 

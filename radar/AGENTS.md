@@ -90,7 +90,7 @@ Aliases are substituted textually in the whole feature before parsing, so long
 repeated resource paths should use `$alias` names. Alias names may contain
 hyphens; values may be single- or double-quoted.
 
-A `Before every feature:` block (or standard `Background:`) runs its steps before
+A `Before every scenario:` block (or standard `Background:`) runs its steps before
 each scenario. The self-testing feature uses it to clean all database tables.
 
 ## Feature plans

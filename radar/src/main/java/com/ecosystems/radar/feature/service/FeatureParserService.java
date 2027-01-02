@@ -117,7 +117,7 @@ public class FeatureParserService {
                     aliasIndent = -1;
                     continue;
                 }
-                boolean section = line.equalsIgnoreCase("Before every feature:")
+                boolean section = line.equalsIgnoreCase("Before every scenario:")
                         || line.equalsIgnoreCase("Background:")
                         || line.equalsIgnoreCase("On fail:")
                         || line.startsWith("Scenario:")
@@ -183,7 +183,7 @@ public class FeatureParserService {
                 continue;
             }
             if (inFeatureDescription) {
-                if (line.startsWith("Before every feature:")
+                if (line.startsWith("Before every scenario:")
                         || line.startsWith("Background:")
                         || line.startsWith("Scenario:")
                         || STEP.matcher(line).matches()) {
@@ -193,7 +193,7 @@ public class FeatureParserService {
                     continue;
                 }
             }
-            if (line.startsWith("Before every feature:")
+            if (line.startsWith("Before every scenario:")
                     || line.startsWith("Background:")) {
                 if (currentScenario != null) {
                     throw new TestFailureException(

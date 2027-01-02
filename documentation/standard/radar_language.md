@@ -2,65 +2,14 @@
 
 Status: published standard, version 1.0.
 
-This document defines **Radar Feature Language (RFL)**: the syntax and semantics of
-`.rfl` files, how steps are imported and matched, and how a feature is executed.
-RFL is the language used in `.rfl` files.
-It is the reference for writing features, step definitions and tooling.
-
-Radar Feature Language (RFL) is defined by this document. It uses familiar keywords, but
-it has its own grammar, imports and versioning.
-
-## 1. Scope
+This document defines **Radar Feature Language (RFL)**. RFL files use the `.rfl`
+extension.
 
 A feature file describes one feature: a named set of scenarios. A scenario is an
-ordered list of steps. Each step is an English sentence produced from a versioned step
-definition.
+ordered list of steps. Each step is an English sentence produced from a versioned
+step definition.
 
-The language covers:
-
-- comments, including the license header;
-- versioned step imports;
-- the feature declaration and description;
-- aliases;
-- background steps;
-- scenarios;
-- steps and step continuations;
-- `On fail:` diagnostics;
-- step matching and parameters.
-
-Plans are a separate YAML format, defined in [radar_plan.md](radar_plan.md).
-Ecosystems and resources are separate formats too.
-
-## 2. Files and locations
-
-Feature files live under a project's test tree:
-
-```text
-<project>/tests/features/**/*.rfl
-```
-
-Any folder and file name is allowed. Feature references are project-relative paths
-starting with `/tests/features/` and are used by plans and the API (for example
-`/tests/features/http.rfl`).
-
-Step resources live under the project's resource root and are referenced as project-relative paths starting with `/tests/resources/`:
-
-```text
-<project>/tests/resources/**
-```
-
-A step parameter that names a file (for example `'/tests/resources/radar/http/get-user/parameters.json'`)
-is a project-relative path, not a path relative to the feature file.
-
-Step definitions are shipped by radar:
-
-```text
-radar-core-steps/src/scansteps/<family>/<step>/version_<x>/resources/definition.yaml
-```
-
-Feature files are UTF-8.
-
-## 3. Source layout
+## 1. File layout
 
 A feature file has this shape:
 
@@ -76,7 +25,7 @@ Feature: <feature name>
   Aliases:
     <alias>: '<value>'
 
-  Before every feature:
+  Before every scenario:
     <background steps>
 
   Scenario: <scenario name>
@@ -98,17 +47,18 @@ The order is significant:
 Imports must appear before `Feature:`. A file with an import after `Feature:` is
 invalid.
 
-## 4. Comments, blank lines and tags
+## 2. Comments, license header and tags
 
-- A line whose first non-space character is `#` is a comment and is ignored. This is
-  how the Apache-2.0 license header is written.
+- The license header is written with comments. A line whose first non-space character
+  is `#` is a comment and is ignored; this is how the Apache-2.0 license header is
+  written.
 - Blank lines are ignored between sections and between steps. A blank line also ends
   an `Aliases:` block.
 - A line whose first non-space character is `@` is ignored. Tags are reserved; they do
   not currently change execution.
 - Comments are not allowed inside an `Aliases:` block.
 
-## 5. Imports
+## 3. Imports
 
 Every step a feature uses must be imported, by package and version, after the license
 and before `Feature:`:
@@ -160,7 +110,7 @@ import example.component@1.0.0X1.0
 as long as a step definition declares `package: "example.component"` and
 `version: "1.0.0X1.0"`.
 
-## 6. Feature declaration and description
+## 4. Feature declaration and description
 
 ```text
 Feature: <name>
@@ -175,7 +125,7 @@ Feature: <name>
 - Description lines are joined with a single space when exposed by the API/UI.
 - Empty description is allowed.
 
-## 7. Aliases
+## 5. Aliases
 
 Aliases give short names to repeated URLs, resource paths or other text:
 
@@ -195,23 +145,23 @@ Aliases:
 - Use aliases in steps, for example `Send HTTP GET request to '$api/users'`.
 - Alias values are plain text; aliases are not imports and are not versioned.
 
-## 8. Background steps
+## 6. Background steps
 
 A background is a set of steps that runs before every scenario:
 
 ```text
-Before every feature:
+Before every scenario:
   Given Set HTTP request header "X-Test" to "abc"
 ```
 
-`Background:` is a synonym for `Before every feature:`.
+`Background:` is a synonym for `Before every scenario:`.
 
 - A background must be declared before the first `Scenario:`.
 - Its steps are copied to the front of every scenario in the file.
 - Background steps must be imported like any other step.
 - A file may declare one background; keep it small and deterministic.
 
-## 9. Scenarios
+## 7. Scenarios
 
 ```text
 Scenario: <name>
@@ -228,7 +178,7 @@ Scenario: <name>
 - `Scenario Outline`, `Examples`, `Rule`, data tables and doc strings are not part of
   Radar Feature Language (RFL).
 
-## 10. Steps
+## 8. Steps
 
 A step is a keyword followed by whitespace and the step text:
 
@@ -251,12 +201,12 @@ Rules:
 - The step text is everything after the keyword, trimmed.
 - A step may continue on following lines. A following line that is indented
   **deeper** than the step's own line and is not a `Feature:`, `Scenario:`,
-  `Before every feature:`, `Background:` or `On fail:` declaration is appended to
+  `Before every scenario:`, `Background:` or `On fail:` declaration is appended to
   the previous step's text, joined with one space.
   - A continuation may itself start with `Given`/`When`/...; because continuation is
     checked before step parsing, it is still a continuation.
   - Blank lines are ignored; continuation is determined by indentation.
-- Steps are matched against imported step definitions (see §11).
+- Steps are matched against imported step definitions (see §9).
 - A step that matches no imported definition stops the run **before** execution: the
   feature fails and no step is executed.
 
@@ -291,7 +241,7 @@ Rules:
 - On fail steps must be imported like any other step, and may continue on
   deeper-indented lines using the same rules as normal steps.
 
-## 11. Step definitions and matching
+## 9. Step definitions and matching
 
 Each step is implemented by a definition resource:
 
@@ -342,7 +292,36 @@ parameters:
 - The first matching imported definition is used. Keep templates unambiguous when two
   imported packages could match the same sentence.
 
-## 12. Complete example
+## 10. Files and locations
+
+Feature files live under a project's test tree:
+
+```text
+<project>/tests/features/**/*.rfl
+```
+
+Any folder and file name is allowed. Feature references are project-relative paths
+starting with `/tests/features/` and are used by plans and the API (for example
+`/tests/features/http.rfl`).
+
+Step resources live under the project's resource root and are referenced as project-relative paths starting with `/tests/resources/`:
+
+```text
+<project>/tests/resources/**
+```
+
+A step parameter that names a file (for example `'/tests/resources/radar/http/get-user/parameters.json'`)
+is a project-relative path, not a path relative to the feature file.
+
+Step definitions are shipped by radar:
+
+```text
+radar-core-steps/src/scansteps/<family>/<step>/version_<x>/resources/definition.yaml
+```
+
+Feature files are UTF-8.
+
+## 11. Complete example
 
 ```text
 # Copyright 2026 Rikard Berg <rikardbergemail@gmail.com>
@@ -372,7 +351,7 @@ Feature: HTTP REST server
   Aliases:
     http: 'http://radar-http-server'
 
-  Before every feature:
+  Before every scenario:
     Given Set HTTP request header "X-Test" to "abc"
 
   Scenario: GET with query parameters and headers
@@ -387,31 +366,3 @@ Feature: HTTP REST server
           with parameters '/tests/resources/radar/http/delete-user/parameters.json'
     Then HTTP response status equals '204'
 ```
-
-## 13. Style conventions
-
-These are repository conventions, not parser requirements:
-
-- Keep every physical line at 120 characters or less. Split long steps at natural
-  clause boundaries onto deeper-indented continuation lines.
-- Write steps as short, human-readable English clauses.
-- Quote resource paths, connection paths and values.
-- Prefer aliases for long or repeated values.
-- Put the Apache-2.0 license header at the top, then imports.
-- Keep features deterministic: no sleeps, no manual ordering, no shared mutable state
-  between scenarios.
-- Feature files and step definitions are English-only.
-
-## 14. Explicitly unsupported
-
-The following are not part of Radar Feature Language (RFL):
-
-- `Scenario Outline` / `Examples`;
-- data tables attached to steps;
-- doc strings (`"""`);
-- `Rule:`;
-- tags with execution semantics (line-start `@` is ignored);
-- imports after `Feature:`;
-- multiple versions of one step package in one feature;
-- sharing step context between scenarios;
-- parallel execution of scenarios inside one feature.
