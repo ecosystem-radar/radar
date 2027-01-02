@@ -1,5 +1,5 @@
 {
-  "name": "radar-selftesting",
+  "name": "Radar self-testing",
   "databases": [
     {
       "name": "radar-database-db",

@@ -1,5 +1,5 @@
 {
-  "name": "radar-docker-service",
+  "name": "Radar Docker service",
   "docker-services": [
     {
       "name": "docker-service",

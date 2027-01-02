@@ -1,5 +1,5 @@
 {
-  "name": "radar-s3",
+  "name": "Radar S3",
   "s3-servers": [
     {
       "name": "radar-s3",

@@ -1,5 +1,5 @@
 {
-  "name": "payment-flow",
+  "name": "Payment flow",
   "databases": [
     {
       "name": "billing-db",

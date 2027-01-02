@@ -46,9 +46,9 @@ Ecosystem definitions live under a project's ecosystem definitions root:
   characters are not supported. Radar validates new ecosystem files against this
   rule, and the file name is also used in the Docker Compose project name for
   the ground.
-- The top-level `name` field is metadata only. Radar does not use it to identify
-  an ecosystem and does not require it to match the file name. Keep it equal to
-  the file name by convention so the document is easy to read.
+- The top-level `name` field is a human-readable label. Radar does not use it to
+  identify an ecosystem and does not require it to match the file name. Use any
+  readable text that helps people recognize the ecosystem.
 - Files are UTF-8 JSON.
 
 ## 3. Document shape
@@ -60,7 +60,7 @@ key is a tag for its units; for example `databases`, `http-rest-servers` or
 
 ```json
 {
-  "name": "hello-world-ecosystem",
+  "name": "Hello world ecosystem",
   "http-rest-servers": [
     {
       "name": "hello-world-rest-server",

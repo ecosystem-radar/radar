@@ -1,5 +1,5 @@
 {
-  "name": "radar-chromium",
+  "name": "Radar Chromium",
   "http-rest-servers": [
     {
       "name": "radar-page-server",

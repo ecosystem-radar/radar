@@ -1,5 +1,5 @@
 {
-  "name": "radar-http",
+  "name": "Radar HTTP",
   "http-rest-servers": [
     {
       "name": "radar-http-server",

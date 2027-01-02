@@ -1,5 +1,5 @@
 {
-  "name": "payment-email",
+  "name": "Payment email",
   "kafka": [
     {
       "name": "kafka",

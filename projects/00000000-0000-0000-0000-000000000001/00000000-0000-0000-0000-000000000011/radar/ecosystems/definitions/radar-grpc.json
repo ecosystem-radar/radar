@@ -1,5 +1,5 @@
 {
-  "name": "radar-grpc",
+  "name": "Radar gRPC",
   "grpc-servers": [
     {
       "name": "radar-grpc-server",

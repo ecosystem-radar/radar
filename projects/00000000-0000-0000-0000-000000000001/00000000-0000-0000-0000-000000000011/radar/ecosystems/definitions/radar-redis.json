@@ -1,5 +1,5 @@
 {
-  "name": "radar-redis",
+  "name": "Radar Redis",
   "redis": [
     {
       "name": "redis-txt",

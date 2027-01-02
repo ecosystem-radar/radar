@@ -1,5 +1,5 @@
 {
-  "name": "radar-kafka",
+  "name": "Radar Kafka",
   "kafka": [
     {
       "name": "kafka",

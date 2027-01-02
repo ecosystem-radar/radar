@@ -1,5 +1,5 @@
 {
-  "name": "radar-mongodb",
+  "name": "Radar MongoDB",
   "mongodb": [
     {
       "name": "mongodb",

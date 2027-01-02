@@ -130,7 +130,7 @@ An ecosystem is a JSON definition of the services and infrastructure a feature r
 
 ```json
 {
-  "name": "hello-world-ecosystem",
+  "name": "Hello world ecosystem",
   "http-rest-servers": [
     {
       "name": "hello-world-rest-server",

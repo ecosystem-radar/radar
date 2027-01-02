@@ -1,5 +1,5 @@
 {
-  "name": "radar-database",
+  "name": "Radar PostgreSQL",
   "databases": [
     {
       "name": "radar-database-db",
