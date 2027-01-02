@@ -14,6 +14,6 @@
 
 name: Payment purchase sends an email
 description: Runs the Kafka -> billing -> database -> notification -> Redis -> SMTP flow in a fresh ground.
-features:
+playlist:
   - feature: /tests/features/payments/payment-email.rfl
     ecosystem: /ecosystems/definitions/payment-flow.json

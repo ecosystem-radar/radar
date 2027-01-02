@@ -14,7 +14,7 @@
 
 name: Radar minimal regression
 description: Kafka, MySQL and Chromium regression.
-features:
+playlist:
   - feature: /tests/features/kafka.rfl
     ecosystem: /ecosystems/definitions/radar-kafka.json
   - feature: /tests/features/mysql.rfl

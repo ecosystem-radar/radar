@@ -189,7 +189,7 @@ A plan is a YAML document that links features to ecosystems for a run. Read the 
 ```yaml
 name: Hello world example plan
 description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
-features:
+playlist:
   - feature: /tests/features/showcase/hello-world.rfl
     ecosystem: /ecosystems/definitions/hello-world-ecosystem.json
 ```

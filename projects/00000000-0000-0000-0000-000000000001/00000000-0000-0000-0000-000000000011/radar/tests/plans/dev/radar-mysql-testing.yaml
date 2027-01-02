@@ -14,6 +14,6 @@
 
 name: Radar MySQL self-testing plan
 description: MySQL 8.4 insert, read, LIKE and query assertions.
-features:
+playlist:
   - feature: /tests/features/mysql.rfl
     ecosystem: /ecosystems/definitions/radar-mysql.json

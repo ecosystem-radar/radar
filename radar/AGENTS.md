@@ -101,7 +101,7 @@ sequentially. Example:
 ```yaml
 name: Radar full regression
 description: End-to-end radar self-check across database and HTTP grounds.
-features:
+playlist:
   - feature: /tests/features/database.rfl
     ecosystem: /ecosystems/definitions/radar-database.json
   - feature: /tests/features/http.rfl

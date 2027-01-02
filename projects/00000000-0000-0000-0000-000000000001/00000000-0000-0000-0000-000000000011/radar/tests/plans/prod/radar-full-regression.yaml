@@ -14,7 +14,7 @@
 
 name: Radar full regression
 description: End-to-end regression across all radar features.
-features:
+playlist:
   - feature: /tests/features/database.rfl
     ecosystem: /ecosystems/definitions/radar-database.json
   - feature: /tests/features/database-12.rfl

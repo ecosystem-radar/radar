@@ -83,7 +83,7 @@ without the project id and without the branch id:
 Examples:
 
 ```yaml
-features:
+playlist:
   - feature: /tests/features/redis.rfl
     ecosystem: /ecosystems/definitions/radar-redis.json
 ```

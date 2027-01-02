@@ -116,9 +116,9 @@ public class PlanRepository {
         String name = String.valueOf(document.get("name"));
         String description = document.get("description") == null
                 ? "" : String.valueOf(document.get("description"));
-        Object rawFeatures = document.get("features");
-        if (!(rawFeatures instanceof List<?> list)) {
-            throw new TestFailureException("plan features must be a list: " + relativePath);
+        Object rawPlaylist = document.get("playlist");
+        if (!(rawPlaylist instanceof List<?> list)) {
+            throw new TestFailureException("plan playlist must be a list: " + relativePath);
         }
         List<PlanItem> features = new ArrayList<>();
         for (Object raw : list) {

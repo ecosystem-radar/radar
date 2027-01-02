@@ -14,6 +14,6 @@
 
 name: Radar Vault service integration
 description: Starts Vault and a Python settings service that reads and writes Vault secrets.
-features:
+playlist:
   - feature: /tests/features/vault-service.rfl
     ecosystem: /ecosystems/definitions/radar-vault-service.json

@@ -14,6 +14,6 @@
 
 name: Radar Vault self-testing
 description: Starts the radar-vault ground and verifies KV v2 health, secrets, versions, lists, deletion and waiting.
-features:
+playlist:
   - feature: /tests/features/vault.rfl
     ecosystem: /ecosystems/definitions/radar-vault.json

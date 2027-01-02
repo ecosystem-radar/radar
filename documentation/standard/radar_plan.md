@@ -21,7 +21,7 @@ A plan is a YAML mapping:
 name: Radar http test plan
 description: Verifies the HTTP steps against the self-testing REST server.
 
-features:
+playlist:
   - feature: /tests/features/http.rfl
     ecosystem: /ecosystems/definitions/radar-http.json
 ```
@@ -45,12 +45,12 @@ defaults to an empty string.
 description: Verifies the HTTP steps against the self-testing REST server.
 ```
 
-## 4. Features
+## 4. Playlist
 
-The required ordered list of feature entries. Each entry is a YAML mapping:
+The required ordered list of entries in the plan, called the playlist. Each entry is a YAML mapping:
 
 ```yaml
-features:
+playlist:
   - feature: /tests/features/http.rfl
     ecosystem: /ecosystems/definitions/radar-http.json
 ```
@@ -103,7 +103,7 @@ Feature results (`PASSED`, `FAILED`, `SKIPPED`) are defined by
 A plan is invalid when:
 
 - the file is not a YAML mapping;
-- `features` is missing or is not a list;
+- `playlist` is missing or is not a list;
 - a feature entry is not a mapping;
 - a `feature` or `ecosystem` value is missing or blank;
 - the plan path is not under `tests/plans`, does not end in `.yaml`, or does not
@@ -133,7 +133,7 @@ plan
 name: Hello world example plan
 description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
 
-features:
+playlist:
   - feature: /tests/features/showcase/hello-world.rfl
     ecosystem: /ecosystems/definitions/hello-world-ecosystem.json
 ```

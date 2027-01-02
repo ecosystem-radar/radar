@@ -13,7 +13,7 @@
 
 ### Changed
 
-- Plan files now use a single free-form `name` field. The optional `displayName` field was removed, and examples use readable names such as `Radar http test plan`.
+- Plan files now use a single free-form `name` field and a `playlist` section for ordered feature entries. The optional `displayName` field and the old `features` key were removed, and examples use readable names such as `Radar http test plan`.
 - The RFL background keyword is now `Before every scenario:`. `Background:` remains a synonym, and the bundled self-test features use the new keyword.
 - Ecosystem JSON now uses two fixed top-level sections: `ecosystem` for metadata such as the display `name`, and `units` for unit declarations grouped by section. Unit section keys are free-form labels, and the bundled projects and examples use readable labels such as `Demo web services`. The file name remains the technical ecosystem ID and follows the existing lowercase naming rule.
 - Installing runner and central registers the local runner through the normal runner endpoint and assigns it to the bundled `hello-world` and `radar-project` projects. The project runner can still be changed later from Project → CI/CD.
