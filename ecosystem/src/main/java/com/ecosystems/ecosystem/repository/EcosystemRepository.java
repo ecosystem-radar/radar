@@ -121,7 +121,7 @@ public class EcosystemRepository {
         String name = projects.name(file);
         Path root = definitionsDirectory(projectId, branchId);
         if (!file.startsWith(root) || !file.getFileName().toString().endsWith(".json")
-                || !name.matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
+                || !name.matches("[a-z0-9][a-z0-9_-]*")) {
             throw new RuntimeException("invalid ecosystem id: " + ecosystemId);
         }
         if (Files.exists(file)) throw new RuntimeException("ecosystem already exists: " + name);

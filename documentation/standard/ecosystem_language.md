@@ -37,12 +37,18 @@ Ecosystem definitions live under a project's ecosystem definitions root:
 <project>/ecosystems/definitions/**/*.json
 ```
 
-- Any folder and any file name are allowed below `definitions/`.
+- Subfolders are allowed below `definitions/`.
 - The extension must be `.json`.
 - The file name without `.json` is the ecosystem name and public ID, for example
   `/ecosystems/definitions/hello-world-ecosystem.json`.
-- The top-level `name` field is conventional metadata and should match the file
-  name.
+- Use only lowercase letters, digits, `-` and `_` in the file name, and start
+  with a lowercase letter or digit: `[a-z0-9][a-z0-9_-]*`. Spaces, dots and other
+  characters are not supported. Radar validates new ecosystem files against this
+  rule, and the file name is also used in the Docker Compose project name for
+  the ground.
+- The top-level `name` field is metadata only. Radar does not use it to identify
+  an ecosystem and does not require it to match the file name. Keep it equal to
+  the file name by convention so the document is easy to read.
 - Files are UTF-8 JSON.
 
 ## 3. Document shape
