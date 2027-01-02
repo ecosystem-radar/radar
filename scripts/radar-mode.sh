@@ -213,10 +213,14 @@ register_runner() {
   local response id
   echo "Registering a fresh local runner in radar-project..."
   response="$(curl -fsS --max-time 15 -X POST \
-    http://localhost:8090/api/runners/register \
+    http://localhost:8090/api/runners \
     -H 'Content-Type: application/json' \
     -d '{"name":"local-runner","type":"docker-mac"}')" || return 1
   id="$(printf '%s' "$response" | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' 2>/dev/null)" || return 1
+  for project in 00000000-0000-0000-0000-000000000001 00000000-0000-0000-0000-000000000004; do
+    curl -fsS --max-time 15 -X PUT "http://localhost:8090/api/projects/$project/runner" \
+      -H 'Content-Type: application/json' -d "{\"runnerId\":\"$id\"}" >/dev/null || true
+  done
   mkdir -p "$(dirname "$RUNNER_ID_FILE")"
   cat >"$RUNNER_ID_FILE" <<EOF
 central:

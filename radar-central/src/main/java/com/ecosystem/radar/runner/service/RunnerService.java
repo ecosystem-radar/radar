@@ -22,7 +22,6 @@ import com.ecosystem.radar.runner.dto.RunnerDto;
 import com.ecosystem.radar.runner.dto.RunnerProjectDto;
 import com.ecosystem.radar.runner.entity.RunnerEntity;
 import com.ecosystem.radar.runner.repository.RunnerRepository;
-import com.ecosystems.radar.RadarProject;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -62,17 +61,6 @@ public class RunnerService {
         runner.setDefaultRunner(runners.count() == 0);
         runner.setCreatedAt(Instant.now());
         return dto(runners.save(runner));
-    }
-
-    public RunnerDto register(@NonNull String name, @NonNull String type) {
-        RunnerDto created = create(name, type);
-        RunnerEntity runner = require(created.getId());
-        ProjectEntity radarProject = projects.findById(RadarProject.ID).orElse(null);
-        if (radarProject != null) {
-            radarProject.setRunner(runner);
-            projects.save(radarProject);
-        }
-        return dto(runner);
     }
 
     public RunnerDto updateDefault(@NonNull String runnerId, boolean defaultRunner) {

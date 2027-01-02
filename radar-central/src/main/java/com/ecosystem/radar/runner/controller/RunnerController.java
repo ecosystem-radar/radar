@@ -54,12 +54,6 @@ public class RunnerController {
         return service.create(request.getName(), request.getType());
     }
 
-    @PostMapping("/runners/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public RunnerDto register(@Valid @NonNull @RequestBody CreateRunnerRequest request) {
-        return service.register(request.getName(), request.getType());
-    }
-
     @PostMapping("/runners/attach")
     public RunnerDto attach(@Valid @NonNull @RequestBody AttachRunnerRequest request) {
         return service.attach(request.getId(), request.getType());

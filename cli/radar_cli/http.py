@@ -50,6 +50,9 @@ class Client:
     def post(self, target, body=None):
         return self.request("POST", target, body)
 
+    def put(self, target, body=None):
+        return self.request("PUT", target, body)
+
     def delete(self, target):
         return self.request("DELETE", target)
 

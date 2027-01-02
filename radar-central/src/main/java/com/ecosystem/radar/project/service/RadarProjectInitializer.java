@@ -9,6 +9,7 @@ import com.ecosystem.radar.project.git.GitProjectService;
 import com.ecosystem.radar.project.repository.ProjectEntityRepository;
 import com.ecosystem.radar.projectbranch.entity.ProjectBranchEntity;
 import com.ecosystem.radar.projectbranch.repository.ProjectBranchRepository;
+import com.ecosystems.radar.HelloWorldProject;
 import com.ecosystems.radar.RadarProject;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,7 +20,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Makes sure the managed radar-project folder is a real local Git checkout. */
+/** Makes sure the bundled project folders are real local Git checkouts. */
 @Component
 @RequiredArgsConstructor
 public class RadarProjectInitializer implements ApplicationRunner {
@@ -31,19 +32,24 @@ public class RadarProjectInitializer implements ApplicationRunner {
 
     @Override
     public void run(@NonNull ApplicationArguments args) {
-        projects.findById(RadarProject.ID).ifPresent(project -> {
+        initialize(RadarProject.ID);
+        initialize(HelloWorldProject.ID);
+    }
+
+    private void initialize(String projectId) {
+        projects.findById(projectId).ifPresent(project -> {
             ProjectBranchEntity main = branches
                     .findFirstByProject_IdAndKindOrderByCreatedAtAsc(project.getId(), "main").orElse(null);
             if (main == null) return;
             try {
                 Path repo = git.repositoryPath(project.getId(), main.getId());
                 if (!Files.isDirectory(repo)) {
-                    log.warn("radar-project branch folder is missing: {}", repo);
+                    log.warn("{} branch folder is missing: {}", project.getName(), repo);
                     return;
                 }
                 git.initializeLocal(project.getId(), main.getId(), main.getName(), project.getName(), false);
             } catch (RuntimeException error) {
-                log.warn("cannot initialize radar-project Git repository: {}", error.getMessage());
+                log.warn("cannot initialize {} Git repository: {}", project.getName(), error.getMessage());
             }
         });
     }

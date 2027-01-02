@@ -77,20 +77,6 @@ and runs tests in Docker.
 - **Docker** with Compose v2: [installation guide](https://docs.docker.com/get-docker/)
 - **pipx**: [installation guide](https://pipx.pypa.io/stable/how-to/install-pipx.html)
 
-Make sure Docker is running. If you have just installed pipx, add its bin directory to `PATH` and open a
-new terminal before continuing:
-
-```bash
-pipx ensurepath
-```
-
-Verify that both tools are available:
-
-```bash
-docker compose version
-pipx --version
-```
-
 ### Ubuntu / Debian
 
 ```bash
@@ -113,16 +99,18 @@ radar install runner central
 
 ## Run your first test
 
-After the install commands finish, try Radar on its built-in project:
+After the install commands finish, try Radar on the bundled **hello-world** project. This is the project to use for your first run:
 
 1. Open **http://localhost:8092**.
-2. Go to **Projects → radar-project**.
-3. Select **Radar minimal regression** in the **Plan** selector and press the **Run** button.
+2. Go to **Projects → hello-world**.
+3. Select **Hello world example plan** in the **Plan** selector and press the **Run** button.
 4. Follow the progress and results in the **Runs** panel.
 
 The first run can take a few minutes while Docker downloads the unit images.
 
-`radar-project` is also a lab you can freely experiment with. Its ecosystems, features and plans are regular
+`hello-world` is a regular local project with one REST server, one feature and one plan. You can edit it or delete it from **Projects** at any time.
+
+`radar-project` remains the larger built-in self-testing lab. Its ecosystems, features and plans are regular
 project files: open them in the tree, change a check, add a new feature or plan, or try to break something on
 purpose. Every run starts a fresh isolated ground, so experiments do not affect your machine or other
 projects. The tests here are the same ones Radar uses for its own self-testing; they are included so you can

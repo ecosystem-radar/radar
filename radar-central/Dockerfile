@@ -46,6 +46,7 @@ COPY radar-projects/src radar-projects/src
 COPY radar/src radar/src
 COPY radar-core-steps/src radar-core-steps/src
 COPY radar-central/src radar-central/src
+COPY projects/00000000-0000-0000-0000-000000000004/00000000-0000-0000-0000-000000000014/radar projects/00000000-0000-0000-0000-000000000004/00000000-0000-0000-0000-000000000014/radar
 RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eux; \
     for attempt in 1 2 3 4; do \
         if gradle --no-daemon --console=plain :radar-central:bootJar > /tmp/gradle-build.log 2>&1; then \
@@ -64,5 +65,6 @@ WORKDIR /app
 COPY --from=build /home/gradle/src/radar-central/build/libs/*-SNAPSHOT.jar /app/app.jar
 # Keep the built-in self-testing project available in the published image.
 COPY projects/00000000-0000-0000-0000-000000000001 /projects/00000000-0000-0000-0000-000000000001
+COPY projects/00000000-0000-0000-0000-000000000004 /projects/00000000-0000-0000-0000-000000000004
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

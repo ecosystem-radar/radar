@@ -55,7 +55,7 @@ starts the stack.
 
 When both components are requested, it then:
 
-- registers `local-runner` in the managed `radar-project`;
+- registers `local-runner` and assigns it to the bundled `hello-world` and `radar-project` projects;
 - installs a macOS LaunchAgent so the runner starts at login;
 - starts the runner through launchd;
 - waits until the runner is attached;
@@ -175,7 +175,7 @@ curl -fL "https://github.com/ecosystem-radar/radar/releases/download/v${RADAR_VE
 docker compose -f docker-compose.yml up -d
 ```
 
-Open **http://localhost:8092**.
+Open **http://localhost:8092** and run the bundled **hello-world** project first. It has one simple plan and can be deleted from **Projects** when you no longer need it.
 
 Projects and the database are stored in named Docker volumes:
 

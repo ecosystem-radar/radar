@@ -285,7 +285,7 @@ def _wait_for_central(timeout=120):
 
 def _register_runner():
     try:
-        result = CLIENT.post(api_url(config.CORE_URL, "/api/runners/register"), {
+        result = CLIENT.post(api_url(config.CORE_URL, "/api/runners"), {
             "name": "local-runner",
             "type": "docker-mac",
         })
@@ -429,6 +429,23 @@ def _wait_for_runner(runner_id, process, log_path, timeout=120):
     raise RadarError(f"runner did not connect within {timeout}s (see {log_path})")
 
 
+def _assign_bundled_projects(runner_id):
+    try:
+        projects = CLIENT.get(api_url(config.CORE_URL, "/api/projects"))
+    except RadarError as error:
+        raise RadarError(f"cannot list projects to assign the runner: {error}") from error
+    assigned = []
+    for name in ("hello-world", "radar-project"):
+        project = next((item for item in projects if item.get("name") == name), None)
+        if project is None:
+            continue
+        target = api_url(config.CORE_URL, f"/api/projects/{project['id']}/runner")
+        CLIENT.put(target, {"runnerId": runner_id})
+        assigned.append(name)
+    if assigned:
+        print(f"Assigned local runner to {', '.join(assigned)}.")
+
+
 def _connect_runner(info, target):
     _wait_for_central()
     if _port_open():
@@ -439,6 +456,7 @@ def _connect_runner(info, target):
     _write_runner_config(runner)
     process, log_path = _start_runner(info, target)
     _wait_for_runner(runner["id"], process, log_path)
+    _assign_bundled_projects(runner["id"])
     print(f"Runner {runner['id']} connected.")
     print("Installation complete. Open http://localhost:8092")
 

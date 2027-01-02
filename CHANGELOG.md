@@ -4,6 +4,7 @@
 
 ### Added
 
+- A bundled, deletable `hello-world` local project with one REST unit, feature and plan. It is now the recommended first project to run after installation.
 - Minimal hello-world example project with one HTTP REST unit, feature and plan under `examples/hello-world`.
 - Vault support: a Vault 1.21.4 dev unit with a healthchecked KV v2 mount, nine Vault steps covering health, secret write/read/update, versioned reads, listing, existence, deletion and waiting, plus self-test ecosystems, features, plans and resources for storing user credentials and application settings. A second integration feature starts a Python service that reads and writes Vault-backed settings. Generic docker services can now set environment variables, a command, explicit unit dependencies and a Docker healthcheck, so they can wait for Vault and receive its connection settings.
 - New single-service GitLab Java example with a screenshot-driven tutorial covering the repository, token, runner, merge checks, Radar import, and step-by-step MR and main-pipeline image-tag flows.
@@ -12,6 +13,7 @@
 
 ### Changed
 
+- Installing runner and central registers the local runner through the normal runner endpoint and assigns it to the bundled `hello-world` and `radar-project` projects. The project runner can still be changed later from Project → CI/CD.
 - New local projects and `radar gitlab-init` GitLab project scaffolds now start empty with the required folder structure instead of a hello-world example; add your own ecosystem, feature and plan when ready.
 - Units, steps, libraries and runtimes now share one Radar Hub catalog in the control room. It supports search across names, descriptions, templates and parameters, filtering by kind, source and tags, custom-extension highlighting and example previews. Cards open dedicated extension detail pages with usage snippets, full descriptions, parameters, dependencies and definitions, shown with the same read-only code highlighting as the editor; while browsing the library the sidebar is hidden and the top bar exposes Projects and Settings. Step details also show the facility library and its license, with the library linking to its own detail page; every Details row has a dedicated Lucide icon. Every unit and every step now ships a usage-focused README with concrete resource paths, complete file examples, parameter tables and neutral sample data; unit definitions no longer duplicate `example` JSON, and the detail page renders README.md before the definition with Markdown tables, links and code blocks; external README links open in a new tab without SEO weight, while internal links stay ordinary. The old Units, Steps and Runtimes library routes redirect into Radar Hub, while custom runtime management remains available from the Runtimes view.
 - Radar Hub shows the first 20 catalog cards immediately and reveals the rest with a staggered fade-up as they enter the viewport, so long catalogs appear progressively while scrolling. Its hero now uses a circular Radar app mark inside a cleaner orbital animation and presents Radar Hub as a library of tools for your platform.
