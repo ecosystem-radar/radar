@@ -3,7 +3,7 @@
     "name": "Radar S3"
   },
   "units": {
-    "s3-servers": [
+    "Object storage": [
       {
         "name": "radar-s3",
         "type": "s3-server",

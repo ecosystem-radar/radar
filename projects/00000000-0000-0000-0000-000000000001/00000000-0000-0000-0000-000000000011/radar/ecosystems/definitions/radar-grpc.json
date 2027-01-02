@@ -3,7 +3,7 @@
     "name": "Radar gRPC"
   },
   "units": {
-    "grpc-servers": [
+    "gRPC server": [
       {
         "name": "radar-grpc-server",
         "type": "grpc-server",

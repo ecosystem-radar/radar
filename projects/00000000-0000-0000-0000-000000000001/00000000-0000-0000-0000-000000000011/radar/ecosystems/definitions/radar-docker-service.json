@@ -3,7 +3,7 @@
     "name": "Radar Docker service"
   },
   "units": {
-    "docker-services": [
+    "Custom services": [
       {
         "name": "docker-service",
         "type": "docker-service",

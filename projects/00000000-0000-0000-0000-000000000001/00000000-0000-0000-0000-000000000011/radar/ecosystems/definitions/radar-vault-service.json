@@ -3,7 +3,7 @@
     "name": "Radar Vault service"
   },
   "units": {
-    "vault": [
+    "Vault server": [
       {
         "name": "vault",
         "type": "vault",
@@ -12,7 +12,7 @@
         "rootToken": "radar-root"
       }
     ],
-    "docker-services": [
+    "Vault client": [
       {
         "name": "vault-client",
         "type": "docker-service",

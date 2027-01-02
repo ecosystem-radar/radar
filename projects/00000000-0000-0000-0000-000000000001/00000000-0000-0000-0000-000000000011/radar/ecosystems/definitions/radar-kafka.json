@@ -3,7 +3,7 @@
     "name": "Radar Kafka"
   },
   "units": {
-    "kafka": [
+    "Message broker": [
       {
         "name": "kafka",
         "type": "kafka",

@@ -3,7 +3,7 @@
     "name": "Radar Vault"
   },
   "units": {
-    "vault": [
+    "Vault server": [
       {
         "name": "vault",
         "type": "vault",

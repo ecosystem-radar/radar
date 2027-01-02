@@ -3,7 +3,7 @@
     "name": "Radar self-testing"
   },
   "units": {
-    "databases": [
+    "Database": [
       {
         "name": "radar-database-db",
         "type": "postgresql-database",
@@ -13,7 +13,7 @@
         "password": "radar"
       }
     ],
-    "http-rest-servers": [
+    "Web service": [
       {
         "name": "radar-http-server",
         "type": "http-rest-server",

@@ -3,7 +3,7 @@
     "name": "Hello world ecosystem"
   },
   "units": {
-    "http-rest-servers": [
+    "Demo web services": [
       {
         "name": "hello-world-rest-server",
         "type": "http-rest-server",

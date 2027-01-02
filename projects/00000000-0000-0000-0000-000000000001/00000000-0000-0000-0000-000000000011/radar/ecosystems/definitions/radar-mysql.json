@@ -3,7 +3,7 @@
     "name": "Radar MySQL"
   },
   "units": {
-    "databases": [
+    "MySQL database": [
       {
         "name": "radar-mysql-db",
         "type": "mysql-database",

@@ -3,7 +3,7 @@
     "name": "Radar Mailpit"
   },
   "units": {
-    "mail-servers": [
+    "Mail server": [
       {
         "name": "mailpit",
         "type": "mailpit",

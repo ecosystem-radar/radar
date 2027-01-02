@@ -3,7 +3,7 @@
     "name": "Radar HTTP"
   },
   "units": {
-    "http-rest-servers": [
+    "HTTP server": [
       {
         "name": "radar-http-server",
         "type": "http-rest-server",

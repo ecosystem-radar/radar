@@ -3,7 +3,7 @@
     "name": "Radar Redis"
   },
   "units": {
-    "redis": [
+    "Redis cache": [
       {
         "name": "redis-txt",
         "type": "redis",

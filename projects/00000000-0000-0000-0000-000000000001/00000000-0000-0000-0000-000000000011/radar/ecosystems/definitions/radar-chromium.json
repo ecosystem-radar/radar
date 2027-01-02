@@ -3,7 +3,7 @@
     "name": "Radar Chromium"
   },
   "units": {
-    "http-rest-servers": [
+    "Web server": [
       {
         "name": "radar-page-server",
         "type": "http-rest-server",
@@ -13,7 +13,7 @@
         ]
       }
     ],
-    "chromium-browsers": [
+    "Browser": [
       {
         "name": "browser",
         "type": "chromium-browser",

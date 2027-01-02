@@ -3,7 +3,7 @@
     "name": "Radar PostgreSQL"
   },
   "units": {
-    "databases": [
+    "Databases": [
       {
         "name": "radar-database-db",
         "type": "postgresql-database",

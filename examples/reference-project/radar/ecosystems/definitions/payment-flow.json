@@ -3,7 +3,7 @@
     "name": "Payment flow"
   },
   "units": {
-    "databases": [
+    "Databases": [
       {
         "name": "billing-db",
         "type": "postgresql-database",
@@ -13,7 +13,7 @@
         "password": "billing"
       }
     ],
-    "kafka": [
+    "Message bus": [
       {
         "name": "kafka",
         "type": "kafka",
@@ -21,21 +21,21 @@
         "port": 9092
       }
     ],
-    "redis": [
+    "Cache": [
       {
         "name": "redis",
         "type": "redis",
         "version": "7X1.0"
       }
     ],
-    "mail-servers": [
+    "Mail server": [
       {
         "name": "mailpit",
         "type": "mailpit",
         "version": "1.35.1X1.0"
       }
     ],
-    "docker-services": [
+    "Applications": [
       {
         "name": "billing-service",
         "type": "docker-service",

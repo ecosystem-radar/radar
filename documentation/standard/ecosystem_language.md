@@ -57,9 +57,9 @@ An ecosystem is a JSON object with two fixed top-level sections:
 
 - `ecosystem`: metadata about the ecosystem. The required `name` field is the
   display text shown to users.
-- `units`: the only place where units are declared. Each key is a unit section
-  tag and its value is an array of units, for example `databases`,
-  `http-rest-servers` or `docker-services`.
+- `units`: the only place where units are declared. Each key is a free-form
+  label for a group of units and its value is an array of units. Labels can
+  contain spaces, for example `Demo web services`, `Databases` or `Message bus`.
 
 ```json
 {
@@ -67,7 +67,7 @@ An ecosystem is a JSON object with two fixed top-level sections:
     "name": "Hello world ecosystem"
   },
   "units": {
-    "http-rest-servers": [
+    "Demo web services": [
       {
         "name": "hello-world-rest-server",
         "type": "http-rest-server",
@@ -86,7 +86,7 @@ Each unit object has:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `name` | yes | Unit name and hostname inside the ground. Use a unique name in the ecosystem. |
+| `name` | yes | Unit name and hostname inside the ground. Use a unique lowercase hostname with letters, digits, `-` and `_`; spaces are not supported. |
 | `type` | yes | Unit implementation type. |
 | `version` | yes | Unit extension version. |
 

@@ -3,7 +3,7 @@
     "name": "Radar FTP"
   },
   "units": {
-    "ftp-servers": [
+    "FTP server": [
       {
         "name": "radar-ftp",
         "type": "ftp-server",
