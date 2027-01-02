@@ -116,14 +116,14 @@ purpose. Every run starts a fresh isolated ground, so experiments do not affect 
 projects. The tests here are the same ones Radar uses for its own self-testing; they are included so you can
 read real examples, run them and borrow the patterns for your own project.
 
-## Hello world project
+## Hello world project explained
 
-A minimal radar project has one **ecosystem**, one **feature** and one plan. In the repository, Radar files
-live under `radar/`; Radar addresses them without that prefix (`/ecosystems/...`, `/tests/...`). The files
-below show one such standalone project, independent of the built-in `radar-project`. The complete files
-are in [examples/hello-world](examples/hello-world/README.md).
+A minimal radar project has one **ecosystem**, one **feature** and one plan. The complete example is in
+[examples/hello-world](examples/hello-world/README.md).
 
-### Ecosystem
+### 1. Ecosystem
+
+An ecosystem is a JSON definition of the services and infrastructure a feature runs against, plus the resources that configure them. Read the [ecosystem language definition](documentation/standard/ecosystem_language.md).
 
 `ecosystems/definitions/hello-world-ecosystem.json` defines a simple REST server that answers `GET /hello` with
 `hello world`:
@@ -151,7 +151,9 @@ The server's behaviour is described in `ecosystems/resources/http/hello.json`:
 }
 ```
 
-### Feature file
+### 2. Feature file
+
+A feature file is an RFL document that describes scenarios and assertions in readable steps. Read the [Radar Feature Language](documentation/standard/radar_language.md).
 
 `tests/features/showcase/hello-world.rfl` calls the endpoint and asserts both the response status and the
 body:
@@ -174,17 +176,16 @@ Feature: Hello world REST service
     Then Response body is JSON and has field 'message' equal to 'hello world'
 ```
 
-The empty parameters file is `tests/resources/showcase/http/hello-parameters.json` (`{}`).
-
-RFL is defined in [radar_language.md](documentation/standard/radar_language.md). File references use
-the [project path contract](documentation/standard/radar_paths.md), and the fixed
+File references use the [project path contract](documentation/standard/radar_paths.md), and the fixed
 [project structure](documentation/standard/project_structure.md) is a published standard.
 
 Unit, library and **step** versions use `<product-version>X<adapter-version>`: for example
 `1.35.1X1.0` is the adapter version 1.0 for Mailpit 1.35.1. The full mapping and update
 rules are in [extension_versioning.md](documentation/standard/extension_versioning.md).
 
-### Plan file
+### 3. Plan file
+
+A plan is a YAML document that links features to ecosystems for a run. Read the [radar plan format](documentation/standard/radar_plan.md).
 
 `tests/plans/showcase/simple-plan-one-feature-only.yaml` links the **feature** to the **ecosystem**:
 
