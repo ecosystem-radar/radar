@@ -18,7 +18,7 @@ def ls(args):
     rows = []
     for plan in CLIENT.get(target):
         features = plan.get("features")
-        rows.append([plan.get("displayName") or plan.get("name", ""), plan.get("planId", ""),
+        rows.append([plan.get("name", ""), plan.get("planId", ""),
                      len(features) if isinstance(features, list) else 0])
     if not rows:
         print("No plans found.")

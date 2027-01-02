@@ -114,8 +114,6 @@ public class PlanRepository {
             throw new TestFailureException("plan must be a YAML mapping: " + relativePath);
         }
         String name = String.valueOf(document.get("name"));
-        String displayName = document.get("displayName") == null
-                ? name : String.valueOf(document.get("displayName"));
         String description = document.get("description") == null
                 ? "" : String.valueOf(document.get("description"));
         Object rawFeatures = document.get("features");
@@ -133,7 +131,7 @@ public class PlanRepository {
             String ecosystemId = canonical(projectId, ecosystem, "ecosystem", relativePath);
             features.add(new PlanItem(featureId, ecosystemId));
         }
-        return new Plan(planId, projectId, name, displayName, description, List.copyOf(features));
+        return new Plan(planId, projectId, name, description, List.copyOf(features));
     }
 
     public boolean exists(@NonNull String planId, @NonNull String branchId) {

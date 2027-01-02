@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: payment-email
-displayName: Payment purchase sends an email
+name: Payment purchase sends an email
 description: Runs the Kafka -> notification -> SMTP flow in a fresh ground.
 features:
   - feature: /tests/features/payments/payment-email.rfl

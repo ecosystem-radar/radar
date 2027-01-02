@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: radar-minmal-regression
-displayName: Radar minimal regression
+name: Radar minimal regression
 description: Kafka, MySQL and Chromium regression.
 features:
   - feature: /tests/features/kafka.rfl

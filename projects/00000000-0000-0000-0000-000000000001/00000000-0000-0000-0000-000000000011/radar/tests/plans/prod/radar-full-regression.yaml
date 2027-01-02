@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: radar-full-regression
-displayName: Radar full regression
+name: Radar full regression
 description: End-to-end regression across all radar features.
 features:
   - feature: /tests/features/database.rfl

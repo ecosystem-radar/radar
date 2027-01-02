@@ -34,8 +34,6 @@ public class Plan {
     @NonNull
     private String name;
     @NonNull
-    private String displayName;
-    @NonNull
     private String description;
     @NonNull
     private List<PlanItem> features;

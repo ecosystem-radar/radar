@@ -324,7 +324,7 @@ function setEcosystem(value: string) {
 }
 
 function planOptionLabel(item: Plan) {
-  return item.displayName || item.name || item.planId || ''
+  return item.name || item.planId || ''
 }
 
 function featureOptionLabel(feature: Feature) {

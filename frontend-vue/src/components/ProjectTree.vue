@@ -500,7 +500,7 @@ async function submitAction() {
         await router.push({ path: '/feature-edit', query: { featureId, projectId: props.project, branchId: branch } })
       } else if (kind === 'create-plan') {
         const planId = `${path}.yaml`
-        await createPlanSource(planId, `name: ${name}\ndisplayName: ${name}\nfeatures: []\n`, branch)
+        await createPlanSource(planId, `name: ${name}\nfeatures: []\n`, branch)
         closeAction()
         await load()
         await router.push({ path: '/plan-edit', query: { planId, projectId: props.project, branchId: branch } })

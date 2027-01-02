@@ -180,22 +180,14 @@ Feature: Hello world REST service
     Then Response body is JSON and has field 'message' equal to 'hello world'
 ```
 
-File references use the [project path contract](documentation/standard/radar_paths.md), and the fixed
-[project structure](documentation/standard/project_structure.md) is a published standard.
-
-Unit, library and **step** versions use `<product-version>X<adapter-version>`: for example
-`1.35.1X1.0` is the adapter version 1.0 for Mailpit 1.35.1. The full mapping and update
-rules are in [extension_versioning.md](documentation/standard/extension_versioning.md).
-
 ### 3. Plan file
 
-A plan is a YAML document that links features to ecosystems for a run. Read the [radar plan format](documentation/standard/radar_plan.md).
+A plan is a YAML document that links features to ecosystems for a run. Read the [Radar Plan Language](documentation/standard/radar_plan.md).
 
 `tests/plans/showcase/simple-plan-one-feature-only.yaml` links the **feature** to the **ecosystem**:
 
 ```yaml
-name: show-case-plan
-displayName: Hello world example plan
+name: Hello world example plan
 description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
 features:
   - feature: /tests/features/showcase/hello-world.rfl

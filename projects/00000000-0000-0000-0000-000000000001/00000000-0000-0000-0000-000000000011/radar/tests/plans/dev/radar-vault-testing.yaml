@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: radar-vault-testing
-displayName: Radar Vault self-testing
+name: Radar Vault self-testing
 description: Starts the radar-vault ground and verifies KV v2 health, secrets, versions, lists, deletion and waiting.
 features:
   - feature: /tests/features/vault.rfl

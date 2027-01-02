@@ -56,7 +56,7 @@ public class FeatureTemporaryPlanService {
                 .replaceAll("[^A-Za-z0-9._-]+", "-");
         String planId = "/" + projectId + "/tests/plans/tmp/" + featureSlug + "-" + ecosystemName + "-tmp-plan.yaml";
         String planName = featureName + " | " + ecosystemName;
-        Plan plan = new Plan(planId, projectId, planName, planName,
+        Plan plan = new Plan(planId, projectId, planName,
                 "Temporary plan for " + featureId, List.of(new PlanItem(featureId, ecosystemId)));
         return executions.start(plan, branchId, variables);
     }

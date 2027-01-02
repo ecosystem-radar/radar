@@ -121,7 +121,7 @@ provide a fallback when a run variable is not set. See
 Radar loads the ecosystem as a set of units. Missing required fields, missing
 required unit parameters or an invalid unit version fail the run. The plan then starts one Docker ground
 with the declared units and executes the feature against it. Every run starts a
-fresh ground. The plan format is defined in [radar_plan.md](radar_plan.md).
+fresh ground. The [Radar Plan Language](radar_plan.md) defines plans.
 
 The fixed project layout is defined in
 [project_structure.md](project_structure.md).

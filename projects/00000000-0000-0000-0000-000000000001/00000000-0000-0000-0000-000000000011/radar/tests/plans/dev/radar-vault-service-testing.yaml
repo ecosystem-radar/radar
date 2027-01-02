@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: radar-vault-service-testing
-displayName: Radar Vault service integration
+name: Radar Vault service integration
 description: Starts Vault and a Python settings service that reads and writes Vault secrets.
 features:
   - feature: /tests/features/vault-service.rfl

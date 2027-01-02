@@ -251,7 +251,7 @@ const entries = computed<Entry[]>(() => {
       const path = plan.planId || ''
       if (!path) continue
       if (props.onlyPlan && path !== props.onlyPlan) continue
-      map.set(path, { planId: path, planName: plan.displayName || plan.name || path, history: null, state: null, features: featuresFor(plan) })
+      map.set(path, { planId: path, planName: plan.name || path, history: null, state: null, features: featuresFor(plan) })
     }
   }
   for (const history of histories.value) {
@@ -267,7 +267,7 @@ const entries = computed<Entry[]>(() => {
     }
     const state = history.state || null
     const features = state?.featureStatuses || state?.features || (plan ? featuresFor(plan) : [])
-    map.set(history.planId, { planId: history.planId, planName: history.planName || state?.name || plan?.displayName || plan?.name || history.planId, history, state, features })
+    map.set(history.planId, { planId: history.planId, planName: history.planName || state?.name || plan?.name || history.planId, history, state, features })
   }
   if (props.onlyPlan && !map.has(props.onlyPlan)) {
     const name = props.onlyPlanName || props.onlyPlan.split('/').pop() || props.onlyPlan

@@ -41,9 +41,8 @@ const savedToken = ref(0)
 const message = ref('')
 const loadError = ref('')
 const title = computed(() => {
-  const display = content.value.match(/^\s*displayName:\s*(.+)$/m)?.[1]?.replace(/^['"]|['"]$/g, '')
   const name = content.value.match(/^\s*name:\s*(.+)$/m)?.[1]?.replace(/^['"]|['"]$/g, '')
-  return display || name || planPath.value.split('/').pop() || 'Plan'
+  return name || planPath.value.split('/').pop() || 'Plan'
 })
 const displayPath = computed(() => projectRelativePath(planPath.value, project.value))
 const fileName = computed(() => planPath.value.split('/').filter(Boolean).pop() || '')

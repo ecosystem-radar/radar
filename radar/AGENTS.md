@@ -99,8 +99,7 @@ Feature plans live under `projects/00000000-0000-0000-0000-000000000001/radar/te
 sequentially. Example:
 
 ```yaml
-name: radar-full-regression
-displayName: Radar full regression
+name: Radar full regression
 description: End-to-end radar self-check across database and HTTP grounds.
 features:
   - feature: /tests/features/database.rfl

@@ -77,7 +77,6 @@ export interface Plan {
   planId?: string
   projectId?: string
   name?: string
-  displayName?: string
   description?: string
   features?: Array<{ featureId: string; ecosystemId: string }>
 }

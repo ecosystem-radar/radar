@@ -36,4 +36,4 @@
 - [Ecosystem language](standard/ecosystem_language.md)
 - [Radar feature language](standard/radar_language.md)
 - [Extension versioning and self-test contract](standard/extension_versioning.md)
-- [Radar plans](standard/radar_plan.md)
+- [Radar Plan Language](standard/radar_plan.md)

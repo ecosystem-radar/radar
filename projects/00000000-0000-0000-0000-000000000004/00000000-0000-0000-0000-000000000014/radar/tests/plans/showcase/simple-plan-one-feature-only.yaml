@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: show-case-plan
-displayName: Hello world example plan
+name: Hello world example plan
 description: Starts the hello world ground with one REST server and verifies the hello world endpoint.
 features:
   - feature: /tests/features/showcase/hello-world.rfl
