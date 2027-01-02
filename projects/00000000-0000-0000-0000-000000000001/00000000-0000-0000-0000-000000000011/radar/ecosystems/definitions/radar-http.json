@@ -1,16 +1,20 @@
 {
-  "name": "Radar HTTP",
-  "http-rest-servers": [
-    {
-      "name": "radar-http-server",
-      "type": "http-rest-server",
-      "version": "1.0.0X1.0",
-      "calls": [
-        "/ecosystems/resources/http/get-user.json",
-        "/ecosystems/resources/http/create-user.json",
-        "/ecosystems/resources/http/update-user.json",
-        "/ecosystems/resources/http/delete-user.json"
-      ]
-    }
-  ]
+  "ecosystem": {
+    "name": "Radar HTTP"
+  },
+  "units": {
+    "http-rest-servers": [
+      {
+        "name": "radar-http-server",
+        "type": "http-rest-server",
+        "version": "1.0.0X1.0",
+        "calls": [
+          "/ecosystems/resources/http/get-user.json",
+          "/ecosystems/resources/http/create-user.json",
+          "/ecosystems/resources/http/update-user.json",
+          "/ecosystems/resources/http/delete-user.json"
+        ]
+      }
+    ]
+  }
 }

@@ -1,17 +1,21 @@
 {
-  "name": "Radar Redis",
-  "redis": [
-    {
-      "name": "redis-txt",
-      "type": "redis",
-      "version": "7X1.0",
-      "prefill": "/ecosystems/resources/redis/seed.txt"
-    },
-    {
-      "name": "redis-json",
-      "type": "redis",
-      "version": "7X1.0",
-      "prefill": "/ecosystems/resources/redis/seed.json"
-    }
-  ]
+  "ecosystem": {
+    "name": "Radar Redis"
+  },
+  "units": {
+    "redis": [
+      {
+        "name": "redis-txt",
+        "type": "redis",
+        "version": "7X1.0",
+        "prefill": "/ecosystems/resources/redis/seed.txt"
+      },
+      {
+        "name": "redis-json",
+        "type": "redis",
+        "version": "7X1.0",
+        "prefill": "/ecosystems/resources/redis/seed.json"
+      }
+    ]
+  }
 }

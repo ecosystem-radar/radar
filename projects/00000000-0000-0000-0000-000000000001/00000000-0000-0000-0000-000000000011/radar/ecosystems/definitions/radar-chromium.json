@@ -1,21 +1,25 @@
 {
-  "name": "Radar Chromium",
-  "http-rest-servers": [
-    {
-      "name": "radar-page-server",
-      "type": "http-rest-server",
-      "version": "1.0.0X1.0",
-      "calls": [
-        "/ecosystems/resources/http/page.json"
-      ]
-    }
-  ],
-  "chromium-browsers": [
-    {
-      "name": "browser",
-      "type": "chromium-browser",
-      "version": "1.0.0X1.0",
-      "port": 9222
-    }
-  ]
+  "ecosystem": {
+    "name": "Radar Chromium"
+  },
+  "units": {
+    "http-rest-servers": [
+      {
+        "name": "radar-page-server",
+        "type": "http-rest-server",
+        "version": "1.0.0X1.0",
+        "calls": [
+          "/ecosystems/resources/http/page.json"
+        ]
+      }
+    ],
+    "chromium-browsers": [
+      {
+        "name": "browser",
+        "type": "chromium-browser",
+        "version": "1.0.0X1.0",
+        "port": 9222
+      }
+    ]
+  }
 }

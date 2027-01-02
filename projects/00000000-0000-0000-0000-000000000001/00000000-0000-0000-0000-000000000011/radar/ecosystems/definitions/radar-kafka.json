@@ -1,11 +1,15 @@
 {
-  "name": "Radar Kafka",
-  "kafka": [
-    {
-      "name": "kafka",
-      "type": "kafka",
-      "version": "3.9.0X1.0",
-      "port": 9092
-    }
-  ]
+  "ecosystem": {
+    "name": "Radar Kafka"
+  },
+  "units": {
+    "kafka": [
+      {
+        "name": "kafka",
+        "type": "kafka",
+        "version": "3.9.0X1.0",
+        "port": 9092
+      }
+    ]
+  }
 }

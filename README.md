@@ -125,20 +125,24 @@ A minimal radar project has one **ecosystem**, one **feature** and one plan. The
 
 An ecosystem is a JSON definition of the services and infrastructure a feature runs against, plus the resources that configure them. Read the [ecosystem language definition](documentation/standard/ecosystem_language.md).
 
-`ecosystems/definitions/hello-world-ecosystem.json` defines a simple REST server that answers `GET /hello` with
+The top-level `ecosystem` object contains the display name, and `units` declares the services. `ecosystems/definitions/hello-world-ecosystem.json` defines a simple REST server that answers `GET /hello` with
 `hello world`:
 
 ```json
 {
-  "name": "Hello world ecosystem",
-  "http-rest-servers": [
-    {
-      "name": "hello-world-rest-server",
-      "type": "http-rest-server",
-      "version": "1.0.0X1.0",
-      "calls": ["/ecosystems/resources/http/hello.json"]
-    }
-  ]
+  "ecosystem": {
+    "name": "Hello world ecosystem"
+  },
+  "units": {
+    "http-rest-servers": [
+      {
+        "name": "hello-world-rest-server",
+        "type": "http-rest-server",
+        "version": "1.0.0X1.0",
+        "calls": ["/ecosystems/resources/http/hello.json"]
+      }
+    ]
+  }
 }
 ```
 

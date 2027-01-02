@@ -1,10 +1,14 @@
 {
-  "name": "Radar Mailpit",
-  "mail-servers": [
-    {
-      "name": "mailpit",
-      "type": "mailpit",
-      "version": "1.35.1X1.0"
-    }
-  ]
+  "ecosystem": {
+    "name": "Radar Mailpit"
+  },
+  "units": {
+    "mail-servers": [
+      {
+        "name": "mailpit",
+        "type": "mailpit",
+        "version": "1.35.1X1.0"
+      }
+    ]
+  }
 }

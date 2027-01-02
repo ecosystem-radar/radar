@@ -1,32 +1,36 @@
 {
-  "name": "Payment email",
-  "kafka": [
-    {
-      "name": "kafka",
-      "type": "kafka",
-      "version": "3.9.0X1.0",
-      "port": 9092
-    }
-  ],
-  "mail-servers": [
-    {
-      "name": "mailpit",
-      "type": "mailpit",
-      "version": "1.35.1X1.0"
-    }
-  ],
-  "docker-services": [
-    {
-      "name": "notifications-service",
-      "type": "docker-service",
-      "version": "1.0.0X1.0",
-      "image": "notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}",
-      "mounts": [
-        {
-          "resource": "/ecosystems/resources/config/notifications-service/application.yaml",
-          "target": "/app/config/application.yaml"
-        }
-      ]
-    }
-  ]
+  "ecosystem": {
+    "name": "Payment email"
+  },
+  "units": {
+    "kafka": [
+      {
+        "name": "kafka",
+        "type": "kafka",
+        "version": "3.9.0X1.0",
+        "port": 9092
+      }
+    ],
+    "mail-servers": [
+      {
+        "name": "mailpit",
+        "type": "mailpit",
+        "version": "1.35.1X1.0"
+      }
+    ],
+    "docker-services": [
+      {
+        "name": "notifications-service",
+        "type": "docker-service",
+        "version": "1.0.0X1.0",
+        "image": "notifications-service:{{RADAR_IMAGE_TAG|prod-latest}}",
+        "mounts": [
+          {
+            "resource": "/ecosystems/resources/config/notifications-service/application.yaml",
+            "target": "/app/config/application.yaml"
+          }
+        ]
+      }
+    ]
+  }
 }

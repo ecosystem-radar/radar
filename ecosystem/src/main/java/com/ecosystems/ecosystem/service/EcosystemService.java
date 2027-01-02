@@ -37,6 +37,10 @@ public class EcosystemService {
         return repository.fromSource(projectId, name, source, unitServices);
     }
 
+    public String displayName(@NonNull String source) {
+        return repository.displayName(source);
+    }
+
     public Set<EcosystemUnitReference> unitReferences(@NonNull String source) {
         return repository.unitReferences(source);
     }

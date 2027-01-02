@@ -22,11 +22,12 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-/** An ecosystem is just a named set of units; the document shape is dynamic. */
+/** An ecosystem has a technical file id, a display name and a set of units. */
 @Data
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class Ecosystem {
     private String projectId;
+    private String id;
     private String name;
     private Set<EcosystemUnit> units;
 }

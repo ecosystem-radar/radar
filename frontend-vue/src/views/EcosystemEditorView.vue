@@ -40,25 +40,26 @@ const ecosystemId = computed(() => {
   return legacy ? `/${workspace.value}/ecosystems/definitions/${legacy}.json` : ''
 })
 const ecosystem = computed(() => ecosystemId.value.split('/').pop()?.replace(/\.json$/, '') || '')
+const displayName = ref('')
 const content = ref('')
 const status = ref('loading…')
 const busy = ref(false)
 const savedToken = ref(0)
 const message = ref('')
 const loadError = ref('')
-const title = computed(() => ecosystem.value || 'Ecosystem')
+const title = computed(() => displayName.value || ecosystem.value || 'Ecosystem')
 const displayPath = computed(() => projectRelativePath(ecosystemId.value, project.value))
 const fileName = computed(() => ecosystemId.value.split('/').filter(Boolean).pop() || '')
 async function load() {
   loadError.value = ''
   if (!branchId.value) return
-  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); content.value = data.content || ''; status.value = writable.value ? 'saved' : readonlyLabel.value }
+  try { const data = await getEcosystemSource(ecosystemId.value, branchId.value); displayName.value = data.name || ''; content.value = data.content || ''; status.value = writable.value ? 'saved' : readonlyLabel.value }
   catch (e) { loadError.value = e instanceof Error ? e.message : String(e) }
 }
 async function save() {
   if (!writable.value) { message.value = readonlyMessage.value; return }
   busy.value = true; message.value = ''
-  try { await saveEcosystemSource(ecosystemId.value, content.value, branchId.value); status.value = 'saved'; savedToken.value += 1 }
+  try { const data = await saveEcosystemSource(ecosystemId.value, content.value, branchId.value); displayName.value = data.name || displayName.value; status.value = 'saved'; savedToken.value += 1 }
   catch (e) { message.value = `Could not save ecosystem: ${e instanceof Error ? e.message : e}` }
   finally { busy.value = false }
 }

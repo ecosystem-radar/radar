@@ -26,7 +26,6 @@ import com.ecosystem.radar.ecosystem.dto.SaveEcosystemSourceRequest;
 import com.ecosystem.radar.projectbranch.service.ProjectBranchWriteService;
 import com.ecosystems.ecosystem.repository.EcosystemRepository;
 import com.ecosystems.ecosystem.service.EcosystemService;
-import com.ecosystems.radar.project.ProjectRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
@@ -53,7 +52,6 @@ public class EcosystemController {
     private final EcosystemRepository ecosystemRepository;
     private final ObjectMapper json;
     private final ProjectBranchWriteService branchWriter;
-    private final ProjectRepository projects;
 
     @GetMapping
     public List<EcosystemSummaryDto> list(@NonNull @RequestParam String branchId) {
@@ -61,7 +59,8 @@ public class EcosystemController {
             try {
                 JsonNode document = json.readTree(ecosystemRepository.source(item.getEcosystemId(), branchId));
                 Map<String, Long> tags = new LinkedHashMap<>();
-                document.fields().forEachRemaining(entry -> {
+                JsonNode units = document.path("units");
+                units.fields().forEachRemaining(entry -> {
                     if (entry.getValue().isArray()) tags.put(entry.getKey(), (long) entry.getValue().size());
                 });
                 return new EcosystemSummaryDto(item.getEcosystemId(), item.getName(), tags);
@@ -73,14 +72,16 @@ public class EcosystemController {
 
     @GetMapping("/source")
     public EcosystemSourceDto source(@NonNull @RequestParam String ecosystemId, @NonNull @RequestParam String branchId) {
-        return new EcosystemSourceDto(ecosystemId, projects.name(ecosystemId), ecosystemService.source(ecosystemId, branchId));
+        String content = ecosystemService.source(ecosystemId, branchId);
+        return new EcosystemSourceDto(ecosystemId, ecosystemService.displayName(content), content);
     }
 
     @PutMapping("/source")
     public EcosystemSourceDto save(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
-        EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(), projects.name(request.getEcosystemId()),
-                ecosystemService.saveSource(request.getEcosystemId(), request.getContent(), branchId));
+        String content = ecosystemService.saveSource(request.getEcosystemId(), request.getContent(), branchId);
+        EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(),
+                ecosystemService.displayName(content), content);
         branchWriter.syncCurrent(branchId, "Update " + request.getEcosystemId());
         return result;
     }
@@ -88,8 +89,9 @@ public class EcosystemController {
     @PostMapping("/source")
     public EcosystemSourceDto create(@NonNull @Valid @RequestBody SaveEcosystemSourceRequest request, @NonNull @RequestParam String branchId) {
         branchWriter.requireWritable(branchId);
-        EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(), projects.name(request.getEcosystemId()),
-                ecosystemService.create(request.getEcosystemId(), request.getContent(), branchId));
+        String content = ecosystemService.create(request.getEcosystemId(), request.getContent(), branchId);
+        EcosystemSourceDto result = new EcosystemSourceDto(request.getEcosystemId(),
+                ecosystemService.displayName(content), content);
         branchWriter.syncCurrent(branchId, "Create " + request.getEcosystemId());
         return result;
     }

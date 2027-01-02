@@ -41,7 +41,7 @@ from mcp.server.fastmcp import FastMCP
 CORE_URL = os.getenv("RADAR_CORE_URL", "http://localhost:8090").rstrip("/")
 HUB_URL = os.getenv("RADAR_HUB_URL", "http://localhost:8098").rstrip("/")
 MCP_PORT = 8097
-NAME = r"[A-Za-z0-9][A-Za-z0-9_-]*"
+NAME = r"[a-z0-9][a-z0-9_-]*"
 
 WORKFLOW_INSTRUCTIONS = """Radar MCP manages local Radar projects: ecosystems, features, plans, resources and plan runs.
 When the user gives a short request, follow the workflow below without asking them to restate it.
@@ -253,7 +253,7 @@ async def radar_list_ecosystems(project_id: str) -> dict:
 
 @mcp.tool()
 async def radar_read_ecosystem(project_id: str, name: str) -> dict:
-    """Read the source of one ecosystem."""
+    """Read one ecosystem. name is the file name without .json."""
     branch_id = await _main_branch(project_id)
     return await _request(
         "GET",
@@ -264,14 +264,12 @@ async def radar_read_ecosystem(project_id: str, name: str) -> dict:
 
 @mcp.tool()
 async def radar_save_ecosystem(project_id: str, name: str, content: dict[str, Any]) -> dict:
-    """Create or update an ecosystem JSON document. content is the ecosystem object."""
+    """Create or update an ecosystem JSON document. name is the file name without .json.
+    content must contain the ecosystem and units sections."""
     branch_id = await _main_branch(project_id)
     ecosystem_id = _ecosystem_id(project_id, name)
-    if content.get("name") and content["name"] != name:
-        raise ValueError(f"ecosystem content.name must match {name!r}")
-    content["name"] = name
     serialized = json.dumps(content, ensure_ascii=False, indent=2) + "\n"
-    exists = await _exists("/api/ecosystems", branch_id, "name", name)
+    exists = await _exists("/api/ecosystems", branch_id, "ecosystemId", ecosystem_id)
     method = "PUT" if exists else "POST"
     return await _request(
         method,

@@ -1,13 +1,17 @@
 {
-  "name": "Hello world ecosystem",
-  "http-rest-servers": [
-    {
-      "name": "hello-world-rest-server",
-      "type": "http-rest-server",
-      "version": "1.0.0X1.0",
-      "calls": [
-        "/ecosystems/resources/http/hello.json"
-      ]
-    }
-  ]
+  "ecosystem": {
+    "name": "Hello world ecosystem"
+  },
+  "units": {
+    "http-rest-servers": [
+      {
+        "name": "hello-world-rest-server",
+        "type": "http-rest-server",
+        "version": "1.0.0X1.0",
+        "calls": [
+          "/ecosystems/resources/http/hello.json"
+        ]
+      }
+    ]
+  }
 }

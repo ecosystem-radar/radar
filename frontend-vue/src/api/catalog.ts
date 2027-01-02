@@ -57,9 +57,9 @@ export const createPlanSource = (planId: string, content: string, branchId: stri
 export const getEcosystemSource = (ecosystemId: string, branchId: string) =>
   api<{ ecosystemId: string; name: string; content: string }>(`/launcher-api/api/ecosystems/source?ecosystemId=${encodeURIComponent(ecosystemId)}&branchId=${encodeURIComponent(branchId)}`)
 export const saveEcosystemSource = (ecosystemId: string, content: string, branchId: string) =>
-  api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'PUT'))
+  api<{ ecosystemId: string; name: string; content: string }>(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'PUT'))
 export const createEcosystemSource = (ecosystemId: string, content: string, branchId: string) =>
-  api(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'POST'))
+  api<{ ecosystemId: string; name: string; content: string }>(`/launcher-api/api/ecosystems/source?branchId=${encodeURIComponent(branchId)}`, jsonRequest({ ecosystemId, content }, 'POST'))
 
 export const getProjectResources = (resourceId: string, branchId: string) =>
   api<ProjectResource[]>(`/api/project-resources?resourceId=${encodeURIComponent(resourceId)}&branchId=${encodeURIComponent(branchId)}`)

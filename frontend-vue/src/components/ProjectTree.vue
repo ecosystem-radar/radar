@@ -506,7 +506,7 @@ async function submitAction() {
         await router.push({ path: '/plan-edit', query: { planId, projectId: props.project, branchId: branch } })
       } else {
         const ecosystemId = `${path}.json`
-        await createEcosystemSource(ecosystemId, `${JSON.stringify({ name, version: '1.0.0' }, null, 2)}\n`, branch)
+        await createEcosystemSource(ecosystemId, `${JSON.stringify({ ecosystem: { name }, units: {} }, null, 2)}\n`, branch)
         closeAction()
         await load()
         await router.push({ path: '/ecosystem-edit', query: { ecosystemId, workspace: props.project, projectId: props.project, branchId: branch } })

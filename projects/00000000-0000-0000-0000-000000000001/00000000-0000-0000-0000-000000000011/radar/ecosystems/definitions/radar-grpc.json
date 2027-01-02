@@ -1,11 +1,15 @@
 {
-  "name": "Radar gRPC",
-  "grpc-servers": [
-    {
-      "name": "radar-grpc-server",
-      "type": "grpc-server",
-      "version": "1.0.0X1.0",
-      "service": "radar.grpc"
-    }
-  ]
+  "ecosystem": {
+    "name": "Radar gRPC"
+  },
+  "units": {
+    "grpc-servers": [
+      {
+        "name": "radar-grpc-server",
+        "type": "grpc-server",
+        "version": "1.0.0X1.0",
+        "service": "radar.grpc"
+      }
+    ]
+  }
 }

@@ -39,38 +39,48 @@ Ecosystem definitions live under a project's ecosystem definitions root:
 
 - Subfolders are allowed below `definitions/`.
 - The extension must be `.json`.
-- The file name without `.json` is the ecosystem name and public ID, for example
+- The file name without `.json` is the technical ecosystem ID and the last part
+  of its public path, for example
   `/ecosystems/definitions/hello-world-ecosystem.json`.
 - Use only lowercase letters, digits, `-` and `_` in the file name, and start
   with a lowercase letter or digit: `[a-z0-9][a-z0-9_-]*`. Spaces, dots and other
   characters are not supported. Radar validates new ecosystem files against this
   rule, and the file name is also used in the Docker Compose project name for
   the ground.
-- The top-level `name` field is a human-readable label. Radar does not use it to
-  identify an ecosystem and does not require it to match the file name. Use any
-  readable text that helps people recognize the ecosystem.
+- The display name lives in `ecosystem.name`. It can contain any readable text
+  and does not have to match the file name.
 - Files are UTF-8 JSON.
 
 ## 3. Document shape
 
-An ecosystem is a JSON object. Every top-level field whose value is an array is
-a unit section. Non-array fields are metadata and do not create units. A section
-key is a tag for its units; for example `databases`, `http-rest-servers` or
-`docker-services`.
+An ecosystem is a JSON object with two fixed top-level sections:
+
+- `ecosystem`: metadata about the ecosystem. The required `name` field is the
+  display text shown to users.
+- `units`: the only place where units are declared. Each key is a unit section
+  tag and its value is an array of units, for example `databases`,
+  `http-rest-servers` or `docker-services`.
 
 ```json
 {
-  "name": "Hello world ecosystem",
-  "http-rest-servers": [
-    {
-      "name": "hello-world-rest-server",
-      "type": "http-rest-server",
-      "version": "1.0.0X1.0",
-      "calls": ["/ecosystems/resources/http/hello.json"]
-    }
-  ]
+  "ecosystem": {
+    "name": "Hello world ecosystem"
+  },
+  "units": {
+    "http-rest-servers": [
+      {
+        "name": "hello-world-rest-server",
+        "type": "http-rest-server",
+        "version": "1.0.0X1.0",
+        "calls": ["/ecosystems/resources/http/hello.json"]
+      }
+    ]
+  }
 }
 ```
+
+Top-level unit arrays are not supported. A document must contain both
+`ecosystem` and `units`, and every `units` section must be an array.
 
 Each unit object has:
 
@@ -108,8 +118,8 @@ provide a fallback when a run variable is not set. See
 
 ## 6. Validation and execution
 
-Radar loads the ecosystem as a set of units. Missing required unit parameters
-or an invalid unit version fail the run. The plan then starts one Docker ground
+Radar loads the ecosystem as a set of units. Missing required fields, missing
+required unit parameters or an invalid unit version fail the run. The plan then starts one Docker ground
 with the declared units and executes the feature against it. Every run starts a
 fresh ground. The plan format is defined in [radar_plan.md](radar_plan.md).
 
